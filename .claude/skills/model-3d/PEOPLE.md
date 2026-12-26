@@ -39,6 +39,6 @@ In place of the `prop-views.mjs` check and the photograph in step 5:
 node scripts/town-capture.mjs <folder> walk '{"width":500,"height":700,"time":5,"cast":[{"who":"hamada","x":0,"z":0,"heading":1.57,"speed":1.9,"stride":0.25,"rest":"tray"}],"shot":{"eye":[0,1.1,4.5],"at":[0,0.95,0],"fov":27}}'
 ```
 
-`speed` is 0, 1.9 or 3.3. `stride` runs from 0 to 1: take 0, 0.25, 0.5 and 0.75, so that each leg comes forward once. `rest` says what the arms do. Take this person's own: `way` in `strolls.ts`, and any `rest` at a stop there; `hang` for the banisher; `restOf` in `stage.ts` for mariam and kamal, who never walk, so photograph those two at `speed` 0.
+`speed` is 0, 1.9 or 3.3. `stride` runs from 0 to 1: take 0, 0.25, 0.5 and 0.75, so that each leg comes forward once. `rest` says what the arms do. Take this person's own: `way` in `strolls.ts`, and any `rest` at a stop there; `hang` for the banisher; `sit` for kamal and `lap` for mariam, who never walk, so photograph those two at `speed` 0.
 
 Done when, in every photograph, the soles meet the ground, no limb comes through the clothes, no part is missing or dark that the render shows, no gap opens at a joint, and the feet pass each other as closely as they did before the change.

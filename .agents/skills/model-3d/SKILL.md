@@ -1,6 +1,6 @@
 ---
 name: model-3d
-description: Model, reshape or animate anything in the 3D town - people and how they move, furniture, vehicles, buildings. Also use when painting reference pictures with gflow - flat views, or paint-overs of the town.
+description: Model, reshape, rig or animate anything in the game - the banisher and how he moves, shoots, loads and falls, nightmares, weapons, townspeople, furniture, vehicles, buildings. Also use for UniRig and HY-Motion, and when painting reference pictures with gflow - flat views, or paint-overs of the town.
 ---
 
 # Modelling from a measured reference
@@ -8,7 +8,9 @@ description: Model, reshape or animate anything in the 3D town - people and how 
 Shape is settled by **numbers**: centimetres read off a flat picture. An eye, yours included, passes a model that is 10% off.
 
 - **Only pictures wanted?** Follow [REFERENCES.md](REFERENCES.md) to its "Done when" and stop there.
-- **A movement?** Walking, running, stopping, a gesture: follow [ANIMATION.md](ANIMATION.md) in place of the steps below.
+- **A movement?** Walking, a reload, a blow, a gesture: follow [ANIMATION.md](ANIMATION.md) in place of the steps below. The banisher has [BANISHER.md](BANISHER.md) as well.
+- **Bones?** A new skeleton, a mesh from elsewhere, UniRig or HY-Motion: read [RIGGING.md](RIGGING.md).
+- **A nightmare, or a weapon in the hand?** Read "A creature" in `docs/arena/levels/BUILDING.md`: it says how these steps apply, and which scripts photograph it.
 - **A person, or something worn or carried?** Read [PEOPLE.md](PEOPLE.md) as well: people are rendered, posed and checked differently.
 - **Anything else** is `PaintMesh` calls in `src/ui/campaign/town/*.ts`, placed by `layout.ts`. This draws it alone, flat, from every side, and checks how it is put together:
 
