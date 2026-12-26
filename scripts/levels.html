@@ -3,7 +3,7 @@
   <head>
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1" />
-    <title>Arena levels</title>
+    <title>Dream Action</title>
     <style>
       html, body { margin: 0; height: 100%; overflow: hidden; background: #0a1030; color: #f4ead0; font: 600 16px/1.4 system-ui, sans-serif; }
       #level, canvas { position: fixed; inset: 0; width: 100%; height: 100%; }
@@ -338,11 +338,11 @@
     </style>
   </head>
   <body>
-    <!-- Development page: the linear levels of the arena prototype, see docs/arena/levels/BLUEPRINT.md. Not part of the build. -->
+    <!-- The levels, see docs/arena/levels/BLUEPRINT.md. `npm run build` makes a site of this page and the arena. -->
     <main data-part="menu">
-      <h1>Eight nights</h1>
+      <h1>Nine nights</h1>
       <ol></ol>
-      <p>The first seven take three to five minutes each. The Hushed Opera is an extended challenge. A fall begins the part again, not the level. <a href="levels-workshop.html">Look at the nightmares one by one</a></p>
+      <p>They take three to five minutes each; the Hushed Opera is longer. A fall begins the part again, not the level. <a href="levels-workshop.html">Look at the nightmares one by one</a></p>
     </main>
     <div id="level">
       <div data-part="haze"></div>
@@ -396,7 +396,7 @@
         <div class="choices"><a data-part="next" hidden></a><button data-part="go-on" type="button" disabled>Begin</button></div>
         <p>Or begin with a part:</p>
         <div data-part="parts"></div>
-        <p><a href="levels.html">All eight nights</a></p>
+        <p><a href="levels.html">All nine nights</a></p>
       </div>
     </div>
     <script type="module">
@@ -420,8 +420,10 @@
         }
       } else {
         document.body.dataset.menu = "";
+        const pictures = import.meta.glob("../docs/arena/levels/page/*-game-1.jpg", { query: "?url", import: "default", eager: true });
+        const pictureOf = (level) => pictures[`../docs/arena/levels/page/${level.name}-game-1.jpg`];
         document.querySelector('[data-part="menu"] ol').innerHTML = Object.values(LEVELS).map((level) =>
-          `<li><a href="?level=${level.name}"><img src="../docs/arena/levels/page/${level.name}-game-1.jpg" alt="" onerror="this.style.display='none'" /><b>${level.title}</b><span>${level.about}</span></a></li>`).join("");
+          `<li><a href="?level=${level.name}">${pictureOf(level) ? `<img src="${pictureOf(level)}" alt="" />` : ""}<b>${level.title}</b><span>${level.about}</span></a></li>`).join("");
       }
     </script>
   </body>

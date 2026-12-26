@@ -102,8 +102,8 @@ const CARD: Readonly<Record<Spell, HandPlace>> = {
   collapse: { at: [0.24, 1.76, 0.42], fingers: [0.08, -0.45, 0.89], palm: [-0.18, -0.88, -0.44] },
 };
 const PALM = new THREE.Vector3();
-// Prototype: `?sprint=hy` in the address swaps in the generated sprint. Its licence is undecided; see `gait-hy.ts`.
-const TRY_HY = typeof location !== "undefined" && new URLSearchParams(location.search).get("sprint") === "hy";
+// Prototype: `?sprint=hy` in the address swaps in the generated sprint, while developing only. Its licence is undecided; see `gait-hy.ts`.
+const HY = import.meta.env.DEV && typeof location !== "undefined" && new URLSearchParams(location.search).get("sprint") === "hy" ? { sprint: GENERATED, lean: SPRINT_LEAN } : null;
 
 const mix = (a: number, b: number, k: number): number => a + (b - a) * k;
 const mixed = (a: V3, b: V3, k: number): V3 => [mix(a[0], b[0], k), mix(a[1], b[1], k), mix(a[2], b[2], k)];
@@ -116,7 +116,7 @@ const between = (a: HandPlace, b: HandPlace, k: number): HandPlace => {
   return { at: mixed(a.at, b.at, k), fingers: mixed(a.fingers, b.fingers, k), palm: mixed(a.palm, b.palm, k), weight: mix(wa, wb, k) };
 };
 
-const blendSprint = sprintTables(TRY_HY ? GENERATED : SPRINT);
+const blendSprint = sprintTables(HY?.sprint ?? SPRINT);
 
 /** What a level adds to the arena's hero, as far as it can be seen. */
 type Leaper = Hero & { leap?: { t: number; lasts: number } | null; on?: unknown; vy?: number };
@@ -514,7 +514,7 @@ export function createBearing(puppet: Puppet, dive: GunmanOverlay = createDive()
       // Prototype: `?sprint=hy` in the address swaps in the generated sprint as he reaches sprinting speed.
       const drives = sprint.blend * smoothstep(HERO.run, HERO.sprint - 0.3, speed);
       blendSprint(drives);
-      const hy = TRY_HY ? drives : 0;
+      const hy = HY ? drives : 0;
 
       const { leap, on: floor, vy = 0 } = hero as Leaper;
       const dead = hero.health <= 0;
@@ -630,7 +630,7 @@ export function createBearing(puppet: Puppet, dive: GunmanOverlay = createDive()
       const maxKick = Math.max(kick, kickLeft);
       const runBow = -maxKick * 0.02 - (back ? 0.12 : 0.04 * (1 - sprint.blend)) + 0.29 * sprint.blend + (stare ? stare.bow : 0)
         // The running pose already leans 11.5 degrees of its own, and 0.29 rad more in a sprint.
-        + hy * ((SPRINT_LEAN - 11.5) * (Math.PI / 180) - 0.29);
+        + hy * (((HY?.lean ?? 11.5) - 11.5) * (Math.PI / 180) - 0.29);
       const { body } = acting;
       const slump = gives * (1 - lies);
       const acts: Body = {
