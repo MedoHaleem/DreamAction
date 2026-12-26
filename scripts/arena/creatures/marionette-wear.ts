@@ -1,5 +1,5 @@
 import { ATTACKS } from "../../../src/arena/marionette";
-import { mix, plus, STANDS, STRIDE } from "./marionette-acts";
+import { mix, MORE, plus, STANDS, STRIDE } from "./marionette-acts";
 import type { Cut, Foot, Posture, StringName } from "./marionette-rig";
 import { lerp, type Moment, smooth } from "./rig";
 
@@ -24,7 +24,7 @@ export function wornAt({ act, t, phase, seed }: Moment): number {
   if (!own || phase < own.phase) seen.set(seed, (own = { phase, from: phase, now: phase }));
   // It may break further before it has done breaking.
   if (phase > own.phase) Object.assign(own, { phase, from: own.now });
-  if (act !== "slump") own.from = phase;
+  if (act !== "slump" && act !== "crash") own.from = phase;
   own.now = own.from === phase ? phase : lerp(own.from, phase, smooth(BREAKS[0], BREAKS[1], t));
   return own.now;
 }
@@ -37,8 +37,9 @@ export const tornAt = (worn: number, cut: Cut): Cut => (worn === 0 ? cut : (name
 /** The second at which each act has let go of its arms again; the others do so a third of a second before their end. */
 const DONE: Readonly<Record<string, number>> = { whirl: ATTACKS.whirl.spins[1] };
 /** How far its limbs are left to themselves: wholly while it waits, and not at all while it does something. */
-function free(act: string, t: number, seconds: number): number {
+export function free(act: string, t: number, seconds: number): number {
   if (act === "idle" || act === "walk") return 1;
+  if (MORE[act] && !MORE[act]!.limp) return 0;
   if (act === "death") return 1 - smooth(0, 0.2, t);
   return Math.max(1 - smooth(0.02, 0.24, t), smooth(DONE[act] ?? seconds - 0.33, seconds, t));
 }

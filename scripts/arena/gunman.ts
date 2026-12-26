@@ -2,7 +2,7 @@ import * as THREE from "three";
 import { along, RUN_ARM, RUN_DROP } from "../../src/ui/campaign/town/gait";
 import { ease, turnTo } from "../../src/ui/campaign/town/motion";
 import { addPerson } from "../../src/ui/campaign/town/people-view";
-import type { HandPlace } from "../../src/ui/campaign/town/pose";
+import type { Body, HandPlace } from "../../src/ui/campaign/town/pose";
 import { BONES, type Bone, JOINT } from "../../src/ui/campaign/town/skeleton";
 import type { TownView } from "../../src/ui/campaign/town/view";
 import { CREATURES } from "./creatures";
@@ -15,8 +15,15 @@ import { LEFT_GRIP_LOCAL, WEAPON_UPGRADES } from "./creatures/weapon-upgrades";
 import { createDive, type DiveWeaponContext } from "./dive";
 import { createDodgeStep, STEPS } from "./dodge-step";
 import { giveWay, HANGS, HOLDS, LOWERED, type Stare, stareAt } from "./midnight/scene-hero";
+import { Spring } from "./spring";
 import { createSprintGait, sprintCarry } from "./sprint";
-import type { Hero, V3 } from "../../src/arena/fight";
+import { GENERATED, SPRINT_LEAN } from "../../src/ui/campaign/town/gait-hy";
+import { coatLift, SPRINT, sprintTables } from "../../src/ui/campaign/town/gait-sprint";
+import { createActor, FALL, swung } from "./acting";
+import { carryBody, createFooting, type FootGoal, feetOf, footTurn, setLegs } from "./footing";
+import { BRIM, carriedLow, DRAWN, LIES, LIMP, PARTS, reloading, reloadingTwo, RIBS, STOWED } from "./handling";
+import { type Hero, TUNE, type V3 } from "../../src/arena/fight";
+import { smoothstep } from "../../src/ui/campaign/town/sdf";
 import { type Spell, SPELLS } from "../../src/arena/spells";
 import { SWITCH, WEAPON_NAMES, type WeaponName } from "../../src/arena/weapons";
 
@@ -34,8 +41,6 @@ interface WeaponSpec {
   kickBack: number;
   /** Forend support target in `heldR` metres `[up, along, left]` for two-handed long guns; null for one-handed pistol grip. */
   support: V3 | null;
-  /** Reload pose for right (-1) and left (1) hands. */
-  load: (time: number) => Record<1 | -1, HandPlace>;
 }
 
 const WEAPONS: Readonly<Record<WeaponName, WeaponSpec>> = {
@@ -45,10 +50,6 @@ const WEAPONS: Readonly<Record<WeaponName, WeaponSpec>> = {
     reach: 0.45,
     kickBack: 0.05,
     support: null,
-    load: (time) => ({
-      [-1]: { at: [-0.36, 1.3, 0.3], fingers: [-0.1, 0.75, 0.65], palm: [0.95, 0.1, 0.2] },
-      1: { at: [-0.2, 1.33 + 0.03 * Math.sin(time * 16), 0.4], fingers: [-0.85, 0, 0.5], palm: [-0.4, -0.6, -0.65] },
-    }),
   },
   crescent: {
     muzzle: [0.0565, 0.326, -0.012],
@@ -56,10 +57,6 @@ const WEAPONS: Readonly<Record<WeaponName, WeaponSpec>> = {
     reach: 0.25,
     kickBack: 0.055,
     support: [-0.005, 0.2, -0.012],
-    load: (time) => ({
-      [-1]: { at: [-0.12, 1.23, 0.25], fingers: [0.1, 0.15, 0.98], palm: [0.96, 0, -0.25] },
-      1: { at: [0.08, 1.25 + 0.03 * Math.sin(time * 14), 0.36], fingers: [-0.7, -0.1, 0.65], palm: [-0.45, -0.45, -0.7] },
-    }),
   },
   telescope: {
     muzzle: [0.0646, 0.573, -0.012],
@@ -67,10 +64,6 @@ const WEAPONS: Readonly<Record<WeaponName, WeaponSpec>> = {
     reach: 0.28,
     kickBack: 0.045,
     support: [0.01, 0.22, -0.012],
-    load: (time) => ({
-      [-1]: { at: [-0.12, 1.26 + 0.02 * Math.sin(time * 12), 0.24], fingers: [0.15, 0.1, 0.98], palm: [0.95, 0.1, -0.25] },
-      1: { at: [0.02, 1.28, 0.46], fingers: [-0.62, 0.08, 0.78], palm: [-0.25, 0.94, -0.2] },
-    }),
   },
   nightlight: {
     muzzle: NIGHTLIGHT_MUZZLE,
@@ -78,10 +71,6 @@ const WEAPONS: Readonly<Record<WeaponName, WeaponSpec>> = {
     reach: 0.27,
     kickBack: 0.03,
     support: NIGHTLIGHT_SUPPORT,
-    load: (time) => ({
-      [-1]: { at: [-0.12, 1.24, 0.26], fingers: [0.12, 0.14, 0.98], palm: [0.96, 0.02, -0.25] },
-      1: { at: [0.06, 1.3 + 0.04 * Math.sin(time * 12), 0.37], fingers: [-0.72, -0.08, 0.68], palm: [-0.4, -0.5, -0.72] },
-    }),
   },
   toy: {
     muzzle: TOY_MUZZLE,
@@ -89,10 +78,6 @@ const WEAPONS: Readonly<Record<WeaponName, WeaponSpec>> = {
     reach: 0.24,
     kickBack: 0.075,
     support: TOY_SUPPORT,
-    load: (time) => ({
-      [-1]: { at: [-0.13, 1.22, 0.25], fingers: [0.08, 0.16, 0.98], palm: [0.95, -0.02, -0.28] },
-      1: { at: [0.07, 1.29 + 0.045 * Math.sin(time * 10), 0.35], fingers: [-0.65, -0.18, 0.72], palm: [-0.42, -0.52, -0.7] },
-    }),
   },
   mirror: {
     muzzle: MIRROR_MUZZLE,
@@ -100,10 +85,6 @@ const WEAPONS: Readonly<Record<WeaponName, WeaponSpec>> = {
     reach: 0.44,
     kickBack: 0.04,
     support: MIRROR_SUPPORT,
-    load: (time) => ({
-      [-1]: { at: [-0.34, 1.31, 0.31], fingers: [-0.08, 0.72, 0.68], palm: [0.95, 0.12, 0.2] },
-      1: { at: [-0.18, 1.36 + 0.035 * Math.sin(time * 14), 0.41], fingers: [-0.82, 0.12, 0.55], palm: [-0.35, -0.58, -0.7] },
-    }),
   },
 };
 
@@ -120,6 +101,8 @@ const CARD: Readonly<Record<Spell, HandPlace>> = {
   collapse: { at: [0.24, 1.76, 0.42], fingers: [0.08, -0.45, 0.89], palm: [-0.18, -0.88, -0.44] },
 };
 const PALM = new THREE.Vector3();
+// Prototype: `?sprint=hy` in the address swaps in the generated sprint. Its licence is undecided; see `gait-hy.ts`.
+const TRY_HY = typeof location !== "undefined" && new URLSearchParams(location.search).get("sprint") === "hy";
 
 const mix = (a: number, b: number, k: number): number => a + (b - a) * k;
 const mixed = (a: V3, b: V3, k: number): V3 => [mix(a[0], b[0], k), mix(a[1], b[1], k), mix(a[2], b[2], k)];
@@ -131,6 +114,27 @@ const between = (a: HandPlace, b: HandPlace, k: number): HandPlace => {
   if (wa === 0) return { ...b, weight: mix(0, wb, k) };
   return { at: mixed(a.at, b.at, k), fingers: mixed(a.fingers, b.fingers, k), palm: mixed(a.palm, b.palm, k), weight: mix(wa, wb, k) };
 };
+
+const blendSprint = sprintTables(TRY_HY ? GENERATED : SPRINT);
+
+/** What a level adds to the arena's hero, as far as it can be seen. */
+type Leaper = Hero & { leap?: { t: number; lasts: number } | null; on?: unknown; vy?: number };
+const UP = new THREE.Vector3(0, 1, 0);
+
+/** Where his feet are in the air, `k` of the way through a leap or, falling, hanging under him: from the hips' own place on the ground. */
+function airborne(k: number | null, lead: 0 | 1, at: { x: number; z: number }, heading: number): FootGoal[] {
+  const way = (a: number, b: number, c: number): number => (k === null ? b : k < 0.45 ? mix(a, b, smoothstep(0, 0.45, k)) : mix(b, c, smoothstep(0.45, 1, k)));
+  return ([0, 1] as const).map((i) => {
+    const out = i === 0 ? 0.1 : -0.1;
+    const [ahead, high, tip] = i === lead
+      ? [way(0.12, k === null ? 0.2 : 0.4, 0.3), way(0.2, k === null ? 0.3 : 0.5, 0.13), way(-20, -12, 10)]
+      : [way(-0.42, k === null ? -0.24 : -0.46, -0.08), way(0.17, k === null ? 0.24 : 0.42, 0.26), way(-48, -52, -24)];
+    const [s, c] = [Math.sin(heading), Math.cos(heading)];
+    return { at: new THREE.Vector3(at.x + c * out + s * ahead, high, at.z - s * out + c * ahead), turn: footTurn(heading, (tip * Math.PI) / 180) };
+  });
+}
+
+const mirrored = ({ at, fingers, palm }: HandPlace): HandPlace => ({ at: [-at[0], at[1], at[2]], fingers: [-fingers[0], fingers[1], fingers[2]], palm: [-palm[0], palm[1], palm[2]] });
 
 /** Turns the upper half of a posed body about the line through his hips. */
 export function twist(bones: Float32Array, x: number, z: number, turn: number): void {
@@ -189,6 +193,8 @@ export interface Gunman {
   ): void;
   /** Triggers a weapon animation act (`idle`, `fire`, `reload`, `empty`), preserving `before` for `BLEND`. */
   act(name: WeaponAct, duration?: number): void;
+  /** Tells him where a blow came from, before it is shown; without this he goes by the push it gave him. */
+  struck(from: { x: number; z: number }): void;
   /** Triggers an independent animation act on the left-hand dual-wield weapon. */
   actLeft(name: WeaponAct, duration?: number): void;
   setVisible(visible: boolean): void;
@@ -364,23 +370,6 @@ function dualSprintCarry(stride: number): Record<1 | -1, HandPlace> {
   };
 }
 
-/** Stylish symmetric twin-pistol reload pose for dual-wielding Lamplighters (wide enough to frame his face cleanly). */
-function dualReloadPose(time: number): Record<1 | -1, HandPlace> {
-  const bob = 0.026 * Math.sin(time * 14);
-  return {
-    [-1]: {
-      at: [-0.32, 1.31 + bob, 0.31],
-      fingers: [-0.18, 0.62, 0.76],
-      palm: [0.95, 0.1, 0.24],
-    },
-    1: {
-      at: [0.32, 1.31 - bob, 0.31],
-      fingers: [0.18, 0.62, 0.76],
-      palm: [-0.95, 0.1, 0.24],
-    },
-  };
-}
-
 export async function createGunman(view: TownView, options?: GunmanOptions): Promise<Gunman> {
   const known = new Set(view.scene.children);
   const figure = await addPerson(view, "banisher", 0);
@@ -419,9 +408,21 @@ export async function createGunman(view: TownView, options?: GunmanOptions): Pro
   const sprintGait = createSprintGait();
   const dive: GunmanOverlay = options?.dive ?? createDive();
   let stepping = false;
+  const actor = createActor();
+  const footing = createFooting();
+  /** Seconds in the air, how far the feet are there, which foot goes first, and how fast he last came down. */
+  let [aired, flies, lead, sinks]: [number, number, 0 | 1, number] = [0, 0, 0, 0];
+  /** How much his thighs lift the front of the coat; a dodge and a dive have their own way with it. */
+  let rides = 1;
+  /** Where he was last drawn, and the share of his speed that he gets on by. */
+  let stood = { x: 0, z: 0 };
+  let frees = 1;
+  /** His feet when his knees gave. */
+  let fellFrom: FootGoal[] | null = null;
   let [landed, dodged]: [boolean, number] = [false, 0];
   /** How far his hand is up for a card, and which one it was last. */
-  let [raised, card]: [number, Spell] = [0, "sight"];
+  let [raised, drawn, card]: [number, number, Spell] = [0, 0, "sight"];
+  const throwing = new Spring(3.6, 0.62);
   const grip = new THREE.Matrix4();
   const gripL = new THREE.Matrix4();
   const end = new THREE.Vector3();
@@ -475,6 +476,7 @@ export async function createGunman(view: TownView, options?: GunmanOptions): Pro
     setVisible: syncVisibility,
     act: startAct,
     actLeft: startActLeft,
+    struck: actor.struck,
     muzzle: () => [end.x, end.y, end.z],
     muzzleLeft: () => [endLeft.x, endLeft.y, endLeft.z],
     palm: () => [PALM.x, PALM.y, PALM.z],
@@ -501,7 +503,14 @@ export async function createGunman(view: TownView, options?: GunmanOptions): Pro
       const dualWield = currentWeapon === "lamplighter" && isUpgraded;
       const kickLeft = dualWield ? Math.max(0, upgrades?.kickLeft ?? 0) : 0;
 
-      const speed = Math.max(Math.hypot(hero.vx, hero.vz), stare ? stare.treads : 0);
+      // Against a wall his legs do no more than he gets on.
+      const means = Math.hypot(hero.vx, hero.vz);
+      if (dt > 0) {
+        const gets = Math.hypot(x - stood.x, z - stood.z) / dt;
+        frees = ease(frees, means < 0.5 || gets > means * 0.7 ? 1 : gets / means, 0.05, dt);
+        stood = { x, z };
+      }
+      const speed = Math.max(means * frees, stare ? stare.treads : 0);
       const way = speed > 0.3 && !stare ? turnTo(hero.yaw, Math.atan2(hero.vx, hero.vz)) : 0;
       const diving = Boolean(hero.diving || dive.active);
       const dodging = hero.dodging !== null && !hero.diving;
@@ -510,7 +519,6 @@ export async function createGunman(view: TownView, options?: GunmanOptions): Pro
       stepping = dodging;
       // While he dodges or dives he faces the aim, and his ordinary legs come to a stand beneath the step.
       const { turn, back } = dodging || diving ? { turn: 0, back: false } : hipsFor(way);
-      hips += (turn - hips) * (1 - Math.exp((-0.693147 * dt) / (dodging || diving ? 0.035 : 0.06)));
       gait = step.active ? ease(gait, dodging ? 0 : speed, 0.035, dt) : speed;
       const sprint = sprintGait.update({
         sprinting: hero.sprinting,
@@ -525,16 +533,45 @@ export async function createGunman(view: TownView, options?: GunmanOptions): Pro
         staring: stare !== null,
         dt,
       });
+      // Prototype: `?sprint=hy` in the address swaps in the generated sprint as he reaches sprinting speed.
+      const drives = sprint.blend * smoothstep(TUNE.hero.run, TUNE.hero.sprint - 0.3, speed);
+      blendSprint(drives);
+      const hy = TRY_HY ? drives : 0;
+
+      const { leap, on: floor, vy = 0 } = hero as Leaper;
+      const dead = hero.health <= 0;
+      const flying = !diving && !dead && (Boolean(leap) || (floor === null && aired > 0.09));
+      if (leap || floor === null) {
+        if (aired === 0) lead = sprint.stride < 0.5 ? 1 : 0;
+        [aired, sinks] = [aired + dt, Math.min(sinks, vy)];
+      } else {
+        if (aired > 0.12 && !diving) actor.landed(Math.max(0.3, Math.min(1, -sinks / 9)));
+        [aired, sinks] = [0, 0];
+      }
+      flies = ease(flies, flying ? 1 : 0, flying ? 0.045 : 0.035, dt);
+
+      const stands = speed < 0.35 && !sprint.halt && !sprint.launch && !diving && !dodging && !step.active && !stare && !flying && !dead;
+      const faces = footing.turn(bones, { x, z }, yaw, hips, stands, dt);
+      if (faces === null) hips += (turn - hips) * (1 - Math.exp((-0.693147 * dt) / (dodging || diving ? 0.035 : 0.06)));
+      else hips = turnTo(yaw, faces);
+
       // The left foot lands at 0 and the right one at 0.5; in a dodge the reaching foot is the one to hear.
-      landed = sprint.landed;
+      landed = sprint.landed || footing.landed;
       const lands = STEPS.reach[hero.step];
       if (dodging && dodged < lands && hero.dodging! >= lands) landed = true;
       dodged = dodging ? hero.dodging! : 0;
       if (hero.casting) card = hero.casting.spell;
-      raised = ease(raised, hero.casting && hero.casting.t < SPELLS.hand - 0.1 ? 1 : 0, 0.045, dt);
+      raised = Math.max(0, throwing.step(hero.casting && hero.casting.t > 0.07 && hero.casting.t < SPELLS.hand - 0.1 ? 1 : 0, dt));
+      drawn = ease(drawn, hero.casting && hero.casting.t <= 0.07 ? 1 : 0, 0.025, dt);
       loading = ease(loading, hero.reloading > 0.12 ? 1 : 0, 0.07, dt);
 
-      const pitch = hero.pitch * (1 - down) + down * 1.05 - kick * 0.22;
+      const acting = actor.update(hero, {
+        yaw, time, dt, kick, kickLeft, sprint: sprint.blend, stride: sprint.stride, reload: currentAct === "reload" ? actTime : null, loading,
+        still: stands ? 1 : 0, weight: stare || diving || step.active ? 0 : 1, heavy: currentWeapon,
+      });
+      const { calm, sight, fallen } = acting;
+
+      const pitch = hero.pitch - kick * 0.12;
       const [up, on] = [-Math.sin(pitch), Math.cos(pitch)];
       const reach = (from: V3, far: number): V3 => [from[0], from[1] + up * far, from[2] + on * far];
       const near = spec.reach - kick * spec.kickBack;
@@ -542,20 +579,20 @@ export async function createGunman(view: TownView, options?: GunmanOptions): Pro
       let aim: Record<1 | -1, HandPlace>;
       if (dualWield) {
         // Symmetric two-gun gunslinger stance with independent left & right recoil kickback and slight toe-in.
-        const pitchR = hero.pitch * (1 - down) + down * 1.05 - kick * 0.24;
+        const pitchR = hero.pitch - kick * 0.14;
         const [upR, onR] = [-Math.sin(pitchR), Math.cos(pitchR)];
-        const pitchL = hero.pitch * (1 - down) + down * 1.05 - kickLeft * 0.24;
+        const pitchL = hero.pitch - kickLeft * 0.14;
         const [upL, onL] = [-Math.sin(pitchL), Math.cos(pitchL)];
         const nearR = spec.reach - kick * spec.kickBack;
         const nearL = spec.reach - kickLeft * spec.kickBack;
-        const rightAt: V3 = [-0.145, 1.4 - down * 0.12 + upR * nearR, 0.04 + onR * nearR];
-        const leftAt: V3 = [0.145, 1.4 - down * 0.12 + upL * nearL, 0.04 + onL * nearL];
+        const rightAt: V3 = [-0.145, 1.4 + upR * nearR, 0.04 + onR * nearR];
+        const leftAt: V3 = [0.145, 1.4 + upL * nearL, 0.04 + onL * nearL];
         aim = {
           [-1]: { at: rightAt, fingers: [0.035, upR, onR], palm: [1, 0, 0] },
           1: { at: leftAt, fingers: [-0.035, upL, onL], palm: [-1, 0, 0] },
         };
       } else {
-        const rightAt = reach([spec.rightBase[0], spec.rightBase[1] - down * 0.12, spec.rightBase[2]], near);
+        const rightAt = reach([spec.rightBase[0] + 0.02 * sight, spec.rightBase[1] + 0.05 * sight, spec.rightBase[2]], near);
         let leftAim: HandPlace;
         if (spec.support) {
           const [supUp, supAlong, supLeft] = spec.support;
@@ -571,7 +608,7 @@ export async function createGunman(view: TownView, options?: GunmanOptions): Pro
             palm: palmL,
           };
         } else {
-          leftAim = { at: reach([0.045, 1.375 - down * 0.12, 0.03], near - 0.01), fingers: [-0.45, up * 0.9, on * 0.9], palm: [-0.9, -0.1, -0.42] };
+          leftAim = { at: reach([0.045 + 0.02 * sight, 1.375 + 0.05 * sight, 0.03], near - 0.01), fingers: [-0.45, up * 0.9, on * 0.9], palm: [-0.9, -0.1, -0.42] };
         }
         aim = {
           [-1]: { at: rightAt, fingers: [0, up, on], palm: [1, 0, 0] },
@@ -579,23 +616,52 @@ export async function createGunman(view: TownView, options?: GunmanOptions): Pro
         };
       }
 
-      const load = dualWield ? dualReloadPose(time) : spec.load(time);
+      const loaded = currentAct === "reload" ? actTime : 9;
+      const load = dualWield ? reloadingTwo(loaded) : reloading(currentWeapon, loaded, spec.support);
       const carry = dualWield ? dualSprintCarry(sprint.stride) : sprintCarry(currentWeapon, sprint.stride, spec.support);
+      const goes = Math.min(1, speed / 3);
+      const low = spec.support ? sprintCarry(currentWeapon, sprint.stride, spec.support) : carriedLow(sprint.stride, goes);
+      if (dualWield) low[1] = mirrored(low[-1]);
+      const lets = fallen === null ? 0 : smoothstep(0.08, 0.5, fallen);
+      const gives = fallen === null ? 0 : smoothstep(FALL.gives, FALL.knees, fallen) ** 1.4;
+      const lies = fallen === null ? 0 : smoothstep(FALL.tips, FALL.lies, fallen);
       const placed = (side: 1 | -1): HandPlace => {
-        const usual = between(aim[side], load[side], loading);
-        const now = side === 1 ? between(usual, CARD[card], raised) : usual;
+        // The gun lags behind the aim, and both hands with it; what else he does with them only rides along.
+        let now = swung(aim[side], acting.gun, acting.shift);
+        const rides = (one: HandPlace, share = 0.4): HandPlace => swung(one, [acting.gun[0] * share, acting.gun[1] * share, acting.gun[2] * share], acting.shift);
+        now = between(now, rides(low[side]), calm * (1 - drawn));
+        if (side === 1 && !spec.support && !dualWield) now = between(between(now, BRIM, acting.hat), RIBS, acting.ribs);
+        now = between(now, side === 1 && !dualWield ? PARTS : side === 1 ? mirrored(STOWED) : STOWED, down);
+        now = between(now, rides(load[side], 0.5), loading);
+        if (side === 1) now = between(between(now, DRAWN, drawn * (1 - raised)), rides(CARD[card], 0.5), raised);
         // Blend into tactical low-ready sprint carry (keeping reload/card/stare priority).
-        const carried = sprint.blend > 0 ? between(now, carry[side], sprint.blend * (1 - loading) * (side === 1 ? 1 - raised : 1)) : now;
-        if (!stare || stare.off === 0) return carried;
-        return between(carried, side === 1 ? between(HANGS, stare.holds ?? HOLDS, stare.hat) : LOWERED, stare.off);
+        if (sprint.blend > 0) now = between(now, carry[side], sprint.blend * (1 - loading) * (side === 1 ? 1 - Math.min(1, raised) : 1));
+        if (lets > 0) {
+          const one = between(between(now, LIMP[side], lets), LIES[side], lies);
+          // They go down with him.
+          now = { ...one, at: [one.at[0], one.at[1] - 0.425 * gives, one.at[2] + 0.3 * gives] };
+        }
+        if (!stare || stare.off === 0) return now;
+        return between(now, side === 1 ? between(HANGS, stare.holds ?? HOLDS, stare.hat) : LOWERED, stare.off);
       };
 
-      // Sideways the coat trails less, or his legs would come through it.
-      const trail = Math.min(dodging && hero.step !== "back" ? 0.05 : 0.16, speed * 0.026) / (speed || 1);
+      // In a dodge to the side the coat trails less, or his legs would come through it.
+      const sideways = dodging && hero.step !== "back" ? 0.35 : 1;
       // During sprint, let the torso turn mostly with the running hips and preserve the campaign run's forward lean.
       const counterTwist = diving ? 0 : -hips * (1 - sprint.blend * 0.7);
       const maxKick = Math.max(kick, kickLeft);
-      const runBow = -maxKick * 0.04 - (back ? 0.12 : 0.04 * (1 - sprint.blend)) + 0.29 * sprint.blend + (stare ? stare.bow : 0);
+      const runBow = -maxKick * 0.02 - (back ? 0.12 : 0.04 * (1 - sprint.blend)) + 0.29 * sprint.blend + (stare ? stare.bow : 0)
+        // The running pose already leans 11.5 degrees of its own, and 0.29 rad more in a sprint.
+        + hy * ((SPRINT_LEAN - 11.5) * (Math.PI / 180) - 0.29);
+      const { body } = acting;
+      const slump = gives * (1 - lies);
+      const acts: Body = {
+        ...body,
+        at: [body.at[0], body.at[1] - footing.lift - 0.425 * gives - 0.04 * flies + (fallen === null ? 0 : 0.03 * Math.sin(Math.PI * Math.min(1, Math.max(0, (fallen - FALL.knees) / 0.16)))), body.at[2] + 0.3 * gives],
+        chest: [body.chest[0] + 0.3 * slump + 0.14 * flies, body.chest[1] + 0.12 * lies, body.chest[2] + (fallen === null ? 0 : 0.07 * Math.sin(fallen * 5) * slump)],
+        head: [body.head[0] + 0.55 * slump - 0.25 * lies, body.head[1] + 1.05 * lies, body.head[2] + 0.12 * slump],
+      };
+      const before_ = fallen !== null && !fellFrom ? bones.slice() : bones;
       figure.show(
         { x, y: 0, z, heading: yaw + hips, scale: 1 },
         {
@@ -609,14 +675,41 @@ export async function createGunman(view: TownView, options?: GunmanOptions): Pro
           hands: { 1: placed(1), [-1]: placed(-1) },
           look: { yaw: stare ? stare.look.yaw : -hips * sprint.blend * 0.55, nod: hero.pitch * 0.55 * (1 - sprint.blend * 0.4) + loading * 0.3 + (stare ? stare.look.nod : 0) },
           talking: 0,
-          bow: runBow,
+          bow: runBow * (1 - gives),
+          body: acts,
         },
-        { blink: Math.sin(time * 1.7) > 0.997 ? 1 : 0, mouth: 0, browLift: -0.3, gaze: { x: 0, y: 0 }, ease: 0 },
-        stare ? stare.drag : { x: -hero.vx * trail, z: -hero.vz * trail },
+        { ...acting.face, ...(fallen !== null && fallen > FALL.knees && { blink: 1, mouth: 0.4 }), ease: 0 },
+        stare ? stare.drag : { x: acting.drag.x * sideways, z: acting.drag.z * sideways },
       );
+      // The tables are everybody's: whoever is posed next runs as he always did.
+      blendSprint(0);
       // The pose knows nothing of a waist that turns, nor of a hand that is closed while he stands.
       if (counterTwist !== 0) twist(bones, x, z, counterTwist);
-      step.apply(bones, uniforms.uLegs!.value as Float32Array, { x, z, yaw: hero.yaw }, dt);
+      const legs = uniforms.uLegs!.value as Float32Array;
+      const heading = yaw + hips;
+      if (diving || stare || dead || step.active || flying) footing.rest();
+      else footing.apply(bones, legs, heading, dt);
+      if (flies > 0.002 && !dead) {
+        const air = airborne(leap ? leap.t / leap.lasts : null, lead, { x, z }, heading);
+        setLegs(bones, legs, feetOf(bones).map((one, i) => ({ at: one.at.lerp(air[i]!.at, flies), turn: one.turn.slerp(air[i]!.turn, flies) })), heading);
+      }
+      if (fallen === null) fellFrom = null;
+      else {
+        fellFrom ??= feetOf(before_);
+        // On his knees his toes stay behind him; then he goes over them, a little to the side of the gun.
+        const toes = ([0.13, -0.13] as const).map((out): FootGoal => ({
+          at: new THREE.Vector3(x + Math.cos(heading) * out - Math.sin(heading) * 0.09, 0.13, z - Math.sin(heading) * out - Math.cos(heading) * 0.09),
+          turn: footTurn(heading, -1.35),
+        }));
+        const goals = fellFrom.map(({ at: from, turn: was }, i) => ({ at: from.clone().lerp(toes[i]!.at, gives), turn: was.clone().slerp(toes[i]!.turn, gives) }));
+        const tips = Math.min(1, Math.max(0, (fallen - FALL.tips) / (FALL.lies - FALL.tips)));
+        const over = 1.44 * tips ** 2.3 - 0.05 * Math.sin(Math.PI * Math.min(1, Math.max(0, (fallen - FALL.lies) / 0.2)));
+        const falls = new THREE.Vector3(Math.sin(heading - 0.3 * tips), 0, Math.cos(heading - 0.3 * tips));
+        const knees = new THREE.Vector3(x + Math.sin(heading) * 0.31, 0.07, z + Math.cos(heading) * 0.31);
+        carryBody(bones, new THREE.Matrix4().makeTranslation(knees).multiply(new THREE.Matrix4().makeRotationAxis(new THREE.Vector3().crossVectors(UP, falls).normalize(), over)).multiply(new THREE.Matrix4().makeTranslation(knees.clone().negate())));
+        setLegs(bones, legs, goals, heading, falls.clone().multiplyScalar(1 - 0.9 * tips).addScaledVector(UP, -0.9 * gives));
+      }
+      step.apply(bones, legs, { x, z, yaw: hero.yaw }, dt);
       if (hero.diving || dive.active) {
         dive.apply(bones, uniforms.uLegs!.value as Float32Array, hero, { x, z }, dt, {
           support: spec.support,
@@ -630,6 +723,8 @@ export async function createGunman(view: TownView, options?: GunmanOptions): Pro
         if (dive.landed) landed = true;
       }
       if (stare && stare.shies !== null) giveWay(bones, uniforms.uLegs!.value as Float32Array, yaw, stare.ahead, stare.shies);
+      rides = ease(rides, dodging || diving || dead || stare ? 0 : 1, 0.04, dt);
+      (uniforms.uCoatRide!.value as THREE.Vector2).set(...coatLift(legs, heading, rides));
       uniforms.uFist!.value = 1;
 
       // Sync weapon act state from hero reload (rising edge) and advance animation time smoothly.

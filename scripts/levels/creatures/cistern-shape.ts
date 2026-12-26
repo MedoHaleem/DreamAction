@@ -43,6 +43,12 @@ export const TORN = ([[11, 3.98, 0.08], [1, 3.86, -0.08]] as const).map(([side, 
   const out: Vec3 = [Math.sin(a), 0, Math.cos(a)];
   return { side, out, at: [out[0] * 1.257 + out[2] * aside, up, out[2] * 1.257 - out[0] * aside] as Vec3 };
 }) as unknown as readonly [Torn, Torn];
+/** Two steel hoops hold its barrel together, each drawn tight by a clasp: how high it lies, and where round it its clasp sits, from straight ahead towards its left. */
+export const HOOPS = { upper: { up: 4.13, turn: 0.72 }, lower: { up: 3.1, turn: -0.72 } } as const;
+export type Hoop = keyof typeof HOOPS;
+const CLASP_OUT = 1.42;
+/** The middle of a clasp. */
+export const claspOf = (hoop: Hoop): Vec3 => [Math.sin(HOOPS[hoop].turn) * CLASP_OUT, HOOPS[hoop].up, Math.cos(HOOPS[hoop].turn) * CLASP_OUT];
 interface Torn {
   side: number;
   out: Vec3;
@@ -61,6 +67,8 @@ export const BONES: readonly Bone[] = [
   { name: "rail", parent: "tank", at: [0, 2.64, 0] },
   { name: "hang", parent: "rail", at: LOOSE_RAIL },
   { name: "patch", parent: "tank", at: LOOSE_PATCH },
+  { name: "piece-upper", parent: "tank", at: claspOf("upper") },
+  { name: "piece-lower", parent: "tank", at: claspOf("lower") },
   { name: "torn1", parent: "tank", at: TORN[0].at },
   { name: "torn2", parent: "tank", at: TORN[1].at },
   { name: "lid", parent: "tank", at: [0, 4.38, 0] },
@@ -340,6 +348,31 @@ function tornOpen(n: 0 | 1): Part[] {
     pane(iron, [on(k - wide * 0.35, low * long, 0.024), on(k + wide * 0.35, low * long, 0.024), on(k + wide, -0.2, 0.024), on(k - wide, -0.2, 0.024)], [wet, wet, top, top]);
   }
   return [{ bone: `torn${n + 1}`, mesh: stowed(iron, middle, out) }, { bone: `torn${n + 1}`, lit: "threat", mesh: stowed(water, middle, out) }];
+}
+
+/** A hoop round the barrel with its clasp: jaws of steel, and between them the glowing bolt that takes all the strain. */
+function hoopOf(name: Hoop): Part[] {
+  const [iron, bolt] = [new PaintMesh(), new PaintMesh()];
+  const { up, turn } = HOOPS[name];
+  const steel = facets(C.steel, name === "upper" ? 111 : 112, C.steelDark, 0.4);
+  const half = 0.062;
+  const ring = (off: number, high: number): Vec3[] => Array.from({ length: SIDES }, (_, i) => corner(i, WALL + off, up + high));
+  loft(iron, [ring(0.012, -half), ring(0.052, -half), ring(0.058, 0), ring(0.052, half), ring(0.012, half)], (r, i) => (r === 0 ? { color: C.deep } : steel(r, i)), "none");
+  const at = claspOf(name);
+  const out: Vec3 = [Math.sin(turn), 0, Math.cos(turn)];
+  const along: Vec3 = [out[2], 0, -out[0]];
+  const on = (aside: number, high: number, off: number): Vec3 => add(add(add(at, along, aside * 1.22), UP, high * 1.22), out, off);
+  const grip = facets(C.steelDark, 113, C.steel, 0.5);
+  // The plate under it, and two jaws that the bolt draws together.
+  block(iron, on(0, 0, -0.1), add([0, 0, 0], along, 0.33), [0, 0.16, 0], add([0, 0, 0], out, 0.035), grip, 0.94);
+  for (const s of [-1, 1]) {
+    block(iron, on(s * 0.215, 0, 0), add([0, 0, 0], along, 0.067), [0, 0.232, 0], add([0, 0, 0], out, 0.115), steel, 0.86);
+    for (const high of [-0.12, 0.12]) rivet(iron, on(s * 0.215, high, 0.11), out, 0.04, { color: C.steel });
+  }
+  // Its lever, thrown shut over the middle.
+  block(iron, on(0, 0.175, 0.03), add([0, 0, 0], along, 0.205), [0, 0.026, 0], add([0, 0, 0], out, 0.05), steel, 0.9);
+  drum(bolt, on(-0.17, 0, 0.02), along, [[0, 0.1], [0.06, 0.15], [0.207, 0.17], [0.354, 0.15], [0.414, 0.1]], 8, (r, i) => ({ color: blend(C.amber, C.blaze, 0.35 + 0.5 * dice(r, i, 114)) }));
+  return [{ bone: `piece-${name}`, mesh: iron }, { bone: `piece-${name}`, lit: "weak", mesh: bolt }];
 }
 
 function deck(mesh: PaintMesh): void {
@@ -704,6 +737,6 @@ export function cisternParts(): Part[] {
   roof(lid, glow, body);
   return [
     ...belly(), { bone: "tank", mesh: body }, { bone: "rail", mesh: rails }, { bone: "hang", mesh: hanging }, { bone: "patch", mesh: patch }, { bone: "lid", mesh: lid }, { bone: "tank", lit: "threat", mesh: glow },
-    ...tornOpen(0), ...tornOpen(1), ...hatch(), ...pipes(), ...LEGS.flatMap((name, i) => leg(name, i)),
+    ...hoopOf("upper"), ...hoopOf("lower"), ...tornOpen(0), ...tornOpen(1), ...hatch(), ...pipes(), ...LEGS.flatMap((name, i) => leg(name, i)),
   ];
 }

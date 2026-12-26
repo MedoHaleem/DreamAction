@@ -1,11 +1,12 @@
 import { meeting } from "../meets/street";
 import { FOES } from "../foes";
+import { type ChairOwn, SPILL, splash } from "../foes/chair";
 import type { Blank } from "../foes/blank";
 import { muzzleOf } from "../hits";
 import { bring } from "../play";
 import { type Arrival, clamp, flatGap, type Foe, headingTo, layZone, type Level, moodOf, type Orders, sees, type Spot, tell, turnTo, type World } from "../world";
-import { ALLEY, BUCKETS, CANVAS, DOGS, FLOORS, inFrame, LAMP, LAMP_AT, leadEnd, PATH, PAVING, put, ROPES, ROUND, SHEETS, STREET, STROKES, TABLES, TERRACE, TERRACE_LONG, WALLS, WIPED, YARD } from "./street-plan";
-import { alongSpine, bite, clearOf, moveWhite, onSpine, type White, WHITE } from "./street-white";
+import { ALLEY, BUCKETS, CANVAS, DOGS, FLOORS, inFrame, ISLAND, LAMP, LAMP_AT, leadEnd, PAILS, PATH, PAVING, put, ROPES, ROUND, SHEETS, STAIR, STEPS, STREET, STROKES, TABLES, TERRACE, TERRACE_LONG, WALLS, WIPED, YARD } from "./street-plan";
+import { alongSpine, bite, clearOf, moveWhite, onSpine, type White, WHITE, wideOf } from "./street-white";
 
 /**
  * The Erased Street. Its rule is the white (`street-white.ts`), and all that is wiped, painted and drawn: whatever has a
@@ -21,7 +22,11 @@ export interface StreetOwn {
   /** Buckets by their place in `BUCKETS`: the bolts that stand for them, or null once they are empty. Two come down first, and then the other two. */
   buckets: (number | null)[];
   hung: boolean;
+  /** The same of those over the round square; there are none before the Chair is at its last. */
+  pails: (number | null)[];
   chalk: Chalk[];
+  /** When the brush, or the chalk, is ready for its next piece. */
+  ready: number;
   /** What each Blank was at a step ago, and how much it has filled itself up in the white. */
   brushes: Map<number, { lunges: boolean; aims: string | null; inside: boolean; times: number; got: number; sank: boolean }>;
   /** Where the bolts of a step ago were, by id: where one ends, something may be wiped. */
@@ -119,13 +124,16 @@ function comeOut(w: Street): void {
 const KENNELS: Readonly<Record<string, readonly Spot[]>> = {
   dogs: ([[8.5, 66], [-9.5, 71], [-8, 60.5], [7.5, 57], [0, 74]] as const).map(([side, forth]) => put(STREET, side, forth)),
   paint: ([[8.5, 66], [-9.5, 71], [-8, 60.5], [7.5, 57]] as const).map(([side, forth]) => put(STREET, side, forth)),
+  chalk: ([[0, 20], [-8, 24], [8, 26], [-6, 9], [0, 5]] as const).map(([side, forth]) => put(YARD, side, forth)),
   terrace: ([[-0.2, 10.5], [-3, 4.5], [0, 3.5], [3, 15.5], [-3, 15.5]] as const).map(([side, forth]) => put(TERRACE, side, forth)),
 };
+/** Whoever only walks straight ahead does not find the foot of the laundry stair by himself. */
+const FOOT = [put(ALLEY, 6.5, 9.5)];
 function stray(w: Street, dt: number): void {
   const { strays } = w.own;
   for (const foe of w.foes) {
-    const places = KENNELS[foe.beat];
-    if (foe.who !== "hound" || !places) continue;
+    const places = foe.beat === "sheets" ? FOOT : KENNELS[foe.beat];
+    if (!places || (foe.beat === "sheets" ? w.hero.y < 0.9 : foe.who !== "hound")) continue;
     const mind = strays.get(foe.id);
     if (!mind || foe.mood !== "chase" || flatGap(mind, foe) > 1.2) {
       strays.set(foe.id, { x: foe.x, z: foe.z, t: 0 });
@@ -157,18 +165,36 @@ const isQuiet = (w: Street, beat: string): boolean => w.beats[beat]!.queue.lengt
 
 // ---------- What each part does ----------
 
+/** Seconds from one stroke of the brush to the next, and before the first of them. */
+const [STROKE, WAITS] = [0.95, 1.4];
+/** Seconds in which the chalk goes round the stoop on the ground, and from then on from one piece of it to the next. */
+export const CHALKS = { outline: 4.4, each: 0.85 } as const;
 /** The first strokes are laid just ahead of his feet, and then the street itself. */
 function draw(w: Street, dt: number): void {
   const { own, hero, off } = w;
   const { forth } = inFrame(CANVAS, hero);
+  // The brush takes its time: he can keep up with it, but not hurry it.
   const show = (id: string, at: Spot): void => {
-    if (!off.delete(id)) return;
+    if (w.time < own.ready || !off.delete(id)) return;
+    own.ready = w.time + STROKE;
     say(w, "stroke", at);
   };
-  for (const stroke of STROKES) if (forth > stroke.forth - 5.4) show(stroke.id, put(CANVAS, stroke.side, stroke.forth));
-  if (forth > 13) show("street-1", put(CANVAS, 0, 20));
+  const next = STROKES.find(({ id }) => off.has(id));
+  if (next && forth > next.forth - 5.4) show(next.id, put(CANVAS, next.side, next.forth));
+  if (!next && forth > 13) show("street-1", put(CANVAS, 0, 20));
+  // Nobody comes before there is ground for him to stand on.
+  if (!off.has("street-1")) w.flags.add("street");
   const to = off.has("street-1") ? forth + 7 : off.has("street-2") ? 41 : Infinity;
   if (own.drawn < 200) own.drawn = Math.min(to, own.drawn + (off.has("street-1") ? 8 : 16) * dt);
+  // In the yard it is chalk, and what it draws can be walked on.
+  const step = STEPS.find(({ id }) => off.has(id));
+  const begun = w.beats.quiet!.begun;
+  if (!step || begun === null || w.time < begun + CHALKS.outline) return;
+  const at = put(YARD, (step.a + step.b) / 2, (step.from + step.to) / 2);
+  if (w.time < own.ready || (step !== STEPS[0] && flatGap(at, hero) > 5)) return;
+  own.ready = w.time + CHALKS.each;
+  off.delete(step.id);
+  say(w, "chalked", { ...at, y: step.y + step.rise / 2 });
 }
 
 function wipe(w: Street, id: string, at: Spot, how: "wiped" | "faded" | "torn" = "wiped"): void {
@@ -265,15 +291,25 @@ function fill(w: Street, foe: Foe, mind: { inside: boolean; times: number; got: 
   foe.health = Math.min(most, foe.health + HEALS.rate * dt);
 }
 
+/** Lets a bucket down on its rope; the answer is who it is. */
+function rope(w: Street, { x, z }: { x: number; z: number }): number {
+  const [id, y] = [w.ids++, ROPES];
+  w.bolts.push({ id, kind: "bucket", by: -1, x, y, z, was: { x, y, z }, vx: 0, vy: 0, vz: 0, r: 0.42, damage: 0, t: 0, lasts: Infinity, weight: 0, homes: 0, health: 1, leaves: null, ghost: true, push: 0 });
+  return id;
+}
+/** Where it hangs just now: it comes down in a second, and then swings a little. False once it has been shot. */
+function swings(w: Street, id: number, at: Spot, i: number): boolean {
+  const bolt = w.bolts.find((one) => one.id === id);
+  if (!bolt) return false;
+  bolt.y = at.y + (ROPES - at.y) * (1 - clamp(bolt.t / 1.1, 0, 1)) ** 2;
+  [bolt.x, bolt.z] = [at.x + Math.sin(w.dream * 1.3 + i * 2) * 0.22, at.z + Math.cos(w.dream * 1.1 + i) * 0.16];
+  return true;
+}
 /** Four buckets, and a slab of the bridge for each that is shot. The paint falls on whoever stands below. */
 function paint(w: Street): void {
   const { own } = w;
   const letDown = (from: number): void => {
-    for (const { x, z } of BUCKETS.slice(from, from + 2)) {
-      const [id, y] = [w.ids++, ROPES];
-      w.bolts.push({ id, kind: "bucket", by: -1, x, y, z, was: { x, y, z }, vx: 0, vy: 0, vz: 0, r: 0.42, damage: 0, t: 0, lasts: Infinity, weight: 0, homes: 0, health: 1, leaves: null, ghost: true, push: 0 });
-      own.buckets.push(id);
-    }
+    for (const at of BUCKETS.slice(from, from + 2)) own.buckets.push(rope(w, at));
     say(w, "buckets-hang", BUCKETS[from]!);
   };
   if (running(w, "paint") && !own.hung) {
@@ -290,12 +326,7 @@ function paint(w: Street): void {
   own.buckets.forEach((id, i) => {
     if (id === null) return;
     const at = BUCKETS[i]!;
-    const bolt = w.bolts.find((one) => one.id === id);
-    if (bolt) {
-      bolt.y = at.y + (ROPES - at.y) * (1 - clamp(bolt.t / 1.1, 0, 1)) ** 2;
-      [bolt.x, bolt.z] = [at.x + Math.sin(w.dream * 1.3 + i * 2) * 0.22, at.z + Math.cos(w.dream * 1.1 + i) * 0.16];
-      return;
-    }
+    if (swings(w, id, at, i)) return;
     own.buckets[i] = null;
     say(w, "splash", { ...at, y: 0 });
     for (const foe of w.foes) {
@@ -350,7 +381,8 @@ function tear(w: Street): void {
         continue;
       }
     }
-    if (Math.abs(now.forth - forth) < 0.6 || (was.forth - forth) * (now.forth - forth) < 0) {
+    // Whoever goes by on the stair does not touch it.
+    if (Math.abs(now.side) < STAIR.drop && (Math.abs(now.forth - forth) < 0.6 || (was.forth - forth) * (now.forth - forth) < 0)) {
       down("sheet-pulled", now.side);
       continue;
     }
@@ -433,10 +465,41 @@ function close(w: Street, dt: number): void {
     if (white.sides === WHITE.sides[0]) say(w, "white-closes", put(TERRACE, 0, 6));
     white.sides = Math.max(WHITE.sides[1], white.sides - 0.75 * dt);
   }
-  if (chair && chair.mood !== "rise" && chair.health <= FOES.chair.tune.health * FOES.chair.boss!.marks.at(-1)! && white.ring > WHITE.ring[1]) {
+  if (!chair || chair.mood === "rise" || (chair as Foe<ChairOwn>).own.phase < FOES.chair.boss!.marks.length) return;
+  if (white.ring > WHITE.ring[1]) {
     if (white.ring === WHITE.ring[0]) say(w, "white-closes", ROUND);
     white.ring = Math.max(WHITE.ring[1], white.ring - 0.45 * dt);
   }
+  repaint(w, chair as Foe<ChairOwn>, dt);
+}
+/** Whoever sits in the Chair is seen once paint has fallen on him: so near to a bucket it has to stand. */
+const SPLASHED = 5;
+/** Seconds that turpentine takes from fresh paint. */
+const DISSOLVES = 4;
+/** Three buckets over the round square: each gives a piece of ground back to him, and paints the sitter if the Chair stands near. */
+function repaint(w: Street, chair: Foe<ChairOwn>, dt: number): void {
+  const { own } = w;
+  const { white } = own;
+  if (own.pails.length === 0) {
+    own.pails = PAILS.map((at) => rope(w, at));
+    say(w, "buckets-hang", ROUND);
+  }
+  own.pails.forEach((id, i) => {
+    if (id === null || swings(w, id, PAILS[i]!, i)) return;
+    own.pails[i] = null;
+    const { x, z } = PAILS[i]!;
+    white.islands.push({ x, z, from: i, t: 0, left: ISLAND.lasts });
+    say(w, "island", { x, z });
+    if (flatGap(chair, PAILS[i]!) < SPLASHED) splash(w, chair);
+  });
+  for (const zone of w.zones) if (zone.kind === "chair-spill") {
+    // On fresh paint it only takes the paint; it has none left to spare for him.
+    const [on, lands] = [white.islands.some((one) => flatGap(one, w.hero) < wideOf(one)), zone.t < zone.warn && zone.t + dt >= zone.warn];
+    zone.damage = on ? 0 : SPILL.damage;
+    if (lands) for (const one of white.islands) if (Math.abs(flatGap(one, zone) - (SPILL.r + SPILL.inner) / 2) < (SPILL.r - SPILL.inner) / 2 + ISLAND.r) one.left = Math.max(ISLAND.dries, one.left - DISSOLVES);
+  }
+  for (const one of white.islands) [one.t, one.left] = [one.t + dt, one.left - dt];
+  white.islands = white.islands.filter(({ left }) => left > 0);
 }
 
 /** What the white has passed is gone. */
@@ -476,11 +539,11 @@ export const street: Level<StreetOwn> = {
     "white-left": { ...put(TERRACE, WHITE.sides[0], TERRACE_LONG / 2), turn: TERRACE.turn - Math.PI / 2 },
     "white-right": { ...put(TERRACE, -WHITE.sides[0], TERRACE_LONG / 2), turn: TERRACE.turn + Math.PI / 2 },
   },
-  off: [...STROKES.map(({ id }) => id), "street-1", "street-2", ...PAVING.map(({ id }) => id), "round"],
-  gifts: [{ what: "star", ...put(STREET, 9.5, 69) }, { what: "heart", ...put(YARD, 0, 4.4) }, { what: "star", ...put(YARD, 9.6, 21) }],
+  off: [...STROKES.map(({ id }) => id), "street-1", "street-2", ...PAVING.map(({ id }) => id), ...STEPS.map(({ id }) => id), "round"],
+  gifts: [{ what: "star", ...put(STREET, 9.5, 69) }, { what: "star", ...put(ALLEY, 7, 17.4), y: STAIR.high }, { what: "heart", ...put(YARD, 4.6, 2.6) }, { what: "star", ...put(YARD, 9.6, 21) }],
   meeting,
   beats: [
-    { id: "drawn", part: 0, at: 0, idea: "The street paints itself, a few metres ahead of his feet.", says: "Walk. The street will follow.", until: { reach: 18 } },
+    { id: "drawn", part: 0, at: 0, idea: "The street paints itself, a few metres ahead of his feet.", says: "Walk. The street will follow.", until: { flag: "street" } },
     {
       id: "faceless", part: 0, after: "drawn", at: 19, idea: "The first Blank steps out of the canvas and wipes the lamp post beside it away.", says: "It has no face, and wants none near.",
       comes: [arrive("blank", CANVAS, -3, 30.4, { heading: Math.PI })], then: { adds: ["street-2"] },
@@ -502,7 +565,7 @@ export const street: Level<StreetOwn> = {
       id: "sheets", part: 3, after: "paint", at: on(ALLEY, 0, 1.6), idea: "Shadows on the washing show who comes, and a shot tears a sheet down.", says: "Someone is hanging behind the washing.",
       comes: [arrive("blank", ALLEY, 1.6, 11.4)], until: { flag: "hung" }, then: { removes: ["yard-gate"] },
     },
-    { id: "quiet", part: 4, after: "sheets", at: on(YARD, 0, 1), idea: "Quiet: chalk drawings that move a little, and an old man on a chair.", until: { reach: on(YARD, 0, 14) } },
+    { id: "quiet", part: 4, after: "sheets", at: on(YARD, 0, 1), idea: "Quiet: chalk drawings that move a little, and an old man on a chair.", until: { reach: on(YARD, 7.9, 16.5) } },
     {
       id: "chalk", part: 4, after: "quiet", idea: "Drawn dogs step out of the ground when he crosses their leads.", says: "Mind their leads.",
       comes: [arrive("phone", YARD, -8, 30.7)], until: { flag: "yard" }, then: { removes: ["far-gate"] },
@@ -511,18 +574,19 @@ export const street: Level<StreetOwn> = {
       id: "terrace", part: 5, after: "chalk", at: on(TERRACE, 0, 2), idea: "The white on both sides leaves eight metres between the tables.", says: "It is coming in from the sides.",
       comes: [arrive("blank", TERRACE, 1.7, 12.4), arrive("blank", TERRACE, -2, 15, { after: 0.8 })], until: { flag: "dusk" }, then: { adds: ["round"] },
     },
-    { id: "chair", part: 5, after: "terrace", at: on(TERRACE, 0, 18.5), idea: "The Empty Chair, on a round square that the white makes smaller.", says: "Somebody kept this seat for you.", comes: [arrive("chair", TERRACE, 0, 33)] },
+    { id: "chair", part: 5, after: "terrace", at: on(TERRACE, 0, 18.5), idea: "The Empty Chair, on a round square that the white makes smaller.", says: "Somebody kept this seat for you.", comes: [arrive("chair", TERRACE, 0, 33, { own: { middle: ROUND } })] },
   ],
   calls: ["hound", "intruder"],
   rules: {
     create(w) {
       const past = w.part > 0;
+      if (w.part > 4) for (const { id } of STEPS) w.off.delete(id);
       if (past) for (const id of [...STROKES.map((one) => one.id), "street-1"]) w.off.delete(id);
       const s = alongSpine(w.hero);
       const hold = HOLDS.find(([beat]) => w.beats[beat]!.done === null);
-      const white: White = { front: Math.min(s - WHITE.behind, hold?.[1] ?? Infinity), speed: 0, sides: WHITE.sides[0], ring: WHITE.ring[0], gathers: null, runs: false, inside: 0 };
+      const white: White = { front: Math.min(s - WHITE.behind, hold?.[1] ?? Infinity), speed: 0, sides: WHITE.sides[0], ring: WHITE.ring[0], islands: [], gathers: null, runs: false, inside: 0 };
       const { x, y, z } = w.hero;
-      const own: StreetOwn = { white, drawn: past ? Infinity : 4, buckets: [], hung: false, chalk: DOGS.map(() => "drawn"), brushes: new Map(), flying: new Map(), fired: 0, holes: {}, was: { x, y, z }, due: [], strays: new Map() };
+      const own: StreetOwn = { white, drawn: past ? Infinity : 4, buckets: [], hung: false, pails: [], chalk: DOGS.map(() => "drawn"), ready: WAITS, brushes: new Map(), flying: new Map(), fired: 0, holes: {}, was: { x, y, z }, due: [], strays: new Map() };
       w.own = own;
       // What it had passed before he began this part is long gone.
       for (const wall of WIPED) if (alongSpine(wall) < white.front) w.off.add(wall.id!);
@@ -561,7 +625,11 @@ export const street: Level<StreetOwn> = {
   /** It sees the white and keeps out of it, as anybody would. */
   pilot(w, draft): Orders {
     const { hero, own } = w;
-    const after = (way: number, far: number): number => clearOf(own.white, { x: hero.x + Math.sin(way) * far, z: hero.z + Math.cos(way) * far });
+    // Beyond the rim of the round square there is no ground to flee to, however far the white is from there.
+    const after = (way: number, far: number): number => {
+      const at = { x: hero.x + Math.sin(way) * far, z: hero.z + Math.cos(way) * far };
+      return inFrame(TERRACE, at).forth > TERRACE_LONG + 0.2 && flatGap(at, ROUND) > ROUND.r ? -99 : clearOf(own.white, at);
+    };
     const here = clearOf(own.white, hero);
     const moves = Math.hypot(draft.ahead, draft.right) > 0;
     const way = draft.yaw + Math.atan2(-draft.right, draft.ahead);

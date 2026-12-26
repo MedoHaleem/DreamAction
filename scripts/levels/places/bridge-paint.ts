@@ -216,6 +216,8 @@ void main(){vec3 to=vP-uEye;float dist=length(to);
 export interface Pools {
   /** The lamps that are seen in it, the nearest first: place and strength. */
   mirror(lamps: readonly { at: Vec3; strong: number }[]): void;
+  /** Whether they are there at all: some lie on a floor that goes. */
+  stand(on: boolean): void;
 }
 /** Rain that stands on level floors. `wet` is where it begins: at 0.6 most is under water, at 1.1 hardly anything. */
 export function createPools(view: TownView, floors: readonly { x0: number; x1: number; z0: number; z1: number; y: number; wet: number }[]): Pools {
@@ -232,6 +234,7 @@ export function createPools(view: TownView, floors: readonly { x0: number; x1: n
   body.frustumCulled = false;
   view.scene.add(body);
   return {
+    stand: (on) => void (body.visible = on),
     mirror: (lamps) => uMirrored.value.forEach((one, i) => {
       const lamp = lamps[i];
       if (lamp) one.set(...lamp.at, lamp.strong);

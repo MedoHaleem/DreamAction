@@ -1,5 +1,5 @@
 import * as THREE from "three";
-import { CROSSING_LINES, LOFT, MASTS, PEN, RIM, rooftops, type RoofsOwn, SHEETS, SLAB, SLABS, TAUT, TIPPING, TOWER, UPPER_ROPE, WIND } from "../../../src/levels/places/rooftops";
+import { CROSSING_LINES, LOFT, MASTS, PEN, RIM_TIMES, RIMS, rooftops, type RoofsOwn, SHEETS, SLAB, SLABS, TAUT, TIPPING, TOP, TOWER, UPPER_ROPE, WIND } from "../../../src/levels/places/rooftops";
 import type { Pose, World } from "../../../src/levels/world";
 import { CISTERN_MEETS } from "../../../src/levels/meets/rooftops";
 import { WALLS } from "../../../src/ui/campaign/town/kit";
@@ -12,10 +12,10 @@ import { createBirds } from "./rooftops-birds";
 import { clothOf, flutter, type Garment, linked } from "./rooftops-cloth";
 import { driftingRoof, type RoofName, ropeGate, stump } from "./rooftops-drift";
 import { blot, brokenEdge, lies, parapet, roofFloor, settle, STONE } from "./rooftops-house";
-import { LOFT_HOUSE, type Perch, rawSlab } from "./rooftops-parts";
-import { fence, plain, rebar, TINT, type Yard } from "./rooftops-props";
+import { type Built, LOFT_HOUSE, type Perch, PIVOT, rawSlab } from "./rooftops-parts";
+import { aerial, fence, plain, rebar, TINT, type Yard } from "./rooftops-props";
 import { craneArm, craneLoad, CRANE } from "./rooftops-site";
-import { SEA } from "./rooftops-sky";
+import { hangHalos, SEA } from "./rooftops-sky";
 
 /** All that moves on the rooftops: cloth, planks, roofs that drift, floors that give way, doors, birds and wind. */
 
@@ -59,7 +59,7 @@ function loosen(mesh: PaintMesh, dim = 0.8): PaintMesh {
   return mesh;
 }
 
-export function createMoves(kit: Kit, perches: readonly Perch[]): Shown {
+export function createMoves(kit: Kit, perches: readonly Perch[], crown: Built["crown"]): Shown {
   const place = new THREE.Matrix4();
   const [turnBy, spin, pos, size] = [new THREE.Euler(0, 0, 0, "YXZ"), new THREE.Quaternion(), new THREE.Vector3(), new THREE.Vector3(1, 1, 1)];
   const at = (x: number, y: number, z: number, heading = 0, pitch = 0, roll = 0): THREE.Matrix4 => place.compose(pos.set(x, y, z), spin.setFromEuler(turnBy.set(pitch, heading, roll)), size);
@@ -307,15 +307,16 @@ export function createMoves(kit: Kit, perches: readonly Perch[]): Shown {
     return one;
   })(), 1, 0.8));
   // It must be one roof with the rest until it breaks, so these two are painted as what stands still is, and not as a body.
-  const rims = (["rim-1", "rim-2"] as const).map((id, i) => {
+  const rims = RIMS.map(({ id, edges: whole, out }, i) => {
     const one = yard(450 + i * 11);
-    const long = TOWER.z1 - TOWER.z0;
-    const edges = i === 0 ? { x0: 0, x1: RIM, z0: 0, z1: long, y: 0 } : { x0: RIM, x1: TOWER.x1 - TOWER.x0, z0: 0, z1: RIM, y: 0 };
+    const edges = { x0: 0, x1: whole.x1 - whole.x0, z0: 0, z1: whole.z1 - whole.z0, y: 0 };
     roofFloor(one.mesh, edges, 460 + i, scale(STONE.roof, 0.96));
     rooftops.walls.forEach((wall, n) => wall.id === id && parapet(one.mesh, wall, n));
     const [w, d] = [edges.x1 - edges.x0, edges.z1 - edges.z0];
     one.mesh.box((edges.x0 + edges.x1) / 2, -0.34, (edges.z0 + edges.z1) / 2, w, 0.33, d, { color: TINT.concrete, skin: Skin.stone }, "t");
     brokenEdge(one.mesh, { x: [edges.x0 + 0.1, edges.x1 - 0.1], z: [edges.z0 + 0.1, edges.z1 - 0.1] }, -0.3, WALLS.redbrick, one.next, 1.1);
+    // On the last one stands an aerial, outside its wall, and goes down with it.
+    if (i === 2) aerial(one, edges.x1 + 0.3, 0, 15, 4.6, 0.4, 3);
     const prop = kit.view.prop(settle(one.mesh));
     let [seen, there] = ["", false];
     return [id, (to: Vec3 | null, tip = 0): void => {
@@ -323,7 +324,7 @@ export function createMoves(kit: Kit, perches: readonly Perch[]): Shown {
       const next = String(to && [...to, tip]);
       if (there && next === seen) return;
       [seen, there] = [next, true];
-      prop.put(to, tip, i === 0 ? -Math.PI / 2 : 0);
+      prop.put(to, tip, Math.atan2(out.x, out.z));
     }] as const;
   });
   const stumps = rooftops.walls.flatMap((wall) => (wall.tag === "stump" && wall.shape === "box" ? [wall] : []));
@@ -332,18 +333,34 @@ export function createMoves(kit: Kit, perches: readonly Perch[]): Shown {
     stump(one, 0.95, stumps[0]!.high - TOWER.y);
     return one;
   })(), stumps.length, 0.85));
+  /** The last house, in one piece: it turns about the middle of its roof, as far as the rules have it. */
+  const lastHouse = kit.view.prop(crown.mesh);
+  const glows = hangHalos(kit.view, crown.halos);
+  const [turned, leaning, spot] = [new THREE.Matrix4(), new THREE.Matrix4(), new THREE.Vector3()];
+  let leans = -1;
+  const showCrown = (steep: number): void => {
+    const angle = Math.atan(steep);
+    if (angle === leans) return;
+    leans = angle;
+    lastHouse.put(PIVOT, angle, 0);
+    turned.makeRotationX(angle).setPosition(...PIVOT).multiply(leaning.makeTranslation(-PIVOT[0], -PIVOT[1], -PIVOT[2]));
+    glows(crown.halos.map(({ at: [x, y, z] }): Vec3 => {
+      spot.set(x, y, z).applyMatrix4(turned);
+      return [spot.x, spot.y, spot.z];
+    }));
+  };
   /** Where the rims tear off: a jagged line along each seam, with branches into the piece that goes. */
-  const seams = [0, 1].map((i) => {
-    const [x0, x1, z] = [TOWER.x0 + RIM, TOWER.x1, TOWER.z1 - RIM];
-    const [from, to] = i === 0 ? [TOWER.z0 + 0.3, z] : [x0, x1 - 0.3];
-    const point = (u: number, off: number): Vec3 => (i === 0 ? [x0 + off, TOWER.y + 0.02, u] : [u, TOWER.y + 0.02, z - off]);
+  const seams = RIMS.map(({ out }, i) => {
+    const [from, to] = out.x ? [TOP.z0 + 0.3, TOP.z1] : [TOP.x0, TOP.x1 - 0.3];
+    const edge = out.x < 0 ? TOP.x0 : out.x > 0 ? TOP.x1 : TOP.z1;
+    const point = (u: number, off: number): Vec3 => (out.x ? [edge - out.x * off, TOWER.y + 0.02, u] : [u, TOWER.y + 0.02, edge - off]);
     const steps = 26;
-    return { along: i === 0 ? ("z" as const) : ("x" as const), line: Array.from({ length: steps + 1 }, (_, k): readonly [number, Vec3, Vec3] => {
+    return { along: out.x ? ("z" as const) : ("x" as const), line: Array.from({ length: steps + 1 }, (_, k): readonly [number, Vec3, Vec3] => {
       const u = from + ((to - from) * k) / steps;
       return [u, point(u, (chance(k, 21 + i) - 0.5) * 0.36), point(u + (chance(k, 5) - 0.5) * 1.2, -0.5 - chance(k, 6) * 0.9)];
     }) };
   });
-  const showSeam = ({ hero, clock }: Scene, i: 0 | 1, t: number): void => {
+  const showSeam = ({ hero, clock }: Scene, i: number, t: number): void => {
     const { along, line } = seams[i]!;
     const his = Math.max(line[0]![0], Math.min(line[line.length - 1]![0], hero[along]));
     for (let k = 0; k + 1 < line.length; k++) {
@@ -426,29 +443,30 @@ export function createMoves(kit: Kit, perches: readonly Perch[]): Shown {
     place.elements[1] = x;
     place.elements[9] = z;
     tipping.put(place);
+    showCrown(own.lean.steep);
     for (const wall of stumps) {
-      const first = wall.id === "edge-1";
-      const t = own.rims[first ? "rim-1" : "rim-2"] ?? null;
+      const { id, out } = RIMS[Number(wall.id!.slice(-1)) - 1]!;
+      const t = own.rims[id] ?? null;
       if (t === null || w.off.has(wall.id!)) continue;
       // The edge heaves up as the piece tears away from it.
       size.set(Math.max(wall.hw, wall.hd) / 0.95, 1, 1);
-      broken.put(at(wall.x, TOWER.y - 0.5 * (1 - settles((t - 2.2 - chance(wall.x + wall.z, 3) * 0.15) / 0.4)), wall.z, first ? -Math.PI / 2 : 0, 0, (chance(wall.x * 3 + wall.z, 8) - 0.5) * 0.07));
+      broken.put(leaning.multiplyMatrices(turned, at(wall.x, TOWER.y - 0.5 * (1 - settles((t - RIM_TIMES.holds - chance(wall.x + wall.z, 3) * 0.15) / 0.4)), wall.z, Math.atan2(out.x, out.z), 0, (chance(wall.x * 3 + wall.z, 8) - 0.5) * 0.07)));
       size.set(1, 1, 1);
     }
     for (const [i, [id, put]] of rims.entries()) {
       const t = own.rims[id] ?? null;
-      if (t !== null && t < 2.2) showSeam(scene, i as 0 | 1, t);
+      if (t !== null && t < RIM_TIMES.holds) showSeam(scene, i, t);
       const now = mover(id);
       if (t !== null && w.off.has(id)) {
-        const f = t - 2.2;
+        const f = t - RIM_TIMES.holds;
         now.y = TOWER.y - 6 * f * f;
         if (now.y < SEA) {
           put(null);
           continue;
         }
       }
-      const shakes = t !== null && t < 2.2 ? 0.02 * Math.sin(clock * 67) : 0;
-      const f = t === null ? 0 : Math.max(0, t - 2.2);
+      const shakes = t !== null && t < RIM_TIMES.holds ? 0.02 * Math.sin(clock * 67) : 0;
+      const f = t === null ? 0 : Math.max(0, t - RIM_TIMES.holds);
       put([now.x, now.y + shakes, now.z], f * f * 0.05);
     }
   };
@@ -542,7 +560,7 @@ export function createMoves(kit: Kit, perches: readonly Perch[]): Shown {
 
   const showWays = ({ w, clock, hero }: Scene): void => {
     for (const { id, from, to, wide } of w.level.leaps ?? []) {
-      if ((id && w.off.has(id)) || w.foes.length > 0 || Math.hypot(from.x - hero.x, from.z - hero.z) > 13) continue;
+      if ((id && w.off.has(id)) || (w.foes.length > 0 && !id?.startsWith("leap-pocket")) || Math.hypot(from.x - hero.x, from.z - hero.z) > 13) continue;
       const long = Math.hypot(to.x - from.x, to.z - from.z);
       const [ux, uz] = [(to.x - from.x) / long, (to.z - from.z) / long];
       // Three gold angles run towards the edge, and a line shines where he comes down.
@@ -615,7 +633,7 @@ export function createMoves(kit: Kit, perches: readonly Perch[]): Shown {
   const windy: Perch[] = [];
   for (const [i, [x, y, z]] of ([
     [-6, 0.55, 5.4], [-6, 0.55, 5.9], [6, 0.55, 8.8], [6, 0.55, 9.3], [2.9, 0.55, 12.9], [-6.4, 0.95, 21.2], [-6.4, 0.95, 26.6], [4.4, 0.95, 29.9], [4.9, 0.95, 29.9], [6.4, 0.95, 20.6], [-3.9, 1.45, 37], [-3.9, 1.45, 43.4], [-3.9, 1.45, 43.9],
-    [25.1, 2.62, 68.1], [25.6, 2.62, 68.6], [26.5, 2.62, 68], [27, 2.62, 68.5], [26.2, 2.62, 68.9], [24, 3.47, 68.2], [28, 3.47, 68.7], [5.8, 1.45, 50.9], [6.3, 1.45, 50.9], [12.9, 1.45, 40.2], [22.1, 1.95, 51], [29.9, 1.95, 46.2], [29.9, 1.95, 46.7], [31.4, 3.75, 77], [28.9, 3.75, 80.5], [22.2, 3.75, 80.5], [17.3, 3.6, 131.8], [23.4, 6.35, 148.1], [18.5, 6.35, 141], [18.5, 6.35, 141.5], [24.6, 4.95, 171], [24.6, 4.95, 171.6], [24.6, 4.95, 180],
+    [25.1, 2.62, 68.1], [25.6, 2.62, 68.6], [26.5, 2.62, 68], [27, 2.62, 68.5], [26.2, 2.62, 68.9], [24, 3.47, 68.2], [28, 3.47, 68.7], [5.8, 1.45, 50.9], [6.3, 1.45, 50.9], [12.9, 1.45, 40.2], [22.1, 1.95, 51], [29.9, 1.95, 46.2], [29.9, 1.95, 46.7], [31.4, 3.75, 77], [28.9, 3.75, 80.5], [22.2, 3.75, 80.5], [17.3, 3.6, 131.8], [23.4, 6.35, 148.1], [18.5, 6.35, 141], [18.5, 6.35, 141.5], [18.7, 2.05, 40.55], [20.35, 2.05, 38.4],
   ] as Vec3[]).entries()) sitting.push({ at: [x, y, z], heading: chance(i, 1) * 6 });
   for (let i = 0; i < 16; i++) windy.push({ at: i < 10 ? [33.33, LOFT.y + 0.55, 56.7 + i * 1.25 + chance(i, 2) * 0.5] : [19 + (i - 10) * 0.7, LOFT.y + 0.55, i % 2 ? 69.43 : 55.78], heading: Math.PI / 2 + (chance(i, 3) - 0.5) * 2 });
   const birds = createBirds(kit, sitting, windy);
@@ -749,12 +767,32 @@ export function createMoves(kit: Kit, perches: readonly Perch[]): Shown {
           kit.sound("stone", here, 1.4, 0.6);
           kit.shake(wide ? 1.4 : 0.8);
           kit.burst([x, y, z], 26, DUST, 3.4, 0.16);
-          const first = wide && x < TOWER.x0 + RIM;
-          crumble(x, y, z, wide ? (first ? 1 : 10) : 2, wide ? (first ? 10 : 1) : 2, wide ? 18 : 8);
+          const along = wide && (x < TOP.x0 || x > TOP.x1);
+          crumble(x, y, z, wide ? (along ? 1 : 10) : 2, wide ? (along ? 10 : 1) : 2, wide ? 18 : 8);
           return true;
         }
         case "mends":
           kit.sound("boss-up", here, 0.5, 1.3);
+          return true;
+        case "groans":
+          kit.sound("boss-creak", here, 2.4, 0.38);
+          kit.sound("boss-rise", here, 1.2, 0.4);
+          kit.shake(0.7);
+          return true;
+        case "leans":
+          kit.sound("boss-slump", here, 2.4, 0.5);
+          kit.sound("boss-creak", here, 2, 0.45);
+          kit.sound("stone", here, 1.6, 0.45);
+          kit.shake(1.6);
+          for (let i = 0; i < 10; i++) kit.burst([TOP.x0 + 1 + i * 2, y, TOP.z0 + 0.4], 4, DUST, 2.4, 0.12);
+          return true;
+        case "settles":
+          kit.sound("boss-land", here, 1.8, 0.45);
+          kit.shake(1.2);
+          crumble(x, y - 1.2, z, 10, 0.4, 14);
+          return true;
+        case "shakes-off":
+          kit.burst([x, y + 0.6, z], 14, DUST, 3.2, 0.1);
           return true;
         case "tips":
           kit.sound("boss-creak", here, 1.3, 0.55);

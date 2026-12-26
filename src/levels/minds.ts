@@ -1,4 +1,5 @@
 import { KINDS, TUNE } from "../arena/fight";
+import { tuneOf } from "./bars";
 import { FOES } from "./foes";
 import { castRay } from "./ground";
 import { alongPath, chance, flatGap, type Foe, headingTo, hurt, moodOf, near, pathAt, sees, STEP, tell, turnTo, type World } from "./world";
@@ -55,7 +56,7 @@ function seenWay(w: World, foe: Foe): number {
 }
 
 /** Its speed over the ground, `inward` along a heading and `around` to the left of it, as shares of its own speed. */
-export function go(foe: Foe, heading: number, inward: number, around = 0, speed = FOES[foe.who].tune.speed): void {
+export function go(foe: Foe, heading: number, inward: number, around = 0, speed = tuneOf(foe).speed): void {
   foe.vx = (Math.sin(heading) * inward + Math.cos(heading) * around) * speed;
   foe.vz = (Math.cos(heading) * inward - Math.sin(heading) * around) * speed;
 }

@@ -1,6 +1,7 @@
-import { castRay, isThere, outOf } from "../ground";
+import { castRay, into, isThere, outOf } from "../ground";
 import { fell } from "../hits";
 import { FOES } from "../foes";
+import { FALLEN, shovesHim, WHEN } from "../foes/leviathan";
 import { clamp, hurt, isSafe, layZone, near, passes, type Pose, smooth, type Spot, type Wall, type WallBox, type World } from "../world";
 import { type BridgeOwn, CARS, HUB, isOpen, LAMPS, say, SPAN, WATER, WAVES } from "./bridge-plan";
 
@@ -96,6 +97,7 @@ export function moveSpan(w: World<BridgeOwn>, dt: number): void {
   const pose = w.movers.span!.now;
   const end = outOf(pose, { x: 0, y: 0, z: SPAN.half });
   const alone = w.beats.turns!.queue.length === 0 && !w.foes.some(({ beat }) => beat === "turns");
+  if (moveSweep(w, dt)) return;
   const was = span.t;
   // With nobody left on it the river makes haste: 3.5 times, and a little less as long as somebody is still to come.
   span.t += dt * (span.moves || w.foes.some(({ beat }) => beat === "turns") ? 1 : alone ? 3.5 : span.struck > 0 ? 2.2 : 1);
@@ -125,6 +127,33 @@ export function moveSpan(w: World<BridgeOwn>, dt: number): void {
   // The last one comes aboard with the fourth blow, or with the next one once nobody is left.
   if (span.struck === 4 || (span.struck > 1 && !w.foes.some(({ beat }) => beat === "turns") && w.beats.turns!.queue.length === 1)) w.beats.turns!.queue = w.beats.turns!.queue.map((one) => ({ ...one, after: 0 }));
   say(w, "span-struck", end);
+}
+
+/** Between the third blow and the fourth its tail comes over the span, where he stands. The river waits for that long. */
+const SWEEP = { after: 3, damage: 14, wide: 4.6 } as const;
+function moveSweep(w: World<BridgeOwn>, dt: number): boolean {
+  const { own, hero } = w;
+  const { locks, falls, sinks, gone } = WHEN.coil;
+  if (!own.sweep) {
+    if (own.sweeps > 0 || own.span.moves || own.span.struck !== SWEEP.after || own.span.t < 0.7 || own.span.t > 2 || !hero.on || hero.leap) return false;
+    own.sweeps = 1;
+    own.sweep = { x: hero.x, y: 0, z: hero.z, turn: 0, t: 0 };
+  }
+  const { sweep } = own;
+  const was = sweep.t;
+  sweep.t += dt;
+  const pose = w.movers.span!.now;
+  if (was < locks) {
+    // Straight across the span, wherever that points, and not over its ends.
+    const { z } = into(pose, hero);
+    Object.assign(sweep, outOf(pose, { x: 0, y: 0, z: clamp(z, -9, 9) }), { turn: pose.turn });
+    if (was === 0) say(w, "span-sweep", sweep);
+    if (sweep.t >= locks) layZone(w, null, sweep, { kind: "sweep", hw: SWEEP.wide, hd: FALLEN.hd, turn: sweep.turn, warn: falls - locks, lasts: sinks - falls + 0.15, damage: SWEEP.damage, push: 4, tall: FALLEN.tall });
+  }
+  if (was < falls && sweep.t >= falls) say(w, "span-swept", sweep);
+  if (sweep.t >= falls && sweep.t < sinks) shovesHim(w, sweep, 0, dt);
+  if (sweep.t >= gone) own.sweep = null;
+  return true;
 }
 
 // ---------- What goes along beside him ----------
@@ -209,11 +238,14 @@ export function moveSerpent(w: World<BridgeOwn>, dt: number): void {
       coilTo(three, 47, HUB.z + 9.6, Math.PI / 2, 0.4 + 0.6 * breathes(t, 8, 4), dt);
       headTo(60, WATER - 8, 132, 0);
       return;
-    default:
-      coilTo(one, 71, HUB.z - 11, Math.PI / 2, breathes(t, 9), dt);
-      coilTo(two, 90.5, HUB.z + 11.5, Math.PI / 2, breathes(t, 9, 3), dt);
-      coilTo(three, 99, HUB.z - 9, 0.5, breathes(t, 9, 6), dt);
+    default: {
+      // Once it has let go of the landing all of it is under him, and then in the dock.
+      const there = own.dock.t === null ? 1 : 0;
+      coilTo(one, 71, HUB.z - 11, Math.PI / 2, there * breathes(t, 9), dt);
+      coilTo(two, 75, HUB.z + 11.5, Math.PI / 2, there * breathes(t, 9, 3), dt);
+      coilTo(three, 99, HUB.z - 9, 0.5, there * breathes(t, 9, 6), dt);
       headTo(99, WATER - 8, HUB.z, 0);
+    }
   }
 }
 

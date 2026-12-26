@@ -1,6 +1,7 @@
 import { Matrix4 } from "three";
 import { blend, hex, PaintMesh, type Vec3 } from "../../../src/ui/campaign/town/mesh";
 import type { Bone, Part } from "../../arena/creatures/rig";
+import { sideDraft, stump, VALVE_JOINT } from "./stoker-valve";
 import { beam, block, type Coat, facing, hull, iron, lump, type Marks, mid, moved, plain, plate, plus, rim, rings, rivet, rivets, rod, shine, tube, wear } from "./stoker-forge";
 
 /** The Stoker's body: numbers from `docs/campaign/reference/views/nightmare-stoker/parts.json`, in metres. */
@@ -42,6 +43,8 @@ export const BONES: readonly Bone[] = [
     { name: `thigh${s}`, parent: "hips", at: J[`thigh${s}`] }, { name: `shin${s}`, parent: `thigh${s}`, at: J[`shin${s}`] }, { name: `foot${s}`, parent: `shin${s}`, at: J[`foot${s}`] },
     { name: `valve${s}`, parent: "belly", at: J[`valve${s}`] },
   ]),
+  // What breaks off goes by the name that the rules give it.
+  ...([["valve-left", 1], ["valve-right", -1]] as const).map(([piece, way]): Bone => ({ name: `piece-${piece}`, parent: "belly", at: [way * VALVE_JOINT[0], VALVE_JOINT[1], VALVE_JOINT[2]] })),
   { name: "shovel", parent: "handR", at: J.handR },
   ...COALS.map((at, i): Bone => ({ name: `coal${i}`, at })),
 ];
@@ -561,6 +564,10 @@ export function stokerParts(): Part[] {
   valve(cock, flap);
   belly.take(cock);
   belly.take(moved(cock, "mirror"));
+  const torn = make();
+  stump(torn);
+  belly.take(torn);
+  belly.take(moved(torn, "mirror"));
   add("belly", belly);
   add("belly", fire, "weak");
   flames.forEach((mesh, i) => add(`flame${i}`, mesh, "weak"));
@@ -569,6 +576,12 @@ export function stokerParts(): Part[] {
   add("gleam", gleam, "weak");
   add("valveL", flap);
   add("valveR", moved(flap, "mirror"));
+  const [draft, glass] = [make(), make()];
+  sideDraft(draft, glass);
+  add("piece-valve-left", draft);
+  add("piece-valve-left", glass, "weak");
+  add("piece-valve-right", moved(draft, "mirror"));
+  add("piece-valve-right", moved(glass, "mirror"), "weak");
   const pipe = make();
   dome(chest, pipe);
   add("stack", pipe);

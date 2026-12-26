@@ -1,13 +1,14 @@
 import { Euler, Matrix4, Quaternion, Vector3 } from "three";
 import type { V3 } from "../../../src/arena/fight";
-import { BREAKS, CANE, CHAIRS, type ChairOwn, HOME, LEGS, SCRAPE, SIT, SLEEVES } from "../../../src/levels/foes/chair";
+import { BREAKS, CANE, CHAIRS, type ChairOwn, HOME, LEGS, PAINTED, SCRAPE, SIT, SLEEVES, SPILL } from "../../../src/levels/foes/chair";
 import { footing } from "../../../src/levels/ground";
 import { ahead, type Bolt, type Foe, type World, type Zone } from "../../../src/levels/world";
 import { hex, norm, PaintMesh, scale as shade, type Vec3 } from "../../../src/ui/campaign/town/mesh";
-import { facet, lerp, loft, smooth } from "../../arena/creatures/rig";
+import { facet, lerp, loft, Rig, smooth } from "../../arena/creatures/rig";
 import type { Effects } from "../things";
-import { stage, UNFOLDS } from "./chair-acts";
-import { bentwood, C, tube } from "./chair-shape";
+import { pose, stage, UNFOLDS } from "./chair-acts";
+import { MORE_BONES } from "./chair-more";
+import { bentwood, BONES, C, tube, WRIST } from "./chair-shape";
 
 /** What the Empty Chair throws and lays on the floor: splinters of its cane, its own shadow, dust, and small chairs that shut like traps. */
 
@@ -15,6 +16,8 @@ const EMBER = hex("#ff4a22");
 const DUST = hex("#8d8577");
 const STONE = hex("#8f8a9c");
 const CRACK = hex("#1d1a35");
+/** Turpentine: thin, pale and greenish; and the paint that it does not get off the sitter. */
+const [SPIRIT, SHEEN, WET] = [hex("#7fa79a"), hex("#c9dccb"), hex("#2f6fc4")];
 type V3At = Readonly<{ x: number; y: number; z: number }>;
 const TAU = Math.PI * 2;
 
@@ -91,12 +94,54 @@ function sett(): PaintMesh {
   return mesh;
 }
 
+/** The wave in which it runs outwards: a ring one metre wide and one high at its crest, made larger as it goes. */
+function swell(): PaintMesh {
+  const mesh = new PaintMesh();
+  const count = 56;
+  const row = (far: number, up: number, wild: number): Vec3[] => Array.from({ length: count }, (_, i): Vec3 => {
+    const a = (i / count) * TAU;
+    const odd = Math.sin((i / count) * TAU * 13) * 0.55 + Math.sin((i / count) * TAU * 7 + 1) * 0.45;
+    return [Math.sin(a) * (far + odd * wild * 0.05), up * (1 + odd * wild * 0.5), Math.cos(a) * (far + odd * wild * 0.05)];
+  });
+  const rows = [row(0.8, 0.01, 0), row(0.9, 0.22, 0.4), row(0.965, 0.72, 0.8), row(1.01, 0.9, 1), row(0.985, 0.5, 0.6), row(1.0, 0.01, 0.6)];
+  const paint = [shade(SPIRIT, 0.8), SPIRIT, SHEEN, shade(SHEEN, 1.15), shade(SPIRIT, 0.65)];
+  rows.slice(1).forEach((to, n) => {
+    const from = rows[n]!;
+    for (let i = 0; i < count; i++) {
+      const j = (i + 1) % count;
+      const look = { color: shade(paint[n]!, 0.92 + 0.16 * ((i * 5 + n) % 3) / 2) };
+      facet(mesh, from[i]!, to[j]!, from[j]!, look);
+      facet(mesh, from[i]!, to[i]!, to[j]!, look);
+    }
+  });
+  return mesh;
+}
+/** What stays of it on the ground: a pool with a wavy edge, two metres long, and the light of the sky in it. */
+function pool(): PaintMesh {
+  const mesh = new PaintMesh();
+  const edge = (size: number, up: number): Vec3[] => Array.from({ length: 18 }, (_, i): Vec3 => {
+    const a = (i / 18) * TAU;
+    const far = size * (1 + 0.16 * Math.sin(a * 3 + 1) + 0.1 * Math.sin(a * 5));
+    return [Math.sin(a) * far * 0.62, up, Math.cos(a) * far];
+  });
+  for (const [size, up, color] of [[1, 0, shade(SPIRIT, 0.62)], [0.86, 0.004, shade(SPIRIT, 0.86)]] as const) {
+    const ring = edge(size, up);
+    ring.forEach((p, i) => facet(mesh, p, ring[(i + 1) % ring.length]!, [0, up, 0], { color }));
+  }
+  for (const [x, z, long] of [[-0.18, 0.25, 0.42], [0.12, -0.3, 0.3], [0.2, 0.3, 0.2]] as const) {
+    facet(mesh, [x - 0.05, 0.008, z], [x + 0.05, 0.008, z], [x + 0.02, 0.008, z + long], { color: SHEEN });
+    facet(mesh, [x + 0.05, 0.008, z], [x - 0.05, 0.008, z], [x - 0.02, 0.008, z - long], { color: SHEEN });
+  }
+  return mesh;
+}
+
 // ---------- In the picture ----------
 
 export const effects: Effects = (kit) => {
   const { quick, burst, sound, shake } = kit;
   const [needles, seats, backs, shadow, setts] = [kit.thing(splinter(), 28), kit.thing(smallSeat(), 8), kit.thing(smallBack(), 8), kit.thing(shadowOf(), 2), kit.thing(sett(), 260)];
-  const things = [needles, seats, backs, shadow, setts];
+  const [swells, pools] = [kit.thing(swell(), 2), kit.thing(pool(), 60)];
+  const things = [needles, seats, backs, shadow, setts, swells, pools];
   /** What it leaves on the ground for some seconds: stars of cracks, and the lines its feet have scraped. */
   let scars: { t: number; at: V3; r: number }[] = [];
   let trails: { t: number; from: V3; to: V3 }[] = [];
@@ -104,6 +149,11 @@ export const effects: Effects = (kit) => {
   let loose: { t: number; at: V3; size: number; high: number; turn: number }[] = [];
   /** The air that the sleeves drive before them as they close. */
   let gusts: { t: number; at: V3; heading: number }[] = [];
+  /** What it has poured out: it runs outwards from its feet, lies there, and dries. */
+  let spills: { t: number; at: V3 }[] = [];
+  /** Its bones once more, to know where its cuffs are while something runs out of them. */
+  const arms = new Rig([...BONES, ...MORE_BONES]);
+  let painted = 0;
   const dragged = new Map<string, V3>();
   const heave = (w: World, { x, y, z }: V3At, far: number, high: number, wait = 0): void => {
     const count = Math.max(3, Math.round((TAU * far) / 1.05));
@@ -181,6 +231,17 @@ export const effects: Effects = (kit) => {
         }
       }
       quick.beam(at(-hw, hd), at(hw, hd), 0.07, EMBER, (0.8 + k) * fade);
+    } else if (kind === "chair-spill") {
+      // What hurts is the ground between two rings: one is safe close to it, and far from it.
+      const near = zone.inner ?? 0;
+      const k = Math.min(1, t / warn);
+      for (const [far, count] of [[near, 26], [r, 52]] as const) quick.hoop([x, y + 0.03, z], far, 0.09, EMBER, on ? 2 : 0.8 + k * 0.9, count);
+      if (!on) for (let i = 0; i < 26; i++) {
+        // Drops of it feel their way outwards.
+        const a = (i / 26) * TAU + (i % 2) * 0.05;
+        const [from, to] = [near + 0.12, lerp(near + 0.2, r - 0.15, k * (i % 2 ? 0.86 : 1))];
+        quick.beam([x + Math.sin(a) * from, y + 0.03, z + Math.cos(a) * from], [x + Math.sin(a) * to, y + 0.03, z + Math.cos(a) * to], i % 2 ? 0.035 : 0.06, EMBER, 0.35 + k * 0.8);
+      }
     } else if (kind === "chair-stamp") {
       round(zone, 28);
     } else if (kind === "chair-snap") {
@@ -225,6 +286,45 @@ export const effects: Effects = (kit) => {
         quick.beam([foe.x + Math.sin(way) * 1.9, foe.y + 0.03, foe.z + Math.cos(way) * 1.9], [foe.x + Math.sin(way) * far, foe.y + 0.03, foe.z + Math.cos(way) * far], 0.045, EMBER, 0.35 + k * 1.1);
       }
     });
+  };
+
+  /** Out of both cuffs, for as long as it lifts its arms; then all that is left at one blow. */
+  const showPour = (foe: Foe<ChairOwn>): void => {
+    const runs = smooth(0.5, 0.8, foe.at) * smooth(SPILL.at + 0.25, SPILL.at + 0.05, foe.at) + 0.5 * smooth(2.6, 2.7, foe.at) * smooth(3.5, 3.2, foe.at);
+    if (runs < 0.05) return;
+    arms.reset();
+    pose(arms, "spill", foe.at, { act: "spill", t: foe.at, time: clock, seed: foe.id, way: 0, speed: { ahead: 0, left: 0 } });
+    for (const [side, bone] of [[1, "cuffL"], [-1, "cuffR"]] as const) {
+      if (foe.at > 2.6 && side < 0) continue; // the other hangs down, empty
+      const cuff = arms.point(bone, [WRIST[0] * side, WRIST[1] - 0.42, WRIST[2]]);
+      const from = ahead(foe, cuff[2], cuff[0], cuff[1]);
+      const middle = Math.hypot(from.x - foe.x, from.z - foe.z) || 1;
+      const way = [(from.x - foe.x) / middle, (from.z - foe.z) / middle] as const;
+      const high = from.y - foe.y;
+      for (let i = 0; i < 5; i++) {
+        // Threads of it fall in a bow; each wavers by itself.
+        const [off, out] = [(i - 2) * 0.07 + Math.sin(clock * 17 + i * 2) * 0.03, 0.25 + 0.14 * i];
+        const at = (k: number): V3 => [from.x + way[0] * out * k + way[1] * off, foe.y + high * (1 - k * k), from.z + way[1] * out * k - way[0] * off];
+        for (let n = 0; n < 4; n++) quick.beam(at(n / 4), at((n + 1) / 4 + 0.02), (0.05 - i * 0.006) * runs, i % 2 ? SHEEN : SPIRIT, 0.25);
+      }
+      if (Math.sin(clock * 40 + side) > 0.2) burst([from.x + way[0] * 0.5, foe.y + 0.06, from.z + way[1] * 0.5], 1, SHEEN, 1.8, 0.05);
+    }
+  };
+  /** A thin wave with a pale crest, then pools that draw together and dry. */
+  const showSpills = (dt: number): void => {
+    for (const one of spills) one.t += dt;
+    spills = spills.filter(({ t }) => t < 4.6);
+    for (const { t, at: [x, y, z] } of spills) {
+      const edge = lerp(1.2, SPILL.r, Math.min(1, t / SPILL.lasts));
+      const high = 0.75 * smooth(SPILL.lasts + 0.22, SPILL.lasts * 0.7, t);
+      if (high > 0.02) swells.put(place.makeRotationY(x * 7).scale(size.set(edge, high, edge)).setPosition(x, y + 0.01, z));
+      for (let i = 0; i < 24; i++) {
+        const a = (i / 24) * TAU + Math.sin(i * 7.3) * 0.1;
+        const far = lerp(SPILL.inner + 0.7, SPILL.r - 0.9, ((i * 7) % 24) / 23);
+        const wide = (0.55 + 0.35 * Math.sin(i * 4.3) ** 2) * smooth(far - 0.8, far + 0.6, edge) * smooth(4.6, 2.2 + (i % 5) * 0.3, t);
+        if (wide > 0.03) pools.put(place.makeRotationY(a).scale(size.set(wide, 1, wide * 1.3)).setPosition(x + Math.sin(a) * far, y + 0.014 + (i % 4) * 0.003, z + Math.cos(a) * far));
+      }
+    }
   };
 
   const drag = (foe: Foe<ChairOwn>): void => {
@@ -274,7 +374,7 @@ export const effects: Effects = (kit) => {
   };
 
   return {
-    draws: ["chair-splinter", "chair-stab", "chair-sit", "chair-dust", "chair-clap", "chair-ram", "chair-stamp", "chair-snap"],
+    draws: ["chair-splinter", "chair-stab", "chair-sit", "chair-dust", "chair-clap", "chair-ram", "chair-stamp", "chair-snap", "chair-spill"],
     show({ w, k, eye }) {
       stage.w = w;
       const dt = Math.max(0, w.time - (clock || w.time));
@@ -287,6 +387,20 @@ export const effects: Effects = (kit) => {
       for (const foe of w.foes) {
         if (foe.who !== "chair") continue;
         const { aim } = foe.own as ChairOwn;
+        const wet = (foe.own as ChairOwn).painted;
+        // The paint strikes somebody whom nobody had seen, and then drips off him.
+        if (wet > painted + 1) {
+          for (const [up, much] of [[3.7, 16], [3, 22], [2.3, 14]] as const) {
+            const at = ahead(foe, -0.2, 0, up);
+            burst([at.x, at.y, at.z], much, WET, 4.2, 0.12);
+          }
+          sound("boss-hand", ahead(foe, 0), 1.2, 0.7);
+        } else if (wet > 0 && Math.floor(wet * 7) !== Math.floor(painted * 7) && wet < PAINTED.seconds - 0.3) {
+          const at = ahead(foe, 0.75, Math.sin(clock * 31) * 0.25, 1.9);
+          burst([at.x, at.y, at.z], 1, WET, 0.5, 0.07);
+        }
+        painted = wet;
+        if (foe.attack === "spill") showPour(foe as Foe<ChairOwn>);
         if (foe.attack === "scrape" && foe.at >= SCRAPE.rams && foe.at < SCRAPE.ends + 0.05) drag(foe as Foe<ChairOwn>);
         else dragged.clear();
         const { phase } = foe.own as ChairOwn;
@@ -299,7 +413,9 @@ export const effects: Effects = (kit) => {
         if (foe.attack === "cane") showFan(foe as Foe<ChairOwn>);
         if (foe.attack === "sit" && aim && foe.at > SIT.jumps && foe.at < SIT.lands) shadow.at(aim.x, aim.y + 0.02, aim.z, foe.heading, lerp(0.7, 2.3, smooth(SIT.jumps, SIT.lands, foe.at)));
       }
+      if (!w.foes.some(({ who }) => who === "chair")) painted = 0;
       showScars(dt);
+      showSpills(dt);
       for (const thing of things) thing.show();
     },
     happen(event, w) {
@@ -385,13 +501,17 @@ export const effects: Effects = (kit) => {
       if (event.kind !== "attack" || event.who !== "chair") return;
       const at = { x: event.x, y: event.y, z: event.z };
       if (!event.blow) {
-        sound("boss-creak", at, 1.6, { stab: 1.15, sit: 0.75, sleeves: 0.95, scrape: 1.3, cane: 1.05, chairs: 0.85, breaks: 0.6 }[event.attack] ?? 1);
+        sound("boss-creak", at, 1.6, { stab: 1.15, sit: 0.75, sleeves: 0.95, scrape: 1.3, cane: 1.05, chairs: 0.85, spill: 0.7, breaks: 0.6 }[event.attack] ?? 1);
         if (event.attack === "sit") {
           soon(SIT.jumps, () => sound("boss-up", at, 1.5, 0.85));
           soon(SIT.jumps, () => burst([at.x, at.y + 0.1, at.z], 18, DUST, 4, 0.12));
           soon(4.3, () => sound("pursuer-step", at, 1.4, 0.8));
         }
         if (event.attack === "sleeves") soon(0.62, () => sound("boss-whirl", at, 0.5, 0.7));
+        if (event.attack === "spill") {
+          soon(0.55, () => sound("wave", at, 0.7, 1.7));
+          soon(2.62, () => sound("wave", at, 0.3, 2.1));
+        }
         if (event.attack === "scrape") soon(0.55, () => sound("teeth-chatter", at, 1.6, 0.65));
         if (event.attack === "chairs") {
           soon(1.1, () => sound("boss-tangled", at, 1.2, 0.8));
@@ -425,6 +545,15 @@ export const effects: Effects = (kit) => {
         const foe = w.foes.find(({ id }) => id === event.id);
         if (foe) gusts.push({ t: 0, at: [foe.x, foe.y, foe.z], heading: foe.heading });
         shake(0.5);
+        return true;
+      }
+      if (event.attack === "spill") {
+        const foe = w.foes.find(({ id }) => id === event.id);
+        if (foe) spills.push({ t: 0, at: [foe.x, foe.y, foe.z] });
+        sound("wave", at, 1.5, 1.15);
+        sound("boss-sweep", at, 1, 0.7);
+        burst([at.x, at.y + 0.4, at.z], 26, SHEEN, 5, 0.08);
+        shake(0.7);
         return true;
       }
       if (event.attack === "cane") {

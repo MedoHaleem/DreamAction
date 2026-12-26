@@ -2,7 +2,8 @@ import { expect, test } from "vitest";
 import { advance, bring, createWorld } from "../play";
 import { flatGap, moodOf, STAND, STEP } from "../world";
 import { ballAt, type House, opera } from "./opera";
-import { DECK, HOUSE, HUNG, LIFT, round, SACKS, THUNDER, TRAP } from "./opera-plan";
+import { BOWLS, PAST } from "./opera-goals";
+import { CHAMBER, DECK, HOUSE, HUNG, LIFT, PIT, round, S, SACKS, TARGETS, THUNDER, TRAP, TROUGHS, WHIRL, WINGS } from "./opera-plan";
 
 type Opera = ReturnType<typeof createWorld> & { own: House };
 const opened = (part: number): Opera => createWorld(opera, { part }) as Opera;
@@ -83,6 +84,9 @@ test("a shot knot drops the chandelier on whoever stands under it, once", () => 
   moodOf(foe, "chase");
   const before = foe.health;
   advance(w, STAND);
+  expect(w.bolts.some(({ kind }) => kind === "knot"), "not before the player has heard the beat").toBe(false);
+  Object.assign(w.beats.tempo!, { begun: w.time - 6, queue: [] });
+  advance(w, STAND);
   const knot = w.bolts.find(({ kind }) => kind === "knot")!;
   expect(knot.y).toBeCloseTo(thing.y + thing.up + thing.knot);
   w.bolts.splice(w.bolts.indexOf(knot), 1);
@@ -115,4 +119,80 @@ test("a piece of the balcony is gone once the great chandelier has fallen, and o
   const later = opened(2);
   expect(later.off.has("piece")).toBe(true);
   expect(later.off.has("gap")).toBe(false);
+});
+
+test("mirrors and bellows end their number once the last of them is broken, and whoever still plays falls silent", () => {
+  for (const [part, beat] of [[3, "mask"], [4, "pipes"]] as const) {
+    const w = opened(part);
+    playing(w, beat);
+    bring(w, { who: "drum", x: TARGETS[beat].at[0].x - 8, z: TARGETS[beat].at[0].z }, beat);
+    advance(w, STAND);
+    const { kind } = TARGETS[beat];
+    for (let left = TARGETS[beat].at.length; left > 0; left--) {
+      expect(w.beats[beat]!.done).toBeNull();
+      expect(w.bolts.filter((bolt) => bolt.kind === kind)).toHaveLength(left);
+      w.bolts.splice(w.bolts.findIndex((bolt) => bolt.kind === kind), 1);
+      advance(w, STAND);
+    }
+    expect(w.beats[beat]!.done).not.toBeNull();
+    expect(w.foes.filter((foe) => foe.beat === beat)).toHaveLength(0);
+  }
+});
+
+test("the harps are over as he is past them, the waltz after its seconds on the floor, and the thunder after two drums", () => {
+  const past = opened(1);
+  playing(past, "strings");
+  Object.assign(past.hero, round(HOUSE, HOUSE.mid, 219.6, 6));
+  past.s = PAST;
+  steps(past, 0.1);
+  expect(past.beats.strings!.done).not.toBeNull();
+
+  const waltz = opened(3);
+  playing(waltz, "unmasked");
+  Object.assign(waltz.hero, { x: 0, y: 0, z: 408 });
+  steps(waltz, WHIRL - 0.5);
+  expect(waltz.beats.unmasked!.done).toBeNull();
+  steps(waltz, 1);
+  expect(waltz.beats.unmasked!.done).not.toBeNull();
+
+  const thunder = opened(2);
+  playing(thunder, "countertime");
+  const drums = THUNDER.lanes.map((z) => bring(thunder, { who: "drum", x: TRAP.x, y: -5, z }, "countertime"));
+  for (let i = 0; i < 12 / STEP && thunder.own.goals.bowled < BOWLS; i++) {
+    drums.forEach((drum, lane) => {
+      Object.assign(drum, { x: TRAP.x, z: THUNDER.lanes[lane] });
+      if (drum.mood !== "chase") moodOf(drum, "chase");
+    });
+    thunder.hero.health = 100;
+    advance(thunder, STAND);
+  }
+  expect(thunder.own.goals.bowled).toBe(BOWLS);
+  steps(thunder, 0.1);
+  expect(thunder.beats.countertime!.done).not.toBeNull();
+});
+
+test("the call light lets him on to the stage after a while in the wings", () => {
+  const w = opened(5);
+  Object.assign(w.hero, WINGS);
+  w.s = S.wings + 5;
+  steps(w, WINGS.waits - 0.5);
+  expect(w.off.has("silk-wings")).toBe(false);
+  steps(w, 1);
+  expect(w.off.has("silk-wings")).toBe(true);
+});
+
+test("the lift of the stage takes him down, two gifts wait on it, and thunder leaves room between its troughs", () => {
+  const w = opened(5);
+  Object.assign(w.beats["silent-scream"]!, { begun: 0, done: 0 });
+  Object.assign(w.beats.wings!, { begun: 0, done: 0 });
+  Object.assign(w.hero, { x: 13, y: 0, z: 340 });
+  const shown = w.level.gifts!.map((_, i) => i).filter((i) => !w.taken.has(i));
+  steps(w, 4);
+  expect(w.hero.x, "he is swept on to it").toBeLessThan(PIT.hw);
+  expect(w.hero.y).toBeCloseTo(w.movers.pit!.now.y, 1);
+  steps(w, PIT.seconds);
+  expect(w.hero.y).toBeCloseTo(CHAMBER.y, 2);
+  expect(w.flags.has("pit")).toBe(true);
+  expect(w.level.gifts!.map((_, i) => i).filter((i) => !w.taken.has(i)).length).toBe(shown.length + 2);
+  expect(TROUGHS.lanes[1] - TROUGHS.lanes[0] - 2 * TROUGHS.r).toBeGreaterThan(5);
 });

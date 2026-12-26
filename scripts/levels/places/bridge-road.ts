@@ -438,7 +438,8 @@ function gap(site: Site): void {
   railing(site.edge.mesh, site.edge.stuff, [5, 0, 93.4], [5, 0, 104], { seed: 32, gone: [[0.5, 0.7]] });
   dashes(site, 94.5, 103);
   wear(site, -4, 4, 94, 102.6, 0, { cracks: 5, patches: 2, seed: 9 });
-  roadLamp(site.edge.mesh, site.edge.stuff, 5.9, -0.9, 98.5, 3.6, 6, false);
+  // Its post stands beyond the girder that leads past here.
+  roadLamp(site.edge.mesh, site.edge.stuff, 7.95, -0.9, 98.5, 3.6, 6.4, false);
   signal(site, -5.95, 101.4);
 }
 /** The bell and the board that once stopped the traffic for ships. */

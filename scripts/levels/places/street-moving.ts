@@ -1,12 +1,13 @@
-import { ALLEY, BUCKETS, DOGS, DRAWING, DRAWN, type Frame, inFrame, LAMP, LAMP_AT, leadEnd, PAVING, put, ROPES, ROUND, SHEETS, STREET, STROKES, TERRACE, WALLS, WIPED, YARD, YARD_ENDS } from "../../../src/levels/places/street-plan";
-import type { StreetOwn } from "../../../src/levels/places/street";
-import { onSpine, WHITE } from "../../../src/levels/places/street-white";
+import { ALLEY, BASIN, basinAt, BUCKETS, DOGS, DRAWING, DRAWN, type Frame, inFrame, LAMP, LAMP_AT, leadEnd, PAILS, PAVING, put, ROPES, ROUND, SHEETS, STEPS, STREET, STROKES, TERRACE, WALLS, WIPED, YARD, YARD_ENDS } from "../../../src/levels/places/street-plan";
+import { CHALKS, type StreetOwn } from "../../../src/levels/places/street";
+import { onSpine, WHITE, wideOf } from "../../../src/levels/places/street-white";
 import { clamp, type Spot, type WallBox, type World } from "../../../src/levels/world";
 import { FINE_STROKES, hex, PaintMesh, type Vec3 } from "../../../src/ui/campaign/town/mesh";
 import type { Kit, Place, Scene, Thing } from "../things";
 import { canvasOf, createBareSky, createFlakes, createHalos, createLines, createPiece, createSheet, createSigns, type Line, type Piece, takeCanvas } from "./street-canvas";
 import { createSet, inPlace, type Placing, sketchOf, stampAt, streetLamp } from "./street-kit";
 import { streetSet } from "./street-houses";
+import { STOOP_MIDDLE, stoopEdges, stoopPieces, stoopPlan } from "./street-steps";
 import { bucket, carPiece, coveredCar, crates, fountain, fruitCart, gateLeaf, kiosk, saloon, strippedCar, table, van } from "./street-objects";
 
 /** All that comes, goes and moves on the erased street. What is seen follows from the state of the world alone, so a new try begins clean. */
@@ -15,6 +16,8 @@ type Shows = ReturnType<NonNullable<Place["create"]>>;
 /** How much larger the buckets hang there than a mason's. */
 const BUCKET = 1.35;
 const PAINTS = ["#d0453a", "#d99a35", "#3a78c8", "#3f9a5e"] as const;
+/** What the last three hold; the painter of the ground has them under the same numbers. */
+const FRESH = ["#2f66b8", "#2f8f5a", "#4c4aa8"] as const;
 const CHALK = [0.78, 0.84, 0.8] as const;
 const LEAD = [0.95, 0.2, 0.12] as const;
 /** Seconds until the chalk that a dog leaves behind it has blown away. */
@@ -53,7 +56,7 @@ function wipedMeshes(): Map<string, PaintMesh> {
   }
   all.set("cart", turned(fruitCart(), boxAt(boxes.get("cart")!)));
   all.set("car-4", turned(saloon("#8a7f66"), boxAt(boxes.get("car-4")!, 0)));
-  all.set("fountain", turned(fountain(), { ...inPlace(STREET, 0, 65, Math.PI / 8), y: 0.012 }));
+  all.set("fountain", turned(fountain(), { ...inPlace(STREET, 0, 65, Math.PI / 8), y: 0.012 - BASIN.deep }));
   all.set("kiosk", turned(kiosk(), { ...boxAt(boxes.get("kiosk")!, Math.PI) }));
   for (let i = 1; i <= 4; i++) all.set(`table-${i}`, turned(table(i), boxAt(boxes.get(`table-${i}`)!, Math.PI)));
   // They sit in their own dark, or they would float.
@@ -127,7 +130,7 @@ function drawings(): Line[] {
   return [
     ...on(3.8, 2.6, -0.2, 0.92, cells),
     ...on(-7.6, 6.4, 0.15, 1, [circle(0, 0, 0.46, 12), circle(-0.14, 0.08, 0.04, 5), circle(0.14, 0.08, 0.04, 5), circle(0, -0.04, 0.2, 5, Math.PI * 1.15, Math.PI * 1.85), ...rays], [0.86, 0.72, 0.38]),
-    ...on(6.4, 11.6, 0.1, 1.1, home), ...on(-6.8, 12.4, 0.25, 0.9, cat, [0.62, 0.78, 0.86]), ...on(4.6, 27.4, -0.1, 0.8, home, [0.8, 0.62, 0.6]),
+    ...on(2.6, 11, 0.1, 1.1, home), ...on(-6.8, 12.4, 0.25, 0.9, cat, [0.62, 0.78, 0.86]), ...on(4.6, 27.4, -0.1, 0.8, home, [0.8, 0.62, 0.6]),
   ];
 }
 
@@ -160,6 +163,9 @@ interface Memory {
   sheets: { fall: number; hit: number; way: number }[];
   splats: { x: number; z: number; r: number }[];
   chalk: number[];
+  /** How much of each piece of the stoop is still to be drawn, and how much of its plan is on the ground. */
+  stoop: number[];
+  plan: number;
   /** Where the drawn dogs have run just now, by who they are: they are chalk, and it comes off. */
   trails: Map<number, { x: number; z: number; t: number }[]>;
   ghosts: string;
@@ -197,9 +203,14 @@ export function createStreet(kit: Kit): Shows {
   });
   const buckets: Thing[] = PAINTS.map((paint) => kit.thing(bucket(paint)));
 
+  const pails: Thing[] = FRESH.map((paint) => kit.thing(bucket(paint)));
+
   const still = createLines(view, 400, { chalk: true });
   still.set(drawings());
   const lively = createLines(view, 560, { chalk: true });
+
+  // The stoop is drawn over the ground it is going to stand on, stroke by stroke from its near end.
+  const stoop = stoopPieces().map((mesh) => createPiece(view, mesh, STOOP_MIDDLE, 7));
 
   let memory: Memory | null = null;
   const begin = (w: World<StreetOwn>): Memory => {
@@ -209,7 +220,7 @@ export function createStreet(kit: Kit): Shows {
     }
     return {
       w, dream: Infinity, front: w.own.white.front, strokes: STROKES.map(({ id }) => (w.off.has(id) ? 0 : 1)), slabs: PAVING.map(({ id }) => (w.off.has(id) ? 0 : 1)), round: w.off.has("round") ? 0 : 1, sides: 30, heat: 0, yard: w.part > 4 ? 1 : 0, left: w.beats.quiet!.done !== null && w.part > 4 ? 1 : 0, end: 0, run: 0,
-      gates: gates.map(({ id }) => (w.off.has(id) ? 1 : 0)), sheets: SHEETS.map(({ id }) => ({ fall: w.off.has(id) ? 2 : 0, hit: 0, way: 1 })), splats: [], chalk: DOGS.map(() => 0), trails: new Map(), ghosts: "",
+      gates: gates.map(({ id }) => (w.off.has(id) ? 1 : 0)), sheets: SHEETS.map(({ id }) => ({ fall: w.off.has(id) ? 2 : 0, hit: 0, way: 1 })), splats: [], chalk: DOGS.map(() => 0), stoop: STEPS.map(({ id }) => (w.off.has(id) ? 1 : 0)), plan: w.off.has(STEPS[0]!.id) ? 0 : 1, trails: new Map(), ghosts: "",
     };
   };
 
@@ -291,6 +302,11 @@ export function createStreet(kit: Kit): Shows {
       leaf.show();
     });
     showBuckets(w, m, dream);
+    showPails(w, dream);
+    STEPS.forEach(({ id }, i) => {
+      m.stoop[i] = ease(m.stoop[i]!, off.has(id) ? 1 : 0, 0.6, dt);
+      stoop[i]!.wipe(m.stoop[i]!, YARD.turn + Math.PI);
+    });
     showChalk(w, m, dt, hero);
   };
 
@@ -326,14 +342,16 @@ export function createStreet(kit: Kit): Shows {
       const bolt = w.bolts.find(({ id }) => id === w.own.buckets[i]);
       const at = BUCKETS[i]!;
       const spot = bolt ?? { x: at.x, y: at.y, z: at.z };
+      const { side, forth } = inFrame(STREET, at);
+      const floor = basinAt(side, forth - 65);
       const [a, b] = [put(STREET, 12, inFrame(STREET, at).forth - 0.6), put(STREET, -12, inFrame(STREET, at).forth + 0.6)];
       if (bolt) {
         one.at(spot.x, spot.y, spot.z, Math.sin(dream * 0.7 + i) * 0.5 + i, BUCKET);
         // It drips, and what has dripped shows from afar where it hangs.
         for (let k = 0; k < 3; k++) {
           const fall = (dream * 0.8 + k / 3 + i * 0.21) % 1;
-          const y = (spot.y - 0.45) * (1 - fall * fall);
-          kit.quick.beam([spot.x, y + 0.16, spot.z], [spot.x, Math.max(0.02, y - 0.16), spot.z], 0.035, hex(PAINTS[i]!));
+          const y = floor + (spot.y - 0.45 - floor) * (1 - fall * fall);
+          kit.quick.beam([spot.x, y + 0.16, spot.z], [spot.x, Math.max(floor + 0.02, y - 0.16), spot.z], 0.035, hex(PAINTS[i]!));
         }
         kit.quick.beam([spot.x, spot.y + 0.62 * BUCKET, spot.z], [at.x, ROPES + 0.5, at.z], 0.022, hex("#6b6250"));
       }
@@ -342,6 +360,28 @@ export function createStreet(kit: Kit): Shows {
       const splat = m.splats[i];
       const drips = bolt ? 0.5 * clamp(bolt.t / 2.5, 0, 1) : 0;
       splats[i]!.set(splat?.x ?? at.x, splat?.z ?? at.z, splat ? (splat.r = Math.min(1.7, splat.r + 0.14 * (1.75 - splat.r))) : drips, 0);
+    });
+  }
+
+  /** They come down on their ropes out of the dark over the square, each on a beam of its own from the roof of the coffee house. */
+  function showPails(w: World<StreetOwn>, dream: number): void {
+    const islands = uniforms.uIslands!.value as { set(x: number, y: number, z: number, w: number): void }[];
+    pails.forEach((one, i) => {
+      one.clear();
+      const at = PAILS[i]!;
+      const bolt = w.bolts.find(({ id }) => id === w.own.pails[i]);
+      if (bolt) {
+        one.at(bolt.x, bolt.y, bolt.z, Math.sin(dream * 0.6 + i) * 0.5 + i * 2, BUCKET * 1.15);
+        kit.quick.beam([bolt.x, bolt.y + 0.62 * BUCKET * 1.15, bolt.z], [at.x, 15, at.z], 0.028, hex("#6b6250"));
+        for (let k = 0; k < 3; k++) {
+          const fall = (dream * 0.8 + k / 3 + i * 0.21) % 1;
+          const y = (bolt.y - 0.45) * (1 - fall * fall);
+          kit.quick.beam([bolt.x, y + 0.16, bolt.z], [bolt.x, Math.max(0.02, y - 0.16), bolt.z], 0.04, hex(FRESH[i]!));
+        }
+      }
+      one.show();
+      const island = w.own.white.islands.find(({ from }) => from === i);
+      islands[i]!.set(at.x, at.z, island ? wideOf(island) : 0, 0);
     });
   }
 
@@ -381,6 +421,10 @@ export function createStreet(kit: Kit): Shows {
       for (let k = 0; k < count; k++) lines.push({ a: points[k]!, b: points[k + 1]!, flat: true, wide: 0.085, color: LEAD });
       lines.push(...onGround(end, YARD.turn, 1, [circle(-hand * -0.2, 0, 0.26, 9, 0, Math.PI * 2, 0.18)], { wide: 0.075, color: LEAD }));
     });
+    const begun = w.beats.quiet!.begun;
+    m.plan = w.off.has(STEPS[0]!.id) ? (begun === null ? 0 : clamp((w.time - begun) / CHALKS.outline, 0, 1)) : 1;
+    if (m.stoop.some((left) => left > 0)) lines.push(...stoopPlan(m.plan));
+    m.stoop.forEach((left, i) => left < 0.4 && lines.push(...stoopEdges(i)));
     for (const foe of w.foes) if (foe.who === "hound" && foe.beat === "chalk" && foe.mood !== "rise") {
       if (!m.trails.has(foe.id)) m.trails.set(foe.id, []);
       const trail = m.trails.get(foe.id)!;
@@ -455,6 +499,15 @@ export function createStreet(kit: Kit): Shows {
           kit.burst([x, 0.2, z], 26, hex(PAINTS[i]!), 4.2, 0.1, 11);
           return true;
         }
+        case "island": {
+          const paint = hex(FRESH[Math.max(0, PAILS.findIndex((one) => Math.hypot(one.x - x, one.z - z) < 0.05))]!);
+          kit.sound("embrace-burst", at, 1, 1.05);
+          kit.sound("wave", at, 1, 1.4);
+          kit.burst([x, 2.8, z], 40, paint, 4.6, 0.16, 12);
+          for (let k = 0; k < 8; k++) kit.burst([x + Math.sin(k * 0.785) * 1.8, 0.2, z + Math.cos(k * 0.785) * 1.8], 7, paint, 3.4, 0.11, 11);
+          kit.shake(0.5);
+          return true;
+        }
         case "paved":
           kit.sound("wave", at, 0.9, 0.9);
           kit.sound("stone-1", at, 0.8);
@@ -474,6 +527,11 @@ export function createStreet(kit: Kit): Shows {
           if (event.what === "sheet-shot") kit.burst([x, y, z], 14, [0.62, 0.68, 0.64], 2.4, 0.08, 4);
           return true;
         }
+        case "chalked":
+          kit.sound("dodge", at, 0.7, 0.75);
+          kit.sound("stone-1", at, 0.5, 1.3);
+          for (const k of [-1, 0, 1]) kit.burst([x + k * 0.8, y + 0.1, z], 9, [0.8, 0.85, 0.82], 1.8, 0.06, 3);
+          return true;
         case "chalk-wakes":
           kit.sound("rise", at, 1, 1.35);
           kit.burst([x, 0.3, z], 40, [0.8, 0.85, 0.82], 3, 0.07, 3);

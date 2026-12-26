@@ -1,4 +1,4 @@
-import { type BossOwn, bossDanger, bossDoing, bossMind, bossOwn, type BossPlan, bossTakes } from "../boss";
+import { type BossOwn, bossDanger, bossDoing, bossMind, bossOwn, type BossPlan, bossTakes, daze, hasPiece, type Piece, piecesLeft } from "../boss";
 import { footing } from "../ground";
 import { rowOf } from "../hits";
 import { face, gapTo } from "../minds";
@@ -6,6 +6,7 @@ import {
   ahead, blow, chance, flatGap, type Foe, type FoeKind, headingTo, hurt, layZone, leadOn, lob, passes, PLAIN, roomTo, smooth, type Spot, strikeUp, throwBolt, turnTo, type Volume, type World,
 } from "../world";
 import { shapes } from "./stoker-shapes";
+import { VALVE_ROWS } from "./stoker-valves";
 
 /**
  * The Stoker: slow, heavy, always coming. The fire in its belly is its weak spot, and it has to open the door for
@@ -24,6 +25,9 @@ export const TIMES = {
   rush: { seconds: 5.05, locks: 0.3, goes: 1, sticks: 2.12, free: 4.4 },
   steam: { seconds: 4, stands: 0.95, blasts: 1.7, ends: 2.9 },
   blaze: { seconds: 5.2, burns: 1.25, ends: 3.85 },
+  backdraft: { seconds: 3.7, locks: 0.35, blasts: 1.2, ends: 1.65 },
+  /** With a valve gone the pressure holds its doors open for so long. */
+  vents: 4,
 } as const;
 /** Metres and radians that are seen as well as felt. */
 export const REACH = {
@@ -39,8 +43,16 @@ export const REACH = {
   steam: { from: 0.75, long: 4.4, half: 1.7, ahead: 1 },
   /** A quarter of a round. */
   blaze: { half: Math.PI / 4, far: 11, wide: 0.5, mouth: 1.5 },
+  /** Straight ahead, as far as the wagon is long; whatever stands in it leaves a shadow of its own width. `up` is where it is asked what stands there. */
+  backdraft: { half: 1.8, from: 0.8, far: 17, up: 0.9 },
   ember: 0.95,
 } as const;
+
+/** The Side Draft Valves on the flanks of its boiler, in front of its arms: how far round from the front, how high, how far out their glass is, and what a shot can meet. */
+export const VALVE = { turn: 1.25, up: 1.5, out: 0.92, r: 0.23 } as const;
+export const VALVES = { "valve-left": 1, "valve-right": -1 } as const;
+export type Valve = keyof typeof VALVES;
+const PIECES: Readonly<Record<Valve, Piece>> = { "valve-left": { health: 280, gives: 0.35 }, "valve-right": { health: 280, gives: 0.35 } };
 
 type Keys = readonly (readonly [second: number, value: number])[];
 function led(keys: Keys, t: number): number {
@@ -68,6 +80,8 @@ const DOOR: Readonly<Record<string, Keys>> = {
   rush: [[0, AJAR], [0.4, 0.6], [0.6, 0.4], [1.0, 0.3], [1.12, 0], [2.26, 0], [2.48, 2.75], [2.6, 2.5], [2.9, 2.7], [3.3, 2.55], [3.7, 2.7], [4.4, 2.6], [4.78, 0.1], [5.05, AJAR]],
   steam: [[0, AJAR], [0.3, 0.3], [1.65, 0.25], [1.82, 2.4], [2.05, 2.7], [2.9, 2.6], [3.5, 2.6], [3.8, 0.1], [4, AJAR]],
   blaze: [[0, AJAR], [0.42, 0.3], [0.8, 2.7], [1.0, 2.5], [4.5, 2.6], [4.95, 0.1], [5.2, AJAR]],
+  // It draws the air in through a slit; the blast tears the door open.
+  backdraft: [[0, AJAR], [0.3, 0.75], [0.7, 0.55], [1.12, 0.3], [1.26, 2.75], [1.6, 2.5], [2.95, 2.6], [3.4, 0.1], [3.7, AJAR]],
 };
 /** How far the door is open, 0 to 2.75 radians. */
 export const doorAt = (act: string, t: number): number => (DOOR[act.replace(/-.*/, "")] ? led(DOOR[act.replace(/-.*/, "")]!, t) : AJAR);
@@ -119,9 +133,24 @@ export const rushedBy = (t: number): number => {
   return far;
 };
 
+/** Metres it goes in two steps. */
+export const STRIDE = 1.7;
+/** Where one of its valves is at a moment of an act, or so many metres into its walk: metres to its left, up and forward. */
+export function valveAt(act: string, t: number, piece: Valve): [left: number, up: number, forth: number] {
+  const rows = VALVE_ROWS[act] ?? VALVE_ROWS.idle!;
+  const share = act === "walk" ? (((t / STRIDE) % 1) + 1) % 1 : Math.max(0, Math.min(1, t / (shapes[act]?.seconds || 1)));
+  const k = share * (rows.length - 1);
+  const [a, b] = [rows[Math.floor(k)]!, rows[Math.ceil(k)]!];
+  const first = piece === "valve-left" ? 0 : 3;
+  const mean = (i: number): number => a[first + i]! + (b[first + i]! - a[first + i]!) * (k % 1);
+  return [mean(0), mean(1), mean(2)];
+}
+
 export interface StokerOwn extends BossOwn {
   /** Which way its fire swings, and on which side of it he is as the shovel sticks: 1 to its left. */
   side: 1 | -1;
+  /** The backdraft is the next it does, whatever else it could. */
+  draws: boolean;
 }
 
 /** Where someone stands, as it sees him: metres ahead of it and to its left. */
@@ -141,13 +170,32 @@ export function flameOf(w: World, foe: Foe<StokerOwn>): { heading: number; from:
   return { heading, from, drop, far: roomTo(w, from, [Math.sin(heading) / k, -drop / k, Math.cos(heading) / k], REACH.blaze.far) };
 }
 
+/** How far the backdraft comes along a line `left` of its middle: heaps of coal stop it. */
+export function draftOf(w: World, foe: Foe, left: number): number {
+  const { from, far, up } = REACH.backdraft;
+  return from + roomTo(w, ahead(foe, from, left, up), [Math.sin(foe.heading), 0, Math.cos(foe.heading)], far - from);
+}
+
 const plan: BossPlan<StokerOwn> = {
   keeps: 2.7,
   pause: [1.25, 0.95, 0.65],
-  falters: 520,
-  hide: 0.35,
+  falters: 900,
+  hide: 0.2,
   turns: 0.05,
-  changes: (w, foe) => strikeUp(w, foe, "boils"),
+  changes(w, foe) {
+    strikeUp(w, foe, "boils");
+    // Its last third begins with what is new in it: whoever is quick would not get to see it otherwise.
+    if (foe.own.phase === 2 && foe.own.only === null) [foe.own.only, foe.own.draws] = ["backdraft", true];
+  },
+  pieces: PIECES,
+  /** The pressure goes out of its side, and holds the doors open while it does. */
+  snaps(w, foe) {
+    const { own } = foe;
+    if (foe.mood !== "stagger") return daze(w, foe, TIMES.vents);
+    // It is down already, or dazed: that begins anew, from where it has sunk.
+    if (own.dazed === null) foe.t = Math.min(foe.t, 0.5);
+    else own.dazed = foe.t + TIMES.vents;
+  },
   attacks: {
     /** Not one of its blows: the pressure is too much for it, something breaks, and its door flies open. */
     boils: { seconds: TIMES.boils.seconds, warn: 0, may: () => false, step: (w, foe, at, dt) => void (at < 0.5 && face(foe, headingTo(foe, w.hero), dt, 0.08)) },
@@ -219,7 +267,8 @@ const plan: BossPlan<StokerOwn> = {
       },
     },
     steam: {
-      seconds: TIMES.steam.seconds, warn: TIMES.steam.blasts, far: 5.6, weight: 2.6,
+      // It comes out of the valves: a side that has lost its own is safe for good.
+      seconds: TIMES.steam.seconds, warn: TIMES.steam.blasts, far: 5.6, weight: 2.6, may: (_, foe) => piecesLeft(foe) > 0,
       step(w, foe, at, dt) {
         const { stands, blasts, ends } = TIMES.steam;
         const { from, long, half, ahead: forth } = REACH.steam;
@@ -230,7 +279,7 @@ const plan: BossPlan<StokerOwn> = {
           [foe.vx, foe.vz] = [Math.sin(foe.heading) * speed, Math.cos(foe.heading) * speed];
         }
         if (passes(at - dt, dt, stands)) {
-          for (const side of [1, -1]) layZone(w, foe, ahead(foe, forth, side * (from + long / 2)), { kind: "stoker-steam", hw: long / 2, hd: half, turn: foe.heading, warn: blasts - stands, lasts: ends - blasts, damage: 14, every: 0.8, push: 4, tall: 2.4 });
+          for (const [valve, side] of Object.entries(VALVES)) if (hasPiece(foe, valve)) layZone(w, foe, ahead(foe, forth, side * (from + long / 2)), { kind: "stoker-steam", hw: long / 2, hd: half, turn: foe.heading, warn: blasts - stands, lasts: ends - blasts, damage: 14, every: 0.8, push: 4, tall: 2.4 });
         }
         if (passes(at - dt, dt, blasts)) blow(w, foe, ahead(foe, 0, 0, 1.7));
       },
@@ -246,6 +295,23 @@ const plan: BossPlan<StokerOwn> = {
         const { heading, far } = flameOf(w, foe);
         const { forth, left } = seenFrom(foe, w.hero, heading - foe.heading);
         if (forth > 0.5 && forth < far + 0.2 && Math.abs(left) < 0.2 + REACH.blaze.wide * smooth(0, 2.2, forth - 0.9)) hurt(w, 12, ahead({ ...foe, heading }, forth - 1), 2);
+      },
+    },
+    /** Once the walls of the tender are gone: it draws the wind in, and all of its fire comes at once. Only coal stands against it. */
+    backdraft: {
+      seconds: TIMES.backdraft.seconds, warn: TIMES.backdraft.blasts, from: 2, near: 2.5, weight: 2.4,
+      step(w, foe, at, dt) {
+        const { locks, blasts, ends } = TIMES.backdraft;
+        const { half, from, far } = REACH.backdraft;
+        if (foe.own.draws) [foe.own.only, foe.own.draws] = [null, false];
+        if (at < locks) face(foe, headingTo(foe, w.hero), dt, 0.14);
+        if (passes(at - dt, dt, locks)) layZone(w, foe, ahead(foe, (from + far) / 2), { kind: "stoker-draft", hw: half, hd: (far - from) / 2, turn: foe.heading, warn: blasts - locks, lasts: ends - blasts, damage: 19, push: 6, tall: 2.2 });
+        const zone = w.zones.find(({ kind, by }) => kind === "stoker-draft" && by === foe.id);
+        if (zone) {
+          const { forth, left } = seenFrom(foe, w.hero);
+          zone.damage = Math.abs(left) < half + 0.2 && forth > draftOf(w, foe, left) ? 0 : 19;
+        }
+        if (passes(at - dt, dt, blasts)) blow(w, foe, ahead(foe, 1, 0, 1.2));
       },
     },
   },
@@ -275,16 +341,24 @@ function volumes(foe: Foe, w: World): Volume[] {
   if (facing < 1 || flatGap(foe, w.hero) < 0.1) {
     const door = doorAt(act, t ?? 0) + (act === "walk" || act === "idle" ? HANGS[Math.min(2, (foe as Foe<StokerOwn>).own.phase)]! : 0);
     const open = Math.min(1, Math.max(0, (door - AJAR) / 1.1));
-    list.push({ ...at(thirds[1]! + 0.65, 0, weakUp + 0.08), r: 0.24 + 0.26 * open, weak: true });
+    list.push({ ...at(thirds[1]! + 0.65, 0, weakUp + 0.08), r: 0.1 + 0.32 * open, weak: true });
+  }
+  for (const [piece, side] of Object.entries(VALVES) as [Valve, 1 | -1][]) {
+    // From the other side the boiler stands before it.
+    const seen = Math.abs(turnTo(foe.heading + turned + (side * Math.PI) / 2, headingTo(foe, w.hero)));
+    if (hasPiece(foe as Foe<StokerOwn>, piece) && seen < 1.85) {
+      const [left, up, forth] = valveAt(act, act === "walk" ? foe.way + foe.id * 0.37 * STRIDE : (t ?? 0), piece);
+      list.push({ ...ahead(foe, forth, left, up), r: VALVE.r, weak: true, piece });
+    }
   }
   return list;
 }
 
 export const stoker: FoeKind = {
-  tune: { ...PLAIN, radius: 1.05, weakRadius: 0.5, faces: 1, health: 3250, speed: 2.1, rise: TIMES.rise, stagger: TIMES.stagger, tall: 3.4, near: 8, heavy: true },
+  tune: { ...PLAIN, radius: 1.05, weakRadius: 0.5, faces: 1, health: 2150, speed: 2.1, rise: TIMES.rise, stagger: TIMES.stagger, tall: 3.4, near: 8, heavy: true },
   shapes,
-  boss: { title: "The Stoker", marks: [0.66, 0.33], ends: 5.4 },
-  starts: (_, foe, own) => void (foe.own = { ...bossOwn(own), side: 1 } satisfies StokerOwn),
+  boss: { title: "The Stoker", marks: [0.68, 0.4], ends: 5.4 },
+  starts: (_, foe, own) => void (foe.own = { ...bossOwn(own, PIECES), side: 1, draws: false } satisfies StokerOwn),
   think(w, foe, dt) {
     bossMind(w, foe, dt, plan);
     if (foe.attack !== null || foe.mood !== "chase") return;

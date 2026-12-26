@@ -1,16 +1,19 @@
-import { bossDanger, bossDoing, bossMind, type BossOwn, bossOwn, type BossPlan, bossTakes } from "../boss";
+import { isBetween } from "../bars";
+import { bossDanger, bossDoing, bossMind, bossOwn, type BossPlan, bossTakes } from "../boss";
 import { footing, isClear } from "../ground";
 import { rowOf } from "../hits";
 import { face } from "../minds";
 import {
-  ahead, blow, chance, clamp, flatGap, floorAt, type Foe, type FoeKind, headingTo, hurt, layZone, leadOn, lob, moodOf, passes, PLAIN, smooth, type Spot, strikeUp, throwBolt, turnTo, type Volume, type World,
+  ahead, blow, chance, clamp, flatGap, floorAt, type Foe, type FoeKind, headingTo, hurt, layZone, leadOn, lob, moodOf, passes, PLAIN, smooth, strikeUp, throwBolt, turnTo, type Volume, type World,
 } from "../world";
+import { DOSE, doseMind, dosePlan, type WrongOwn } from "./wrongname-dose";
 import { shapes } from "./wrongname-shapes";
 
 /**
- * The Wrong Name, the pharmacy's boss: a giant of medicine boxes that holds a fist before the bottle in its chest and
- * takes it away only to strike. The seconds and metres below are the model's as well: `scripts/levels/creatures/wrongname-acts.ts`
- * moves by the same numbers, so that a blow hurts where and when it is seen.
+ * The Wrong Name, the pharmacy's boss: a giant of medicine boxes with a bottle in its chest. When its first bar is empty
+ * the boxes fall from it, and what stands up without them is the Unclaimed Dose (`wrongname-dose.ts`). The seconds and
+ * metres below are the model's as well: `scripts/levels/creatures/wrongname-acts.ts` moves by the same numbers, so that a
+ * blow hurts where and when it is seen.
  */
 
 /** Both fists come down so far ahead, and a crack runs on from there. */
@@ -37,10 +40,12 @@ export const RAIN = { seconds: 3.7, stamps: 1.2, stampReach: 2.5, first: 0.95, b
 export const LABEL = { seconds: 4.7, strokes: [1.25, 2.85], takes: 0.32, warns: 0.75, long: 12, fast: 9, lasts: 1.7, from: 2.1, up: 1.15, high: 3.7, low: 0.15 } as const;
 /** It comes down as a heap of boxes, stacks itself up, has its name struck out and lays its fist before the bottle. */
 export const RISE = { seconds: 3.9, lies: 1.25, stacks: 1.45, lasts: 0.85, strikes: [2.72, 2.92, 3.1], covers: 3.62 } as const;
-/** At each mark on its bar it holds still, swells and loses boxes: the bottle lies open meanwhile. */
-export const BREAKS = { seconds: 2, bursts: 0.85 } as const;
-/** How much faster it walks with each mark. */
-const HASTE = [1, 1.3, 1.65] as const;
+/** At the mark on its bar it holds still, swells and loses boxes: the bottle lies open meanwhile. */
+export const CRACKS = { seconds: 2, bursts: 0.85 } as const;
+/** Its bar is empty: it falls in on itself, and the boxes go where the floor goes. Not a second longer than until that gives way. */
+export const BREAKS = { seconds: 3, implodes: 0.9, falls: 1.2, gone: 2.5 } as const;
+/** How much faster it walks after the mark. */
+const HASTE = [1, 1.35] as const;
 /** Standing, it takes its fist away once in every round and looks whether the bottle is still there: a small opening. */
 export const IDLE = { seconds: 5, looks: [1.2, 1.7, 2.45, 2.95] } as const;
 export const looks = (t: number): number => {
@@ -64,14 +69,7 @@ export function swatAngle(t: number, index: 0 | 1): number | null {
 /** Share of the eight metres that the heap has come by a second of the collapse. */
 export const poured = (t: number): number => smooth(COLLAPSE.pours, COLLAPSE.gathers, t);
 
-interface Own extends BossOwn {
-  /** Where the heap goes, and the way there. */
-  goal: Spot | null;
-  /** Its own clock for standing about, in seconds of the round. */
-  stands: number;
-  /** Seconds since it began to break at a mark on its bar; null while it does not. */
-  breaks: number | null;
-}
+type Own = WrongOwn;
 
 const speedOf = (of: (t: number) => number, at: number, dt: number): number => (of(at) - of(at - dt)) / Math.max(dt, 1e-4);
 const forth = (foe: Foe, speed: number): void => void ([foe.vx, foe.vz] = [Math.sin(foe.heading) * speed, Math.cos(foe.heading) * speed]);
@@ -104,14 +102,14 @@ function crack(w: World, foe: Foe, turn: number): void {
 }
 
 const plan: BossPlan<Own> = {
-  keeps: 3.4, pause: [1.5, 1.15, 0.85], falters: 190, hide: 0.4, turns: 0.05,
-  changes: (_, { own }) => void ([own.breaks, own.wait] = [0, 0.7]),
+  keeps: 3.4, pause: [1.35, 1.1], falters: 320, hide: 0.65, turns: 0.05,
+  changes: (_, { own }) => void ([own.cracks, own.wait] = [0, 0.7]),
   attacks: {
     hammer: {
       seconds: HAMMER.seconds, warn: HAMMER.hits, far: 10.5, weight: 1.2,
       step(w, foe, at, dt) {
         if (at < HAMMER.aims) face(foe, headingTo(foe, w.hero), dt, 0.09);
-        if (passes(at - dt, dt, HAMMER.aims)) for (const turn of foe.own.phase > 1 ? [-0.42, 0, 0.42] : [0]) crack(w, foe, turn);
+        if (passes(at - dt, dt, HAMMER.aims)) for (const turn of foe.own.phase > 0 ? [-0.42, 0, 0.42] : [0]) crack(w, foe, turn);
         if (!passes(at - dt, dt, HAMMER.hits)) return;
         const fists = ahead(foe, HAMMER.ahead);
         blow(w, foe, fists);
@@ -239,47 +237,65 @@ function falter(w: World, foe: Foe<Own>): void {
   lapse(w, foe);
 }
 
-const isIdle = (foe: Foe<Own>): boolean => foe.own.breaks === null && bossDoing(foe).act === "idle";
-/** Worn as it is by then, it does everything in its own way after each mark: the acts are called `hammer`, `hammer2` and `hammer3`. */
+const isDose = (foe: Foe<Own>): boolean => foe.own.form === 1 && !isBetween(foe);
+const isIdle = (foe: Foe<Own>): boolean => foe.own.cracks === null && bossDoing(foe).act === "idle";
+/** Acts that both forms have; those of the second one are called `dose-idle` and so on. */
+const SHARED = ["idle", "walk", "stagger"];
+/** Worn as it is by then, it does everything in its own way after the mark: the acts are called `hammer` and `hammer2`. */
 const doing = (foe: Foe<Own>): ReturnType<typeof bossDoing> => {
-  const { phase, stands, breaks } = foe.own;
-  const waits = breaks !== null && foe.mood === "stagger";
-  const now = breaks !== null && !waits ? { act: "breaks", t: breaks } : bossDoing(foe);
+  const { phase, stands, cracks } = foe.own;
+  if (isBetween(foe) || foe.own.shows > 0) return bossDoing(foe);
+  if (isDose(foe)) {
+    const { act, t } = bossDoing(foe);
+    return SHARED.includes(act) ? { act: `dose-${act}`, t } : { act, t };
+  }
+  const waits = cracks !== null && foe.mood === "stagger";
+  const now = cracks !== null && !waits ? { act: "cracks", t: cracks } : bossDoing(foe);
   // Until it has broken it still looks as it did before.
   const worn = waits ? phase - 1 : phase;
   return { act: worn > 0 && now.act !== "rise" ? `${now.act}${worn + 1}` : now.act, t: now.act === "idle" ? stands : now.t };
 };
-/** Its fist lies before the bottle: whenever it neither strikes nor falters nor looks after it. */
-const covers = (foe: Foe<Own>): boolean => foe.attack === null && foe.mood !== "stagger" && foe.own.breaks === null && !(isIdle(foe) && looks(foe.own.stands) > 0.5);
 const isHeap = (foe: Foe): boolean => foe.attack === "collapse" && foe.at > COLLAPSE.falls + 0.4 && foe.at < COLLAPSE.bursts;
 
-/** Balls where the boxes are: the trunk by its measured thirds, the shoulders, and the fist that covers the bottle. */
+/** Balls where the foil is, which is little, and the bottle that shines through it from all sides. */
+function thin(foe: Foe<Own>, w: World): readonly Volume[] {
+  const [up, out, low, high, ...thirds] = rowOf(w, foe);
+  const tall = (high - low) / 3;
+  return [...thirds.map((forward, i) => ({ ...ahead(foe, forward, 0, low + tall * (i + 0.5)), r: clamp(tall * 0.5, 0.36, 0.5) })), { ...ahead(foe, out, 0, up), r: DOSE.weakRadius, weak: true }];
+}
+/** Balls where the boxes are: the trunk by its measured thirds, and the shoulders. */
 function volumes(foe: Foe<Own>, w: World): readonly Volume[] {
   const [up, out, low, high, ...thirds] = rowOf(w, foe);
+  if (isDose(foe)) return thin(foe, w);
   const heap = isHeap(foe);
   const tall = (high - low) / 3;
   const list: Volume[] = thirds.map((forward, i) => ({ ...ahead(foe, forward, 0, low + tall * (i + 0.5)), r: heap ? 0.95 - i * 0.2 : clamp(tall * 0.62, 0.6, 0.95) }));
   if (!heap) for (const side of [-1, 1]) list.push({ ...ahead(foe, thirds[2]!, side * 1.1, low + tall * 2.35), r: 0.6 });
   const seen = Math.cos(turnTo(foe.heading, headingTo(foe, w.hero))) > 0.05;
   if (heap || seen) list.push({ ...ahead(foe, out, aside(foe), up), r: wrongname.tune.weakRadius, weak: true });
-  if (covers(foe)) list.push({ ...ahead(foe, out + 1.15, 0, up - 0.12), r: 0.55, worth: 0 });
   return list;
 }
 
 export const wrongname: FoeKind = {
-  tune: { ...PLAIN, radius: 1.3, weakRadius: 0.44, faces: 1, health: 2300, speed: 1.7, tall: 4.6, heavy: true, rise: RISE.seconds, stagger: 3, near: 9, reach: 3.4, damage: 20 },
+  tune: { ...PLAIN, radius: 1.3, weakRadius: 0.44, faces: 1, health: 1300, speed: 1.7, tall: 4.6, heavy: true, rise: RISE.seconds, stagger: 3, near: 9, reach: 3.4, damage: 20 },
   shapes,
-  boss: { title: "The Wrong Name", marks: [0.66, 0.33], ends: 4.6 },
-  starts: (_, foe, own) => void (foe.own = { ...bossOwn(own), goal: null, stands: 0, breaks: null } satisfies Own),
+  boss: {
+    title: "The Wrong Name", marks: [0.5], ends: 4.6,
+    bars: [{ title: "The Wrong Name", health: 1300, marks: [0.5] }, { title: "The Unclaimed Dose", health: DOSE.health, marks: [0.5], tune: DOSE, secret: true }],
+    turned: (_, foe: Foe<Own>) => void Object.assign(foe.own, { goal: null, cracks: null, clock: 1.2, flicks: 0, due: false, legs: [], cut: 0 }),
+  },
+  starts: (_, foe, own) => void (foe.own = { ...bossOwn(own), goal: null, stands: 0, cracks: null, clock: 0, flicks: 0, due: false, legs: [], cut: 0 } satisfies Own),
   think(w, foe: Foe<Own>, dt) {
+    const { own } = foe;
     // It turns to whoever made it falter, so that the bottle lies open to him.
     if (foe.mood === "stagger" && foe.t < 0.5) face(foe, headingTo(foe, w.hero), dt, 0.15);
+    if (own.form === 1) return doseMind(w, foe, dt);
     if (foe.mood === "rise") face(foe, headingTo(foe, w.hero), dt, 0.05);
-    const { own } = foe;
-    if (own.breaks !== null && foe.mood === "stagger") own.breaks = own.breaks < BREAKS.bursts ? 0 : null;
-    else if (own.breaks !== null) {
-      own.breaks = own.breaks + dt >= BREAKS.seconds ? null : own.breaks + dt;
-      if (own.breaks !== null) {
+    if (isBetween(foe)) own.cracks = null;
+    if (own.cracks !== null && foe.mood === "stagger") own.cracks = own.cracks < CRACKS.bursts ? 0 : null;
+    else if (own.cracks !== null) {
+      own.cracks = own.cracks + dt >= CRACKS.seconds ? null : own.cracks + dt;
+      if (own.cracks !== null) {
         [foe.vx, foe.vz] = [0, 0];
         return face(foe, headingTo(foe, w.hero), dt, 0.04);
       }
@@ -290,14 +306,15 @@ export const wrongname: FoeKind = {
     else if (looks(own.stands) > 0) own.stands = IDLE.looks[3];
   },
   takes(w, foe: Foe<Own>, blown) {
+    if (foe.own.form === 1) return bossTakes(w, foe, blown, dosePlan);
     // A heap cannot stagger, nor can it while it breaks: what the bottle takes then is kept until it stands.
     const lies = foe.attack === "collapse" && foe.at > COLLAPSE.falls && foe.at < COLLAPSE.stands;
     const was = foe.mood;
-    const points = bossTakes(w, foe, blown, lies || foe.own.breaks !== null ? { ...plan, falters: Infinity } : plan);
+    const points = bossTakes(w, foe, blown, lies || foe.own.cracks !== null ? { ...plan, falters: Infinity } : plan);
     if (foe.mood === "stagger" && was !== "stagger") lapse(w, foe);
     return points;
   },
   doing,
-  danger: (foe: Foe<Own>) => bossDanger(foe, plan),
+  danger: (foe: Foe<Own>) => bossDanger(foe, foe.own.form === 1 ? dosePlan : plan),
   volumes,
 };

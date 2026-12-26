@@ -3,7 +3,8 @@ import { castRay, type Floor, type FloorBox, outOf, type Pose, type Spot, type W
 import {
   type Arrival, clamp, headingTo, layZone, type Leap, type Level, moodOf, near, type Orders, passes, sees, smooth, STEP, turnTo, type World,
 } from "../world";
-import { FOES } from "../foes";
+import { barOf } from "../bars";
+import { fell } from "../hits";
 
 /**
  * The Loose Rooftops. Its own rule is the gap: everything hangs over nothing. Planks give, roofs drift past one another,
@@ -50,14 +51,29 @@ export const LAUNDRY: Edges = { x0: -6, x1: 6, z0: -4, z1: 13, y: 0 };
 export const LINES_ROOF: Edges = { x0: -6.5, x1: 6.5, z0: 16.2, z1: 30, y: 0.4 };
 export const DISHES: Edges = { x0: -4, x1: 13, z0: 33.6, z1: 51, y: 0.9 };
 export const FAR_DISH: Edges = { x0: 22, x1: 30, z0: 42, z1: 52, y: 1.4 };
+/** The head of a great chimney that stands free beside the dishes: whoever leaps over sees the far dish from its open side. */
+export const POCKET: Edges = { x0: 16.8, x1: 20.4, z0: 36.8, z1: 40.6, y: 1.5 };
+/** A chimney flank beyond the far roof, clad in polished tin. It is turned so that a shot of the Mirror from beside the star in the pocket comes back off it into the back of the dish. */
+export const FLANK = { x: 30.9, z: 46.8, hw: 1.5, hd: 0.32, turn: (85 * Math.PI) / 180, low: -3, high: 5.4 } as const;
 export const LOFT: Edges = { x0: 18.5, x1: 33.5, z0: 55.6, z1: 69.6, y: 2.6 };
 export const TERRACE: Edges = { x0: 20.5, x1: 31.5, z0: 74.2, z1: 80.6, y: 3.2 };
 export const LANDING: Edges = { x0: 17, x1: 25, z0: 128.1, z1: 132.1, y: 3.6 };
 export const CORE: Edges = { x0: 11.5, x1: 15.9, z0: 143.4, z1: 147.8, y: 3.6 };
 export const TIPPING = { x: 13.7, z: 155.3, half: 4.5, y: 3.8 };
-/** The roof of the water tower as it is at first, and how much of two of its sides breaks away. */
-export const TOWER: Edges = { x0: 2.7, x1: 24.7, z0: 163.4, z1: 185.4, y: 4.4 };
+/** The roof of the water tower as it is at first, how much of three of its sides breaks away, and what is left then. */
+export const TOWER: Edges = { x0: 2.7, x1: 26.7, z0: 163.4, z1: 185.4, y: 4.4 };
 export const RIM = 2;
+export const TOP: Edges = { ...TOWER, x0: TOWER.x0 + RIM, x1: TOWER.x1 - RIM, z1: TOWER.z1 - RIM };
+/** The three edges in the order in which they go: at which share of the Cistern's health, where they lie, and which way is off the roof. */
+export const RIMS = [
+  { id: "rim-1", mark: 0.66, edges: { ...TOWER, x1: TOP.x0 }, out: { x: -1, z: 0 } },
+  { id: "rim-2", mark: 0.5, edges: { ...TOP, z0: TOP.z1, z1: TOWER.z1 }, out: { x: 0, z: 1 } },
+  { id: "rim-3", mark: 0.33, edges: { ...TOWER, x0: TOP.x1 }, out: { x: 1, z: 0 } },
+] as const satisfies readonly { id: string; mark: number; edges: Edges; out: { x: number; z: number } }[];
+/** Seconds for which an edge still holds once it has cracked, and for which it falls. */
+export const RIM_TIMES = { holds: 2.2, falls: 1.6 };
+/** The third edge is what holds the house: it groans as long as that is about to go, and leans by six degrees towards the moon as it does, about its middle. */
+export const LEAN = { steep: Math.tan((6 * Math.PI) / 180), about: (TOP.z0 + TOP.z1) / 2, groans: RIM_TIMES.holds + 0.3, tips: 2.8 } as const;
 
 /** Ropes that Washing slides along, from post to post, at the height of the rope. */
 export type Line = readonly [Spot, Spot];
@@ -123,10 +139,15 @@ const strip = TIPPING.half / STRIPS;
 
 /** Where a rim of the last roof tore off, pieces of its edge stand up: so long, with gaps to fall through between them. */
 const STUMP = { half: 0.95, high: 0.42, in: 0.15 };
+const stump = (id: string, x: number, z: number, hw: number, hd: number): Wall => ({ shape: "box", id, tag: "stump", x, z, hw, hd, low: TOWER.y - 0.3, high: TOWER.y + STUMP.high });
+/** Those that will lie along the slope are told in halves, for a wall is level on top. */
+const halves = (id: string, x: number, places: readonly number[]): Wall[] => places.flatMap((z) => [-1, 1].map((s) => stump(id, x, z + (s * STUMP.half) / 2, STUMP.in, STUMP.half / 2)));
 const stumps: Wall[] = [
-  ...[164.4, 168.6, 172.1, 175.6, 179.1, 182.4].map((z, i): Wall => ({ shape: "box", id: "edge-1", tag: "stump", x: TOWER.x0 + RIM + STUMP.in, z, hw: STUMP.in, hd: i ? STUMP.half : 0.6, low: TOWER.y - 0.3, high: TOWER.y + STUMP.high })),
-  ...[8.2, 11.7, 15.2, 18.7, 22.2].map((x): Wall => ({ shape: "box", id: "edge-2", tag: "stump", x, z: TOWER.z1 - RIM - STUMP.in, hw: STUMP.half, hd: STUMP.in, low: TOWER.y - 0.3, high: TOWER.y + STUMP.high })),
+  ...halves("edge-1", TOP.x0 + STUMP.in, [165, 168.6, 172.1, 175.6, 179.1, 182.2]),
+  ...[8.2, 11.7, 15.2, 18.7, 22.2].map((x) => stump("edge-2", x, TOP.z1 - STUMP.in, STUMP.half, STUMP.in)),
+  ...halves("edge-3", TOP.x1 - STUMP.in, [165.4, 169, 172.4, 175.9, 179.3, 182.2]),
 ];
+const rimOf = ({ x0, x1, z0, z1 }: Edges): Edges => ({ x0: 0, x1: x1 - x0, z0: 0, z1: z1 - z0, y: 0 });
 
 const PLANK = { x: 17.5, z: 47.5, long: 9.4, y: DISHES.y, rise: FAR_DISH.y - DISHES.y };
 
@@ -136,7 +157,7 @@ const floors: Floor[] = [
   flat(DISHES),
   // The long one is carried by a mover, because it bends under him.
   { shape: "box", id: "plank-2", mover: "plank-2", tag: "plank", open: true, x: 0, z: 0, hw: 0.7, hd: PLANK.long / 2, y: 0, rise: PLANK.rise },
-  flat(FAR_DISH),
+  flat(FAR_DISH), flat(POCKET),
   { shape: "box", id: "plank-3", tag: "plank", x: 26.5, z: 53.8, hw: 1.3, hd: 2, y: FAR_DISH.y, rise: LOFT.y - FAR_DISH.y },
   flat(LOFT, { open: true }),
   { shape: "box", tag: "loft", x: 26, z: 71.9, hw: 1.95, hd: 2.5, y: LOFT.y, rise: TERRACE.y - LOFT.y },
@@ -147,20 +168,19 @@ const floors: Floor[] = [
   flat(CORE),
   ...Array.from({ length: STRIPS }, (_, i): Floor => ({ shape: "box", tag: "tipping", open: true, x: TIPPING.x - TIPPING.half + strip * (2 * i + 1), z: TIPPING.z, hw: strip, hd: TIPPING.half, y: TIPPING.y })),
   { shape: "box", id: "plank-4", tag: "plank", x: 13.7, z: 161.6, hw: 1.3, hd: 2, y: TIPPING.y, rise: TOWER.y - TIPPING.y },
-  flat({ ...TOWER, x0: TOWER.x0 + RIM, z1: TOWER.z1 - RIM }, { open: true }),
-  flat({ x0: 0, x1: RIM, z0: 0, z1: TOWER.z1 - TOWER.z0, y: 0 }, { id: "rim-1", mover: "rim-1", tag: "rim", open: true }),
-  flat({ x0: RIM, x1: TOWER.x1 - TOWER.x0, z0: 0, z1: RIM, y: 0 }, { id: "rim-2", mover: "rim-2", tag: "rim", open: true }),
+  flat(TOP, { tag: "tower", open: true }),
+  ...RIMS.map(({ id, edges }) => flat(rimOf(edges), { id, mover: id, tag: "rim", open: true })),
 ];
 
 /** Dishes that stand just outside the edges, as they are drawn: how far out, how large, and how high their middle is. Shots and the eye that follows him stop at them. */
 const outside = (y: number, list: readonly (readonly [x: number, z: number, r: number, high: number])[]): Wall[] =>
   list.map(([x, z, r, high]) => ({ shape: "post", tag: "outside", x, z, r: r * 0.85, low: y + high - r * 0.85, high: y + high + r * 0.85 }));
-export const DISH_WOOD = [[-4.7, 35.2, 1.2, 2], [-4.9, 38.6, 0.85, 1.2], [-4.8, 41.6, 1.5, 2.6], [-4.7, 45.8, 1, 1.4], [-4.8, 49.2, 1.3, 2.4], [-1.6, 51.7, 0.9, 1.5], [1.6, 51.9, 1.6, 2.9], [5.4, 51.7, 1, 1.4], [8.8, 51.9, 1.35, 2.3], [12, 51.7, 0.8, 1.6], [13.8, 35.4, 1.3, 2.2], [13.7, 38.8, 0.9, 1.3], [13.9, 42.2, 1.5, 2.7]] as const;
+export const DISH_WOOD = [[-4.7, 35.2, 1.2, 2], [-4.9, 38.6, 0.85, 1.2], [-4.8, 41.6, 1.5, 2.6], [-4.7, 45.8, 1, 1.4], [-4.8, 49.2, 1.3, 2.4], [-1.6, 51.7, 0.9, 1.5], [1.6, 51.9, 1.6, 2.9], [5.4, 51.7, 1, 1.4], [8.8, 51.9, 1.35, 2.3], [12, 51.7, 0.8, 1.6], [13.8, 35.4, 1.3, 2.2], [13.9, 42.2, 1.5, 2.7]] as const;
 
 const C = ROOFS["roof-c"];
 const walls: Wall[] = [
   ...outside(LAUNDRY.y, [[6.6, 3.2, 0.95, 1.6], [6.5, 9.6, 0.7, 1.4], [-6.6, 6.2, 0.85, 1.7]]), ...outside(LINES_ROOF.y, [[-7.1, 19.6, 1, 1.7], [7, 26.3, 0.8, 1.5]]),
-  ...outside(DISHES.y + 0.25, DISH_WOOD), ...outside(FAR_DISH.y - 0.2, [[21.2, 44, 1.1, 1.7], [30.9, 43.6, 1.7, 3], [30.8, 48.4, 1.1, 1.6], [23.4, 41.2, 0.9, 1.5]]),
+  ...outside(DISHES.y + 0.25, DISH_WOOD), ...outside(FAR_DISH.y - 0.2, [[21.2, 44, 1.1, 1.7], [30.9, 43.6, 1.7, 3], [23.4, 41.2, 0.9, 1.5]]),
   ...parapets(LAUNDRY, [["z1", -1.6, 1.6]]),
   block("stairhead", -3.9, -2.1, 1.7, 1.5, LAUNDRY.y, 2.6),
   block("crates", 4.7, -2.6, 0.9, 0.8, LAUNDRY.y, 1.2),
@@ -172,13 +192,16 @@ const walls: Wall[] = [
   block("skylight", SKYLIGHT.x, SKYLIGHT.z, SKYLIGHT.hw, SKYLIGHT.hd, LINES_ROOF.y, SKYLIGHT.high),
   ...BASKETS.map(({ x, z, r, high }) => post("basket", x, z, r, LINES_ROOF.y, high)),
   ...[-5.85, 5.85].map((x) => block("trough", x, 23.2, 0.3, 1, LINES_ROOF.y, 0.5)),
-  ...parapets(DISHES, [["z0", 0.7, 3.3], ["x1", 46.6, 48.4]]),
+  ...parapets(DISHES, [["z0", 0.7, 3.3], ["x1", 37.2, 40.2], ["x1", 46.6, 48.4]]),
   block("chimney", 1.2, 38.5, 0.9, 0.6, DISHES.y, 2.7),
   post("tank", 6.4, 40.6, 1.15, DISHES.y, 3),
   block("chimney", 1.3, 43.6, 1.1, 0.6, DISHES.y, 2.7),
   block("chimney", 10.9, 45.2, 0.9, 0.6, DISHES.y, 2.7),
   ...parapets(FAR_DISH, [["x0", 46.6, 48.4], ["z1", 25.2, 27.8]]),
   block("chimney", 25, 44.6, 0.7, 0.6, FAR_DISH.y, 2.6),
+  ...parapets(POCKET, [["x0", 37.2, 40.2]]),
+  { ...block("chimney", 19.7, 37.4, 0.4, 0.4, POCKET.y, 2.3), turn: Math.PI / 4 } as Wall,
+  { shape: "box", tag: "flank", ...FLANK },
   // The side towards which the wind blows has lost its parapet.
   ...parapets(LOFT, [["z0", 25.2, 27.8], ["z1", 24.1, 27.9], ["x0", 57.6, 60], ["x0", 61, 68.6]]),
   block("chimney", 22.6, 60.6, 0.5, 1.3, LOFT.y, 2.4),
@@ -199,9 +222,10 @@ const walls: Wall[] = [
   ...([["rope-front", -C.hd + 0.15], ["rope-back", C.hd - 0.15]] as const).map(([id, z]): Wall => ({ shape: "box", id, mover: "roof-c", tag: "rope", see: true, x: 0, z, hw: 2.8, hd: 0.08, low: -0.1, high: 0.75 })),
   { ...post("tub", 5.45, 3.3, 0.42, 0, 0.5), mover: "roof-c" }, { ...block("stool", 5.65, -3.1, 0.24, 0.24, 0, 0.46), mover: "roof-c" },
   ...([[18.5, 136.7], [27.7, 131.7], [22.7, 138.9], [27.7, 148.1], [23.5, 143.1], [18.5, 148.1], [31.9, 143.9]] as const).map(([x, z]): Wall => ({ shape: "post", tag: "pillar", x, z, r: 0.28, low: -6, high: 6.8 })),
-  ...parapets({ ...TOWER, x0: TOWER.x0 + RIM, z1: TOWER.z1 - RIM }, [["z0", 12.4, 15], ["x0", -999, 999], ["z1", -999, 999]]),
-  ...parapets({ x0: 0, x1: RIM, z0: 0, z1: TOWER.z1 - TOWER.z0, y: 0 }, [["x1", -99, 99]], { id: "rim-1", mover: "rim-1" }),
-  ...parapets({ x0: RIM, x1: TOWER.x1 - TOWER.x0, z0: 0, z1: RIM, y: 0 }, [["x0", -99, 99], ["z0", -99, 99]], { id: "rim-2", mover: "rim-2" }),
+  ...parapets(TOP, [["z0", 12.4, 15], ["x0", -999, 999], ["x1", -999, 999], ["z1", -999, 999]]),
+  ...parapets(rimOf(RIMS[0].edges), [["x1", -99, 99]], { id: "rim-1", mover: "rim-1" }),
+  ...parapets(rimOf(RIMS[1].edges), [["x0", -99, 99], ["x1", -99, 99], ["z0", -99, 99]], { id: "rim-2", mover: "rim-2" }),
+  ...parapets(rimOf(RIMS[2].edges), [["x0", -99, 99]], { id: "rim-3", mover: "rim-3" }),
   ...stumps,
   block("vent", 6.3, 166.2, 0.8, 0.6, TOWER.y, 1.1), block("vent", 22.4, 166.4, 0.7, 0.9, TOWER.y, 1.1),
 ];
@@ -212,13 +236,14 @@ const movers: Record<string, Pose> = {
   "roof-b": { x: 26, y: ROOFS["roof-b"].y, z: 98, turn: 0 },
   "roof-c": ROOF_WAITS,
   ...SLABS,
-  "rim-1": { x: TOWER.x0, y: TOWER.y, z: TOWER.z0, turn: 0 },
-  "rim-2": { x: TOWER.x0, y: TOWER.y, z: TOWER.z1 - RIM, turn: 0 },
+  ...Object.fromEntries(RIMS.map(({ id, edges: { x0, z0 } }): [string, Pose] => [id, { x: x0, y: TOWER.y, z: z0, turn: 0 }])),
 };
 
-/** Ways over the gap. The first and the last three lie where they are; the others go with the roofs. */
+/** Ways over the gap. Those of the pocket and the last three lie where they are, as the first does; the others go with the roofs. */
 const leaps: Leap[] = [
   { id: "leap-lines", from: { x: 0, y: LAUNDRY.y, z: LAUNDRY.z1 }, to: { x: 0, y: LINES_ROOF.y, z: 17.4 }, wide: 1.4 },
+  { id: "leap-pocket", from: { x: DISHES.x1, y: DISHES.y, z: 38.7 }, to: { x: POCKET.x0 + 1.1, y: POCKET.y, z: 38.7 }, wide: 1.3 },
+  { id: "leap-pocket-back", from: { x: POCKET.x0, y: POCKET.y, z: 38.7 }, to: { x: DISHES.x1 - 1.1, y: DISHES.y, z: 38.7 }, wide: 1.3 },
   { id: "leap-a", from: { x: 26, y: TERRACE.y, z: TERRACE.z1 }, to: { x: 26, y: 3.1, z: 85 }, wide: 1.4 },
   { id: "leap-b", from: { x: 26, y: 3.1, z: 88.6 }, to: { x: 26, y: 2.8, z: 93 }, wide: 2.2 },
   { id: "leap-c", from: { x: 26, y: 2.8, z: 100 }, to: { x: 26, y: 3.3, z: 104.4 }, wide: 2.2 },
@@ -235,10 +260,11 @@ export const WIND = { every: 5, sign: 2.8, blows: 3.8, speed: 3.7, light: { teet
 
 /**
  * For whoever draws it.
- * Movers: `plank-2` (turned a quarter), `roof-a`, `roof-b`, `roof-c`, `slab-1` to `slab-6`, `rim-1`, `rim-2`.
- * Named floors: `plank-1` to `plank-4`, `slab-1` to `slab-6`, `rim-1`, `rim-2`. Named walls: `sheet-1` to `sheet-8`,
- * `loft-door`, `pen-gate`, `rope-front` and `rope-back` on `roof-c`, the parapets of `rim-1` and `rim-2`, and `edge-1` and
- * `edge-2`, which stand up where those have gone. The tipping floor has neither name nor mover: `own.tilt` tells its lean.
+ * Movers: `plank-2` (turned a quarter), `roof-a`, `roof-b`, `roof-c`, `slab-1` to `slab-6`, `rim-1` to `rim-3`.
+ * Named floors: `plank-1` to `plank-4`, `slab-1` to `slab-6`, `rim-1` to `rim-3`. Named walls: `sheet-1` to `sheet-8`,
+ * `loft-door`, `pen-gate`, `rope-front` and `rope-back` on `roof-c`, the parapets of the rims, and `edge-1` to
+ * `edge-3`, which stand up where those have gone. The tipping floor has neither name nor mover: `own.tilt` tells its lean.
+ * Nor has what is left of the last roof: `liftAt(own, z)` tells how much higher than `TOWER.y` it lies, walls and all.
  * Named leaps are ready while they are not in `w.off`; their places are in `w.level.leaps`, not in the level's own list.
  * Its events, by `what`:
  * - `sheet` parts before somebody; `plank` is laid, `plank-off` is gone (only `plank-4`, behind him), `creak`: he steps on the long one;
@@ -246,7 +272,8 @@ export const WIND = { every: 5, sign: 2.8, blows: 3.8, speed: 3.7, light: { teet
  * - `pigeons`: the loft opens; `near`: the next roof has come within reach; `casts-off` and `docks`: the largest one carries him,
  *   and on the way `taut`: ropes from far away tighten;
  * - `crack` as he steps on a slab, again 1.1 s later, and as a rim of the last roof begins to go; `breaks`; `mends`: a slab comes back;
- * - `tips`: the tipping floor leans far; `slides-off`: a nightmare falls from it.
+ * - `tips`: the tipping floor leans far; `slides-off`: a nightmare falls from it; `shakes-off`: it has borne enough, and whoever is left goes;
+ * - `groans`: the last roof is about to lean, `leans` as it does, `settles` as it comes to rest.
  */
 export interface RoofsOwn {
   /** How far each sheet has parted, 0..1. */
@@ -268,6 +295,8 @@ export interface RoofsOwn {
   tilt: { x: number; z: number; vx: number; vz: number };
   /** Seconds since each piece of the last roof began to break, or null. */
   rims: Record<string, number | null>;
+  /** Seconds since the last roof began to groan, or null, and how far it leans by now: metres lower for each metre towards the moon. */
+  lean: { t: number | null; steep: number };
   /** What last held him that no fall may lose: one of the roofs, or the tipping floor. */
   hold: RoofName | "tipping" | null;
   /** Where he last stood before a gust, or null while the air is still. */
@@ -284,6 +313,11 @@ const drags = (body: { kx: number; kz: number }, vx: number, vz: number, fades: 
   body.kx += vx * share;
   body.kz += vz * share;
 };
+
+/** How much higher than at first the last roof lies there. */
+export const liftAt = ({ lean }: Pick<RoofsOwn, "lean">, z: number): number => -lean.steep * (z - LEAN.about);
+/** What belongs to that roof and has no mover of its own. */
+const onTower = ({ z, mover }: Wall): boolean => mover === undefined && z > TOWER.z0;
 
 /** Sheets give way to whoever walks through them, and fall back behind him. */
 function moveSheets(w: World<RoofsOwn>, dt: number): void {
@@ -456,17 +490,24 @@ function moveSlabs(w: World<RoofsOwn>, dt: number): void {
 
 /** What each of them weighs on the tipping floor, him being 1. */
 const WEIGHT: Partial<Record<string, number>> = { teeth: 0.85, washing: 0.6 };
+/** A push of so many metres a second carries whoever stands so near the edge over it. */
+const SHOVED = { fast: 6, far: 2.4 };
 const isOver = ({ x, z }: { x: number; z: number }): boolean => Math.abs(x - TIPPING.x) < TIPPING.half && Math.abs(z - TIPPING.z) < TIPPING.half;
 
 function moveTipping(w: World<RoofsOwn>, dt: number): void {
   const { hero, own: { tilt } } = w;
   const stand = w.beats.stand!;
   const live = stand.begun !== null && stand.done === null;
+  // It has stood its time: with a last jolt the slab is rid of whoever is left.
+  if (stand.done !== null) for (const foe of w.foes.filter(({ beat }) => beat === "stand")) {
+    say(w, "shakes-off", foe);
+    fell(w, foe, false, "away");
+  }
   if (live) {
-    // Both of the small ones climb up at the corner that is farthest from him: there their weight tells.
+    // The small ones climb up in pairs at the corner that is farthest from him: there their weight tells.
     const [side, end] = [hero.x > TIPPING.x ? -1 : 1, hero.z > TIPPING.z ? -1 : 1];
     let i = 0;
-    stand.queue = stand.queue.map((one) => (one.who === "teeth" ? { ...one, x: TIPPING.x + side * 3.1, z: TIPPING.z + end * (3 - 1.7 * i++) } : one));
+    stand.queue = stand.queue.map((one) => (one.who === "teeth" ? { ...one, x: TIPPING.x + side * 3.1, z: TIPPING.z + end * (3 - 1.7 * (i++ % 2)) } : one));
   }
   if (!live && Math.abs(tilt.x) + Math.abs(tilt.z) < 1e-4) return;
   const bodies = [{ at: hero, weight: 1 }, ...w.foes.map((foe) => ({ at: foe, weight: foe.mood === "rise" ? 0 : (WEIGHT[foe.who] ?? 0) }))].filter(({ at }) => isOver(at));
@@ -485,9 +526,21 @@ function moveTipping(w: World<RoofsOwn>, dt: number): void {
   }
   if (!live) return;
   if (hero.on?.tag === "tipping" && !hero.leap) drags(hero, -tilt.x * 11, -tilt.z * 11, 0.09, dt);
-  for (const foe of w.foes) {
-    if (foe.who !== "teeth" || !foe.on || foe.mood === "rise" || foe.mood === "held") continue;
+  for (const foe of [...w.foes]) {
+    if (foe.mood === "rise" || foe.mood === "held") continue;
     const [lx, lz] = [foe.x - TIPPING.x, foe.z - TIPPING.z];
+    // Whoever is pushed hard enough near the edge goes over it, the sheets as well: that is what Stand Tall is for up here.
+    const push = Math.hypot(foe.kx, foe.kz);
+    const lands = [lx + (foe.kx / (push || 1)) * SHOVED.far, lz + (foe.kz / (push || 1)) * SHOVED.far];
+    if (push > SHOVED.fast && isOver(foe) && Math.max(...lands.map(Math.abs)) > TIPPING.half) {
+      say(w, "slides-off", foe);
+      if (foe.who === "teeth") {
+        Object.assign(foe, { x: TIPPING.x + lands[0]!, z: TIPPING.z + lands[1]!, on: null, vy: 2.2, kx: (foe.kx / push) * 9, kz: (foe.kz / push) * 9 });
+        moodOf(foe, "stagger");
+      } else fell(w, foe, false, "stand");
+      continue;
+    }
+    if (foe.who !== "teeth" || !foe.on) continue;
     const steep = Math.hypot(tilt.x, tilt.z);
     const out = Math.max(Math.abs(lx), Math.abs(lz)) > TIPPING.half - 0.4 && tilt.x * lx + tilt.z * lz < 0;
     if (out && steep > 0.13) {
@@ -499,28 +552,29 @@ function moveTipping(w: World<RoofsOwn>, dt: number): void {
   }
 }
 
-/** Seconds from the first crack until a piece of the last roof goes, and until it is out of sight. */
-const RIM_TIMES = { holds: 2.2, falls: 1.6 };
+/** Metres that somebody stands beyond what will be left of the roof on that side; below 0 within it. */
+const offTop = ({ x, z }: { x: number; z: number }, out: { x: number; z: number }): number => (out.x < 0 ? TOP.x0 - x : out.x > 0 ? x - TOP.x1 : z - TOP.z1);
+const hasGone = ({ rims }: RoofsOwn, id: string): boolean => (rims[id] ?? 0) >= RIM_TIMES.holds;
 function moveRims(w: World<RoofsOwn>, dt: number): void {
   const { hero, own } = w;
   const boss = w.foes.find(({ who }) => who === "cistern");
-  for (const [i, id] of ["rim-1", "rim-2"].entries()) {
+  for (const [i, { id, mark, edges, out }] of RIMS.entries()) {
     const { now } = w.movers[id]!;
     const was = own.rims[id]!;
-    if (i === 1 && was === null && (own.rims["rim-1"] ?? 0) < RIM_TIMES.holds + RIM_TIMES.falls + 1) continue;
-    const [x0, x1, z0, z1] = i === 0 ? [TOWER.x0, TOWER.x0 + RIM, TOWER.z0, TOWER.z1] : [TOWER.x0 + RIM, TOWER.x1, TOWER.z1 - RIM, TOWER.z1];
+    if (i > 0 && was === null && (own.rims[RIMS[i - 1]!.id] ?? 0) < RIM_TIMES.holds + RIM_TIMES.falls + 1) continue;
+    const { x0, x1, z0, z1 } = edges;
     const middle = { x: (x0 + x1) / 2, y: TOWER.y, z: (z0 + z1) / 2 };
     if (was === null) {
-      const mark = FOES.cistern.boss!.marks[i] ?? 0.4;
-      if (!boss || boss.health > mark * FOES.cistern.tune.health) continue;
+      if (!boss || boss.health > mark * barOf(boss).health) continue;
       own.rims[id] = 0;
       layZone(w, null, middle, { kind: "rim", hw: (x1 - x0) / 2, hd: (z1 - z0) / 2, warn: RIM_TIMES.holds, lasts: 0.05, damage: 0, slows: 0.6 });
       say(w, "crack", { ...middle, x: clamp(hero.x, x0, x1), z: clamp(hero.z, z0, z1) }, 1.8);
       continue;
     }
     // Not while the giant itself stands on it: that would be the end of the fight.
-    if (boss && was < RIM_TIMES.holds && (i === 0 ? boss.x < x1 + 0.3 : boss.z > z0 - 0.3)) drags(boss, i === 0 ? 2.5 : 0, i === 0 ? 0 : -2.5, 0.06, dt);
-    if (boss && was + dt >= RIM_TIMES.holds && was < RIM_TIMES.holds && (i === 0 ? boss.x < x1 : boss.z > z0)) continue;
+    const isOn = (more: number): boolean => boss !== undefined && offTop(boss, out) > -more;
+    if (boss && was < RIM_TIMES.holds && isOn(0.3)) drags(boss, -out.x * 2.5, -out.z * 2.5, 0.06, dt);
+    if (was + dt >= RIM_TIMES.holds && was < RIM_TIMES.holds && isOn(0)) continue;
     const t = (own.rims[id] = was + dt);
     if (was < RIM_TIMES.holds && t >= RIM_TIMES.holds) say(w, "breaks", middle, 2);
     const falls = t - RIM_TIMES.holds;
@@ -531,15 +585,50 @@ function moveRims(w: World<RoofsOwn>, dt: number): void {
   }
 }
 
+/** The third edge was what held the house: it groans, and then it leans, and all that stands on the roof with it. */
+function moveLean(w: World<RoofsOwn>, dt: number): void {
+  const { hero, own: { lean } } = w;
+  if (lean.t === null) {
+    if (w.own.rims["rim-3"] === null) return;
+    lean.t = 0;
+    say(w, "groans", { x: 13.7, y: TOWER.y, z: LEAN.about }, 2);
+    return;
+  }
+  const { groans, tips, steep } = LEAN;
+  if (lean.t > groans + tips + 1) return;
+  // The edge waits for the giant to step off it, and the house waits for the edge.
+  if (lean.t + dt >= groans && !hasGone(w.own, "rim-3")) return;
+  if (passes(lean.t, dt, groans)) say(w, "leans", { x: 13.7, y: TOWER.y, z: LEAN.about }, 2);
+  if (passes(lean.t, dt, groans + tips)) say(w, "settles", { x: 13.7, y: TOWER.y, z: TOP.z1 }, 1.6);
+  lean.t += dt;
+  lean.steep = steep * smooth(groans, groans + tips, lean.t);
+  // The house turns as one piece, so all that stands on it leans too; a wall of the rules goes along with its middle.
+  const [sin, cos] = [Math.sin(Math.atan(lean.steep)), Math.cos(Math.atan(lean.steep))];
+  for (const floor of w.floors) {
+    if (floor.tag !== "tower" || floor.shape !== "box") continue;
+    floor.hd = ((TOP.z1 - TOP.z0) / 2) * cos;
+    floor.y = TOWER.y + liftAt(w.own, LEAN.about - floor.hd);
+    floor.rise = -lean.steep * 2 * floor.hd;
+  }
+  for (const [i, wall] of w.level.walls.entries()) {
+    if (!onTower(wall)) continue;
+    const [far, sinks] = [wall.z - LEAN.about, (wall.z - LEAN.about) * sin];
+    Object.assign(w.walls[i]!, { z: LEAN.about + far * cos + ((wall.low + wall.high) / 2 - TOWER.y) * sin, low: wall.low - sinks, high: wall.high - sinks });
+  }
+  // He stumbles a step or two down the slope while it moves, never near the edge, and stands firm once it rests.
+  const room = clamp((TOP.z1 - 2.5 - hero.z) / 2, 0, 1);
+  if (hero.on?.tag === "tower" && !hero.leap && lean.t > groans && lean.t < groans + tips) drags(hero, 0, 1.1 * room * Math.sin((Math.PI * (lean.t - groans)) / tips), 0.09, dt);
+}
+
 /** Metres that a push still carries him, for each metre a second of it. */
 const RUNS_ON = 0.09 / Math.LN2;
 /** A wave throws him as far as an edge that broke off, and not over it: only his own steps do that. */
 function holdBack(w: World<RoofsOwn>): void {
   const { hero, own } = w;
   if (!hero.on || !w.zones.some(({ kind }) => kind.includes("wave"))) return;
-  const gone = (rim: string): boolean => (own.rims[rim] ?? 0) >= RIM_TIMES.holds;
-  if (gone("rim-1")) hero.kx = Math.max(hero.kx, -Math.max(0, hero.x - (TOWER.x0 + RIM) - 0.5) / RUNS_ON);
-  if (gone("rim-2")) hero.kz = Math.min(hero.kz, Math.max(0, TOWER.z1 - RIM - hero.z - 0.5) / RUNS_ON);
+  if (hasGone(own, "rim-1")) hero.kx = Math.max(hero.kx, -Math.max(0, hero.x - TOP.x0 - 0.5) / RUNS_ON);
+  if (hasGone(own, "rim-2")) hero.kz = Math.min(hero.kz, Math.max(0, TOP.z1 - hero.z - 0.5) / RUNS_ON);
+  if (hasGone(own, "rim-3")) hero.kx = Math.min(hero.kx, Math.max(0, TOP.x1 - hero.x - 0.5) / RUNS_ON);
 }
 
 /** A fall gives him back to the roof he was on, wherever that has drifted, and never into the gust that threw him off. */
@@ -547,6 +636,8 @@ function keepSteady(w: World<RoofsOwn>): void {
   const { hero, own } = w;
   own.calm = own.wind.on && own.wind.t >= WIND.sign ? (own.calm ?? { ...hero.steady }) : null;
   if (own.calm) hero.steady = { ...own.calm };
+  // The last roof may have leaned since he stood there.
+  if (own.lean.steep > 0) hero.steady.y = TOWER.y + liftAt(own, hero.steady.z);
   if (hero.on) own.hold = isRoof(hero.on.mover) ? hero.on.mover : hero.on.tag === "tipping" ? "tipping" : null;
   if (own.hold === null) return;
   const at = own.hold === "tipping" ? TIPPING : outOf(w.movers[own.hold]!.now, { x: 0, y: 0, z: 0 });
@@ -593,6 +684,8 @@ function pilot(w: World<RoofsOwn>, draft: Orders): Orders {
   // From over there the dish is seen best beside the plank, where the wall ends and a chimney is near.
   if (w.beats.plank!.begun !== null && !isPast(w, "plank") && hero.x < 14 && (hero.z < 43.8 || hero.x < 8.5)) return walkTo(w, draft, { x: 12, z: 47 });
   if (w.beats.head!.begun !== null && !isPast(w, "head")) return peeks(w, draft);
+  // Off the chimney again, by the way he came.
+  if (hero.on && hero.x > POCKET.x0 && hero.x < POCKET.x1 && hero.z > POCKET.z0 && hero.z < POCKET.z1) return walkTo(w, draft, { x: DISHES.x1, z: 38.7 });
   if (w.foes.length) return draft;
   // Where more are to come he waits in the middle, not at the shut door or the bare edge.
   if (own.wind.on) return walkTo(w, draft, { x: 26, z: 63 }, 0.4);
@@ -636,9 +729,10 @@ export const rooftops: Level<RoofsOwn> = {
     { name: "Water tower", at: upTo(27, 0.2), line: "It has held its breath for years." },
   ],
   path, floors, walls, movers, leaps,
-  off: ["plank-1", "plank-2", "plank-3", "plank-4", "leap-a", "leap-b", "leap-c", "leap-pillars", "rope-front", "rope-back", "edge-1", "edge-2"],
+  off: ["plank-1", "plank-2", "plank-3", "plank-4", "leap-pocket", "leap-pocket-back", "leap-a", "leap-b", "leap-c", "leap-pillars", "rope-front", "rope-back", "edge-1", "edge-2", "edge-3"],
   gifts: [
     { what: "star", x: 11.4, y: DISHES.y, z: 36 },
+    { what: "star", x: 19.4, y: POCKET.y, z: 39.8 },
     { what: "heart", x: 28.3, y: TERRACE.y, z: 76.8 },
     { what: "star", x: 29.9, y: 3.4, z: 141.4 },
     { what: "heart", x: 13.7, y: CORE.y, z: 145.6 },
@@ -659,7 +753,7 @@ export const rooftops: Level<RoofsOwn> = {
     },
     {
       id: "plank", part: 1, at: upTo(9, -1), after: "head", idea: "The plank: nine metres without cover, and the dish on the far side can see it.", says: "Wait until it looks away. Or make it.",
-      comes: [{ who: "dish", x: 28, z: 46.6, heading: -Math.PI / 2 }], then: { adds: ["plank-3"] },
+      first: { adds: ["leap-pocket", "leap-pocket-back"] }, comes: [{ who: "dish", x: 28, z: 46.6, heading: -Math.PI / 2 }], then: { adds: ["plank-3"] },
     },
     {
       id: "wind", part: 2, at: upTo(14, 1.5), idea: "The wind: gusts push towards the open edge, and laundry and pigeons show them first.", says: "The laundry feels the wind before you do.", most: 3,
@@ -680,8 +774,14 @@ export const rooftops: Level<RoofsOwn> = {
     },
     { id: "falls", part: 4, at: upTo(21, 15.4), idea: "The house falls away under him: each slab breaks off two seconds after he steps on it.", says: "Do not stop.", until: { reach: upTo(25, -0.8) } },
     {
-      id: "stand", part: 4, at: upTo(25, 5.6), after: "falls", idea: "Stand your ground, all of it: one last slab that tips towards wherever most of them stand.", says: "Mind who stands where.",
-      comes: [hung("washing", { x: 22, z: 157.4 }, TIPPING.y, null), { who: "teeth", x: 10.6, z: 158.3, after: 2.6 }, { who: "teeth", x: 10.6, z: 156.6, after: 2.6 }, hung("washing", { x: 22, z: 153.4 }, TIPPING.y, null, { after: 5 })],
+      id: "stand", part: 4, at: upTo(25, 5.6), after: "falls", idea: "Hold the balance: for a quarter of a minute one last slab tips towards wherever most of them stand, and whoever is pushed near its edge is gone.", says: "Hold the balance. Push them off.", most: 4,
+      // They climb up faster than he can shoot them; time is on his side, and so is the edge.
+      comes: [
+        hung("washing", { x: 22, z: 157.4 }, TIPPING.y, null), { who: "teeth", x: 10.6, z: 158.3, after: 2 }, { who: "teeth", x: 10.6, z: 156.6, after: 2 },
+        hung("washing", { x: 22, z: 153.4 }, TIPPING.y, null, { after: 5 }), { who: "teeth", x: 10.6, z: 158.3, after: 6.5 }, { who: "teeth", x: 10.6, z: 156.6, after: 6.5 },
+        { who: "teeth", x: 10.6, z: 158.3, after: 10.5 }, { who: "teeth", x: 10.6, z: 156.6, after: 10.5 },
+      ],
+      until: { seconds: 15 },
       then: { adds: ["plank-4"] },
     },
     {
@@ -694,14 +794,15 @@ export const rooftops: Level<RoofsOwn> = {
     create(w) {
       // Leaps and strips change as they go: each world has its own.
       w.level = { ...w.level, leaps: leaps.map((leap) => ({ ...leap, from: { ...leap.from }, to: { ...leap.to } })) };
-      w.floors = w.floors.map((floor) => (floor.tag === "tipping" ? { ...floor } : floor));
+      w.floors = w.floors.map((floor) => (floor.tag === "tipping" || floor.tag === "tower" ? { ...floor } : floor));
+      w.walls = w.walls.map((wall) => (onTower(wall) ? { ...wall } : wall));
       const past = isPast(w, "washing-day");
       const none = (names: readonly string[]): Record<string, null> => Object.fromEntries(names.map((name) => [name, null]));
       return {
         sheets: Object.fromEntries(SHEETS.map(({ id }) => [id, 0])),
         laid: Object.fromEntries(["plank-1", "plank-2", "plank-3", "plank-4"].map((id) => [id, w.off.has(id) ? null : 9])),
         bends: 0, wind: { t: 2.6, on: false, sign: 0, force: 0, sheltered: false, gusts: 0 }, pigeons: null, drift: 0, carries: past ? CROSSING : null, lands: past ? 1 : 0,
-        slabs: none(Object.keys(SLABS)), tilt: { x: 0, z: 0, vx: 0, vz: 0 }, rims: none(["rim-1", "rim-2"]), hold: null, calm: null, plank: false,
+        slabs: none(Object.keys(SLABS)), tilt: { x: 0, z: 0, vx: 0, vz: 0 }, rims: none(RIMS.map(({ id }) => id)), lean: { t: null, steep: 0 }, hold: null, calm: null, plank: false,
       };
     },
     step(w, dt) {
@@ -718,6 +819,7 @@ export const rooftops: Level<RoofsOwn> = {
       moveSlabs(w, dt);
       moveTipping(w, dt);
       moveRims(w, dt);
+      moveLean(w, dt);
       holdBack(w);
       keepSteady(w);
     },

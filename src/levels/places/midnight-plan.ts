@@ -138,11 +138,13 @@ export const limelightAt = (i: number, time: number): Spot => {
 
 /** Jack-in-the-boxes on the bench: each strikes along its own lane, `turn` being the way it looks. */
 export const JACKS = [
-  { id: "jack-0", x: -44.6, z: -86.5, turn: 90 * DEG, reach: 9.5, at: 0 },
-  { id: "jack-1", x: -36, z: -68.6, turn: 180 * DEG, reach: 9, at: 2.4 },
-  { id: "jack-2", x: -44.6, z: -76, turn: 90 * DEG, reach: 9.5, at: 4.8 },
+  { id: "jack-0", x: -44.6, z: -86.5, turn: 90 * DEG, reach: 9.5, at: 1.2 },
+  { id: "jack-1", x: -36, z: -68.6, turn: 180 * DEG, reach: 9, at: 3.4 },
+  { id: "jack-2", x: -44.6, z: -76, turn: 90 * DEG, reach: 9.5, at: 5.6 },
 ] as const;
-export const JACK = { r: 1.05, high: 2.1, period: 7.2, warn: 1.35, lasts: 0.3, back: 0.9, hw: 0.8, damage: 10, foes: 34, push: 9 } as const;
+/** The crank stands on the lid, so that it is seen from everywhere. A shot at it while the box is at work jams it for good. */
+export const CRANK = { up: 2.52, r: 0.6, health: 10 } as const;
+export const JACK = { r: 1.05, high: 2.1, period: 6.6, warn: 1.35, lasts: 0.3, back: 0.9, hw: 0.8, damage: 10, foes: 34, push: 9 } as const;
 
 /** Paper screens across the gallery: only a shadow shows who stands behind them, and three volleys tear one. */
 export const PAPERS = [
@@ -196,12 +198,18 @@ export interface GateAt {
 }
 /** Portcullises that hold a fight until it is over, and seal the arena at midnight. */
 export const GATES: readonly GateAt[] = [
+  { id: "gate-wings", x: 26.4, y: 0, z: -130, hw: 5.3, turn: Math.PI / 2 },
+  { id: "gate-walk", x: -9.5, y: Y.bench, z: -87, hw: 3.5, turn: Math.PI / 2 },
   { id: "gate-duel", x: -25.95, y: Y.bench, z: -87, hw: 5.9, turn: Math.PI / 2 },
   { id: "gate-bench", x: -25.9, y: Y.bench, z: -71, hw: 4.4, turn: Math.PI / 2 },
   { id: "gate-paper", x: 2.2, y: Y.bench, z: -71, hw: 3.2, turn: Math.PI / 2 },
   { id: "gate-gallop", x: 24, y: Y.carousel, z: -52.5, hw: 3.5, turn: 0 },
   { id: "arena-gate", x: 0, y: 0, z: GATE_Z, hw: 4.1, turn: 0 },
 ];
+/** Brass latches that hold the gate at the head of the bridge: every nightmare that a pendulum strikes springs one of them. */
+export const LATCHES: readonly Spot[] = [-1, 1].map((side) => ({ x: -9.1, y: Y.bench + 1.9, z: -87 + side * 2.6 }));
+/** Seconds until the shutter before the stage is up, the great curtain opens, and the first domino gives way to him. */
+export const WAITS = { shutter: 6, curtain: 4.4, push: 3 } as const;
 /** The great curtain of the theatre: it hangs until the first number is over. */
 export const CURTAIN = { id: "curtain", x: STAGE.x, z: -119.1, hw: 5.2, high: 8.4 } as const;
 

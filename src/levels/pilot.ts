@@ -1,9 +1,10 @@
 import type { V3 } from "../arena/fight";
 import { SPELLS } from "../arena/spells";
 import type { UpgradeId } from "../arena/upgrades";
-import { weaponStats } from "../arena/weapons";
+import { type WeaponName, weaponStats } from "../arena/weapons";
 import { FOES } from "./foes";
 import { footing } from "./ground";
+import { barOf, isBetween, tuneOf } from "./bars";
 import { isAloft, weakOf } from "./hits";
 import { advance, createWorld } from "./play";
 import { clamp, flatGap, type Foe, headingTo, inZone, isClear, type Level, type Orders, pathAt, type Spot, STAND, STEP, turnTo, type World, type Zone } from "./world";
@@ -24,8 +25,18 @@ export const SKILLS = {
   good: { aim: 0.012, quick: 0.16, sure: 0.93, looks: 0.4 },
 } as const satisfies Record<string, Skill>;
 
+/** Upgrades as five borders between parts may give them, for measuring what a boss is worth to whoever has them all. */
+export const LOADOUTS = {
+  bare: [],
+  sharp: ["lamplighter", "telescope", "crescent", "sight", "angel"],
+  bursts: ["toy", "nightlight", "mirror", "collapse", "stand"],
+  mixed: ["telescope", "toy", "crescent", "blanket", "sight"],
+} as const satisfies Record<string, readonly UpgradeId[]>;
+
 /** What the pilot keeps in mind between two steps. */
 export interface Pilot {
+  /** Uses all six weapons and cards, each where it is good, instead of three and three. */
+  arsenal: boolean;
   skill: Skill;
   yaw: number;
   pitch: number;
@@ -42,8 +53,8 @@ export interface Pilot {
   got: { x: number; z: number; t: number };
   back: number;
 }
-export const createPilot = (w: World, skill: Skill = SKILLS.fair, seed = 7): Pilot => ({
-  skill, yaw: w.hero.yaw, pitch: 0, luck: seed, err: [0, 0], errT: 0, wait: 0, side: 1, turnSide: 0, judged: new Map(), part: w.part, got: { x: w.hero.x, z: w.hero.z, t: w.time }, back: 0,
+export const createPilot = (w: World, skill: Skill = SKILLS.fair, seed = 7, arsenal = false): Pilot => ({
+  arsenal, skill, yaw: w.hero.yaw, pitch: 0, luck: seed, err: [0, 0], errT: 0, wait: 0, side: 1, turnSide: 0, judged: new Map(), part: w.part, got: { x: w.hero.x, z: w.hero.z, t: w.time }, back: 0,
 });
 const roll = (p: Pilot): number => {
   p.luck = (p.luck * 1664525 + 1013904223) >>> 0;
@@ -73,6 +84,29 @@ function threat(w: World, foe: Foe): number | null {
   return tune.windup - foe.t + Math.max(0, gap - tune.reach) / Math.max(1, tune.lungeSpeed);
 }
 
+/** What it shoots at: the weak spot, and now and then, or while that is hidden, the nearest piece that can be broken off. */
+function targetOf(w: World, foe: Foe): V3 {
+  const list = FOES[foe.who].boss ? (FOES[foe.who].volumes?.(foe, w) ?? []) : [];
+  const from: V3 = [w.hero.x, w.hero.y + 1.5, w.hero.z];
+  const far = ({ x, y, z }: Spot): number => Math.hypot(x - from[0], y - from[1], z - from[2]);
+  const pieces = list.filter((one) => one.piece !== undefined && isClear(w, from, [one.x, one.y, one.z])).sort((a, b) => far(a) - far(b));
+  const piece = pieces[0];
+  if (piece && (w.time % 12 < 6 || !list.some((one) => one.weak && one.piece === undefined))) return [piece.x, piece.y, piece.z];
+  return weakOf(w, foe);
+}
+
+/** The weapon that somebody with all six would take now. */
+function choice(w: World, foe: Foe, gap: number, crowd: number): WeaponName {
+  const { boss, tune } = FOES[foe.who];
+  const pieces = boss ? (FOES[foe.who].volumes?.(foe, w) ?? []).filter(({ piece }) => piece !== undefined).length : 0;
+  if (gap > 14) return "telescope";
+  if (pieces > 1) return gap < 9 ? "nightlight" : "toy";
+  if (gap < 4.5) return "crescent";
+  if (crowd > 2) return w.time % 16 < 8 ? "toy" : "mirror";
+  if (boss) return w.time % 24 < 8 ? "mirror" : w.time % 24 < 16 ? "telescope" : "nightlight";
+  return tune.health > 100 && gap > 8 ? "telescope" : "lamplighter";
+}
+
 /** What it would press now. */
 export function steer(w: World, p: Pilot): Orders {
   const { hero, level } = w;
@@ -87,7 +121,7 @@ export function steer(w: World, p: Pilot): Orders {
   const breast: [number, number, number] = [hero.x, hero.y + 1.5, hero.z];
   const seen = w.foes
     .filter((foe) => !isAloft(foe) && foe.mood !== "held")
-    .map((foe) => ({ foe, at: weakOf(w, foe), gap: flatGap(foe, hero) }))
+    .map((foe) => ({ foe, at: targetOf(w, foe), gap: flatGap(foe, hero) }))
     .filter(({ at, gap }) => gap < 34 && isClear(w, breast, at))
     .sort((a, b) => a.gap + (FOES[a.foe.who].boss ? 6 : 0) - b.gap - (FOES[b.foe.who].boss ? 6 : 0));
   const shot = w.bolts.find((bolt) => bolt.health !== null && flatGap(bolt, hero) < 14);
@@ -117,7 +151,7 @@ export function steer(w: World, p: Pilot): Orders {
   const boss = w.foes.find((foe) => FOES[foe.who].boss);
   if (first && first.gap < 26) {
     const to = headingTo(hero, first.foe);
-    const near = first.gap - FOES[first.foe.who].tune.radius;
+    const near = first.gap - tuneOf(first.foe).radius;
     if (roll(p) < 0.004) p.side = p.side === 1 ? -1 : 1;
     // To a boss it goes close now and then, as people do.
     const wish = boss && w.time % 15 > 10 ? 5 : FOES[first.foe.who].tune.ranged || boss ? 9 : 5.5;
@@ -203,13 +237,16 @@ export function steer(w: World, p: Pilot): Orders {
   if (aimed) {
     const off = Math.hypot(turnTo(p.yaw, yaw), p.pitch - pitch);
     if (off < 0.03 && far < 32) orders.fire = true;
-    const wants = first && (first.gap > 13 || (boss && first.foe === boss)) && skill.sure > 0.7 ? "telescope" : first && first.gap < 4.5 && skill.sure > 0.7 ? "crescent" : "lamplighter";
+    const wants = p.arsenal && first ? choice(w, first.foe, first.gap, seen.length) : first && (first.gap > 13 || (boss && first.foe === boss)) && skill.sure > 0.7 ? "telescope" : first && first.gap < 4.5 && skill.sure > 0.7 ? "crescent" : "lamplighter";
     if (wants !== hero.weapon && hero.cool === 0 && hero.reloading === 0 && hero.drawing === 0 && roll(p) < 0.02) orders.weapon = wants;
   }
   if (first && !hero.casting && roll(p) < 0.03 * skill.sure) {
     const stars = hero.lucidity;
     if (hero.health < 55 && stars >= SPELLS.embrace.cost && !boss) orders.cast = "embrace";
+    else if (p.arsenal && hero.health < 60 && stars >= SPELLS.blanket.cost && !w.blanket) orders.cast = "blanket";
+    else if (p.arsenal && stars >= SPELLS.collapse.cost && (seen.length > 2 || boss) && w.time % 30 < 15) orders.cast = "collapse";
     else if (stars >= SPELLS.angel.cost && (seen.length > 2 || boss)) orders.cast = "angel";
+    else if (p.arsenal && stars >= SPELLS.stand.cost && stars < 2 && seen.filter(({ gap }) => gap < 5).length > 1) orders.cast = "stand";
     else if (hero.health < 40 && stars >= SPELLS.sight.cost && stars < 3) orders.cast = "sight";
   }
   return level.pilot ? level.pilot(w, orders) : orders;
@@ -226,6 +263,10 @@ export interface Report {
   lostHealth: number;
   felled: number;
   hits: number;
+  /** What it shot with and which cards it played, and how often. */
+  used: Record<string, number>;
+  /** Seconds in which each mark of the boss, its fall being the last, was reached after it had risen; what broke off it; and when a bar was empty and its next form there. */
+  boss: { marks: number[]; pieces: string[]; health: number; bars: number[] } | null;
   /** Seconds spent in each part, and the beats with their seconds. */
   parts: number[];
   beats: { id: string; begun: number; lasts: number }[];
@@ -234,14 +275,16 @@ export interface Report {
 }
 
 /** Plays a whole level, from any part. Whoever falls begins the part again, as in the game. */
-export function playThrough(level: Level, { skill = SKILLS.fair, seed = 1, part = 0, patience = 90, most = 900, watch, upgrades = false }: { skill?: Skill; seed?: number; part?: number; patience?: number; most?: number; watch?: (w: World) => void; upgrades?: boolean } = {}): Report {
-  const report: Report = { level: level.name, won: false, seconds: 0, falls: 0, retries: 0, lostHealth: 0, felled: 0, hits: 0, parts: level.parts.map(() => 0), beats: [], stuck: null };
+export function playThrough(level: Level, { skill = SKILLS.fair, seed = 1, part = 0, patience = 90, most = 900, watch, upgrades = false, loadout, arsenal = false }: { skill?: Skill; seed?: number; part?: number; patience?: number; most?: number; watch?: (w: World) => void; upgrades?: boolean; loadout?: readonly UpgradeId[]; arsenal?: boolean } = {}): Report {
+  const report: Report = { level: level.name, won: false, seconds: 0, falls: 0, retries: 0, lostHealth: 0, felled: 0, hits: 0, used: {}, boss: null, parts: level.parts.map(() => 0), beats: [], stuck: null };
   let from = part;
   let [clean, all] = [0, 0];
-  let partUpgrades: UpgradeId[] = [];
+  let partUpgrades: UpgradeId[] = [...(loadout ?? [])];
   for (let turn = 0; turn < 12; turn++) {
     const w = createWorld(level, { seed: seed * 31 + turn, part: from, upgrades: partUpgrades, skipUpgradeOffer: !upgrades });
-    const pilot = createPilot(w, skill, seed * 977 + turn);
+    const pilot = createPilot(w, skill, seed * 977 + turn, arsenal);
+    let risen: number | null = null;
+    let reached = 0;
     let [best, since, since0] = [w.s, 0, clean];
     const marks: number[] = [];
     const savedByPart: UpgradeId[][] = [];
@@ -249,7 +292,24 @@ export function playThrough(level: Level, { skill = SKILLS.fair, seed = 1, part 
     while (!w.over) {
       advance(w, steer(w, pilot));
       watch?.(w);
+      const big = w.foes.find((foe) => FOES[foe.who].boss && foe.mood !== "rise");
+      if (big && risen === null) [risen, report.boss] = [w.time, { marks: [], pieces: [], health: big.health, bars: [] }];
+      if (!big) reached = 0;
+      if (big && report.boss) {
+        const { marks: at, health } = barOf(big);
+        for (; !isBetween(big) && reached < at.length && big.health <= at[reached]! * health; reached++) report.boss.marks.push(w.time - risen!);
+      }
       for (const event of w.events) {
+        if (event.kind === "shot" || event.kind === "cast") {
+          const what = event.kind === "shot" ? event.weapon : event.spell;
+          report.used[what] = (report.used[what] ?? 0) + 1;
+        }
+        if (event.kind === "piece") report.boss?.pieces.push(`${event.piece} ${(w.time - (risen ?? w.time)).toFixed(0)}`);
+        if (event.kind === "bar") {
+          report.boss?.bars.push(w.time - (risen ?? w.time));
+          reached = 0;
+        }
+        if (event.kind === "fall" && FOES[event.who].boss && risen !== null) report.boss?.marks.push(w.time - risen);
         if (event.kind === "fell") report.falls++;
         if (event.kind === "part") {
           marks[event.part] = w.time;

@@ -20,7 +20,7 @@ export const BAY = { from: -342, to: -390, high: -9.7 } as const;
 export const Y = { attic: 0, landing: -3.6, gallery: -7.4, gears: -12, hanging: -14, dial: -22 } as const;
 /** Degrees at which one piece of the way ends and the next begins. */
 export const TURN = {
-  hut: 11, grille: -61.5, head: -62, lip: -128, gap: [-140.5, -159.5], landing: -215, gallery: [-290, -365], doors: -364.6, stage: [-435, -442],
+  hut: 80, grille: -61.5, head: -62, lip: -128, gap: [-140.5, -159.5], landing: -215, gallery: [-290, -365], doors: -364.6, stage: [-435, -442],
   balcony: [-293, -309], near: [-341, -347], far: [-390, -402], hatch: -401.6, foot: -487, grate: -484,
 } as const;
 /** How far the stair is from the middle, and the places for a fight, which reach further in. */
@@ -28,6 +28,11 @@ export const STAIR = { r0: 9, r1: 15, mid: 12 } as const;
 export const WIDE = { r0: 6.5, r1: 15, mid: 11.4 } as const;
 /** Where the floor of the attic has broken away before the hut, so that one looks down as one steps out: from which to which of its sides. */
 export const BROKEN = { hut: 8.9, from: -2, to: -35, r0: 10.5 } as const;
+/**
+ * From the hut the way goes along the wall around the open shaft, on a ledge so narrow that the pendulum, where it swings
+ * furthest on this side, comes up right beside it: its rod passes the edge, and its blade stays below the stones.
+ */
+export const LEDGE = { back: 93, from: 56, to: 4, r0: 11.9, mid: 13.2 } as const;
 /** What the pendulum has cut out of the gallery, on the far side of its swing. */
 export const NOTCH = { from: -321.4, to: -335.6, r0: 10.9 } as const;
 /** The last stair keeps to the wall, so that the dial below it is free. */
@@ -73,6 +78,9 @@ export interface Clock extends Spot {
   /** Which way its face looks out from the wall: towards the middle of the shaft. */
   heading: number;
   deg: number;
+  /** Which of the `MASTERS` it goes by, and whether it is that one itself. */
+  master: number;
+  leads: boolean;
   /** 0 hangs lowest; the higher it hangs, the further its bird is thrown. */
   row: number;
   /** The piece of the floor that its bird strikes. */
@@ -81,6 +89,9 @@ export interface Clock extends Spot {
 export const COLUMNS = 10;
 /** Degrees of the gallery that belong to one column of them. */
 const COLUMN = 7.1;
+/** The twelve that lead, by column and row, spread over the wall: the others go by the nearest of them, and fall silent with it. */
+const LEADERS = [[0, 1], [1, 3], [2, 1], [3, 3], [3, 0], [4, 2], [5, 0], [5, 3], [6, 1], [7, 3], [8, 1], [9, 2]] as const;
+export const MASTERS: readonly number[] = LEADERS.map(([column, row]) => column * 4 + row);
 export const CLOCKS: readonly Clock[] = Array.from({ length: COLUMNS * 4 }, (_, i) => {
   const [column, row] = [Math.floor(i / 4), i % 4];
   const patchDeg = -296.55 - column * COLUMN;
@@ -90,8 +101,10 @@ export const CLOCKS: readonly Clock[] = Array.from({ length: COLUMNS * 4 }, (_, 
   const out = WIDE.r1 - deep * (row + 0.5);
   // They hang as somebody had nails for them.
   const deg = patchDeg + (row % 2 ? -1.5 : 1.3) + Math.sin(i * 7.3) * 0.7;
+  const far = ([c, r]: readonly [number, number]): number => Math.hypot((c - column) * 1.8, (r - row) * 0.92);
+  const master = MASTERS[LEADERS.reduce((best, one, k) => (far(one) < far(LEADERS[best]!) ? k : best), 0)]!;
   return {
-    ...at(14.7, deg, Y.gallery + 2.45 + row * 0.92 + Math.sin(i * 4.1) * 0.1), heading: (deg + 180) * DEG, deg, row,
+    ...at(14.7, deg, Y.gallery + 2.45 + row * 0.92 + Math.sin(i * 4.1) * 0.1), heading: (deg + 180) * DEG, deg, row, master, leads: master === i,
     patch: { ...at(out, patchDeg, Y.gallery), hw: (out * COLUMN * DEG) / 2, hd: deep / 2, turn: patchDeg * DEG },
   };
 });
@@ -156,7 +169,9 @@ const treads = Array.from({ length: TREADS }, (_, i): FloorRing => {
 });
 
 export const floors = [
-  ring(24, BROKEN.from, Y.attic, BROKEN.hut, WIDE.r1, { tag: "landing" }),
+  ring(LEDGE.back, LEDGE.from, Y.attic, BROKEN.hut, WIDE.r1, { tag: "landing" }),
+  ring(LEDGE.from, LEDGE.to, Y.attic, LEDGE.r0, WIDE.r1, { tag: "landing" }),
+  ring(LEDGE.to, BROKEN.from, Y.attic, BROKEN.r0, WIDE.r1, { tag: "landing" }),
   ring(BROKEN.from, BROKEN.to, Y.attic, BROKEN.r0, WIDE.r1, { tag: "landing" }),
   ring(BROKEN.to, TURN.head, Y.attic, WIDE.r0, WIDE.r1, { tag: "landing" }),
   stair(TURN.head, TURN.lip, Y.attic, Y.landing),
@@ -213,9 +228,10 @@ const house = at(HOUSE.r + 0.55, HOUSE.deg, 0);
 
 /**
  * Railings that keep him an arm's length off a wall, or his camera would have no room behind him: before the house of the
- * twelve doors, along the wall of clocks, and around the dial. Each by its height and its corners, `r` and degrees.
+ * twelve doors, along the wall of clocks, and around the dial; and one along the ledge, where the shaft is nearest. Each by its height and its corners, `r` and degrees.
  */
 export const RAILS: readonly { y: number; corners: readonly (readonly [r: number, deg: number])[] }[] = [
+  { y: Y.attic, corners: [[12.1, 55.4], [12.1, 4.6]] },
   { y: Y.attic, corners: [[14.95, -37.4], [13.4, -41.4], [13.4, -61.2]] },
   { y: Y.gallery, corners: [[14.95, -290.4], [14.2, -293.2], [14.2, -363.8]] },
   { y: Y.dial, corners: [[15.95, -485.2], [15, -488], [15, -502], [14.6, -507], [14.6, -760.8]] },
@@ -291,6 +307,7 @@ function rim({ x, y, z }: Wheel, from: number, to: number, r = RIDE): void {
 }
 const { mid } = STAIR;
 go(inHut(-0.65, 0.45), inHut(-HUT.hw - 0.8, 0.25));
+wind(LEDGE.from, 10, LEDGE.mid, Y.attic);
 wind(-4, -22, 11.6, Y.attic);
 mark("cuckoo");
 wind(-28, -34, 11.6, Y.attic);

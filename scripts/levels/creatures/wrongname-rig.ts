@@ -254,14 +254,14 @@ export function rattle(rig: Rig, t: number, jolts: readonly Jolt[]): void {
 
 // ---------- What the fight leaves on him ----------
 
-/** Boxes that are gone after each mark on his bar, and lids that are torn off. */
-const LOST: readonly (readonly string[])[] = [[], ["b-hunchR"], ["b-hunchR", "b-bandR", "b-lowL", "lid-padR-fore"]];
+/** Boxes that are gone after the mark on his bar, and lids that are torn off. */
+const LOST: readonly (readonly string[])[] = [[], ["b-hunchR", "lid-padR-fore"]];
 /** Boxes stand less and less straight on each other. Feet and hands keep to where the rules have them. */
 export function askew(rig: Rig, mark: number): void {
   if (mark === 0) return;
   LOOSE_BOXES.forEach(({ bone }, i) => {
     if (/foot|finger|thumb|fist|carton/.test(bone)) return;
-    const [much, own] = [mark === 1 ? 0.45 : 1, rig.at(bone)];
+    const [much, own] = [0.7, rig.at(bone)];
     const [a, b, c] = [Math.sin(i * 7.3 + 1), Math.sin(i * 4.1 + 2), Math.sin(i * 9.7 + 3)];
     rig.moves[own]!.x += a * 0.035 * much;
     rig.moves[own]!.z += b * 0.05 * much;
@@ -273,11 +273,11 @@ export function swell(rig: Rig, side: Side, names: readonly string[], much: numb
   if (much > 0) for (const name of names) rig.sizes[rig.at(`b-${name}${side}`)]!.multiplyScalar(1 - 0.075 * much);
 }
 const OUT_OF_FACE = new Vector3(0, 0, 1);
-/** Cracks that have opened by now, boxes that are gone, and the label that hangs by one pin at last. */
+/** Cracks that have opened by now, boxes that are gone, and the label that hangs by one pin. */
 export function wear(rig: Rig, mark: number, time: number): void {
-  for (const one of CRACKS) if (one.mark > mark) rig.size(one.bone, 0.001);
+  if (mark === 0) for (const { bone } of CRACKS) rig.size(bone, 0.001);
   for (const bone of LOST[mark]!) rig.size(bone, 0.001);
-  if (mark > 0) rig.turns[rig.at("label")]!.setFromAxisAngle(OUT_OF_FACE, mark === 1 ? 0.07 : 0.4 + 0.03 * Math.sin(time * 2.3));
+  if (mark > 0) rig.turns[rig.at("label")]!.setFromAxisAngle(OUT_OF_FACE, 0.4 + 0.03 * Math.sin(time * 2.3));
 }
 
 /** How far the open box is tipped back in the heap: its hole looks up, so that the bottle stands out of it on all sides. */
@@ -337,8 +337,8 @@ export const HEAP: readonly Lying[] = (() => {
 
 /** Where a loose box is: a place, and how it is turned. */
 export type Loosely = (i: number, body: Lying) => Lying | null;
-/** Puts every box where `at` says, or leaves it on him; `embers` is how much of the frame inside is left. */
-export function loosen(rig: Rig, at: Loosely, embers: number): void {
+/** Puts every box where `at` says, or leaves it on him; `embers` is how much of the frame inside is left; there is ground under them unless `lies` says not. */
+export function loosen(rig: Rig, at: Loosely, embers: number, lies = true): void {
   LOOSE_BOXES.forEach(({ bone, turn }, i) => {
     if (bone === "b-head") {
       // The swirling smoke-flame head dissipates into embers as he collapses into a heap, and re-ignites as he rises.
@@ -352,7 +352,7 @@ export function loosen(rig: Rig, at: Loosely, embers: number): void {
     const [w, h, d] = LOOSE_BOXES[i]!.size;
     const { x, y, z, w: r } = now.turn;
     const under = Math.abs(2 * (x * y + z * r)) * w + Math.abs(1 - 2 * (x * x + z * z)) * h + Math.abs(2 * (y * z - x * r)) * d;
-    now.at.y = Math.max(now.at.y, under / 2 + 0.04);
+    if (lies) now.at.y = Math.max(now.at.y, under / 2 + 0.04);
     put(rig, bone, now.at, now.turn.clone().multiply(turn.clone().invert()));
   });
   for (const bone of EMBER_BONES) rig.size(bone, Math.max(0.001, embers));
@@ -415,26 +415,4 @@ export function stacking(i: number, body: Lying, from: Lying, t: number, lasts: 
   const round = 0.5 * Math.sin(Math.PI * k);
   [now.x, now.z] = [now.x * (1 + round * 0.3), now.z * (1 + round * 0.3)];
   return { at: now, turn: from.turn.clone().slerp(body.turn, near) };
-}
-
-/** The order in which he comes apart for good: what hangs on him first, then his breast, and his head last of all. */
-const LETS_GO: readonly (readonly [bones: RegExp, second: number])[] = [
-  [/finger|thumb|fist/, 0], [/foreB/, 0.07], [/foreA/, 0.14], [/band/, 0.2], [/upper/, 0.25], [/hunch/, 0.2], [/pad/, 0.33], [/neck/, 0.5], [/chest/, 0.52], [/carton/, 0.62], [/low/, 0.6], [/pelvis/, 0.66], [/thigh|shin|foot/, 0.7], [/head/, 0.56],
-];
-/** Where his head comes to lie: before the heap, its face up and ahead. */
-const RESTS: Lying = { at: new Vector3(0.25, 0.62, 2.25), turn: new Quaternion().setFromEuler(new Euler(-0.62, 0.16, 0.06)) };
-export function crumbling(i: number, body: Lying, t: number): Lying | null {
-  const { bone } = LOOSE_BOXES[i]!;
-  const since = t - LETS_GO.find(([bones]) => bones.test(bone))![1] - 0.05 * Math.abs(Math.sin(i * 5.1));
-  if (since <= 0) return null;
-  const head = bone === "b-head";
-  const goal = head ? RESTS : HEAP[i]!;
-  const [x, z] = head ? [goal.at.x, goal.at.z] : [goal.at.x * 1.2, goal.at.z * 1.15 - 0.2];
-  const lasts = 0.2 + 0.18 * Math.sqrt(Math.max(0.1, body.at.y - goal.at.y)) + (head ? 0.12 : 0);
-  const k = Math.min(1, since / lasts);
-  const out = 1 - (1 - k) ** 1.4;
-  const now = new Vector3(lerp(body.at.x, x, out), lerp(body.at.y, goal.at.y, k * k), lerp(body.at.z, z, out));
-  const after = since - lasts;
-  if (after > 0) now.y += (head ? 0.22 : 0.14) * Math.abs(Math.sin(after * 12)) * Math.exp(-6.5 * after);
-  return { at: now, turn: body.turn.clone().slerp(goal.turn, smooth(0, 1, k)) };
 }

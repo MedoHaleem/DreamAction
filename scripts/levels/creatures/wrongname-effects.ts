@@ -1,15 +1,17 @@
 import * as THREE from "three";
 import type { V3 } from "../../../src/arena/fight";
-import { BOXES as THROWS, BREAKS, COLLAPSE, HAMMER, LABEL, LOW_SHARE, RAIN, RISE, SWAT, swatAngle, swatStep } from "../../../src/levels/foes/wrongname";
+import { BOXES as THROWS, BREAKS, COLLAPSE, CRACKS, HAMMER, LABEL, LOW_SHARE, RAIN, RISE, SWAT, swatAngle, swatStep } from "../../../src/levels/foes/wrongname";
 import { hex, PaintMesh, random, type Rgb, type Vec3 } from "../../../src/ui/campaign/town/mesh";
 import type { Foe, World, Zone } from "../../../src/levels/world";
+import { FORM } from "../../../src/levels/bars";
 import { lerp, smooth } from "../../arena/creatures/rig";
 import type { Effects } from "../things";
-import { DEATH, stroke } from "./wrongname-acts";
+import { stroke } from "./wrongname-acts";
+import { createDoseEffects, DOSE_CUES, DOSE_DRAWS } from "./wrongname-dose-effects";
 import { BOXES, looseBox, SPARE } from "./wrongname-shape";
 
 const [EMBER, HOT, DEEP, AMBER, CARD, MINT, DUST, STONE] = [hex("#ff4a22"), hex("#ff3814"), hex("#b0200f"), hex("#ffb02e"), hex("#3f385c"), hex("#97c7c2"), hex("#8c96b8"), hex("#26213d")];
-const DRAWS = ["wrong-crack", "wrong-crack-end", "wrong-rise", "wrong-stamp", "wrong-rain", "wrong-line", "wrong-slant", "wrong-box", "wrong-crate"] as const;
+const DRAWS = ["wrong-crack", "wrong-crack-end", "wrong-rise", "wrong-stamp", "wrong-rain", "wrong-line", "wrong-slant", "wrong-box", "wrong-crate", ...DOSE_DRAWS] as const;
 
 interface Mark {
   x: number;
@@ -31,8 +33,11 @@ const CUES: Readonly<Record<string, readonly (readonly [second: number, sound: s
     ...[0.5, 0.62, 0.8, 0.94, 1.12, 1.24].map((at, i) => [at, "stone", 0.9, 0.8 + 0.2 * (i % 3)] as const), [RISE.stacks, "boss-up", 1.6, 0.8], [RISE.stacks + RISE.lasts, "pursuer-slam", 1.1, 0.8],
     ...RISE.strikes.map((at, i) => [at, "slash", 1.5, 0.75 + 0.12 * i] as const), [RISE.covers, "pursuer-slam", 1.3, 1.05],
   ],
-  breaks: [[0.05, "boss-creak", 1.4, 0.7], [0.45, "boss-creak", 1.5, 0.95], [BREAKS.bursts, "boss-snap", 1.7, 0.7], [BREAKS.bursts + 0.02, "boss-fall", 1.2, 1.3], [BREAKS.bursts + 0.62, "stone", 1, 0.8]],
+  cracks: [[0.05, "boss-creak", 1.4, 0.7], [0.45, "boss-creak", 1.5, 0.95], [CRACKS.bursts, "boss-snap", 1.7, 0.7], [CRACKS.bursts + 0.02, "boss-fall", 1.2, 1.3], [CRACKS.bursts + 0.62, "stone", 1, 0.8]],
+  // It falls in on itself; then for a while nothing is heard but what lands far below.
+  breaks: [[0.05, "boss-creak", 1.5, 0.6], [0.5, "boss-creak", 1.6, 0.9], [BREAKS.implodes - 0.15, "boss-whirl", 1.3, 0.7], [BREAKS.implodes, "boss-fall", 1.7, 0.8], [BREAKS.falls, "pursuer-slam", 1.8, 0.5], [BREAKS.falls + 0.1, "stone", 1.6, 0.5], [BREAKS.gone, "pursuer-slam", 1.2, 0.6], [BREAKS.gone + 0.25, "stone", 1, 0.8]],
   label: [[LABEL.strokes[1] - LABEL.warns, "windup", 1.1, 1.45], [LABEL.strokes[1] + 0.1, "pursuer-slam", 0.6, 1.2]],
+  ...DOSE_CUES,
 };
 const UP = new THREE.Vector3(0, 1, 0);
 const wave = (v: number): number => Math.abs(Math.sin(v * 127.1) * 43758.5) % 1;
@@ -137,6 +142,7 @@ export const effects: Effects = (kit) => {
   const strokes = [3, 8, 14].map((seed) => kit.thing(brushed(seed), 6));
   const fires = [5, 12].map((seed) => kit.thing(flames(seed), 30));
   const trail = kit.thing(drawnOut(), 3);
+  const dose = createDoseEffects(kit);
   const things = [...flying, thrown, crate, ...strokes, ...fires, trail];
   const heard = new Map<number, { attack: string | null; at: number }>();
   const [place, turn, spot, size] = [new THREE.Matrix4(), new THREE.Quaternion(), new THREE.Vector3(), new THREE.Vector3()];
@@ -281,7 +287,7 @@ export const effects: Effects = (kit) => {
 
   /** What he is doing by name, and for how long. */
   const clockOf = (foe: Foe): readonly [string | null, number] =>
-    foe.own?.breaks != null ? ["breaks", foe.own.breaks] : foe.mood === "rise" ? ["rise", foe.t] : [foe.attack, foe.attack === null ? 0 : foe.at];
+    foe.own?.between ? ["breaks", foe.t] : foe.own?.shows > 0 ? ["shows", FORM.shows - foe.own.shows] : foe.own?.cracks != null ? ["cracks", foe.own.cracks] : foe.mood === "rise" ? ["rise", foe.t] : [foe.attack, foe.attack === null ? 0 : foe.at];
   const beside = ({ x, y, z, heading }: Foe, left: number, up: number, on: number): V3 => [x + Math.cos(heading) * left + Math.sin(heading) * on, y + up, z - Math.sin(heading) * left + Math.cos(heading) * on];
   const arrives = (foe: Foe, passed: (when: number) => boolean): void => {
     for (let i = 0; i < 7; i++) if (passed(0.45 + i * 0.12)) burst([foe.x + Math.sin(i * 2.4) * 1.3, foe.y + 0.15, foe.z + Math.cos(i * 2.4) * 1.3], 7, DUST, 3.5, 0.22);
@@ -304,26 +310,39 @@ export const effects: Effects = (kit) => {
       shake(0.5);
     }
   };
+  /** He falls in on himself, and the floor gives way under it. */
+  const caves = (foe: Foe, passed: (when: number) => boolean): void => {
+    const { implodes, falls, gone } = BREAKS;
+    if (passed(implodes)) {
+      burst([foe.x, foe.y + 1.6, foe.z], 34, EMBER, 6, 0.15);
+      rings.push({ ...markOf(foe), r: 2.8 });
+      shake(1.4);
+    }
+    for (let i = 0; i < 6; i++) if (passed(falls + i * 0.07)) burst([foe.x + Math.sin(i * 2.4) * 2.6, foe.y + 0.2, foe.z + Math.cos(i * 2.4) * 2.6], 12, DUST, 5, 0.24);
+    if (passed(falls)) shake(1.8);
+    if (passed(gone + 0.05)) {
+      burst([foe.x, foe.y + 0.4, foe.z], 30, DUST, 5, 0.26);
+      shake(0.9);
+    }
+  };
   /** Boxes fly off him, away from whoever stands before him, and sparks out of the place where they were. */
   const loses = (foe: Foe): void => {
-    const second = foe.own.phase > 1;
-    const from: readonly (readonly [left: number, up: number, on: number, scale: number])[] = second
-      ? [[-1.6, 2.6, 0, 1.3], [0.7, 2, 0.3, 1.1], [-1, 3.9, 0.3, 0.8], [0.6, 3, 0.6, 0.6], [1.4, 3.6, 0, 0.6]] : [[-0.5, 3.8, -0.5, 1.9], [-0.9, 3.6, 0, 0.7], [-0.2, 4.2, -0.4, 0.6]];
+    const from = [[-0.5, 3.8, -0.5, 1.9], [-0.9, 3.6, 0, 0.7], [-0.2, 4.2, -0.4, 0.6]] as const;
     for (const [i, [left, up, on, scale]] of from.entries()) {
       const [x, y, z] = beside(foe, left, up, on);
-      const [side, back] = [(second ? left * 1.9 : -3 + i * 0.5) + (wave(i * 3.3) - 0.5) * 1.5, second ? 1.6 - i * 0.4 : 1.4 - i * 0.6];
+      const [side, back] = [-3 + i * 0.5 + (wave(i * 3.3) - 0.5) * 1.5, 1.4 - i * 0.6];
       const [c, s] = [Math.cos(foe.heading), Math.sin(foe.heading)];
       flung.push({ ...markOf({ x, y, z }), vx: c * side + s * back, vy: 3.2 + 1.8 * wave(i * 5.1), vz: -s * side + c * back, scale });
     }
-    const [mx, my, mz] = second ? beside(foe, 0, 2.6, 0.6) : beside(foe, -0.5, 3.8, -0.3);
+    const [mx, my, mz] = beside(foe, -0.5, 3.8, -0.3);
     burst([mx, my, mz], 26, EMBER, 7, 0.16);
     burst([mx, my, mz], 16, CARD, 6, 0.25);
     rings.push({ ...markOf(foe), r: 2 });
-    shake(second ? 1.6 : 1.1);
+    shake(1.1);
   };
-  /** After each mark more sparks rise out of him. */
+  /** After the mark sparks rise out of him. */
   const smoulders = (foe: Foe): void => {
-    const mark = foe.mood === "rise" || (foe.attack === "collapse" && foe.at > COLLAPSE.falls && foe.at < COLLAPSE.bursts) ? 0 : (foe.own?.phase ?? 0);
+    const mark = foe.mood === "rise" || (foe.attack === "collapse" && foe.at > COLLAPSE.falls && foe.at < COLLAPSE.bursts) ? 0 : (foe.own?.phase ?? 0) * 2;
     for (let i = 0; i < mark * 6; i++) {
       const age = (dream * (0.5 + 0.2 * wave(i * 1.7)) + wave(i * 2.9)) % 1;
       const round = i * 2.4 + Math.floor(dream * (0.5 + 0.2 * wave(i * 1.7)) + wave(i * 2.9)) * 1.3;
@@ -340,11 +359,15 @@ export const effects: Effects = (kit) => {
       if (w !== world || now < dream) {
         [world, cracks, fallen, rings, flung, soon] = [w, [], [], [], [], []];
         heard.clear();
+        dose.clear();
       }
       dream = now;
       for (const thing of things) thing.clear();
+      dose.begin();
       for (const foe of w.foes) if (foe.who === "wrongname") {
-        strikes(foe, lerp(foe.was.x, foe.x, k), lerp(foe.was.y, foe.y, k), lerp(foe.was.z, foe.z, k));
+        const at: V3 = [lerp(foe.was.x, foe.x, k), lerp(foe.was.y, foe.y, k), lerp(foe.was.z, foe.z, k)];
+        if (foe.own?.form === 1 && !foe.own.between) dose.foe(foe, at, dream);
+        else strikes(foe, ...at);
         // The scene in which one meets him has dust, blows and sounds of its own.
         const [name, second] = w.meet ? [null, 0] : clockOf(foe);
         const last = heard.get(foe.id);
@@ -352,9 +375,11 @@ export const effects: Effects = (kit) => {
         const passed = (when: number): boolean => when > since && when <= second;
         for (const [when, cue, loud, pace] of (name && CUES[name]) || []) if (passed(when)) sound(cue, foe, loud, pace);
         if (name === "rise") arrives(foe, passed);
-        if (name === "breaks" && passed(BREAKS.bursts)) loses(foe);
+        if (name === "cracks" && passed(CRACKS.bursts)) loses(foe);
         heard.set(foe.id, { attack: name, at: second });
-        smoulders(foe);
+        if (name === "breaks") caves(foe, passed);
+        if (name === "shows" && passed(0.06)) burst([foe.x, foe.y + 0.8, foe.z], 40, CARD, 7, 0.2);
+        if (foe.own?.form === 0 && !foe.own.between) smoulders(foe);
       }
       soon = soon.filter(([at, what]) => at > dream || void what());
       for (const zone of w.zones) {
@@ -380,6 +405,7 @@ export const effects: Effects = (kit) => {
           const left = Math.max(0, warn - t);
           if (left < 0.62 && t < warn) box(zone.id, [x, y + 0.26 + 14 * left * (0.5 + left), z], 0.5 * Math.sin(zone.id) * left * 4, zone.id * 1.7, left * 3 * Math.cos(zone.id), 1.9);
         } else if (kind === "wrong-line") fire(zone, x + ((zone.vx ?? 0) / 60) * k, y, z + ((zone.vz ?? 0) / 60) * k, way, LABEL.up, LABEL.up);
+        else if (kind === "wrong-way" || kind === "wrong-strip") dose.zone(zone);
         else if (kind === "wrong-slant") {
           const [half, own] = [LABEL.long / 2, zone.hw ?? 1];
           const shift = half - own;
@@ -387,6 +413,7 @@ export const effects: Effects = (kit) => {
         }
       }
       for (const { kind, id, t, was, x, y, z, vx, vy, vz } of w.bolts) {
+        if (kind === "wrong-vial") dose.bolt([lerp(was.x, x, k), lerp(was.y, y, k), lerp(was.z, z, k)], [vx, vy, vz], t, id);
         if (kind !== "wrong-box" && kind !== "wrong-crate") continue;
         const large = kind === "wrong-crate";
         const at: V3 = [lerp(was.x, x, k), lerp(was.y, y, k), lerp(was.z, z, k)];
@@ -445,29 +472,10 @@ export const effects: Effects = (kit) => {
         quick.hoop([x, y + 0.06, z], r * (0.6 + 1.1 * (1 - (1 - age) ** 2)), 0.24 * (1 - age), DUST, 0.55, 30);
       }
       for (const thing of things) thing.show();
+      dose.done();
     },
     happen(event, w) {
-      if (event.kind === "fall" && event.who === "wrongname") {
-        const { x, y, z } = event;
-        const at = { x, y, z };
-        const then = (second: number, what: () => void): void => void soon.push([dream + second, what]);
-        sound("boss-creak", at, 1.5, 0.6);
-        then(DEATH.crumbles - 0.5, () => sound("boss-creak", at, 1.5, 1.2));
-        then(DEATH.crumbles, () => {
-          sound("boss-fall", at, 1.7, 0.75);
-          burst([x, y + 2.4, z], 26, EMBER, 6, 0.16);
-        });
-        for (let i = 0; i < 7; i++) then(DEATH.crumbles + 0.35 + i * 0.13, () => {
-          sound("stone", at, 1 - i * 0.05, 0.75 + 0.2 * (i % 3));
-          burst([x + Math.sin(i * 2.4) * 1.2, y + 0.2, z + Math.cos(i * 2.4) * 1.2], 8, DUST, 4, 0.23);
-          shake(0.5);
-        });
-        DEATH.frees.forEach((when, i) => then(when, () => {
-          sound(i === 2 ? "boss-free" : "slash", at, i === 2 ? 1.3 : 0.6, i === 2 ? 1 : 1.5);
-          burst([x, y + 1, z], 5, EMBER, 2.5, 0.11);
-        }));
-        return false;
-      }
+      if (dose.happen(event, w, (second, what) => void soon.push([dream + second, what]))) return event.kind !== "fall";
       if (event.kind === "attack" && event.who === "wrongname") {
         const { x, y, z, attack } = event;
         const at = { x, y, z };

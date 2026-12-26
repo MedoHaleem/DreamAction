@@ -56,15 +56,15 @@ function recall(memory: Memory, { boss, block, at, clock }: BossScene): void {
 }
 
 /** Where the arm ends that the hand has flown from: its string comes out there. */
-const stump = (spot: Spot, at: number): V => {
+const stump = (spot: Spot, at: number, other = false): V => {
   const [left, up, ahead] = forearmAt(at);
-  return beside(spot, ahead, left, up);
+  return beside(spot, ahead, other ? -left : left, up);
 };
-function strike(to: Brush, { attack, at, spot, target, reach }: Omit<Going, "lanes">, eye: V): void {
+function strike(to: Brush, { attack, at, spot, target, reach }: Omit<Going, "lanes">, eye: V, left = false): void {
   if (attack === "sweep") sweep(to, spot, at);
   if (attack === "drop") drop(to, spot, target, at, eye);
   if (attack === "whirl") whirl(to, spot, at);
-  if (attack === "hand") hand(to, spot, at, reach, stump(spot, at));
+  if (attack === "hand") hand(to, spot, at, reach, stump(spot, at, left));
 }
 
 /** How far to the right of him the camera stands: he looks as it does. */
@@ -115,7 +115,7 @@ export function paint(to: Brush, scene: BossScene, memory: Memory): void {
     const { since, ...cut } = memory.cut;
     const old = clock - since;
     to.thin = Math.max(0, 1 - old / DRIES) ** 1.5;
-    strike(to, { ...cut, at: cut.at + old * 0.4 }, eye);
+    strike(to, { ...cut, at: cut.at + old * 0.4 }, eye, scene.left);
     for (const lane of cut.lanes) needles(to, lane, eye, 0, puppet);
     to.thin = 1;
   }
@@ -128,9 +128,9 @@ export function paint(to: Brush, scene: BossScene, memory: Memory): void {
   snare(to, spot, attack === "snare" ? at : null, hangs, boss.snare, hero, k, clock, facing(scene));
   if (mood === "rise") rise(to, spot, t);
   if (mood === "stagger") {
-    slack(to, spot, block);
+    slack(to, spot, block, scene.weak);
     if (rests === BOSS.slack.snap) snapped(to, spot, t);
     if (rests === BOSS.slack.post) wound(to, spot, t, hangs);
   }
-  if (attack) strike(to, { attack, at, spot, target: boss.target, reach: attack === "hand" && at < ATTACKS.hand.out[0] ? reachOf(block) : boss.reach }, eye);
+  if (attack) strike(to, { attack, at, spot, target: boss.target, reach: attack === "hand" && at < ATTACKS.hand.out[0] ? reachOf(block) : boss.reach }, eye, scene.left);
 }

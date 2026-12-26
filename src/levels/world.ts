@@ -30,7 +30,7 @@ export type LevelName = (typeof LEVEL_NAMES)[number];
 
 export const OLD_FOES = ["intruder", "teeth", "phone", "pursuer"] as const;
 export const NEW_FOES = [
-  "conductor", "trunk", "blank", "hound", "queuer", "blister", "washing", "dish", "cuckoo", "winder", "crab", "lampeel",
+  "conductor", "trunk", "blank", "hound", "queuer", "blister", "washing", "dish", "cuckoo", "winder", "crab", "lampeel", "tin_hussar",
   "stoker", "chair", "wrongname", "cistern", "bell", "leviathan", "marionette",
   "metronome", "horn", "harp", "drum", "masque", "organ", "scream",
 ] as const;
@@ -79,6 +79,8 @@ export interface Beat {
   until?: { seconds: number } | { reach: number } | { flag: string } | "now";
   first?: Change;
   then?: Change;
+  /** As it begins, the boss whose first bar is empty comes again here, in its next form, and belongs to this beat. */
+  turns?: Spot & { heading?: number };
 }
 
 /** A gap that he leaps by himself when he runs at it. One way only. */
@@ -159,12 +161,16 @@ export interface Volume extends Spot {
   weak?: boolean;
   /** What a hit there counts, 1 when left out; 0 bounces off. */
   worth?: number;
+  /** A piece of a boss that breaks on its own (`BossPlan.pieces`). It is shot like a weak spot, and is left out of the list once it is gone. */
+  piece?: string;
 }
 export interface Blow {
   points: number;
   weak: boolean;
   by: "shot" | "angel" | "stand" | "collapse";
   bypasses?: boolean;
+  /** Points that met pieces of a boss, by name. They are not in `points`. */
+  pieces?: Readonly<Record<string, number>>;
 }
 
 /** What there is to know of one kind: numbers, where it can be hit, and how it thinks. */
@@ -194,7 +200,22 @@ export interface FoeKind {
     marks: readonly number[];
     /** Seconds from its fall until the level is won. */
     ends: number;
+    /** When it has more than one bar of health, one after another, each in a form of its own. The first says what `marks` and `tune.health` say. */
+    bars?: readonly Bar[];
+    /** As it takes its next form: `own.form` says which, and `own.pieces` is empty. */
+    turned?(w: World, foe: Foe): void;
   };
+}
+
+/** One bar of health of a boss that has several, and what it is like while it is on it. */
+export interface Bar {
+  title: string;
+  health: number;
+  marks: readonly number[];
+  /** Its numbers in this form; those of its kind when left out. */
+  tune?: FoeTune;
+  /** Nobody is told of it before it is there. */
+  secret?: boolean;
 }
 
 export interface Foe<Own = any> extends Walker {
@@ -363,6 +384,10 @@ export type Happening =
   | { kind: "rise" | "windup" | "lunge"; who: FoeName; id: number; x: number; y: number; z: number; heading: number }
   /** A named attack begins, or strikes. */
   | { kind: "attack"; who: FoeName; id: number; attack: string; blow: boolean; x: number; y: number; z: number }
+  /** A piece of a boss breaks. */
+  | { kind: "piece"; who: FoeName; id: number; piece: string; x: number; y: number; z: number }
+  /** A bar of a boss is empty and another follows, or it is there in its next form. */
+  | { kind: "bar"; who: FoeName; id: number; step: "breaks" | "shows"; x: number; y: number; z: number }
   | { kind: "fall"; who: FoeName; id: number; x: number; y: number; z: number; heading: number; way: number; weak: boolean; by: "shot" | "angel" | "embrace" | "stand" | "collapse" | "away" }
   | { kind: "bolt"; bolt: string; what: "thrown" | "burst" | "broken"; x: number; y: number; z: number }
   | { kind: "zone"; zone: string; x: number; y: number; z: number }

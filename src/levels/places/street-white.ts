@@ -1,5 +1,5 @@
 import { clamp, flatGap, near, type Pose, type Spot, turnTo, type World } from "../world";
-import { inFrame, ROUND, SPINE, TERRACE, TERRACE_LONG, YARD, YARD_ENDS } from "./street-plan";
+import { inFrame, ISLAND, ROUND, SPINE, TERRACE, TERRACE_LONG, YARD, YARD_ENDS } from "./street-plan";
 
 /**
  * The white: bare canvas that comes on behind him and takes the street out of the world. Its front is so many metres along
@@ -14,12 +14,24 @@ export interface White {
   sides: number;
   /** How far from the middle of the round square. */
   ring: number;
+  /** Ground on the round square that is painted anew, for so many seconds more. */
+  islands: Island[];
   /** Seconds until it leaps, or null. */
   gathers: number | null;
   runs: boolean;
   /** Seconds he has now been in it. */
   inside: number;
 }
+export interface Island {
+  x: number;
+  z: number;
+  /** Which bucket it came out of. */
+  from: number;
+  t: number;
+  left: number;
+}
+/** How wide it is just now: it runs out quickly, and at its end the white eats it from its rim. */
+export const wideOf = ({ t, left }: Island): number => ISLAND.r * clamp(t / ISLAND.spreads, 0, 1) * clamp(left / ISLAND.dries, 0, 1) ** 0.5;
 /** Metres, metres a second and seconds. `behind` is how far off it is as a part begins, and `starts` how long it then waits. */
 export const WHITE = { behind: 8.5, starts: 3, bite: 6, creeps: 1.2, follows: 3.4, hurries: 7, leaps: 4.5, runs: 4.4, gathers: 0.7, sides: [7, 4], ring: [12.2, 9] } as const;
 
@@ -52,13 +64,13 @@ export function onSpine(s: number): Pose {
 
 /** Metres by which a place lies outside the white; below 0 it lies in it. */
 export function clearOf(white: White, at: { x: number; z: number }): number {
-  const { front, sides, ring } = white;
+  const { front, sides, ring, islands } = white;
   const s = alongSpine(at);
   // Far from its front the spine alone tells; near it, it is a straight line across the street, as it is drawn.
   const behind = Math.abs(s - front) > 9 ? s - front : inFrame(onSpine(front), at).forth;
   const { side, forth } = inFrame(TERRACE, at);
   const beside = sides < WHITE.sides[0] && forth > 0 && forth < TERRACE_LONG && inFrame(YARD, at).forth > YARD_ENDS ? sides - Math.abs(side) : Infinity;
-  const around = forth >= TERRACE_LONG && flatGap(at, ROUND) < ROUND.r + 1 ? ring - flatGap(at, ROUND) : Infinity;
+  const around = forth >= TERRACE_LONG && flatGap(at, ROUND) < ROUND.r + 1 ? Math.max(ring - flatGap(at, ROUND), ...islands.map((one) => wideOf(one) - flatGap(at, one))) : Infinity;
   return Math.min(behind, beside, around);
 }
 

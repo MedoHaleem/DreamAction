@@ -12,7 +12,7 @@ export const CEILING = 3.3;
 
 /** Where each piece of the train begins and ends. */
 export const CARS = {
-  mail: [-14, 9.6], van: [10, 25], passengers: [27, 55], stairsUp: [55, 60.5], sleeperBack: [60.5, 82.5], sleeperFront: [84, 105], brake: [108.2, 112], diningRoof: [115.2, 118],
+  mail: [-14, 9.6], van: [10, 25], passengers: [27, 55], stairsUp: [55, 60.5], sleeperBack: [60.5, 82.5], sleeperFront: [84, 104.2], brake: [108, 111.4], diningRoof: [115.2, 118],
   stairsDown: [118, 123.5], dining: [123.5, 143.5], goods: [145.5, 167.5], tender: [169.5, 191.5],
 } as const;
 
@@ -33,6 +33,11 @@ export const ARM = { half: 1.25, low: 0.8, high: 2.2, tall: [2.5, 3.3] } as cons
 export const HATCHES: readonly Spot[] = [{ x: -2.3, y: ROOF, z: 88.5 }, { x: 2.3, y: ROOF, z: 92.5 }, { x: -2.3, y: ROOF, z: 97 }, { x: 2.3, y: ROOF, z: 101 }];
 export const LID = { ahead: 0.85, half: 0.75, thick: 0.07, high: 1.25 } as const;
 
+/** The near end of the dining roof is torn open from its right edge to `to`: whoever leaps lands beside that. */
+export const TORN = { to: 0.2, end: 116.5 } as const;
+/** A plank along the edge of the stair well, for whoever is curious: it leads from the roof to a star. */
+export const PLANK = { x: 3.3, half: 0.7, from: 118, to: 123.3 } as const;
+
 /** What slides in the dining carriage: each keeps to its row, and rests `out` metres from the middle. The rails of a row that is `slanted` lead half a metre further forward, once the points are set. */
 export const SLIDES = { out: 2.4, slant: 0.5, rows: [
   { name: "table 0", z: 124.9, hw: 0.8, hd: 0.65, high: 0.85, slanted: false }, { name: "luggage 0", z: 128.4, hw: 0.7, hd: 0.45, high: 1.1, slanted: true }, { name: "table 1", z: 131.6, hw: 0.8, hd: 0.65, high: 0.85, slanted: false },
@@ -44,6 +49,8 @@ export const FIXED = { x: 3.66, hw: 0.34, hd: 0.86, high: 0.78, at: [126.75, 130
 /** The goods wagon falls apart from behind, bay by bay: floor, walls and roof. Firm ground is from `firm` on. Its doors are as wide as the bays from `open[0]` to `open[1]`. */
 export const BOARDS = { count: 12, from: 145.5, long: 19 / 12, firm: 164.5, open: [1, 6] } as const;
 export const bayAt = (i: number): number => BOARDS.from + BOARDS.long * (i + 0.5);
+/** How long the coupling pin holds, and when each of the three lamps over the forward door lights up. */
+export const PIN = { holds: 18, lamps: [6, 12, 18] } as const;
 /** What stands in it: x, z, half sizes, height and the bay it falls with (null: none). */
 export const GOODS = {
   crates: [{ x: -2.9, z: 157.4, hw: 0.65, hd: 0.6, high: 1.2, bay: 7 }, { x: -3.1, z: 162.1, hw: 0.6, hd: 0.6, high: 1.2, bay: 10 }, { x: 3.25, z: 166.3, hw: 0.55, hd: 0.7, high: 1.1, bay: null }],

@@ -6,7 +6,7 @@ import { BONES } from "./skeleton";
 export const PERSON_VERTEX = /* glsl */ `
 precision highp float;
 in vec3 position;in vec4 normal,soft,color,joint,weight;in vec2 wrap;in vec3 fistMove;in vec4 fistNormal,fistSoft;
-uniform mat4 uVP;uniform mat4 uBones[${BONES.length}];uniform vec3 uLegs[6];uniform vec3 uDrag,uEye;uniform float uContour,uScale,uLap,uFist;
+uniform mat4 uVP;uniform mat4 uBones[${BONES.length}];uniform vec3 uLegs[6];uniform vec3 uDrag,uEye;uniform float uContour,uScale,uLap,uFist;uniform vec2 uCoatRide;
 out vec3 vQ,vP;out vec2 vWrap;out float vOpen;out vec3 vC,vN;flat out int vPaint;
 // A leg pushes cloth outward along way. p is a point of the innermost layer; the others move with it. Below the leg the cloth hangs straight down.
 float push(vec3 p,vec3 a,vec3 b,float r1,float r2,vec2 way){
@@ -14,10 +14,14 @@ float push(vec3 p,vec3 a,vec3 b,float r1,float r2,vec2 way){
   float r=(mix(r1,r2,t)+.021)*uScale,m=.03*uScale,w=max(length(n),.5),along=dot(d,n)/w,off=sqrt(max(0.,dot(d,d)-along*along)),rim=sqrt(max(0.,r*r-off*off));
   if(along>rim+m||off>r+m)return 0.;
   return (rim+m*exp((along-rim-m)/m)-along)/w*smoothstep(r+m,r,off)*smoothstep(-r-.34*uScale,-r-.20*uScale,along);}
+// The legs as the cloth at this corner meets them.
+vec3 legs[6];
 // How far both legs push it.
 float pushed(vec3 q,vec2 way,float k){float at=0.;
-  for(int i=0;i<2;i++){vec3 s=q;s.xz+=way*at;at+=push(s,uLegs[i*3],uLegs[i*3+1],.092,.080,way)*k;s=q;s.xz+=way*at;at+=push(s,uLegs[i*3+1],uLegs[i*3+2],.080,.100,way)*k;}
+  for(int i=0;i<2;i++){vec3 s=q;s.xz+=way*at;at+=push(s,legs[i*3],legs[i*3+1],.092,.080,way)*k;s=q;s.xz+=way*at;at+=push(s,legs[i*3+1],legs[i*3+2],.080,.100,way)*k;}
   return at;}
+// Turns v in the plane of h and up, so that what points down goes towards h.
+vec3 turnUp(vec3 v,vec2 h,float a){float c=cos(a),s=sin(a),f=dot(v.xz,h);v.xz+=h*(c*f-s*v.y-f);v.y=s*f+c*v.y;return v;}
 // 3D radial leg push used only when the hips pitch away from upright (e.g. supine/sideways dives), preventing legs from clipping the coat skirt.
 float push3(vec3 p,vec3 a,vec3 b,float r1,float r2,vec3 dir){
   vec3 ab=b-a;float l=max(dot(ab,ab),1e-5),h=dot(p-a,ab)/l,t=clamp(h,0.,1.);vec3 d=p-a-ab*t,n=dir-ab*(dot(dir,ab)/l)*(1.-smoothstep(0.,.05*uScale,abs(h-t)*sqrt(l)));
@@ -30,7 +34,7 @@ float pushed3(vec3 q,vec3 dir,float k){float at=0.;
 void main(){
   mat4 m=uBones[int(joint.x)]*weight.x+uBones[int(joint.y)]*weight.y+uBones[int(joint.z)]*weight.z+uBones[int(joint.w)]*weight.w;
   vec3 facing=mix(normal.xyz,fistNormal.xyz,uFist),round_=mix(soft.xyz,fistSoft.xyz,uFist); // the banisher's fingers close as he runs
-  vec3 p=(m*vec4(position+fistMove*uFist,1.)).xyz,away=vec3(0.),bent=vec3(0.);
+  vec3 p=(m*vec4(position+fistMove*uFist,1.)).xyz,away=vec3(0.),bent=vec3(0.);float rise=0.;vec2 fore=vec2(0.);
   if(soft.w>.4&&uLap>0.){ // sitting down: the skirts lie along the thighs, bend at the knees and are sat on
     float t=smoothstep(1.,.86,position.y),knee=smoothstep(.56,.44,position.y),left=smoothstep(-.07,.07,position.x);
     m=m*(1.-t)+((uBones[3]*(1.-knee)+uBones[4]*knee)*left+(uBones[9]*(1.-knee)+uBones[10]*knee)*(1.-left))*t;
@@ -39,16 +43,23 @@ void main(){
     float low=clamp((1.0-position.y)/.56,0.,1.),k=min(1.,low*3.);p+=uDrag*low*low;vec3 out_=mat3(m)*vec3(position.x*.3,0.,position.z+.008);
     float outLen=length(out_.xz),upY=abs(normalize(mat3(m)*vec3(0.,1.,0.)).y),upright=smoothstep(.35,.7,upY);
     if(outLen>1e-4&&upright>0.){vec2 way=out_.xz/outLen;float ku=k*upright; // mostly fore and aft, so the cloth lies over a leading leg instead of parting round it
+      for(int i=0;i<6;i++)legs[i]=uLegs[i];
+      // A thigh near level cannot be cleared sideways: the front of the coat rides up with it (uCoatRide, in radians, left and right) and hangs straight from the knee.
+      // So the leg is let down by as much, pushes the cloth there, and both are turned up again.
+      int up=uCoatRide.y>uCoatRide.x?3:0;float lift=max(uCoatRide.x,uCoatRide.y),level=0.;vec3 hip=uLegs[up];
+      if(lift>0.){rise=lift*smoothstep(-.16,-.04,up==0?position.x:-position.x)*smoothstep(-.02,.06,position.z)*min(1.,low*6.);
+        vec3 thigh=uLegs[up+1]-hip;fore=thigh.xz/max(length(thigh.xz),1e-4);legs[up+1]=hip+turnUp(thigh,fore,-rise);legs[up+2]=legs[up+1]+uLegs[up+2]-uLegs[up+1];level=legs[up+1].y;}
       vec3 q=p;q.xz-=way*(soft.w*127.-64.)*.0006*uScale;float at=pushed(q,way,ku),tilt=smoothstep(.85,.6,upY);at=mix(at,min(at,.14*uScale),tilt);away=vec3(way.x,0.,way.y);
       // Where the push grows along the cloth, the cloth turns: how fast is found by asking a little to the side and a little lower.
       if(uContour<=0.&&at>0.){float e=.02*uScale;vec3 side=vec3(way.y,0.,-way.x);bent=((pushed(q+side*e,way,ku)-at)*side+vec3(0.,at-pushed(q-vec3(0.,e,0.),way,ku),0.))/e;}
-      p+=away*at;}
+      p+=away*at;
+      if(rise>0.){float below=min(0.,p.y-level);p.y=max(p.y,level);p=hip+turnUp(p-hip,fore,rise);p.y+=below;rise*=smoothstep(-.06,0.,below);}}
     if(upright<1.){float horiz=1.-upright;vec3 out3=mat3(m)*vec3(position.x,0.,position.z+.008);float len3=length(out3);
       if(len3>1e-4){vec3 dir3=out3/len3;vec3 q3=p-dir3*(soft.w*127.-64.)*.0006*uScale;
         float flare=.045*low*low*uScale*horiz,at3=pushed3(q3,dir3,k*horiz);
         p+=dir3*(flare+at3);p.y=max(p.y,.006*uScale);}}}
   if(uContour>0.){float a=color.a*255.;p+=normalize(mat3(m)*round_)*uContour*length(p-uEye)*(a<.5?.6:abs(a-8.)<.5?.3:1.);} // finer round the face and the glasses
-  vQ=position;vP=p;vec3 n=normalize(mat3(m)*facing);vN=normalize(n-bent*dot(n,away));vOpen=normal.w;vC=color.rgb*color.rgb;vWrap=wrap;vPaint=int(color.a*255.+.5);gl_Position=uVP*vec4(p,1.);}
+  vQ=position;vP=p;vec3 n=normalize(mat3(m)*facing);vN=normalize(n-bent*dot(n,away));if(rise>0.)vN=turnUp(vN,fore,rise);vOpen=normal.w;vC=color.rgb*color.rgb;vWrap=wrap;vPaint=int(color.a*255.+.5);gl_Position=uVP*vec4(p,1.);}
 `;
 
 /** A dark, wavering line around the figure, as Van Gogh drew his sitters. On a speaker it catches the light from above and behind. */

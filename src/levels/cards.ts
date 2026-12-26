@@ -1,5 +1,6 @@
 import { lookOf, type Orders, TUNE, type V3 } from "../arena/fight";
 import { type Spell, SPELLS, UPGRADED_SPELLS } from "../arena/spells";
+import { tuneOf } from "./bars";
 import { FOES } from "./foes";
 import { castRay, footing, pushOut, walk } from "./ground";
 import { fell, gain, isAloft } from "./hits";
@@ -151,7 +152,7 @@ export function cast(w: World, spell: Spell, orders: Orders): boolean {
 function standBurst(w: World, at: Spot & { heading: number }, radius: number, damage: number, push: number): void {
   w.bolts = w.bolts.filter((bolt) => Math.hypot(bolt.x - at.x, bolt.z - at.z) > radius);
   for (const foe of [...w.foes]) {
-    const { tune, boss, takes } = FOES[foe.who];
+    const [{ boss, takes }, tune] = [FOES[foe.who], tuneOf(foe)];
     const [dx, dz] = [foe.x - at.x, foe.z - at.z];
     const far = Math.hypot(dx, dz);
     if (foe.mood === "held" || isAloft(foe) || far > radius + tune.radius || Math.abs(foe.y - at.y) > 4) continue;
@@ -187,7 +188,7 @@ function land(w: World, at: AngelUp): void {
   w.bolts = w.bolts.filter((bolt) => Math.hypot(bolt.x - at.x, bolt.z - at.z) > radius);
   const slamHit = new Set<number>();
   for (const foe of [...w.foes]) {
-    const { tune, boss, takes } = FOES[foe.who];
+    const [{ boss, takes }, tune] = [FOES[foe.who], tuneOf(foe)];
     const [dx, dz] = [foe.x - at.x, foe.z - at.z];
     const far = Math.hypot(dx, dz);
     if (foe.mood === "held" || isAloft(foe) || far > radius + tune.radius || Math.abs(foe.y - at.y) > 4) continue;
@@ -228,7 +229,7 @@ function land(w: World, at: AngelUp): void {
     }
     if (!best) break;
     struck.add(best.id);
-    const { tune, boss, takes } = FOES[best.who];
+    const [{ boss, takes }, tune] = [FOES[best.who], tuneOf(best)];
     const targetPos: V3 = [best.x, best.y + tune.tall * 0.55, best.z];
     chains.push({ from: curPos, to: targetPos, hop });
     // Clear enemy bolts near the lightning arc.
@@ -262,7 +263,7 @@ function pullCollapse(w: World, collapse: CollapseUp): void {
   const { radius, dps, pullSpeed } = collapse.upgraded ? UPGRADED_SPELLS.collapse : SPELLS.collapse;
   w.bolts = w.bolts.filter((bolt) => Math.hypot(bolt.x - collapse.x, bolt.z - collapse.z) > radius);
   for (const foe of [...w.foes]) {
-    const { tune, boss } = FOES[foe.who];
+    const [{ boss }, tune] = [FOES[foe.who], tuneOf(foe)];
     if (foe.mood === "held" || isAloft(foe) || Math.abs(foe.y - collapse.y) > 4) continue;
     const [dx, dz] = [collapse.x - foe.x, collapse.z - foe.z];
     const far = Math.hypot(dx, dz);
@@ -301,7 +302,7 @@ function collapseShock(w: World, collapse: CollapseUp, radius: number, core: num
   w.events.push({ kind: "collapse-burst", x: collapse.x, y: collapse.y, z: collapse.z });
   w.bolts = w.bolts.filter((bolt) => Math.hypot(bolt.x - collapse.x, bolt.z - collapse.z) > radius);
   for (const foe of [...w.foes]) {
-    const { tune, boss, takes } = FOES[foe.who];
+    const [{ boss, takes }, tune] = [FOES[foe.who], tuneOf(foe)];
     const [dx, dz] = [foe.x - collapse.x, foe.z - collapse.z];
     const far = Math.hypot(dx, dz);
     if (foe.mood === "held" || isAloft(foe) || far > radius + tune.radius || Math.abs(foe.y - collapse.y) > 4) continue;
@@ -340,7 +341,7 @@ function blanketPulse(w: World): void {
   const { radius, pulseDamage, pulsePush } = UPGRADED_SPELLS.blanket;
   w.events.push({ kind: "blanket-pulse", x: hero.x, y: hero.y, z: hero.z, radius });
   for (const foe of [...w.foes]) {
-    const { tune, boss, takes } = FOES[foe.who];
+    const [{ boss, takes }, tune] = [FOES[foe.who], tuneOf(foe)];
     const [dx, dz] = [foe.x - hero.x, foe.z - hero.z];
     const far = Math.hypot(dx, dz);
     if (foe.mood === "held" || isAloft(foe) || far > radius + tune.radius || Math.abs(foe.y - hero.y) > 4) continue;
@@ -363,7 +364,7 @@ function blanketPulse(w: World): void {
 function embraceNova(w: World, at: Spot, excludeId?: number): void {
   const { novaRadius, novaDamage } = UPGRADED_SPELLS.embrace;
   for (const foe of [...w.foes]) {
-    const { tune, boss, takes } = FOES[foe.who];
+    const [{ boss, takes }, tune] = [FOES[foe.who], tuneOf(foe)];
     const [dx, dz] = [foe.x - at.x, foe.z - at.z];
     const far = Math.hypot(dx, dz);
     if (foe.id === excludeId || foe.mood === "held" || isAloft(foe) || far > novaRadius + tune.radius || Math.abs(foe.y - at.y) > 4) continue;

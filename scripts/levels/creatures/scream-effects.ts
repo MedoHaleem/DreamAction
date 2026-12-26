@@ -1,5 +1,6 @@
 import * as THREE from "three";
 import { SCORE } from "../../../src/levels/foes/scream";
+import { CADENZA, STRINGS } from "../../../src/levels/foes/scream-finale";
 import { doingOf } from "../../../src/levels/meet";
 import type { Zone } from "../../../src/levels/world";
 import { PaintMesh, type Vec3 } from "../../../src/ui/campaign/town/mesh";
@@ -28,8 +29,17 @@ const SOUNDS: Record<string, readonly (readonly [number, string, number, number]
   peal: [[0.02, "boss-strings", 1.2, 0.66], [0.38, "clock-tick", 1, 0.6], [0.84, "clock-tick", 1.15, 0.52], [SCORE.peal.warn, "clock-bell", 1.4, 0.62], [SCORE.peal.warn + 0.02, "wave", 1.42, 0.73]],
   trill: [[0.02, "boss-strings", 1.35, 1.17], ...NOTES.trill!.flatMap((note, i) => [[note, "clock-scythe", 1.25, 1.35 + 0.12 * i], [note + 0.01, "mirror-bounce", 0.8, 0.9 + 0.14 * i]] as const)],
   hush: [[0.02, "sight-in", 1.35, 0.74], [0.6, "clock-heart", 1, 0.8], [1.12, "clock-heart", 1.2, 0.74], [SCORE.hush.warn, "boss-snare", 1.42, 0.69], [SCORE.hush.warn + 0.03, "embrace-close", 1, 0.66]],
-  coda: [[0.02, "boss-strings", 1.35, 0.74], [1.18, "dodge", 1.1, 0.55], [SCORE.coda.warn, "boss-whirl", 1.42, 0.72], [SCORE.coda.warn + 0.02, "slash", 1.2, 0.66], [2.5, "dodge", 1.1, 0.5], [SCORE.coda.echo, "boss-whirl", 1.42, 0.62], [SCORE.coda.echo + 0.02, "slash", 1.3, 0.55]],
+  slash: [[0.02, "boss-strings", 1.3, 1.05], [0.5, "dodge", 1.1, 0.5], [CADENZA.slash.leaps, "dodge", 1.3, 0.8], [CADENZA.slash.warn, "slash", 1.42, 0.62], [CADENZA.slash.warn + 0.02, "boss-whirl", 1.1, 0.8], [CADENZA.slash.again, "slash", 1.42, 0.52], [CADENZA.slash.again + 0.02, "boss-strings", 1.2, 0.6]],
+  gliss: [[0.02, "boss-strings", 1.1, 0.85], ...Array.from({ length: STRINGS.count }, (_, i) => [CADENZA.gliss.warn + i * CADENZA.gliss.every, "boss-strings", 1.35, 1 + 0.16 * i] as const)],
+  rondo: [[0.02, "boss-strings", 1.2, 0.95], [0.6, "dodge", 1.1, 0.55], [CADENZA.rondo.warn, "boss-whirl", 1.42, 0.78], [CADENZA.rondo.warn + 0.02, "wave", 1.1, 0.95]],
+  tutti: [[0.02, "boss-strings", 1.42, 0.6], [CADENZA.tutti.marks, "sight-in", 1.35, 0.5], [CADENZA.tutti.warn, "phone-blast", 1.42, 0.45], [CADENZA.tutti.warn + 0.02, "clock-bell", 1.4, 0.55], [3.5, "dodge", 1.1, 0.55], [CADENZA.tutti.cross, "boss-whirl", 1.42, 0.72], [CADENZA.tutti.cross + 0.02, "slash", 1.2, 0.66], [6.6, "dodge", 1.1, 0.5], [CADENZA.tutti.echo, "boss-whirl", 1.42, 0.62], [CADENZA.tutti.echo + 0.02, "slash", 1.3, 0.55]],
 };
+
+/** The ends of her two harps, as they are modelled. */
+const WINGTIPS = [["tippingL", 1], ["tippingR", -1]] as const;
+
+/** What is heard while she changes: the second, the sound, how loud, and its pace. */
+const BREAKS = [[0.02, "mirror-shot", 1.3, 0.5], [0.05, "angel-call", 1.2, 0.5], [1, "dodge", 1.1, 0.5], [1.5, "boss-strings", 1.2, 0.5], [2.4, "dodge", 1, 0.42], [3.6, "boss-strings", 1.1, 0.75], [4.6, "boss-creak-1", 0.9, 1.2], [5.4, "boss-strings", 1.2, 1]] as const;
 
 /** A splinter of glass that points ahead, 1 m long: pale planes round a hot edge. */
 function shard(): PaintMesh {
@@ -78,9 +88,12 @@ export const effects: Effects = (kit) => {
   let leaves: Petal[] = [];
   const heard = new Set<number>();
   const tips: V[][] = trails.map(() => []);
+  const wings: V[][] = WINGTIPS.map(() => []);
   let [now, wait, phase, before, begun] = [0, 0, 0, "", -1];
   let gone: { stand: air.Stand; born: number } | null = null;
   let blown = 0;
+  /** The floor on which petals come to lie. */
+  let ground = 0;
 
   const echo = (lasts: number, draw: Echo["draw"], late = 0): void => void echoes.push({ born: now + late, lasts, draw });
   const drop = (at: V, v: V, lasts: number): void => {
@@ -116,6 +129,19 @@ export const effects: Effects = (kit) => {
         if (!from) echo(0.5, (since) => air.slash(sky.strokes, lane, since, 0.5, seed, seed % 2 ? 1 : -1, zone.kind === "scream-cross" ? PINK : VIOLET));
         break;
       }
+      case "scream-slash": case "scream-string": case "scream-row": {
+        const lane: air.Lane = { x: zone.x, y: zone.y, z: zone.z, heading: zone.turn!, half: zone.hw!, long: zone.hd! };
+        air.stave(floor.strokes, lane, near, on, zone.t, seed, -1, zone.kind === "scream-string" ? 1 : zone.kind === "scream-row" ? 5 : 3);
+        if (!first) break;
+        if (zone.kind === "scream-slash") echo(0.5, (since) => air.crescent(sky.strokes, lane, since, 0.5, seed, seed % 2 ? 1 : -1));
+        else if (zone.kind === "scream-string") echo(0.75, (since) => air.pluck(sky.strokes, lane, since, 0.75, seed));
+        else echo(1.1, (since) => air.pipes(sky.strokes, lane, since, 1.1, seed, 3.4, -1));
+        break;
+      }
+      case "scream-rondo":
+        air.target(floor.strokes, at, zone.r!, near, on, zone.t, seed);
+        if (first) echo(0.9, (since) => air.whirl(sky.strokes, at, zone.r!, since, seed));
+        break;
       case "scream-trill": {
         if (!on) {
           air.target(floor.strokes, at, zone.r!, near, false, zone.t, seed);
@@ -152,17 +178,17 @@ export const effects: Effects = (kit) => {
       v[1] = v[1] * slow - (one.v[1] > -1 ? 1.5 : 0) * dt;
       v[2] = v[2] * slow + Math.cos(one.age * 4 + one.turn) * 0.9 * dt;
       for (const i of [0, 1, 2] as const) at[i] += v[i] * dt;
-      if (at[1] < 0.05) [at[1], v[1]] = [0.05, 0];
+      if (at[1] < ground + 0.05) [at[1], v[1]] = [ground + 0.05, 0];
       const lens = smooth(0.7, 2.2, Math.hypot(at[0] - eye[0], at[1] - eye[1], at[2] - eye[2]));
       // Nothing hangs before her face; what she breathes in is gone at her lips.
       const clear = mouth ? smooth(0.7, 1.7, Math.hypot(at[0] - mouth[0], at[1] - mouth[1] - 0.35, at[2] - mouth[2])) : 1;
       const big = one.size * lens * clear * smooth(0, 0.2, one.age) * (1 - smooth(one.lasts - 0.5, one.lasts, one.age));
-      if (big > 0.05) put(petals, at, one.turn + one.age * 1.3, at[1] <= 0.05 ? 1.5 : one.age * 2.4 + one.turn, flutter * 0.8, big);
+      if (big > 0.05) put(petals, at, one.turn + one.age * 1.3, at[1] <= ground + 0.05 ? 1.5 : one.age * 2.4 + one.turn, flutter * 0.8, big);
     }
   }
 
   return {
-    draws: ["scream-glass", "scream-aria", "scream-cross", "scream-echo", "scream-trill", "scream-hush", "scream-peal"],
+    draws: ["scream-slash", "scream-string", "scream-rondo", "scream-row", "scream-glass", "scream-aria", "scream-cross", "scream-echo", "scream-trill", "scream-hush", "scream-peal"],
     show({ w, k, dream, hero, eye, dt }) {
       now = dream;
       for (const thing of all) thing.clear();
@@ -172,7 +198,7 @@ export const effects: Effects = (kit) => {
       if (!foe && !gone) {
         [echoes, leaves, phase, begun, before] = [[], [], 0, -1, ""];
         heard.clear();
-        for (const line of tips) line.length = 0;
+        for (const line of [...tips, ...wings]) line.length = 0;
       }
       let mouth: V | null = null;
       let draws = 0;
@@ -189,6 +215,7 @@ export const effects: Effects = (kit) => {
         mouth = on("head", [0, 3.84, 0.52]);
         const jewel = on("jewel", [0, 2.9, 0.82]);
         const own: number = foe.own.phase;
+        ground = foe.y;
         if (act !== before) [before, begun] = [act, -1];
         const from = begun;
         begun = t;
@@ -197,8 +224,8 @@ export const effects: Effects = (kit) => {
 
         // What is always about her.
         air.mist(sky.strokes, stand, foe.vx, foe.vz, dream, own);
-        air.flare(sky.strokes, out, jewel, dream, act === "stagger" ? 1 : smooth(1.38, 1.72, glow(act, t, moment).weak));
-        wait -= dt * (act === "walk" ? 11 : 6) * (1 + 0.5 * own);
+        air.flare(sky.strokes, out, jewel, dream, act === "stagger" || act === "falter" ? 1 : smooth(1.38, 1.72, glow(act, t, moment).weak));
+        wait -= dt * (act === "walk" || act === "glide" ? 11 : 6) * (1 + 0.5 * own);
         if (wait < 0 && dt > 0) {
           wait = 1;
           const a = wild(Math.PI);
@@ -269,6 +296,7 @@ export const effects: Effects = (kit) => {
           if (flash > 0.02) kit.mood?.(FROST, flash);
           else if (charge > 0.02) kit.mood?.(DARK, charge * (act === "hush" ? 0.62 : 0.42));
         }
+        sky.strokes.thins = [...eye];
         air.motes(sky.strokes, out, dream, Math.max(own / 2, charge));
 
         // The ribbons write in the air whenever they are quick.
@@ -282,7 +310,40 @@ export const effects: Effects = (kit) => {
           air.wake(sky.strokes, past, 0.8 * smooth(0.12, 0.6, fast), i === 1 ? PINK : VIOLET, 1100 + i * 10);
         });
 
-        if (act === "stagger" && comes(0.03)) {
+        // Her harps draw their own way through the air.
+        WINGTIPS.forEach(([bone, s], i) => {
+          const past = wings[i]!;
+          if (!foe.own.form && act !== "breaks") return void (past.length = 0);
+          const tip = on(bone, [5.2 * s, 3.7, -0.78]);
+          if (dt > 0) past.unshift(tip);
+          if (past.length > 15) past.length = 15;
+          const fast = past.length > 4 ? Math.hypot(tip[0] - past[4]![0], tip[1] - past[4]![1], tip[2] - past[4]![2]) : 0;
+          air.wake(sky.strokes, past, 0.7 * smooth(0.3, 1.2, fast), i ? ICE : PEARL, 1500 + i * 10);
+        });
+        sky.strokes.thins = null;
+        // The change: the robe comes undone while the stage goes down, and the harps open with one chord.
+        if (act === "breaks") {
+          air.unlace(sky.strokes, out, (t - 1) / 2.6);
+          air.steal(sky.strokes, out, jewel, dream, smooth(3.4, 5, t) * (1 - smooth(6.9, 7.4, t)));
+          if (dt > 0 && t > 1 && t < 3.6 && Math.random() < 0.5) drop(out(wild(1.2), 0.8 + Math.random() * 1.8, wild(1)), [wild(3), 1 + Math.random() * 2, wild(3)], 3.4);
+          for (const [second, name, loud, pace] of BREAKS) if (comes(second)) kit.sound(name, foe, loud, pace);
+          if (comes(0.05)) {
+            burst(mouth, 30, GOLD, 5, 0.09);
+            burst(jewel, 24, PEARL, 5, 0.09);
+            shake(1);
+          }
+        } else if (act === "shows") {
+          if (comes(0.02)) kit.sound("boss-strings", foe, 1.3, 0.7);
+          if (comes(0.6)) {
+            echo(1.5, (s) => air.rose(sky.strokes, out, s));
+            echo(0.9, (s) => air.whirl(sky.strokes, out(0, 0, 0), 5.5, s, 300));
+            for (let i = 0; i < 40; i++) drop(out(wild(1.5), 1.5 + Math.random() * 3, wild(0.8)), [wild(7), 1 + Math.random() * 4, wild(7)], 3);
+            for (const [name, loud, pace] of [["boss-rise", 1.5, 0.75], ["angel-call", 1.3, 0.55], ["boss-strings", 1.42, 1.2]] as const) kit.sound(name, foe, loud, pace);
+            shake(1);
+          }
+        }
+
+        if ((act === "stagger" || act === "falter") && comes(0.03)) {
           // The porcelain gives: gold flies from its seams, and the stave behind her falls to pieces.
           burst(mouth, 26, GOLD, 5, 0.09);
           burst(jewel, 16, PEARL, 4, 0.08);
@@ -335,6 +396,14 @@ export const effects: Effects = (kit) => {
         gone = { stand: { x: event.x, y: event.y, z: event.z, heading: event.heading }, born: now };
         blown = 0;
         kit.sound("angel-call", event, 1.2, 0.6);
+        return;
+      }
+      if (event.kind === "own" && event.what === "scream-quiet") {
+        const at: V = [event.x, event.y, event.z];
+        shatter(at, 1.8);
+        burst(at, 26, GOLD, 6, 0.09);
+        kit.sound("mirror-shot", event, 1.42, 0.8);
+        kit.sound("clock-bell", event, 1.1, 1.4);
         return;
       }
       // Her sounds follow the picture, note by note.

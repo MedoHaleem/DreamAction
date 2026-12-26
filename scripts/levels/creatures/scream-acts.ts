@@ -1,6 +1,8 @@
 import { DEATH, RISE, SCORE, STAGGER } from "../../../src/levels/foes/scream";
+import { CADENZA, STRINGS } from "../../../src/levels/foes/scream-finale";
 import { type Act, type Bone, type Glow, type Moment, type Rig, smooth, through } from "../../arena/creatures/rig";
 import { trails } from "./scream-body";
+import { FINALE, finaleBones, poseFinale, turnedInto } from "./scream-finale";
 
 /** How the Silent Scream moves. Every attack is staged like a phrase of music: she gathers, holds her breath, strikes on the note, and lets it ring out. */
 
@@ -23,6 +25,7 @@ trails.forEach((line, i) => {
   const [tx, ty, tz] = line[i === 0 ? 3 : i === 1 ? 5 : 8]!;
   bones.push({ name: `trail${i}`, parent: "bust", at: [x, y, z] }, { name: `tip${i}`, parent: `trail${i}`, at: [tx, ty, tz] });
 });
+bones.push(...finaleBones);
 
 export const acts: Record<string, Act> = {
   idle: { seconds: 4.4, loops: true }, walk: { seconds: 1.6, loops: true },
@@ -30,12 +33,15 @@ export const acts: Record<string, Act> = {
   stagger: { seconds: STAGGER, loops: false }, death: { seconds: DEATH, loops: false },
 };
 for (const [name, { seconds }] of Object.entries(SCORE)) acts[name] = { seconds, loops: false };
+Object.assign(acts, FINALE);
 
 /** The seconds of each attack at which a note sounds. */
 export const NOTES: Readonly<Record<string, readonly number[]>> = {
   aria: [SCORE.aria.warn], glass: [SCORE.glass.warn], peal: [SCORE.peal.warn],
   trill: [SCORE.trill.warn, SCORE.trill.warn + SCORE.trill.every, SCORE.trill.warn + 2 * SCORE.trill.every],
-  hush: [SCORE.hush.warn], coda: [SCORE.coda.warn, SCORE.coda.echo],
+  hush: [SCORE.hush.warn],
+  slash: [CADENZA.slash.warn, CADENZA.slash.again], gliss: [CADENZA.gliss.warn, CADENZA.gliss.warn + (STRINGS.count - 1) * CADENZA.gliss.every],
+  rondo: [CADENZA.rondo.warn], tutti: [CADENZA.tutti.warn, CADENZA.tutti.cross, CADENZA.tutti.echo],
 };
 
 /** All that a movement of hers is made of; 0 is how she stands. */
@@ -126,20 +132,59 @@ const PHRASES: Record<string, Phrase> = {
     billow: [[0, 0], [1.6, -0.09], [1.82, 0.1], [2.4, 0.04], [3.4, 0]],
     wind: [[0, 0], [1.5, 0.22], [1.8, -0.06], [2.6, 0]],
   },
-  // She conducts: a cut from one shoulder, a cut from the other, and the bow.
-  coda: {
-    twist: [[0, 0], [1.08, 0.5], [1.26, 0.56], [1.49, -0.44], [1.85, -0.32], [2.42, -0.58], [2.58, -0.62], [2.81, 0.44], [3.25, 0.18], [4.3, 0]],
-    lean: [[0, 0], [1.08, 0.2], [1.26, 0.22], [1.49, -0.2], [1.85, -0.12], [2.42, -0.24], [2.58, -0.25], [2.81, 0.21], [3.3, 0.04], [4.3, 0]],
-    bow: [[0, 0], [1.08, -0.2], [1.26, -0.25], [1.47, 0.55], [1.78, 0.25], [2.42, -0.22], [2.58, -0.28], [2.79, 0.68], [3.1, 0.5], [3.6, 0.62], [4.5, 0]],
-    draw: [[0, 0], [1.05, 0.85], [1.26, 0.95], [1.42, 0], [1.9, 0], [2.42, 0.8], [2.58, 0.9], [2.74, 0]],
-    cry: [[0, 0], [1.3, 0], [1.46, 0.9], [1.78, 0.45], [2.2, 0], [2.6, 0], [2.78, 1.1], [3.15, 0.6], [3.7, 0]],
-    lift: [[0, 0], [1.1, 0.2], [1.26, 0.23], [1.47, -0.1], [1.9, 0], [2.45, 0.22], [2.6, 0.25], [2.79, -0.14], [3.3, -0.05], [4.4, 0]],
-    wings: [[0, 0], [1.1, 0.7], [1.48, 0.1], [2.45, 0.8], [2.8, 0.15], [3.6, 0.55], [4.5, 0]],
-    skew: [[0, 0], [1.1, 1], [1.26, 1.05], [1.5, -0.85], [2.45, -1.05], [2.6, -1.1], [2.83, 0.85], [3.5, 0], [4.5, 0]],
-    splay: [[0, 0], [1.24, -0.3], [1.52, 0.9], [2.5, -0.35], [2.85, 1.15], [3.6, 0.3], [4.4, 0]],
-    lash: [[0, 0], [1.24, -0.7], [1.52, 1.15], [2, 0.3], [2.55, -0.8], [2.85, 1.35], [3.6, 0.35], [4.4, 0]],
-    wind: [[0, 0], [1.2, 0.2], [1.55, -0.22], [2.55, -0.26], [2.9, 0.22], [3.8, 0]],
-    billow: [[0, 0], [1.24, -0.03], [1.52, 0.07], [2.5, -0.03], [2.85, 0.1], [3.6, 0.02], [4.4, 0]],
+  // Her last form. She goes up between her wings, falls on him, cuts from one side and from the other, and bows as if it were over.
+  slash: {
+    twist: [[0, 0], [0.55, -0.2], [1.18, -0.42], [1.36, 0.5], [1.75, 0.36], [2.05, 0.52], [2.24, -0.52], [2.6, -0.2], [3.85, 0]],
+    bow: [[0, 0], [0.5, -0.26], [0.93, -0.32], [1.12, 0.3], [1.34, 0.42], [1.75, 0.1], [2.05, 0.02], [2.22, 0.5], [2.7, 0.92], [3.2, 0.86], [3.85, 0]],
+    draw: [[0, 0], [0.5, 0.8], [0.93, 1], [1.18, 0], [1.8, 0], [2.02, 0.5], [2.15, 0]],
+    cry: [[0, 0], [1.12, 0], [1.33, 1], [1.7, 0.3], [2.08, 0.3], [2.2, 1.1], [2.6, 0.2], [3.4, 0]],
+    lift: [[0, 0], [0.5, 0.3], [0.95, 0.42], [1.3, -0.16], [1.7, 0], [2.05, 0.14], [2.22, -0.12], [2.7, -0.3], [3.2, -0.28], [3.85, 0]],
+    push: [[0, 0], [0.9, -0.26], [1.3, 0.3], [2.2, 0.26], [3.1, 0.1], [3.85, 0]],
+    splay: [[0, 0], [0.93, -0.4], [1.36, 1.1], [1.8, 0.5], [2.26, 1.15], [3, 0.1], [3.85, 0]],
+    lash: [[0, 0], [0.93, -0.5], [1.3, 1.3], [1.8, 0.5], [2.28, 1.3], [3, 0.1], [3.85, 0]],
+    wings: [[0, 0], [0.93, 1], [1.36, 0.1], [2.05, 0.6], [2.7, -0.5], [3.85, 0]],
+  },
+  // She bends over her own strings, and draws herself up with them as they are let go.
+  gliss: {
+    bow: [[0, 0], [0.7, 0.36], [1.14, 0.42], [1.4, 0.1], [1.9, -0.26], [2.5, -0.05], [3.6, 0]],
+    twist: [[0, 0], [0.8, 0.36], [1.16, 0.44], [1.88, -0.42], [2.5, -0.15], [3.6, 0]],
+    tilt: [[0, 0], [0.8, 0.2], [1.2, 0.2], [1.9, -0.16], [3, 0]],
+    draw: [[0, 0], [0.9, 0.7], [1.15, 0.8], [1.27, 0]],
+    cry: [[0, 0], [1.2, 0], [1.4, 0.5], [1.88, 0.85], [2.5, 0.2], [3.2, 0]],
+    lift: [[0, 0], [0.9, -0.12], [1.2, -0.1], [1.9, 0.24], [2.7, 0.05], [3.6, 0]],
+    splay: [[0, 0], [1.1, -0.2], [1.9, 0.8], [3.2, 0]], lash: [[0, 0], [1.1, -0.3], [1.92, 0.85], [3.2, 0]],
+  },
+  // A turn on the spot, drawn in before it, everything flung out of it.
+  rondo: {
+    bow: [[0, 0], [0.8, 0.4], [1.02, 0.44], [1.2, -0.2], [1.7, -0.06], [3.1, 0]],
+    twist: [[0, 0], [0.8, 0.5], [1.03, 0.58], [1.24, -0.5], [1.8, -0.16], [3.1, 0]],
+    draw: [[0, 0], [0.8, 0.8], [1.02, 0.9], [1.12, 0]], cry: [[0, 0], [1.04, 0], [1.18, 1], [1.7, 0.4], [2.5, 0]],
+    lift: [[0, 0], [0.8, -0.2], [1.03, -0.22], [1.2, 0.26], [1.9, 0.05], [3.1, 0]],
+    splay: [[0, 0], [1, -0.7], [1.24, 1.2], [2, 0.4], [3, 0]], lash: [[0, 0], [0.9, -0.9], [1.05, -0.5], [1.22, 1.9], [1.75, 0.8], [2.7, 0]],
+    wings: [[0, 0], [1, -0.8], [1.24, 1], [2.2, 0.2], [3.1, 0]],
+  },
+  // One beat for the organ, one for the chord, and one for the echo; then the deepest bow of the evening.
+  tutti: {
+    bow: [[0, 0], [1.3, -0.24], [2.1, -0.34], [2.28, 0.42], [2.8, 0.1], [4.1, -0.2], [4.6, -0.3], [4.8, 0.45], [5.3, -0.08], [6.7, -0.16], [7, -0.26], [7.18, 0.7], [7.7, 0.98], [8.3, 0.9], [8.9, 0]],
+    twist: [[0, 0], [4.3, 0.34], [4.62, 0.44], [4.82, -0.4], [5.4, 0], [6.7, -0.36], [7, -0.44], [7.2, 0.3], [8, 0], [8.9, 0]],
+    draw: [[0, 0], [1.4, 0.8], [2.08, 1], [2.2, 0], [3.8, 0], [4.5, 0.9], [4.68, 0], [6.4, 0], [6.95, 0.8], [7.1, 0]],
+    cry: [[0, 0], [2.12, 0], [2.3, 1.1], [2.9, 0.4], [3.6, 0], [4.6, 0], [4.8, 1], [5.4, 0.55], [6.5, 0.4], [6.95, 0.2], [7.16, 1.1], [7.7, 0.2], [8.4, 0]],
+    lift: [[0, 0], [1.3, 0.3], [2.1, 0.42], [2.3, -0.1], [3.2, 0.1], [4.6, 0.36], [4.8, -0.06], [5.6, 0.2], [7, 0.28], [7.2, -0.2], [7.7, -0.34], [8.3, -0.3], [8.9, 0]],
+    splay: [[0, 0], [2.1, -0.4], [2.34, 1.1], [3.2, 0.2], [4.6, -0.3], [4.85, 1.1], [5.6, 0.3], [7.2, 1.2], [8.2, 0], [8.9, 0]],
+    lash: [[0, 0], [2.1, -0.4], [2.34, 1.2], [3.2, 0.3], [4.6, -0.3], [4.85, 1.2], [5.6, 0.4], [7.2, 1.3], [8.2, 0.1], [8.9, 0]],
+    wings: [[0, 0], [2.1, 1], [2.4, 0], [4.6, 0.9], [4.9, 0.1], [7, 0.8], [7.3, -0.4], [8.2, -0.5], [8.9, 0]],
+  },
+  // Between her forms: the cry that costs her the robe, then she hangs in what is left of it and lets herself be carried down.
+  breaks: {
+    bow: [[0, 0], [0.28, -0.5], [0.95, -0.42], [1.7, 0.55], [2.6, 0.7], [3.6, 0.5], [7.4, 0.42]],
+    draw: [[0, 0], [0.2, 0.6], [0.34, 0]], cry: [[0, 0], [0.3, 1.15], [1, 0.9], [1.6, 0.2], [2.4, 0]],
+    lift: [[0, 0], [0.4, 0.3], [1, 0.34], [1.9, -0.1], [3.2, 0.06], [7.4, 0.1]],
+    splay: [[0, 0], [0.4, 1.2], [1.1, 0.8], [2, -0.2], [7.4, -0.15]], lash: [[0, 0], [0.4, 1.3], [1.2, 0.8], [2.4, 0.2], [7.4, 0]],
+    wings: [[0, 0], [0.4, 1], [1.7, -0.6], [7.4, -0.5]], billow: [[0, 0], [0.4, 0.14], [1.1, 0.05], [1.8, 0]], wind: [[0, 0], [1, 0.3], [3, 0]],
+  },
+  shows: {
+    bow: [[0, 0.42], [0.24, 0.6], [0.6, -0.42], [0.95, -0.3], [1.4, 0]], draw: [[0, 0], [0.26, 0.8], [0.42, 0]], cry: [[0, 0], [0.38, 0], [0.6, 1.15], [1, 0.8], [1.4, 0]],
+    lift: [[0, 0.1], [0.24, -0.08], [0.6, 0.45], [1.4, 0]], splay: [[0, -0.15], [0.62, 1.2], [1.4, 0]], lash: [[0, 0], [0.62, 1.5], [1.4, 0]], wings: [[0, -0.5], [0.6, 1], [1.4, 0]],
   },
 };
 const LINES = Object.keys(STILL) as (keyof Body)[];
@@ -194,7 +239,7 @@ function bodyAt(rig: Rig, act: string, t: number, moment: Moment): Body {
     body.lash = 0.55 * (smooth(1.6, 2.05, t) - smooth(2.12, RISE, t));
     body.wings = smooth(1.3, 2.2, t) - smooth(2.3, RISE, t);
     body.splay = body.lash;
-  } else if (act === "death" || act === "stagger") {
+  } else if (act === "death" || act === "stagger" || act === "falter") {
     const dying = act === "death";
     body.bow = through(dying ? death : stagger, t);
     body.lash = -0.7 * body.bow;
@@ -206,7 +251,7 @@ function bodyAt(rig: Rig, act: string, t: number, moment: Moment): Body {
     body.splay = -0.5 * body.bow;
     if (dying) rig.size("root", 1, 1 - 0.82 * smooth(2, 4.9, t), 1);
     else body.lean += 0.03 * Math.sin(t * 9) * smooth(0.6, 0.9, t) * (1 - smooth(1.7, 2.4, t));
-  } else if (act === "walk") {
+  } else if (act === "walk" || act === "glide") {
     // She glides: the chest leads, the robe swings after it, and she leans into the way she goes.
     const step = moment.way * 1.65;
     const { ahead, left } = moment.speed;
@@ -246,6 +291,9 @@ function bodyAt(rig: Rig, act: string, t: number, moment: Moment): Body {
   return body;
 }
 
+/** In the rondo her train goes twice round her, slowly at first. */
+const whirl = (act: string, t: number): number => (act !== "rondo" ? 0 : -Math.PI * 4 * smooth(0.55, 2, t) + 0.5 * (smooth(0.1, 0.7, t) - smooth(0.7, 1.1, t)));
+
 export function pose(rig: Rig, act: string, t: number, moment: Moment): void {
   const time = act === "meet" ? t : moment.time;
   const breath = Math.sin((time * Math.PI) / 2.2);
@@ -255,6 +303,8 @@ export function pose(rig: Rig, act: string, t: number, moment: Moment): void {
   const shiver = attack ? 0.011 * Math.sin(t * 41) * Math.max(0, body.draw - 0.6) / 0.4 : 0;
   const vibrato = attack ? Math.sin(t * 34) * Math.max(0, body.cry - 0.4) : 0;
   const { bow: dip, draw: pull, cry, lash } = body;
+  // Without the weight of the robe she hangs higher in the air.
+  body.lift += 0.34 * turnedInto(act, t);
   // Leaning back to draw breath she still shows him her face.
   const back = dip < 0 ? 0.55 : 1;
   const nod = attack ? 0.4 * back * dip - 0.07 * pull + 0.13 * cry : 0.29 * dip - 0.17 * pull + 0.28 * cry;
@@ -275,9 +325,12 @@ export function pose(rig: Rig, act: string, t: number, moment: Moment): void {
   const [left, right] = [body.wings + body.skew * 0.6 + calm, body.wings - body.skew * 0.6 + calm];
   rig.turn("wingL", -0.12 * left, 0.16 * left, 0.42 * left);
   rig.turn("wingR", -0.12 * right, -0.16 * right, -0.42 * right);
-  // The hem stays where the floor is; the robe above it winds and fills.
-  rig.size("skirt", 1 + body.billow, 1, 1 + body.billow * 1.3);
-  rig.turn("skirt", 0, body.wind);
+  // The hem stays where the floor is; the robe above it winds and fills. In her last form it is drawn up into a calyx.
+  const bare = turnedInto(act, t);
+  const drawnUp = (from: number, to: number): number => from + (to - from) * bare;
+  rig.size("skirt", drawnUp(1 + body.billow, 0.07), drawnUp(1, 0.42), drawnUp(1 + body.billow * 1.3, 0.1));
+  rig.move("skirt", 0, 0.95 * bare, -0.06 * bare).turn("skirt", 0, body.wind);
+  poseFinale(rig, act, t, moment, { swing: body.wind + whirl(act, t), lash }, bare);
   rig.size("jewel", 1 + 0.05 * Math.sin(time * 5.8) + 0.19 * (Math.max(-0.4, lash) + pull));
   for (let i = 0; i < trails.length; i++) {
     const side = i === 1 ? -1 : 1;
@@ -294,7 +347,9 @@ export function glow(act: string, t: number, { time }: Moment): Glow {
   if (act === "death") {
     gone = smooth(0.89, DEATH, t);
     weak = 2 * (1 - smooth(0.32, 2.2, t));
-  } else if (act === "stagger") weak = 2;
+  } else if (act === "stagger" || act === "falter") weak = 2;
+  else if (act === "breaks") [weak, threat] = [0.25 + 0.9 * (1 - smooth(0.4, 1.6, t)), 1.7 * (smooth(0.05, 0.3, t) - smooth(1.2, 2.2, t))];
+  else if (act === "shows") weak = 0.4 + 1.6 * smooth(0.3, 0.7, t);
   else if (act === "meet") {
     weak = 1.6 * smooth(0.85, 2.4, t);
     threat = 1.85 * (smooth(4.1, 6.05, t) - smooth(7.45, 8.6, t));
@@ -303,6 +358,8 @@ export function glow(act: string, t: number, { time }: Moment): Glow {
       threat = Math.max(threat, 1.92 * (smooth(note - 1.14, note - 0.18, t) - smooth(note + 0.09, note + 0.65, t)));
       weak = Math.max(weak, 1.75 * (smooth(note, note + 0.32, t) - smooth(note + 0.91, note + 1.45, t)));
     }
+    // Until the echo falls the jewel lies open: a shot at it takes the echo back.
+    if (act === "tutti") weak = Math.max(weak, 2.3 * (smooth(CADENZA.tutti.cross, CADENZA.tutti.cross + 0.2, t) - smooth(CADENZA.tutti.echo - 0.1, CADENZA.tutti.echo + 0.1, t)));
   }
   return { weak, threat, gone };
 }

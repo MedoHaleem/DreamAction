@@ -1,10 +1,14 @@
 import { TUNE } from "../../arena/fight";
+import { barOf, isBetween } from "../bars";
+import { press } from "../boss";
 import { FOES } from "../foes";
+import { BREAKS } from "../foes/wrongname";
+import { lightOf } from "../foes/wrongname-dose";
 import { type Pose, type Spot, walk } from "../ground";
 import { fell } from "../hits";
 import { eyeOf } from "../pilot";
 import { bring, RULES } from "../play";
-import { chance, clamp, flatGap, type Foe, headingTo, hurt, inZone, layZone, moodOf, type Orders, passes, sees, shove, smooth, strikeUp, turnTo, type World } from "../world";
+import { chance, clamp, flatGap, type Foe, headingTo, hurt, inZone, layZone, moodOf, type Orders, passes, sees, shove, smooth, turnTo, type World } from "../world";
 
 /**
  * What only the Endless Pharmacy does: its shelves move. Measures that the plan (`pharmacy.ts`), the rules and the
@@ -13,7 +17,7 @@ import { chance, clamp, flatGap, type Foe, headingTo, hurt, inZone, layZone, moo
 
 export const BEAT = {
   bell: "the bell over the door", ticket: "take a number", serving: "now serving", under: "under the shelves", narrow: "the aisle narrows", belt: "against the belt",
-  press: "the press", quiet: "quiet, and cold", light: "the light fails", drawers: "the wall of drawers", boss: "the wrong name",
+  press: "the press", quiet: "quiet, and cold", light: "the light fails", drawers: "the wall of drawers", boss: "the wrong name", cellar: "cold-collapse", dose: "unclaimed-dose",
 } as const;
 
 // ---------- Measures ----------
@@ -27,7 +31,7 @@ export const BEHIND_ALIVE = 5;
 /** Those who hold the number that is called: right below the board, with their backs to him. */
 export const CALLED: readonly Spot[] = [{ x: -3.4, y: 0, z: 40.6 }, { x: 0.6, y: 0, z: 41.2 }, { x: 3.6, y: 0, z: 40.4 }];
 /** Those who wait in the cold, between him and the way out. */
-export const FROZEN: readonly Spot[] = [{ x: -5.8, y: 0, z: 159.5 }, { x: 5.8, y: 0, z: 160.5 }, { x: 0, y: 0, z: 162.5 }];
+export const FROZEN: readonly Spot[] = [{ x: -5.8, y: -1, z: 158.4 }, { x: 5.8, y: -1, z: 159 }, { x: 0, y: -1, z: 159.6 }];
 /** Belts between posts right across the hall. Nobody goes on before his number is called. */
 export const ROPE = { z: 33.7, posts: [-8.4, -6, -3.6, -1.2, 1.2, 3.6, 6, 8.4], high: 0.95, snaps: 0.45 } as const;
 /** The machine that gives out numbers, and the windows on both sides of the gate. */
@@ -35,6 +39,14 @@ export const MACHINE = { x: -1.3, z: 13 } as const;
 export const BOOTH = { x0: 2.7, x1: 7.9, z: 42.7 } as const;
 /** The board: how long it counts, when the heads turn and when their owners come. */
 export const BOARD = { from: 12, to: 47, his: 48, lets: 1, counts: 1.7, turns: 1.9, comes: 2.9 } as const;
+/**
+ * Three small boards call for the big one, in turn. While one calls, its amber relay hangs bare; shorted, it calls nobody
+ * any more. `from` is where the one it calls gets up.
+ */
+export const RELAYS = [
+  { x: -6.4, y: 2.75, z: 36.6, from: { x: -5.4, z: 38.6 } }, { x: 6.4, y: 2.75, z: 38.4, from: { x: 5.6, z: 39.4 } }, { x: 0, y: 3.95, z: 42.75, from: { x: 0, z: 41.6 } },
+] as const;
+export const CALLS = { from: 3.2, bare: 2.7, every: 3.2, most: 4, extra: 3, health: 30, r: 0.3 } as const;
 /** The shelf on rails that keeps coming between him and the line. */
 export const RACK = { x: 2.75, hd: 1.2, high: 2.7, speed: 1.5, from: 17, to: 30.6 } as const;
 
@@ -80,8 +92,15 @@ const RUN = { a: 7.4, b: [115.9, 106.2] } as const;
 export const BOXES = { a: 4, b: 4 } as const;
 
 export const PRESS = { z0: 123, z1: 127, half: 2, hd: 1.6, up: 3.3, every: 4, warns: 1.5, falls: 2.35, lands: 2.5, lifts: 3.6, damage: 20 } as const;
+/** So many it has to stamp before its gate opens; or so many are gone by any means, for whoever does not get the knack of it. */
+const STAMPS = { needs: 2, gone: 6, again: 1.6 } as const;
 
-export const MARIAM = { x: 4.5, z: 146, out: 1.1, opens: 1.6, door: 4, sees: 5 } as const;
+/** Beside the second belt, 2 m up: the desk where prescriptions were read. A ramp goes up to it, and one comes down again before the press. */
+export const DESK = { x0: 4.9, x1: 9.1, y: 2, z0: 107.4, z1: 117.2, ramp: { x1: 7.7, z0: 102.3, z1: 122.2 } } as const;
+
+/** The cold room lies lower than the store: a ramp down before the drawer with her name, and one up before the gate. */
+export const COLD = { y: -1, down: [138.4, 143.6], up: [160.4, 164.6] } as const;
+export const MARIAM = { x: 4.5, z: 146, out: 1.1, opens: 2.8, door: 7, sees: 4.6 } as const;
 /** Seconds of light, of flicker and of dark. */
 export const BLINK = { every: 3, flickers: 1.55, dark: 2, begins: 1.4 } as const;
 
@@ -90,17 +109,31 @@ export const ROUND = { z: 181.5, r: 13.25, drum: 14, pieces: 24, turns: Math.PI 
 export const DRAWER = { count: 8, hw: 1, hd: 0.85, high: 0.95, out: 1.75, far: 2.7, knob: 0.62 } as const;
 /** One drawer that nobody can shut, then one, then two at a time on opposite sides. */
 const WALL = { rounds: [1, 1, 2], foes: 3, rattles: 0.8, slides: 0.3, crawls: 1.9, both: 2.5, stays: 0.6, slams: 0.14, pause: 0.4, swings: 2 } as const;
-/** When the boss comes near the wall, a drawer comes up behind him: whoever shoots its knob, shoots the drawer into his back. */
-const TRAP = { from: 8.4, every: 9, stays: 4, costs: 0.03, near: 3 } as const;
+/** When the boss comes near the wall, a drawer comes up behind him: whoever shoots its knob, shoots the drawer into his back. Four of them still have their knobs. */
+export const TRAP = { from: 7.6, every: 6.5, stays: 4, points: 85, dazes: 2, near: 3, count: 4 } as const;
 /** All eight at once, round the hall, while the heap gets up. */
 const WAVE = { apart: 0.16, stays: 0.55, far: 0.6, sweeps: 2, push: 16 } as const;
 export const COUNTER = { r: 2.6, pieces: 8, high: 1.3, holds: 1.4 } as const;
 /** The boxes that are piled up inside the counter, until they stand up and are somebody: half as wide, and how high, step by step. */
 export const PILE = [{ half: 1.47, high: 1.48 }, { half: 1.22, high: 2.46 }, { half: 0.98, high: 3.44 }, { half: 0.6, high: 4.6 }] as const;
 export const BOSS_AT = { x: 0, y: 0, z: ROUND.z + 7.4 } as const;
+/**
+ * Below the counter: as the first bar is empty its floor gives way and lies as a slope in the shaft under it. From there a
+ * passage goes down to the cellar where the doses lie that nobody has collected, 3.8 m below the hall.
+ */
+export const SHAFT = { r: 3.4, half: 3.5, z0: ROUND.z - 3.5, z1: ROUND.z + 3.5, deep: 2.7 } as const;
+export const PASSAGE = { half: 1.8, z0: SHAFT.z1, z1: 197, foot: 191, high: 2.9 } as const;
+export const CELLAR = {
+  y: -3.8, z0: 197, z1: 219, half: 11, high: 6, posts: { x: 3.3, z: [203.6, 212.4], half: 0.62 },
+  belts: { from: 5.4, to: 8, z0: 200, z1: 216, up: 0.16, speed: 2.5 }, shuts: 0.7, at: { x: 0, z: 210.5 },
+} as const;
 
 /** Shelves and doors that open once: into a slot in the wall beside them, so that nobody is pushed about by them. */
 const DOORS = {
+  "first wall left": { shut: { x: 2.35, z: 7.98 }, moves: 4.6, seconds: 1.7 },
+  "first wall right": { shut: { x: -2.35, z: 7.98 }, moves: -4.6, seconds: 1.7 },
+  "second wall left": { shut: { x: 2.35, z: 8.59 }, moves: 4.6, seconds: 1.7 },
+  "second wall right": { shut: { x: -2.35, z: 8.59 }, moves: -4.6, seconds: 1.7 },
   "back wall left": { shut: { x: 2.35, z: 9.2 }, moves: 4.6, seconds: 2.2 },
   "back wall right": { shut: { x: -2.35, z: 9.2 }, moves: -4.6, seconds: 2.2 },
   "hall gate": { shut: { x: 0, z: 43.7 }, moves: 4, seconds: 1.8 },
@@ -109,6 +142,9 @@ const DOORS = {
   "cold gate": { shut: { x: 0, z: 165.1 }, moves: 4, seconds: 1.8 },
 } as const;
 export type DoorName = keyof typeof DOORS;
+/** Seconds after the bell at which each wall of the shop goes: behind the first there is one more, and one more. */
+const SLIDES = { first: 0.7, second: 2.9, back: 5.1 } as const;
+const isCold = (name: DoorName): boolean => name === "cold door";
 export const doorNames = Object.keys(DOORS) as DoorName[];
 
 // ---------- What it keeps in mind ----------
@@ -154,8 +190,15 @@ export interface PharmacyOwn {
   under: { runner: Runner | null; foe: Foe | null; out: number; dives: number; diving: number | null };
   pairs: Pair[];
   shots: Shot[];
+  /** The boards that call: whether each is shorted, what its relay still stands, and its amber while it hangs bare. */
+  relays: { shorted: boolean; health: number; bolt: number | null }[];
+  /** Which of them calls, for how long already, and how many have come to it. */
+  calls: { board: number; t: number; came: number };
   /** Seconds in the beat of the press, or null while it stays down. */
   press: number | null;
+  /** How many the press has stamped, and how many of its beat are gone by any means. */
+  stamped: number;
+  pressed: { gone: number; wait: number; there: number };
   mariam: number | null;
   /** 1 is light, 0 is dark. */
   light: number;
@@ -166,10 +209,18 @@ export interface PharmacyOwn {
   wall: { open: Opening[]; t: number; round: number; came: number; last: number };
   trap: { drawer: number; t: number; knob: number | null; hit: number | null } | null;
   trapWait: number;
+  /** How many drawers still have a knob for him. */
+  knobs: number;
   /** Seconds since all drawers began to shoot out, one after the other, as the last one gets up; or null. */
   wave: number | null;
   /** Seconds the boss has leant on each piece of the counter. */
   counter: number[];
+  /** Seconds since the boss broke, or null. */
+  caves: number | null;
+  /** Seconds since the shutter at the foot of the passage began to fall, or null. */
+  shutter: number | null;
+  /** 1 is light in the cellar, 0 is dark. */
+  cellar: number;
 }
 type Pharmacy = World<PharmacyOwn>;
 
@@ -197,7 +248,7 @@ export const movers: Record<string, Pose> = Object.fromEntries([
 function placeDoors(w: Pharmacy): void {
   for (const name of doorNames) {
     const { shut, moves } = DOORS[name];
-    set(w, name, shut.x + moves * smooth(0, 1, w.own.doors[name]), 0, shut.z);
+    set(w, name, shut.x + moves * smooth(0, 1, w.own.doors[name]), isCold(name) ? COLD.y : 0, shut.z);
   }
 }
 function placePairs(w: Pharmacy): void {
@@ -230,7 +281,7 @@ export function create(w: Pharmacy): PharmacyOwn {
   const own: PharmacyOwn = {
     clock: 0,
     doors: {
-      "back wall left": past(BEAT.bell), "back wall right": past(BEAT.bell), "hall gate": past(BEAT.serving), "store gate": past(BEAT.press), "cold door": past(BEAT.quiet), "cold gate": past(BEAT.light),
+      "first wall left": past(BEAT.bell), "first wall right": past(BEAT.bell), "second wall left": past(BEAT.bell), "second wall right": past(BEAT.bell), "back wall left": past(BEAT.bell), "back wall right": past(BEAT.bell), "hall gate": past(BEAT.serving), "store gate": past(BEAT.press), "cold door": past(BEAT.quiet), "cold gate": past(BEAT.light),
     },
     bell: past(BEAT.bell) ? 9 : null,
     board: { shows: past(BEAT.serving) ? BOARD.his : BOARD.from, t: null, heads: past(BEAT.serving), his: past(BEAT.serving) ? 9 : null },
@@ -238,17 +289,20 @@ export function create(w: Pharmacy): PharmacyOwn {
     under: { runner: null, foe: null, out: 0, dives: 0, diving: null },
     pairs: NARROW.middles.map(() => ({ open: 0, state: past(BEAT.narrow) ? "gone" : "shut", t: 0 })),
     shots: SHOTS.map(() => ({ t: null, out: 0 })),
-    press: past(BEAT.press) ? 0 : null,
+    relays: RELAYS.map(() => ({ shorted: past(BEAT.serving) === 1, health: CALLS.health, bolt: null })), calls: { board: -1, t: 0, came: 0 },
+    press: past(BEAT.press) ? 0 : null, stamped: 0, pressed: { gone: 0, wait: 0, there: 0 },
     mariam: past(BEAT.quiet) ? 9 : null,
     light: 1, blink: null,
     ring: { turn: turned, from: turned, to: turned, t: ROUND.lasts, swings: 0 },
     drawers: drawerNames.map(() => 0),
     wall: { open: [], t: 0, round: 0, came: 0, last: -1 },
-    trap: null, trapWait: 4, wave: null,
+    trap: null, trapWait: 4, knobs: TRAP.count, wave: null,
     counter: Array.from({ length: COUNTER.pieces }, () => 0),
+    caves: null, shutter: null, cellar: 1,
   };
   w.own = own;
   if (!turned) w.off.add("ring door");
+  w.off.add("cellar door");
   if (past(BEAT.serving)) w.off.add("queue belt");
   if (past(BEAT.light)) FROZEN.forEach((_, i) => w.off.add(`frozen ${i + 1}`));
   placeDoors(w);
@@ -257,7 +311,7 @@ export function create(w: Pharmacy): PharmacyOwn {
   moveBoxes(w, 0);
   set(w, "rack", RACK.x, 0, own.rack.z);
   set(w, "press", 0, own.press === null ? 0 : PRESS.up, (PRESS.z0 + PRESS.z1) / 2);
-  set(w, "mariam", MARIAM.x + 0.55 - (own.mariam === null ? 0 : MARIAM.out), 0, MARIAM.z);
+  set(w, "mariam", MARIAM.x + 0.55 - (own.mariam === null ? 0 : MARIAM.out), COLD.y, MARIAM.z);
   for (const mover of Object.values(w.movers)) mover.was = { ...mover.now };
   return own;
 }
@@ -267,9 +321,9 @@ export function create(w: Pharmacy): PharmacyOwn {
 /** Other places for those who would rise right beside him. In the hall it is somebody else who turns out to be no patient. */
 const ELSEWHERE: Readonly<Record<string, readonly { x: number; z: number }[]>> = {
   [BEAT.ticket]: Array.from({ length: LINE.count }, (_, i) => waiterAt(i + 1)),
-  [BEAT.belt]: [{ x: 0, z: 121 }, { x: 6.8, z: 119.8 }, { x: -6.8, z: 119.8 }, { x: 0, z: 103.5 }],
-  [BEAT.press]: [{ x: 6.2, z: 119.6 }, { x: -6.2, z: 119.6 }, { x: -4.8, z: 134.8 }, { x: 4.8, z: 134.8 }],
-  [BEAT.light]: [{ x: -5.6, z: 160.4 }, { x: 5.6, z: 160.4 }, { x: 0, z: 151 }, { x: -6, z: 152.4 }, { x: 6, z: 152.4 }],
+  [BEAT.belt]: [{ x: 0, z: 121 }, { x: 3.4, z: 121.4 }, { x: -6.8, z: 119.8 }, { x: 0, z: 103.5 }],
+  [BEAT.press]: [{ x: -6.2, z: 119.6 }, { x: 3.4, z: 119 }, { x: -4.8, z: 134.8 }, { x: 4.8, z: 134.8 }],
+  [BEAT.light]: [{ x: -5.6, z: 159.2 }, { x: 5.6, z: 159.2 }, { x: 0, z: 151 }, { x: -6, z: 152.4 }, { x: 6, z: 152.4 }],
 };
 function keepAway(w: Pharmacy): void {
   for (const [beat, spots] of Object.entries(ELSEWHERE)) {
@@ -306,15 +360,19 @@ function flank(w: Pharmacy): void {
 }
 
 /** What shots are worth in each beat: each idea shall be seen before its last nightmare falls. In the cold they are frozen through. */
-const GUARDS: Readonly<Record<string, number>> = { [BEAT.ticket]: 0.42, [BEAT.serving]: 0.4, [BEAT.under]: 1.3, [BEAT.belt]: 1.4, [BEAT.press]: 0.42, [BEAT.light]: 0.32, [BEAT.drawers]: 2 };
+const GUARDS: Readonly<Record<string, number>> = { [BEAT.ticket]: 0.42, [BEAT.serving]: 0.6, [BEAT.under]: 1.3, [BEAT.belt]: 1.4, [BEAT.press]: 0.42, [BEAT.light]: 0.32, [BEAT.drawers]: 2 };
 function guardThem(w: Pharmacy): void {
   for (const foe of w.foes) if (foe.who === "queuer" || foe.who === "blister") foe.guard ??= GUARDS[foe.beat] ?? 1;
 }
 
 const opens = (w: Pharmacy, name: DoorName): boolean => {
   switch (name) {
+    case "first wall left":
+    case "first wall right": return w.own.bell !== null && w.own.bell > SLIDES.first;
+    case "second wall left":
+    case "second wall right": return w.own.bell !== null && w.own.bell > SLIDES.second;
     case "back wall left":
-    case "back wall right": return w.own.bell !== null && w.own.bell > 0.7;
+    case "back wall right": return w.own.bell !== null && w.own.bell > SLIDES.back;
     case "hall gate": return w.own.board.his !== null && w.own.board.his > BOARD.lets;
     case "store gate": return isDone(w, BEAT.press);
     case "cold door": return w.own.mariam !== null && w.own.mariam > MARIAM.door - 0.9;
@@ -332,7 +390,8 @@ function moveDoors(w: Pharmacy, dt: number): void {
   }
   for (const name of doorNames) {
     const was = doors[name];
-    const { shut, seconds } = DOORS[name];
+    const { seconds } = DOORS[name];
+    const shut = { ...DOORS[name].shut, y: isCold(name) ? COLD.y + 1 : w.hero.y };
     if (locks(w, name)) {
       doors[name] = Math.max(0, was - dt / 0.7);
       if (was === 1) says(w, "shelf slides", shut, 1.2);
@@ -389,6 +448,57 @@ function moveHall(w: Pharmacy, dt: number): void {
     says(w, "belts snap", { x: 0, y: 0.9, z: ROPE.z });
   }
   board.heads = smooth(BOARD.turns, BOARD.turns + 0.35, board.t);
+  moveCalls(w, dt);
+}
+
+/** One board after the other calls: its cover opens, its amber hangs bare, and one more gets up below it. */
+function moveCalls(w: Pharmacy, dt: number): void {
+  const { relays, calls, board } = w.own;
+  const mine = w.foes.filter(({ beat }) => beat === BEAT.serving);
+  for (const [i, relay] of relays.entries()) {
+    if (relay.bolt === null) continue;
+    const bolt = w.bolts.find(({ id }) => id === relay.bolt);
+    relay.health = bolt?.health ?? 0;
+    if (bolt) continue;
+    Object.assign(relay, { shorted: true, bolt: null });
+    says(w, "board shorts", RELAYS[i]!, 1.4);
+    // The next one takes over at once: it is seen where to look.
+    calls.t = Math.max(calls.t, CALLS.every - 1.8);
+  }
+  if (relays.every(({ shorted }) => shorted)) {
+    if (w.flags.has("boards shorted")) return;
+    w.flags.add("boards shorted");
+    // Whom nobody calls any more, nobody has called.
+    const { queue } = w.beats[BEAT.serving]!;
+    queue.length = 0;
+    for (const foe of mine) fell(w, foe, false, "away");
+    return;
+  }
+  if (board.t! < CALLS.from) return;
+  const was = calls.t;
+  calls.t += dt;
+  const { board: now } = calls;
+  if (now >= 0 && passes(was, dt, CALLS.bare)) {
+    const { bolt } = relays[now]!;
+    w.bolts = w.bolts.filter(({ id }) => id !== bolt);
+    relays[now]!.bolt = null;
+    if (bolt !== null) says(w, "relay shuts", RELAYS[now]!, 0.7);
+  }
+  if (now >= 0 && calls.t < CALLS.every) return;
+  const next = [1, 2, 3].map((d) => (now + d) % RELAYS.length).find((i) => !relays[i]!.shorted)!;
+  const { from, x, y, z } = RELAYS[next]!;
+  const at = { x, y, z };
+  const id = w.ids++;
+  w.bolts.push({ ...at, was: { ...at }, id, kind: "relay", by: -1, vx: 0, vy: 0, vz: 0, r: CALLS.r, damage: 0, t: 0, lasts: 1e6, weight: 0, homes: 0, health: relays[next]!.health, leaves: null, ghost: true, push: 0 });
+  relays[next]!.bolt = id;
+  Object.assign(calls, { board: next, t: 0 });
+  says(w, "board calls", at, 1.2);
+  // The first three have come by themselves.
+  if (now < 0 || calls.came >= CALLS.extra || mine.length + w.beats[BEAT.serving]!.queue.length >= CALLS.most) return;
+  const spot = [from, ...RELAYS.map((one) => one.from)].find((one) => flatGap(one, w.hero) > 4.6 && !w.foes.some((foe) => flatGap(foe, one) < 1.2));
+  if (!spot) return;
+  calls.came++;
+  bring(w, { who: "queuer", ...spot, y: 0 }, BEAT.serving);
 }
 
 const lineX = (side: 1 | -1): number => side * (AISLE.half + AISLE.deep / 2);
@@ -588,6 +698,8 @@ function moveBelts(w: Pharmacy, dt: number): void {
     const tag = body.on?.tag;
     if (tag === "belt a") walk(w, body, BELT.a.speed, 0, r, tall, dt);
     else if (tag === "belt b") walk(w, body, 0, -BELT.b.speed, r, tall, dt);
+    else if (tag === "cellar belt left") walk(w, body, 0, CELLAR.belts.speed, r, tall, dt);
+    else if (tag === "cellar belt right") walk(w, body, 0, -CELLAR.belts.speed, r, tall, dt);
   };
   if (!w.hero.leap) ride(w.hero, TUNE.hero.radius, RULES.hero.tall);
   for (const foe of w.foes) {
@@ -605,6 +717,7 @@ function movePress(w: Pharmacy, dt: number): void {
     says(w, "press lifts", middle);
   }
   if (hero.z > PRESS.z1 + 16) return;
+  feedPress(w, dt);
   const was = own.press % PRESS.every;
   own.press += dt;
   const t = own.press % PRESS.every;
@@ -625,7 +738,35 @@ function movePress(w: Pharmacy, dt: number): void {
     if (FOES[foe.who].boss || !inZone(stamp, foe, 0.1)) continue;
     says(w, "press flattens", foe, 1.4);
     fell(w, foe, true, "shot");
+    if (foe.beat === BEAT.press) own.stamped++;
   }
+}
+/** It wants two. Until it has them, one more keeps coming from beyond it; then its gate opens, and who is left is let go. */
+function feedPress(w: Pharmacy, dt: number): void {
+  const { own } = w;
+  const { pressed } = own;
+  if (!isOn(w, BEAT.press)) return;
+  const { queue } = w.beats[BEAT.press]!;
+  const mine = w.foes.filter(({ beat }) => beat === BEAT.press);
+  pressed.gone += Math.max(0, pressed.there - mine.length);
+  pressed.there = mine.length;
+  if (own.stamped >= STAMPS.needs || pressed.gone >= STAMPS.gone) {
+    if (w.flags.has("stamped")) return;
+    w.flags.add("stamped");
+    says(w, "press is done", { x: 0, y: 2, z: PRESS.z1 }, 1.2);
+    queue.length = 0;
+    for (const foe of mine) fell(w, foe, false, "away");
+    return;
+  }
+  pressed.wait = queue.length > 0 || mine.length >= 2 ? 0 : pressed.wait + dt;
+  if (pressed.wait < STAMPS.again) return;
+  pressed.wait = 0;
+  // From whichever side of the press he is not on, so that it has to come through below it.
+  const z = w.hero.z < (PRESS.z0 + PRESS.z1) / 2 ? 130.6 : 119.4;
+  const x = [-1.2, 1.2, 0].find((x) => flatGap({ x, z }, w.hero) > 4.4 && !mine.some((foe) => flatGap(foe, { x, z }) < 1.2));
+  if (x === undefined) return;
+  pressed.there++;
+  bring(w, { who: "queuer", x, y: 0, z }, BEAT.press);
 }
 
 /** Nobody waits for the next one longer than it takes to look round. A phone rings before it comes. */
@@ -635,7 +776,7 @@ function hurry(w: Pharmacy, beat: string): void {
   if (!next || begun === null) return;
   const t = w.time - begun;
   if (!w.foes.some((foe) => foe.beat === beat) && (next.after ?? 0) > t + 0.9) queue[0] = { ...next, after: t + 0.9 };
-  if (next.who === "phone" && passes(t, 1 / 60, (queue[0]!.after ?? 0) - 0.8)) says(w, "it rings", { x: next.x, y: 1.6, z: next.z }, 1.3);
+  if (next.who === "phone" && passes(t, 1 / 60, (queue[0]!.after ?? 0) - 0.8)) says(w, "it rings", { x: next.x, y: 1.6 + COLD.y, z: next.z }, 1.3);
 }
 
 function moveCold(w: Pharmacy, dt: number): void {
@@ -643,12 +784,12 @@ function moveCold(w: Pharmacy, dt: number): void {
   if (own.mariam === null) {
     if (w.part === 4 && Math.abs(hero.z - MARIAM.z) < MARIAM.sees) {
       own.mariam = 0;
-      says(w, "her drawer opens", { x: MARIAM.x, y: 1, z: MARIAM.z });
+      says(w, "her drawer opens", { x: MARIAM.x, y: 0, z: MARIAM.z });
     }
   } else if (own.mariam < 9) {
     own.mariam += dt;
     if (own.mariam > MARIAM.door) w.flags.add("her drawer");
-    set(w, "mariam", MARIAM.x + 0.55 - MARIAM.out * smooth(0, MARIAM.opens, own.mariam), 0, MARIAM.z);
+    set(w, "mariam", MARIAM.x + 0.55 - MARIAM.out * smooth(0, MARIAM.opens, own.mariam), COLD.y, MARIAM.z);
   }
   if (!isOn(w, BEAT.light)) {
     if (own.blink !== null) says(w, "light returns", { x: 0, y: 4, z: 157 });
@@ -814,14 +955,14 @@ function moveBoss(w: Pharmacy, dt: number): void {
   }
   const boss = w.foes.find(({ who }) => who === "wrongname");
   const { tune } = FOES.wrongname;
-  if (boss && boss.mood !== "rise") {
+  if (boss && boss.mood !== "rise" && !isBetween(boss)) {
     own.counter.forEach((leant, i) => {
       const name = `counter ${i + 1}`;
       if (w.off.has(name)) return;
       const at = inHall(((i + 0.5) / COUNTER.pieces) * Math.PI * 2, COUNTER.r);
       const gap = flatGap(boss, at) - tune.radius;
       if (gap < 1.25) own.counter[i] = leant + dt * (boss.attack === null ? 1 : 1.6);
-      if (own.counter[i]! < COUNTER.holds && boss.health > tune.health * (0.66 - ((i * 3) % COUNTER.pieces) * 0.05)) return;
+      if (own.counter[i]! < COUNTER.holds && boss.health > barOf(boss).health * (0.66 - ((i * 3) % COUNTER.pieces) * 0.05)) return;
       w.off.add(name);
       says(w, "counter breaks", { ...at, y: 0.7 }, 1.4);
     });
@@ -848,7 +989,7 @@ function moveTrap(w: Pharmacy, boss: Foe | undefined, dt: number): void {
   const { trap } = own;
   if (!trap) {
     own.trapWait = Math.max(0, own.trapWait - dt);
-    if (!boss || boss.mood === "rise" || own.trapWait > 0 || flatGap(boss, { x: 0, z: ROUND.z }) < TRAP.from) return;
+    if (!boss || boss.mood === "rise" || own.knobs === 0 || own.trapWait > 0 || flatGap(boss, { x: 0, z: ROUND.z }) < TRAP.from) return;
     const a = Math.atan2(boss.x, boss.z - ROUND.z);
     const drawer = drawers.map((_, i) => ({ i, off: Math.abs(turnTo(ring.turn + drawerTurn(i), a)) })).reduce((x, y) => (y.off < x.off ? y : x)).i;
     Object.assign(ring, { from: ring.turn, to: ring.turn + turnTo(ring.turn + drawerTurn(drawer), a), t: ROUND.lasts * 0.45 });
@@ -871,14 +1012,58 @@ function moveTrap(w: Pharmacy, boss: Foe | undefined, dt: number): void {
     says(w, "drawer shoots", front, 1.5);
     if (!boss || flatGap(boss, front) > TRAP.near || boss.attack === "collapse") return;
     says(w, "drawer strikes him", { ...front, y: 1 }, 1.6);
-    boss.health = Math.max(1, boss.health - FOES.wrongname.tune.health * TRAP.costs);
-    strikeUp(w, boss, null);
-    moodOf(boss, "stagger");
+    own.knobs--;
+    press(w, boss, TRAP.points, TRAP.dazes);
     return;
   }
   if (trap.t < TRAP.stays) return;
   takeKnob(w, trap.knob);
   [own.trap, own.trapWait] = [null, TRAP.every * 0.5];
+}
+
+/** The counter goes first, then the floor under it; whoever comes down hears the shutter fall behind him. */
+function moveCellar(w: Pharmacy, dt: number): void {
+  const { own, hero } = w;
+  const boss = w.foes.find(({ who }) => who === "wrongname");
+  if (own.caves === null) {
+    if (!boss || !isBetween(boss)) return;
+    Object.assign(own, { caves: 0, trap: null, wave: null, drawers: own.drawers.map(() => 0) });
+    says(w, "counter sinks", { x: 0, y: 0.6, z: ROUND.z }, 1.4);
+  }
+  const was = own.caves!;
+  own.caves = was + dt;
+  if (boss && isBetween(boss)) {
+    // It is dragged in over the counter, and its boxes go down with the floor.
+    if (own.caves < BREAKS.falls) {
+      const k = 1 - Math.exp(-dt * 5);
+      Object.assign(boss, { x: boss.x + (0 - boss.x) * k, z: boss.z + (ROUND.z - boss.z) * k });
+    } else if (passes(was, dt, BREAKS.gone)) Object.assign(boss, { x: CELLAR.at.x, y: CELLAR.y, z: CELLAR.at.z, vy: 0, on: null });
+  }
+  if (passes(was, dt, 0.35)) for (let i = 0; i < COUNTER.pieces; i++) {
+    const name = `counter ${i + 1}`;
+    if (w.off.has(name)) continue;
+    w.off.add(name);
+    says(w, "counter breaks", { ...inHall(((i + 0.5) / COUNTER.pieces) * Math.PI * 2, COUNTER.r), y: 0.7 }, 0.8);
+  }
+  if (passes(was, dt, BREAKS.falls)) {
+    w.off.add("counter floor");
+    says(w, "floor gives way", { x: 0, y: -0.5, z: ROUND.z }, 1.6);
+  }
+  if (own.shutter === null && hero.z > CELLAR.z0 + 1.1 && hero.y < CELLAR.y + 1) {
+    own.shutter = 0;
+    w.off.delete("cellar door");
+    w.flags.add("in the cellar");
+    says(w, "shutter falls", { x: 0, y: CELLAR.y + 1.5, z: CELLAR.z0 }, 1.4);
+  } else if (own.shutter !== null) {
+    own.shutter += dt;
+    if (passes(own.shutter - dt, dt, CELLAR.shuts)) says(w, "shutter shuts", { x: 0, y: CELLAR.y + 0.2, z: CELLAR.z0 }, 1.3);
+  }
+  const lit = own.cellar;
+  own.cellar = boss && w.won === null ? lightOf(boss) : 1;
+  const middle = { x: 0, y: CELLAR.y + 4.5, z: (CELLAR.z0 + CELLAR.z1) / 2 };
+  if (lit === 1 && own.cellar < 1) says(w, "light flickers", middle, 1.2);
+  if (lit > 0 && own.cellar === 0) says(w, "light fails", middle, 1.2);
+  if (lit === 0 && own.cellar > 0) says(w, "light returns", middle);
 }
 
 export function step(w: Pharmacy, dt: number): void {
@@ -898,6 +1083,7 @@ export function step(w: Pharmacy, dt: number): void {
   turnRing(w, dt);
   moveWall(w, dt);
   moveBoss(w, dt);
+  moveCellar(w, dt);
   placeRound(w);
 }
 
@@ -925,6 +1111,15 @@ export function pilot(w: Pharmacy, orders: Orders): Orders {
     const seen = looking(w, orders, way);
     return gap < 4.6 ? walking(seen, way + Math.PI) : gap > 8 || runner.slit === null ? walking(seen, Math.abs(hero.x) > 1.4 ? headingTo(hero, { x: 0, z: hero.z + 0.5 }) : 0) : { ...seen, ahead: 0, right: 0 };
   }
+  const relay = isOn(w, BEAT.serving) ? w.bolts.find(({ kind }) => kind === "relay") : undefined;
+  if (relay && !orders.dodge && !w.foes.some((foe) => flatGap(foe, hero) < 3.6)) {
+    // As long as an amber hangs bare it goes before those who are still some steps away.
+    const way = headingTo(hero, relay);
+    const seen = looking(w, orders, way);
+    const down = Math.atan2(hero.y + 1.65 - relay.y, flatGap(relay, hero));
+    const pitch = hero.pitch + clamp(down - hero.pitch, -turnsAt, turnsAt);
+    return { ...seen, pitch, eye: eyeOf(w, seen.yaw, pitch), aim: true, fire: Math.abs(turnTo(seen.yaw, way)) < 0.03 && Math.abs(pitch - down) < 0.03 };
+  }
   if (isOn(w, BEAT.drawers) && !w.foes.some((foe) => sees(w, hero, foe))) {
     const a = Math.atan2(hero.x, hero.z - ROUND.z);
     const way = headingTo(hero, inHall(a + 0.4, 6.4));
@@ -937,10 +1132,17 @@ export function pilot(w: Pharmacy, orders: Orders): Orders {
     const seen = looking(w, orders, headingTo(hero, at));
     return flatGap(at, hero) < 9 && Math.hypot(hero.x, hero.z - ROUND.z) < ROUND.r - 2 ? walking(seen, headingTo(at, hero)) : { ...seen, ahead: 0, right: 0 };
   }
-  if (isOn(w, BEAT.press) && w.time - w.beats[BEAT.press]!.begun! < 9 && !w.foes.some((foe) => foe.z < PRESS.z0 - 0.2 && flatGap(foe, hero) < 6)) {
+  if (own.caves !== null && isOn(w, BEAT.cellar)) {
+    // The gold on the edge of the hole says where it goes on, once it has fallen in.
+    const down = hero.y < -0.5;
+    const to = !down && own.caves < BREAKS.falls + 0.4 ? null : !down ? { x: 0, z: ROUND.z } : hero.z < PASSAGE.z0 + 0.5 && Math.abs(hero.x) > 0.8 ? { x: 0, z: PASSAGE.z0 } : { x: 0, z: CELLAR.z0 + 3 };
+    const seen = looking(w, orders, headingTo(hero, to ?? { x: 0, z: ROUND.z }));
+    return to ? { ...walking(seen, headingTo(hero, to)), sprint: true, fire: false, dodge: false } : { ...seen, ahead: 0, right: 0, fire: false };
+  }
+  if (isOn(w, BEAT.press) && w.time - w.beats[BEAT.press]!.begun! < 30 && !w.foes.some((foe) => foe.z < PRESS.z0 - 0.2 && flatGap(foe, hero) < 6)) {
     const beyond = w.foes.filter(({ z }) => z > PRESS.z0 - 0.2);
     // Not under the stamp while they still have to come through below it, and no shot before they are there.
-    if (beyond.length > 0 && hero.z < PRESS.z0 + 0.4) {
+    if ((beyond.length > 0 || w.beats[BEAT.press]!.queue.length > 1) && hero.z < PRESS.z0 + 0.4) {
       const waits = { x: 0, z: PRESS.z0 - 3.6 };
       // He looks aside until they stand below it, and then at them, so that there they stay.
       const lured = beyond.some(({ z }) => z < PRESS.z1 - 1);

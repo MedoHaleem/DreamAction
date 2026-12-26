@@ -125,6 +125,9 @@ const TORN: readonly { bone: string; parent: string; lands: Three; turns: Quater
 ];
 /** Where on the door's rim the left hand takes hold. */
 const RIM: Vec3 = [J.door[0] - Math.cos(OPEN) * 0.76, 1.42, J.door[2] + Math.sin(OPEN) * 0.76];
+/** Across the door as it is modelled: about this its free end goes down. */
+const LEAF = new Vector3(-Math.cos(OPEN), 0, Math.sin(OPEN)).cross(new Vector3(0, -1, 0));
+const sags = new Quaternion();
 /** The coals' places on the blade. */
 const HEAPED: readonly Vec3[] = [[-0.16, 0.24, 0.13], [0.15, 0.26, 0.13], [0, 0.47, 0.12], [-0.15, 0.62, 0.13], [0.16, 0.6, 0.14]].map(([x, y, z]): Vec3 => [J.handR[0] + x!, y!, J.handR[2] + z!]);
 
@@ -158,6 +161,8 @@ export function take(rig: Rig, p: Posture, { twist, door, valve, fire, coals, ho
   rig.turn("head", p.head[0], p.head[1] - gaze, p.head[2]).move("head", 0, -p.neck[0], 0);
   rig.turn("box", p.box[0], 0, p.box[1]);
   rig.turn("door", 0, door - OPEN);
+  // Wide open it hangs from the upper bolt of its hinge, and the steam cock beside it can be seen.
+  rig.turns[rig.at("door")]!.multiply(sags.setFromAxisAngle(LEAF, 0.95 * smooth(1.7, 2.4, door)));
   // Its slits show the fire behind it, and there is none before it is lit or behind a door that stands open.
   rig.size("gleam", Math.max(0.02, (1 - smooth(1.15, 1.5, door)) * smooth(0.1, 0.5, fire)));
   for (const [side, way] of SIDES) rig.turn(`valve${side}`, 0, 0, way * valve);

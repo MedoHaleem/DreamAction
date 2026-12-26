@@ -1,14 +1,15 @@
 import * as THREE from "three";
 import { hex, type Rgb } from "../../../src/ui/campaign/town/mesh";
 import {
-  AISLE, BEHIND, BELT, BOARD, boxNames, CALLED, COUNTER, DRAWER, drawerNames, drawerTurn, FROZEN, LINE, MARIAM, NARROW, type PharmacyOwn, PRESS, ROPE, ROUND, SEATS, SHOTS, shotNames, waiterAt,
+  AISLE, BEHIND, BELT, BOARD, boxNames, CALLED, CELLAR, COUNTER, DRAWER, drawerNames, drawerTurn, FROZEN, LINE, MARIAM, NARROW, type PharmacyOwn, PRESS, ROPE, ROUND, SEATS, SHOTS, shotNames, waiterAt,
 } from "../../../src/levels/places/pharmacy-rules";
-import { FOES } from "../../../src/levels/foes";
+import { barOf } from "../../../src/levels/bars";
 import type { Happening } from "../../../src/levels/world";
 import { outOfPose } from "../greybox-shapes";
 import { type Mood, setSky } from "../mood";
 import type { Kit, Scene, Shown, Thing } from "../things";
 import { COLD_TUBES } from "./pharmacy-back";
+import { below, relays } from "./pharmacy-below-moves";
 import { NIGHTS, RAGE, SKIES } from "./pharmacy-moods";
 import type { Ceiling, Lights, Spark } from "./pharmacy-paint";
 import { clerk, head, KINDS, NECK, seated, standing } from "./pharmacy-people";
@@ -79,6 +80,8 @@ function breathe({ view }: Kit): (z: number, light: number, rage: number) => voi
 
 interface Person {
   x: number;
+  /** The floor he stands on; 0 when left out. */
+  y?: number;
   z: number;
   heading: number;
   kind: number;
@@ -97,7 +100,7 @@ function people(kit: Kit): (scene: Scene, own: PharmacyOwn) => void {
     }),
     ...BEHIND.map(({ x, z }, i): Person => ({ x, z, heading: 0.2 * (chanceOf(i, 2) - 0.5), kind: [3, 0, 1, 2, 1, 3, 0, 2, 0, 3, 1][i]!, sits: false, id: `behind ${i + 1}`, turned: 0 })),
     ...CALLED.map(({ x, z }, i): Person => ({ x, z, heading: 0.12 * (i - 1), kind: [0, 1, 2][i]!, sits: false, id: `called ${i + 1}`, turned: 0, called: true })),
-    ...FROZEN.map(({ x, z }, i): Person => ({ x, z, heading: 0.3 * (chanceOf(i, 8) - 0.5), kind: [1, 0, 3][i]!, sits: false, id: `frozen ${i + 1}`, turned: 0 })),
+    ...FROZEN.map(({ x, y, z }, i): Person => ({ x, y, z, heading: 0.3 * (chanceOf(i, 8) - 0.5), kind: [1, 0, 3][i]!, sits: false, id: `frozen ${i + 1}`, turned: 0 })),
     ...SEATS.map(({ x, z, heading }, i): Person => ({ x, z, heading, kind: (i * 3 + 1) % KINDS, sits: true, turned: 0 })),
   ];
   const kinds = Array.from({ length: KINDS }, (_, i) => i);
@@ -126,7 +129,7 @@ function people(kit: Kit): (scene: Scene, own: PharmacyOwn) => void {
         const heeds = one.called ? own.board.heads : one.z < 100 ? everybody : 0;
         const looks = mix(one.called ? 0 : one.turned, one.sits ? clamp(way, -1.5, 1.5) : way, heeds);
         const sway = Math.sin(dream * (0.5 + 0.3 * chanceOf(i, 4)) + i * 2.4) * 0.012;
-        at.makeRotationY(one.heading).multiply(turn.makeRotationZ(sway)).setPosition(one.x, 0, one.z);
+        at.makeRotationY(one.heading).multiply(turn.makeRotationZ(sway)).setPosition(one.x, one.y ?? 0, one.z);
         (one.sits ? sit : stand)[one.kind]!.put(at);
         const [nx, ny, nz] = one.sits ? NECK.seated : NECK.standing;
         at.multiply(turn.makeTranslation(nx, ny, nz)).multiply(turn.makeRotationY(looks)).multiply(turn.makeRotationX(mix(one.called ? -0.42 : 0.24, -0.05, heeds)));
@@ -194,7 +197,9 @@ function bands(kit: Kit): Shown {
 // ---------- Everything that is carried by a mover ----------
 
 const doorsOf = (kit: Kit): [Thing, string][] => [
-  [kit.thing(backWall(31)), "back wall left"], [kit.thing(backWall(32)), "back wall right"], [kit.thing(gate(2.05, 0.25, "hall")), "hall gate"], [kit.thing(gate(2.05, 0.25, "steel")), "store gate"],
+  // Behind the wall of the shop there is the same wall again, and once more; each is stocked a little differently.
+  ...([["first", 0], ["second", 1], ["back", 2]] as const).flatMap(([name, nth]): [Thing, string][] => [[kit.thing(backWall(31 + nth * 2, nth)), `${name} wall left`], [kit.thing(backWall(32 + nth * 2, nth)), `${name} wall right`]]),
+  [kit.thing(gate(2.05, 0.25, "hall")), "hall gate"], [kit.thing(gate(2.05, 0.25, "steel")), "store gate"],
   [kit.thing(gate(1.5, 0.22, "cold")), "cold door"], [kit.thing(gate(2.05, 0.25, "cold")), "cold gate"], [kit.thing(rack()), "rack"], [kit.thing(herDrawer()), "mariam"], [kit.thing(press()), "press"],
 ];
 function carried(kit: Kit): (scene: Scene, own: PharmacyOwn) => void {
@@ -273,7 +278,7 @@ function carried(kit: Kit): (scene: Scene, own: PharmacyOwn) => void {
       const { y, z } = mover("press");
       rod.at(0, y + 3, z);
     }
-    if (near(150, 199)) {
+    if (near(150, 199) && !(eye[1] < -0.9 && eye[2] > 187)) {
       round.put(outOfPose(mover("ring"), at));
       const ring = mover("ring");
       for (const a of [0.52, 1.7, 2.75, 3.93, 5.5]) ladders.put(outOfPose(ring, at).multiply(turn.makeRotationY(a)));
@@ -379,7 +384,7 @@ function counter(kit: Kit): Shown {
       const { w, eye, hero, dream } = scene;
       const staged = stagedNow(scene);
       for (const one of [...boxes, pieces, him]) one.clear();
-      if (eye[2] > 146) {
+      if (eye[2] > 146 && eye[2] < 200) {
         for (let i = 0; i < COUNTER.pieces; i++) {
           if (w.off.has(`counter ${i + 1}`)) continue;
           const a = ((i + 0.5) / COUNTER.pieces) * TAU;
@@ -460,7 +465,7 @@ function sparks(kit: Kit): (scene: Scene, own: PharmacyOwn) => void {
     // Round her drawer hangs breath, and one line of light.
     if (mariam !== null && eye[2] > 132 && eye[2] < 150) for (let i = 0; i < 7; i++) {
       const t = fract(clock * 0.22 + i / 7);
-      quick.box([MARIAM.x - 0.3 - chanceOf(i) * 0.9, 1.25 + t * 0.9, MARIAM.z + (chanceOf(i, 1) - 0.5) * 0.7 + Math.sin(t * 5 + i) * 0.08], [0.035 * (1 - t), 0.035 * (1 - t), 0.035], hex("#e6f7f4"), 1.2, [t * 3, i, 0]);
+      quick.box([MARIAM.x - 0.3 - chanceOf(i) * 0.9, 0.25 + t * 0.9, MARIAM.z + (chanceOf(i, 1) - 0.5) * 0.7 + Math.sin(t * 5 + i) * 0.08], [0.035 * (1 - t), 0.035 * (1 - t), 0.035], hex("#e6f7f4"), 1.2, [t * 3, i, 0]);
     }
   };
 }
@@ -477,6 +482,7 @@ export interface Room {
 export function createMoves(kit: Kit, { ceiling, lights, uCold }: Room): Shown & { draws: readonly string[] } {
   const queue = bands(kit);
   const [folk, count, moved, runs, desk, small, air] = [people(kit), board(kit), carried(kit), machinery(kit), counter(kit), sparks(kit), breathe(kit)];
+  const [under, calls] = [below(kit), relays(kit)];
   const [leaf, ringer] = [kit.thing(door()), kit.thing(bell())];
   const at = new THREE.Matrix4();
   let [rung, rage, last] = [-9, 0, 0];
@@ -492,6 +498,7 @@ export function createMoves(kit: Kit, { ceiling, lights, uCold }: Room): Shown &
     runs(scene, own);
     desk.show(scene);
     small(scene, own);
+    under(scene, own);
     // The door opens for him by itself.
     const ajar = soft((hero.z + 3.4) / 2.2);
     const rings = w.time - rung;
@@ -504,17 +511,28 @@ export function createMoves(kit: Kit, { ceiling, lights, uCold }: Room): Shown &
     leaf.show();
     ringer.show();
     const boss = w.foes.find(({ who }) => who === "wrongname");
-    const wants = boss ? 0.35 + 0.65 * (1 - clamp(boss.health / FOES.wrongname.tune.health)) : 0;
+    // What comes out of the parcels is cold; the red goes down with the counter, and little of it comes back.
+    const least = boss?.own.form === 1 ? 0 : 0.35;
+    const wants = boss ? (least + (least ? 0.65 : 0.3) * (1 - clamp(boss.health / barOf(boss).health))) * (own.caves !== null && least ? 0.4 : 1) : 0;
     rage += (wants - rage) * (1 - Math.exp(-dt * 0.9));
     const staged = stagedNow(scene);
     const red = staged?.rage ?? rage;
     ceiling.rage(red);
     const inCold = eye[2] > 137 && eye[2] < 166;
-    air(eye[2], inCold ? own.light : 1, red);
+    // Down in the shaft and the passage the air is that of the cellar, although the hall lies over them.
+    const down = eye[2] > 176 ? eye[2] + 18 * soft((-eye[1] - 0.2) / 1.6) : eye[2];
+    const inCellar = eye[2] > CELLAR.z0 - 2 && eye[1] < 2;
+    const left = inCold ? own.light : inCellar ? own.cellar : 1;
+    air(down, left, red);
     if (staged) uCold.value.set(165.4, 199, staged.shine, 0);
+    else if (inCellar) uCold.value.set(CELLAR.z0, CELLAR.z1, own.cellar, 0);
     else uCold.value.set(137.4, 165.4, own.light, 0);
-    const list: Spark[] = [{ x: hero.x, z: hero.z, radius: 3, power: inCold ? mix(0.34, 0.55, own.light) : 0.3, color: GOLD }];
-    if (boss) list.push({ x: boss.x, z: boss.z, radius: 6, power: 0.7 * rage + 0.15 * Math.sin(scene.clock * 3), color: RED });
+    const list: Spark[] = [{ x: hero.x, z: hero.z, radius: 3, power: inCold || inCellar ? mix(0.34, 0.55, left) : 0.3, color: GOLD }];
+    calls(scene, own, list);
+    // The first form smoulders; round the second there is only the light of its bottle.
+    if (boss && least) list.push({ x: boss.x, z: boss.z, radius: 6, power: 0.7 * rage + 0.15 * Math.sin(scene.clock * 3), color: RED });
+    else if (boss) list.push({ x: boss.x, z: boss.z, radius: 4.2, power: 0.9 + 0.12 * Math.sin(scene.clock * 4), color: AMBER });
+    if (own.caves !== null && own.shutter === null) list.push({ x: 0, z: ROUND.z, radius: 5.5, power: 0.9 * clamp(own.caves - 1.4), color: GOLD });
     const { runner } = own.under;
     if (runner) list.push(runner.slit === null ? { x: runner.side * 3, z: runner.z, radius: 1.5, power: 0.75, color: RED } : { x: runner.side * 2.7, z: runner.to, radius: 2.8, power: 1, color: RED });
     // Those who are called stand in a light of their own, that flashes with the number.
@@ -526,10 +544,10 @@ export function createMoves(kit: Kit, { ceiling, lights, uCold }: Room): Shown &
       const far = DRAWER.hd + 1.3;
       list.push({ x: x - Math.sin(turn) * far, z: z - Math.cos(turn) * far, radius: 3.4, power: clamp(t * 3) * 2.4 * (0.85 + 0.15 * Math.sin(scene.clock * 14)), color: amber === null ? RED : AMBER });
     }
-    lights.show(list, mix(0.05, 1, own.light));
+    lights.show(list, [mix(0.05, 1, own.light), mix(0.05, 1, own.cellar)]);
   };
   return {
-    show, draws: ["knob"],
+    show, draws: ["knob", "relay"],
     happen(event, w) {
       if (event.kind === "own" && event.what === "bell") rung = w.time;
       desk.happen?.(event, w);
@@ -560,6 +578,10 @@ function sounds(kit: Kit, event: Happening): boolean {
     case "heads turn": play("boss-snap", 0.9, 0.7); play("sight-in", 0.7, 0.6); return true;
     case "belts snap": play("slash", 0.8, 1.5); play("reload", 0.8, 1.3); return true;
     case "his number": play("twelve", 0.5, 1.3); play("boss-snap", 0.9, 0.6); play("sight-in", 0.8, 0.5); return true;
+    case "board calls": play("phone-ring", 0.35, 1.7); play("clock-tick", 0.8, 0.9); return true;
+    case "relay shuts": play("reload", 0.6, 1.2); return true;
+    case "board shorts": play("boss-snap", 0.8, 1.5); play("fizzle", 0.9, 1.3); kit.shake(0.2); kit.burst([x, y, z - 0.2], 20, hex("#a8ffd2"), 4, 0.05); kit.burst([x, y, z - 0.2], 10, AMBER, 3, 0.06); return true;
+    case "press is done": play("twelve", 0.4, 1.5); play("clock-bell", 0.5, 1.2); return true;
     case "it rings": play("phone-ring", 1, 1); return true;
     case "goes under": play("slash", 0.7, 0.7); kit.burst([x, 0.2, z], 8, pale, 2, 0.05); return true;
     case "runs under": play("teeth-chatter", 0.5, 1.4); return true;
@@ -588,6 +610,14 @@ function sounds(kit: Kit, event: Happening): boolean {
     case "ring stands": play("stone", 1, 0.5); kit.shake(0.35); return true;
     case "heap gathers": play("boss-rise", 1, 0.7); play("boss-whirl", 0.8, 0.7); kit.shake(0.5); return true;
     case "counter breaks": play("boss-hand", 0.9, 0.9); kit.shake(0.35); kit.burst([x, y, z], 24, hex("#93cfb5"), 4.4, 0.11); kit.burst([x, y, z], 8, AMBER, 3, 0.04); return true;
+    case "counter sinks": play("boss-creak", 1, 0.45); play("boss-whirl", 0.6, 0.45); kit.shake(0.5); return true;
+    case "floor gives way": {
+      play("boss-land", 1, 0.55); play("boss-slump", 1, 0.6); play("collapse-burst", 0.7, 0.6); kit.shake(1.2);
+      for (let i = 0; i < 6; i++) kit.burst([Math.sin(i) * 2.6, 0.2, z + Math.cos(i) * 2.6], 14, i % 2 ? pale : hex("#6f8d80"), 4.6, 0.12);
+      return true;
+    }
+    case "shutter falls": play("boss-creak", 1, 1.5); return true;
+    case "shutter shuts": play("pursuer-slam", 1.1, 0.7); kit.shake(0.5); kit.burst([x, y, z + 0.3], 18, hex("#d8eef2"), 3.6, 0.07); return true;
     default: return false;
   }
 }

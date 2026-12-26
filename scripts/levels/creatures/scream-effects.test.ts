@@ -3,6 +3,7 @@ import * as THREE from "three";
 import { describe, expect, it } from "vitest";
 import "../../../src/levels/foes";
 import { SCORE } from "../../../src/levels/foes/scream";
+import { CADENZA } from "../../../src/levels/foes/scream-finale";
 import { createPilot, SKILLS, steer } from "../../../src/levels/pilot";
 import { advance, createWorld } from "../../../src/levels/play";
 import { trialOf } from "../../../src/levels/trial";
@@ -52,7 +53,7 @@ function listen(only: string, seconds = 24) {
 
 describe("what is seen and heard of the Silent Scream", () => {
   const files = readdirSync("scripts/arena/sound/effects");
-  it.each(Object.keys(SCORE))("%s: every mark is on the floor, and nothing is crowded out", (attack) => {
+  it.each([...Object.keys(SCORE), ...Object.keys(CADENZA)])("%s: every mark is on the floor, and nothing is crowded out", (attack) => {
     const { most, heard, marks, put } = listen(attack);
     console.info(attack, most);
     // The layers drop whatever comes after the last place.

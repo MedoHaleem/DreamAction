@@ -29,4 +29,4 @@ export const creature: Creature = {
   glow: (act, t, { time, seed }) => shineAt(act, t, time, seed),
 };
 /** What a shot does not meet as a body. */
-export const loose = /seal|gap|arm|stub|fore|fist|grip|cord|tassel|ball|hot|line|clapper/;
+export const loose = /piece|seal|gap|arm|stub|fore|fist|grip|cord|tassel|ball|hot|line|clapper/;

@@ -211,6 +211,56 @@ export function slash(to: Strokes, lane: Lane, s: number, long: number, seed: nu
   }
 }
 
+/** A wing closes like a blade: crescents of light sweep over the mark from one side to the other. */
+export function crescent(to: Strokes, lane: Lane, s: number, long: number, seed: number, way: number): void {
+  if (s < 0 || s > long) return;
+  const out = outOf(lane);
+  const [head, tail] = [smooth(-0.03, 0.14, s), smooth(0.07, long, s)];
+  if (head <= tail) return;
+  for (let row = 0; row < 5; row++) {
+    const line = (u: number): V => {
+      const a = way * (2 * u - 1) * 1.25;
+      const r = lane.long * (2.05 - row * 0.2);
+      return out(Math.sin(a) * r * 0.86, 0.28 + 0.34 * row + 0.5 * Math.sin(u * Math.PI), -lane.long * 1.05 + Math.cos(a) * r);
+    };
+    chain(to, line, tail, head, 12, (k) => (0.17 - 0.024 * row) * Math.sin(k * Math.PI) ** 0.6 * (1 - 0.5 * tail), [PEARL, VIOLET, PINK, ICE, VIOLET][row]!, row ? 1.5 : 1.9, seed + row * 12);
+  }
+}
+/** A string as long as the hall is let go: it stands over its mark and trembles until it is still. */
+export function pluck(to: Strokes, lane: Lane, s: number, long: number, seed: number): void {
+  if (s < 0 || s > long) return;
+  const out = outOf(lane);
+  const [open, gone] = [smooth(0, 0.07, s), (1 - smooth(0.1, long, s)) * Math.exp(-s * 2)];
+  for (let row = 0; row < 3; row++) {
+    const line = (u: number): V => out(0.34 * Math.sin(u * Math.PI * (3 + row)) * Math.sin(s * 74 + row) * gone, 0.35 + row * 0.62 + 0.12 * Math.sin(u * 9 + s * 50) * gone, -lane.long + 2 * lane.long * u);
+    chain(to, line, 0, open, 14, 0.1 * gone + 0.008, [PEARL, ICE, PINK][row]!, 1.8, seed + row * 14);
+  }
+}
+/** Ribbons fly out all around her, and draw a whirl on the air as wide as their mark. */
+export function whirl(to: Strokes, at: V, r: number, s: number, seed: number): void {
+  if (s < 0 || s > 0.9) return;
+  const [open, gone] = [1 - Math.exp(-s * 11), 1 - smooth(0.3, 0.9, s)];
+  for (let arm = 0; arm < 8; arm++) {
+    const line = (u: number): V => {
+      const [a, own] = [(arm / 8) * TAU - s * 7 - u * 1.5, r * open * (0.3 + 0.7 * u)];
+      return [at[0] + Math.sin(a) * own, at[1] + 0.25 + 1.15 * (1 - u) + 0.3 * Math.sin(u * 7 + s * 14), at[2] + Math.cos(a) * own];
+    };
+    chain(to, line, 0, 1, 9, (k) => (0.09 + 0.1 * k) * gone, [PINK, PEARL, VIOLET, ICE][arm % 4]!, 1.5, seed + arm * 9);
+  }
+}
+/** Her robe comes undone: bands of light run down round her from the waist and fly apart. `s` runs 0..1. */
+export function unlace(to: Strokes, out: Out, s: number): void {
+  if (s <= 0 || s >= 1) return;
+  const gone = Math.sin(s * Math.PI) ** 0.6;
+  for (let arm = 0; arm < 9; arm++) {
+    const line = (u: number): V => {
+      const [a, r] = [(arm / 9) * TAU + u * 3.4 + s * 5, (0.5 + 1.5 * u) * (1 + 1.4 * s * s)];
+      return out(Math.sin(a) * r, 2.6 - 2.45 * u + 0.5 * s * u, Math.cos(a) * r * 0.85);
+    };
+    chain(to, line, smooth(0.45, 1, s), smooth(0, 0.55, s), 14, 0.13 * gone, [PINK, PEARL, VIOLET][arm % 3]!, 1.5, 1300 + arm * 14);
+  }
+}
+
 /** A round mark: ember rim, a second one closing on it, and rays like those of a struck string between them. */
 export function target(to: Strokes, at: V, r: number, near: number, on: boolean, t: number, seed: number): void {
   const glow = 1.05 + 0.6 * near + (near > 0.72 && !on ? 0.4 * Math.sin(t * 42) : 0);

@@ -3,8 +3,9 @@ import { addDiveBar, type Bounce, DIVE_BAR, divePostureHeight, type Mark, lookOf
 import type { Row, Shape } from "../arena/shape";
 import { WEAPON_UPGRADE_TUNE } from "../arena/upgrades";
 import { type Weapon, weaponStats } from "../arena/weapons";
+import { breakBar, isBetween, tuneOf } from "./bars";
 import { FOES } from "./foes";
-import { castRay, isClear } from "./ground";
+import { castRay, facing, type Floor, isClear, type Wall } from "./ground";
 import { type Banisher, type Blow, chance, clamp, type Cluster, floorAt, type Foe, moodOf, type ResonanceArc, sees, type Volume, type World } from "./world";
 
 /** Where nightmares can be met, and what a shot does to them. */
@@ -35,14 +36,14 @@ export function weakOf(w: World, foe: Foe): V3 {
   const { volumes } = FOES[foe.who];
   if (volumes) {
     const list = volumes(foe, w);
-    const one = list.find(({ weak }) => weak) ?? list.reduce<Volume | null>((a, b) => (!a || b.r > a.r ? b : a), null);
+    const one = list.find(({ weak, piece }) => weak && piece === undefined) ?? list.find(({ piece }) => piece !== undefined) ?? list.reduce<Volume | null>((a, b) => (!a || b.r > a.r ? b : a), null);
     return one ? [one.x, one.y, one.z] : [foe.x, foe.y + 1, foe.z];
   }
   const [up, out] = rowOf(w, foe);
   return [foe.x + Math.sin(foe.heading) * out, foe.y + up, foe.z + Math.cos(foe.heading) * out];
 }
 
-export const isAloft = (foe: Foe): boolean => foe.mood === "rise" || (FOES[foe.who].aloft?.(foe) ?? false);
+export const isAloft = (foe: Foe): boolean => foe.mood === "rise" || isBetween(foe) || (FOES[foe.who].aloft?.(foe) ?? false);
 
 function toBall(o: V3, d: V3, { x, y, z }: { x: number; y: number; z: number }, r: number): number {
   const [ox, oy, oz] = [o[0] - x, o[1] - y, o[2] - z];
@@ -59,20 +60,22 @@ interface Met {
   far: number;
   weak: boolean;
   worth: number;
+  piece: string | null;
 }
 /** Where a ray meets one nightmare. */
 function meets(w: World, foe: Foe, from: V3, way: V3, wider: number): Met {
   const { tune, volumes } = FOES[foe.who];
-  const best: Met = { far: Infinity, weak: false, worth: 1 };
+  const best: Met = { far: Infinity, weak: false, worth: 1, piece: null };
   if (volumes) {
     let weak = Infinity;
+    let piece: string | null = null;
     for (const ball of volumes(foe, w)) {
       const far = toBall(from, way, ball, ball.r + wider);
-      if (ball.weak) weak = Math.min(weak, far);
+      if ((ball.weak || ball.piece !== undefined) && far < weak) [weak, piece] = [far, ball.piece ?? null];
       if (far < best.far) Object.assign(best, { far, worth: ball.worth ?? 1 });
     }
     // A weak spot counts when it lies on the ray, unless something that shots bounce off lies well before it.
-    if (weak < Infinity && (weak <= best.far + 0.5 || best.worth > 0)) Object.assign(best, { far: Math.min(weak, best.far), weak: true, worth: 1 });
+    if (weak < Infinity && (weak <= best.far + 0.5 || best.worth > 0)) Object.assign(best, { far: Math.min(weak, best.far), weak: true, worth: 1, piece });
     return best;
   }
   const [weakUp, weakOut, low, high, ...thirds] = rowOf(w, foe);
@@ -81,17 +84,18 @@ function meets(w: World, foe: Foe, from: V3, way: V3, wider: number): Met {
   const body = Math.min(...thirds.map((out, i) => toDrum(from, way, foe.x + sin * out, foe.z + cos * out, tune.radius + wider, foe.y + low + tall * i, foe.y + low + tall * (i + 1) + (i === 2 ? wider : 0))));
   const open = tune.faces === 0 || (way[0] * sin + way[2] * cos) * tune.faces < 0.1;
   const weak = open ? toBall(from, way, { x: foe.x + sin * weakOut, y: foe.y + weakUp, z: foe.z + cos * weakOut }, tune.weakRadius + wider) : Infinity;
-  return { far: Math.min(body, weak), weak: weak < Infinity, worth: 1 };
+  return { far: Math.min(body, weak), weak: weak < Infinity, worth: 1, piece: null };
 }
 
 interface Hit extends Met {
   foe: Foe | null;
   bolt: number | null;
   stone: boolean;
+  what: Floor | Wall | null;
 }
 function trace(w: World, foes: readonly Foe[], from: V3, way: V3, range: number, wider = 0): Hit {
   const { far, what } = castRay(w, from, way, range);
-  const hit: Hit = { far, foe: null, bolt: null, weak: false, worth: 1, stone: what !== null };
+  const hit: Hit = { far, foe: null, bolt: null, weak: false, worth: 1, piece: null, stone: what !== null, what };
   for (const foe of foes) {
     if (isAloft(foe)) continue;
     const met = meets(w, foe, from, way, wider);
@@ -100,10 +104,13 @@ function trace(w: World, foes: readonly Foe[], from: V3, way: V3, range: number,
   for (const bolt of w.bolts) {
     if (bolt.health === null) continue;
     const met = toBall(from, way, bolt, bolt.r + wider + 0.1);
-    if (met < hit.far) Object.assign(hit, { far: met, foe: null, bolt: bolt.id, stone: false, weak: true, worth: 1 });
+    if (met < hit.far) Object.assign(hit, { far: met, foe: null, bolt: bolt.id, stone: false, weak: true, worth: 1, piece: null });
   }
   return hit;
 }
+
+/** Metres a shot of the Mirror still flies after each wall it goes off. */
+const BANK = 16;
 
 /** Where a shot leaves the barrel. */
 export function muzzleOf({ x, y, z, yaw, pitch, diving }: Banisher, hand: "right" | "left" = "right"): V3 {
@@ -144,6 +151,19 @@ function flight(w: World, start: V3, from: V3, way: V3, own: Weapon): { to: V3; 
   }
 }
 
+/** What a burst does to the pieces of a boss that lie in it: all of them at once, which nothing else can. */
+function burstOn(w: World, foe: Foe, [x, y, z]: V3, radius: number, points: number, but: string | null = null): Record<string, number> | null {
+  const { boss, volumes } = FOES[foe.who];
+  if (!boss || !volumes) return null;
+  const pieces: Record<string, number> = {};
+  for (const ball of volumes(foe, w)) {
+    if (ball.piece === undefined || ball.piece === but) continue;
+    const far = Math.max(0, Math.hypot(ball.x - x, ball.y - y, ball.z - z) - ball.r);
+    if (far <= radius) pieces[ball.piece] = Math.max(pieces[ball.piece] ?? 0, points * (1 - 0.4 * (far / radius)));
+  }
+  return Object.keys(pieces).length > 0 ? pieces : null;
+}
+
 function applyRadialDamage(
   w: World,
   sx: number,
@@ -161,7 +181,7 @@ function applyRadialDamage(
   let landed = false;
   let stars = 0;
   for (const foe of [...w.foes]) {
-    const { tune, boss, takes } = FOES[foe.who];
+    const [{ boss, takes }, tune] = [FOES[foe.who], tuneOf(foe)];
     if (foe === exclude || foe.mood === "held" || isAloft(foe) || sy < foe.y - radius || sy > foe.y + tune.tall + radius) continue;
     const [dx, dz] = [foe.x - sx, foe.z - sz];
     const far = Math.hypot(dx, dz);
@@ -174,7 +194,8 @@ function applyRadialDamage(
     const nx = far > 1e-6 ? dx / far : middle[0] / flat;
     const nz = far > 1e-6 ? dz / far : middle[2] / flat;
     const raw = damage * frac;
-    const dealt = Math.min(foe.health, (takes ? takes(w, foe, { points: raw, weak: false, by: "shot", bypasses: true }, [nx, 0, nz]) : raw) * (foe.guard ?? 1));
+    const pieces = burstOn(w, foe, [sx, sy, sz], radius, damage);
+    const dealt = Math.min(foe.health, (takes ? takes(w, foe, { points: raw, weak: false, by: "shot", bypasses: true, ...(pieces && { pieces }) }, [nx, 0, nz]) : raw) * (foe.guard ?? 1));
     foe.health -= dealt;
     stars += dealt * body * (boss ? 0.33 : 1);
     if (foe.health <= 0) {
@@ -231,6 +252,12 @@ export function shoot(w: World, eye: V3): void {
   const broken = new Map<number, number>();
   const marks: Mark[] = [];
   const hits: { to: V3; hit: Hit }[] = [];
+  /** Notes what a grain does to whom it met. */
+  const lands = ({ foe, weak, piece }: Hit, points: number): void => {
+    const blow = blows.get(foe!) ?? { points: 0, weak: false, by: "shot" as const, ...(own.pierces ? { bypasses: true } : {}) };
+    if (piece === null) blows.set(foe!, { ...blow, points: blow.points + points, weak: blow.weak || weak });
+    else blows.set(foe!, { ...blow, pieces: { ...blow.pieces, [piece]: (blow.pieces?.[piece] ?? 0) + points } });
+  };
   const turn = own.grains > 1 || own.spread > 0 ? chance(w) * Math.PI * 2 : 0;
   for (let i = 0; i < own.grains; i++) {
     // One in the middle and the others around it for scatter; single-grain spread jitters within the cone.
@@ -249,14 +276,34 @@ export function shoot(w: World, eye: V3): void {
         hitOrder.push({ foe, pos: [foe.x, foe.y + FOES[foe.who].tune.tall * 0.55, foe.z] });
       }
       if (weak) weakSpots.set(foe, to);
-      const blow = blows.get(foe) ?? { points: 0, weak: false, by: "shot" as const, ...(own.pierces ? { bypasses: true } : {}) };
-      const mult = weak ? own.weak * sightWeakMult : worth;
-      blows.set(foe, { ...blow, points: blow.points + own.damage * left * mult, weak: blow.weak || weak });
+      lands(hit, own.damage * left * (weak ? own.weak * sightWeakMult : worth));
     }
   }
   const bounceList: Bounce[] = [];
   const bounceHits: { foe: Foe; points: number; way: V3 }[] = [];
-  if (own.bounces) {
+  let bounces = own.bounces ?? 0;
+  const straight = hits[0];
+  if (bounces > 0 && straight?.hit.stone && straight.hit.what && !hits.some(({ hit }) => hit.foe)) {
+    // Off walls and floors as light goes off a mirror: that is how one shoots at a back that is turned to the wall.
+    let [at, way, what]: [V3, V3, Floor | Wall | null] = [straight.to, middle, straight.hit.what];
+    while (bounces > 0 && what) {
+      const out = facing(w, what, at, way);
+      const into = way[0] * out[0] + way[1] * out[1] + way[2] * out[2];
+      way = [way[0] - 2 * into * out[0], way[1] - 2 * into * out[1], way[2] - 2 * into * out[2]];
+      const from: V3 = [at[0] + out[0] * 0.02, at[1] + out[1] * 0.02, at[2] + out[2] * 0.02];
+      // Which side of a nightmare lies bare is asked from where the shot comes, not from where he stands.
+      const hit = trace({ ...w, hero: { ...hero, x: at[0], z: at[2] } }, w.foes, from, way, BANK);
+      const to: V3 = [from[0] + way[0] * hit.far, from[1] + way[1] * hit.far, from[2] + way[2] * hit.far];
+      bounces--;
+      bounceList.push({ from: at, to, hit: hit.foe ? (hit.weak ? "weak" : "block") : hit.stone ? "stone" : "air", id: hit.foe?.id ?? -1 });
+      if (hit.foe) {
+        hits.push({ to, hit });
+        lands(hit, own.damage * (hit.weak ? own.weak * sightWeakMult : hit.worth));
+      }
+      [at, what] = [to, hit.foe ? null : hit.what];
+    }
+  }
+  if (bounces > 0) {
     const primary = hits.find(({ hit }) => hit.foe !== null);
     if (primary?.hit.foe) {
       const bounceRange = own.bounceRange ?? 6.5;
@@ -280,7 +327,7 @@ export function shoot(w: World, eye: V3): void {
       let prevPoints = basePoints;
       let forkFoe: Foe | null = null;
       let forkFrom: V3 | null = null;
-      for (let b = 0; b < own.bounces; b++) {
+      for (let b = 0; b < bounces; b++) {
         let nearest = findNext(curFoe);
         if (!nearest && forkFoe && forkFrom) {
           curFoe = forkFoe;
@@ -369,7 +416,7 @@ export function shoot(w: World, eye: V3): void {
   for (const [foe, blow] of blows) {
     if (foe.mood === "held") continue; // the arms have it, and it cannot get away
     const points = strike(w, foe, blow, middle);
-    stars += points * (blow.weak ? open : body) * (FOES[foe.who].boss ? 0.33 : 1);
+    stars += points * (blow.weak || blow.pieces ? open : body) * (FOES[foe.who].boss ? 0.33 : 1);
     if (blow.weak && hero.weapon === "lamplighter" && upgraded) {
       const [fx, fy, fz] = weakSpots.get(foe) ?? [foe.x, foe.y + FOES[foe.who].tune.tall * 0.7, foe.z];
       const { flareRadius, flareDamage } = WEAPON_UPGRADE_TUNE.lamplighter;
@@ -387,7 +434,7 @@ export function shoot(w: World, eye: V3): void {
     const { resonanceDamage } = WEAPON_UPGRADE_TUNE.telescope;
     for (const foe of resonanceFoes) {
       if (foe.mood === "held" || !w.foes.includes(foe)) continue;
-      const { tune, boss, takes } = FOES[foe.who];
+      const [{ boss, takes }, tune] = [FOES[foe.who], tuneOf(foe)];
       const dealt = Math.min(foe.health, (takes ? takes(w, foe, { points: resonanceDamage, weak: false, by: "shot", bypasses: true }, middle) : resonanceDamage) * (foe.guard ?? 1));
       foe.health -= dealt;
       stars += dealt * body * (boss ? 0.33 : 1);
@@ -407,6 +454,9 @@ export function shoot(w: World, eye: V3): void {
       const splash = applyRadialDamage(w, sx, sy, sz, radius, own.damage, own.push, middle, impact.hit.foe, true);
       if (splash.landed) landed = true;
       stars += splash.stars;
+      const struck = impact.hit.foe;
+      const pieces = struck && w.foes.includes(struck) && struck.mood !== "held" ? burstOn(w, struck, impact.to, radius, own.damage, impact.hit.piece) : null;
+      if (struck && pieces) stars += strike(w, struck, { points: impact.hit.piece === null ? 0 : own.damage * 0.6, weak: false, by: "shot", bypasses: true, pieces }, middle) * body * 0.33;
       if (hero.weapon === "toy" && upgraded) {
         const { clusterCount, clusterFuse, clusterRadius, clusterDamage, clusterSpeed, clusterUp } = WEAPON_UPGRADE_TUNE.toy;
         const baseAngle = chance(w) * Math.PI * 2;
@@ -440,11 +490,11 @@ export function gain(w: World, stars: number): void {
 
 /** Takes one out of the level. `away`: it fell or got lost, and nobody felled it. */
 export function fell(w: World, foe: Foe, weak: boolean, by: "shot" | "angel" | "embrace" | "stand" | "collapse" | "away"): void {
-  if (!w.foes.includes(foe)) return;
+  if (!w.foes.includes(foe) || (by !== "away" && breakBar(w, foe))) return;
   w.felled++;
   w.foes.splice(w.foes.indexOf(foe), 1);
   if (by !== "away") {
-    const { tune, boss } = FOES[foe.who];
+    const [{ boss }, tune] = [FOES[foe.who], tuneOf(foe)];
     addDiveBar(w.hero, tune.heavy || boss ? DIVE_BAR.heavyKillGain : DIVE_BAR.killGain);
   }
   FOES[foe.who].falls?.(w, foe);
@@ -453,7 +503,7 @@ export function fell(w: World, foe: Foe, weak: boolean, by: "shot" | "angel" | "
 
 /** What one blow does. The answer is how many points it cost. */
 export function strike(w: World, foe: Foe, blow: Blow, way: V3): number {
-  const { tune, takes, boss } = FOES[foe.who];
+  const [{ takes, boss }, tune] = [FOES[foe.who], tuneOf(foe)];
   const weapon = weaponStats(w.hero.weapon, w.upgrades.has(w.hero.weapon));
   const points = Math.min(foe.health, (takes ? takes(w, foe, blow, way) : blow.points) * (foe.guard ?? 1));
   foe.health -= points;

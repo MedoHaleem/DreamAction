@@ -1,5 +1,5 @@
 import { ATTACKS, handAt, SLUMP, sweepAt } from "../../../src/arena/marionette";
-import type { Cut, Foot, Posture, Three, Wake } from "./marionette-rig";
+import type { Cut, Foot, Posture, StringName, Three, Wake } from "./marionette-rig";
 import { type Act, BLEND, lerp, type Moment, smooth, through } from "./rig";
 
 /**
@@ -8,8 +8,8 @@ import { type Act, BLEND, lerp, type Moment, smooth, through } from "./rig";
  * that hurts is put where the rules say, second by second.
  */
 
-const posture = (from: Posture, change: Partial<Posture>): Posture => ({ ...from, ...change });
-type Keys = readonly (readonly [second: number, posture: Posture])[];
+export const posture = (from: Posture, change: Partial<Posture>): Posture => ({ ...from, ...change });
+export type Keys = readonly (readonly [second: number, posture: Posture])[];
 type Name = keyof Posture;
 
 /** It hangs as on the card: bent over, knees bent, toes just touching, elbows drawn up, long hands dangling, the head low. */
@@ -21,13 +21,13 @@ export const HANGING: Posture = {
   cross: [0, 0, 0.1], tip: [-0.42, 0, 0], skirt: [0, 0, 0], scarf: [0, 0], slack: [0.09, 0.09, 0.06, 0.06, 0.05, 0.05],
 };
 /** At rest its strings hang through a little; before a limb moves, its string is pulled straight. */
-const TAUT: Posture["slack"] = [0, 0, 0, 0, 0, 0];
+export const TAUT: Posture["slack"] = [0, 0, 0, 0, 0, 0];
 const NAMES = Object.keys(HANGING) as Name[];
 /** Seconds that a part is ahead of the hands, or behind them. */
 const AHEAD: Partial<Record<Name, number>> = { cross: 0.07, tip: 0.07, hips: -0.03, lean: -0.03, chest: -0.03, head: -0.06, skirt: -0.1, scarf: -0.12, slack: 0.1 };
 
 /** The posture at a second, every part led from key to key at its own time, with no speed at a key. */
-function between(keys: Keys, t: number): Posture {
+export function between(keys: Keys, t: number): Posture {
   const last = keys.length - 1;
   const now: Partial<Record<Name, readonly number[]>> = {};
   for (const name of NAMES) {
@@ -45,7 +45,7 @@ export const mix = <T extends readonly number[]>(a: T, b: T, k: number): T => a.
 export const plus = <T extends readonly number[]>(a: T, b: readonly number[]): T => a.map((v, i) => v + (b[i] ?? 0)) as unknown as T;
 const share = (from: number, to: number, x: number): number => Math.min(1, Math.max(0, (x - from) / (to - from)));
 /** Dead weight that swings out after a jolt at `at`: from nothing, to about `much`, and to rest again. */
-const swing = (t: number, at: number, much: number, fast = 15, dies = 5): number => (t <= at ? 0 : much * Math.sin((t - at) * fast) * Math.exp(-(t - at) * dies));
+export const swing = (t: number, at: number, much: number, fast = 15, dies = 5): number => (t <= at ? 0 : much * Math.sin((t - at) * fast) * Math.exp(-(t - at) * dies));
 
 // ---------- Sweep ----------
 /** The arm's own metres to where the tips of the fingers are, as big as the hand is then. */
@@ -90,7 +90,7 @@ const SWEEP: Keys = [
 // ---------- Drop ----------
 /** How high it hangs: gone with a jerk, and down again as fast as a stone. */
 const HIGH = 11;
-const dropped = (t: number): number => {
+export const dropped = (t: number): number => {
   const { up, lands } = ATTACKS.drop;
   return t < up ? 0.12 * smooth(0.55, up, t) : t < 1.5 ? 0.12 + (HIGH - 0.12) * share(up, 1.12, t) ** 1.5 : HIGH * (1 - share(1.5, lands, t) ** 2.4);
 };
@@ -168,7 +168,7 @@ const HAND: Keys = [
   [2.32, posture(HANGING, { hips: [0, -0.3, -0.02], footL: [0.05, 0.25, 0.08, 0.3, 0.1], footR: [0.08, -0.32, 0.07, 0.6, 0.3], chest: [0.46, 0, 0], head: [0.2, 0, -0.1] })],
   [2.5, HANGING],
 ];
-function flying(t: number, reach: number): Posture {
+export function flying(t: number, reach: number): Posture {
   const p = between(HAND, t);
   const [out, back] = [ATTACKS.hand.out[0], ATTACKS.hand.back[1]];
   const far = handAt(t, reach) ?? 0.9;
@@ -372,7 +372,7 @@ const PLEADS = posture(HANGING, {
   hips: [-0.03, -1.1, -0.25], lean: [0.15, 0.1, 0.05], chest: [0.1, 0.25, 0.25], head: [-0.7, 0.1, -0.2], jaw: [0.35], footL: [0.1, -1.15, 0.06, 2.1, 0.2], footR: [0.12, -1.15, 0.06, 2.1, 0.2],
   handL: [0.75, 3.1, 0.35], elbowL: [1.8, 2.2, -0.2], pointL: [0.1, 1, 0.1], palmL: [-0.2, 0, 1], handR: [-0.85, 0.56, 0.45], elbowR: [-1.4, 1.2, -0.5], aim: [0.9, 0.2], fan: [0.9, 0.2], cross: [0, 0, 0.1], tip: [-0.42, 0, -0.35],
 });
-const DEATH: Keys = [
+export const DEATH: Keys = [
   [0, HANGING],
   // Its right hand falls first, and it looks after it.
   [0.2, posture(HANGING, { chest: [0.3, -0.2, 0.1], head: [0.35, -0.6, 0.2], jaw: [0.4], handR: [-0.62, 1.8, 0.3], elbowR: [-1.4, 2.2, -0.6], tip: [-0.42, 0, -0.25] })],
@@ -387,7 +387,11 @@ const DEATH: Keys = [
 ];
 /** The strings are dead by then, and the cross goes back up into the clouds. */
 const ALONE = 1.95;
-export const cutAt = (act: string, t: number): Cut => (act === "death" ? (name) => share(SNAPS[name]!, SNAPS[name]! + 0.16, t) : () => 0);
+export const cutAt = (act: string, t: number): Cut => {
+  if (act === "death") return (name) => share(SNAPS[name]!, SNAPS[name]! + 0.16, t);
+  const cut = MORE[act]?.cut;
+  return cut ? (name) => cut(name, t) : () => 0;
+};
 /** How far it has burnt away. */
 export const goneAt = (t: number): number => smooth(ALONE, 3, t);
 
@@ -484,6 +488,18 @@ export const ACTS: Readonly<Record<string, Act & { posture: (t: number, moment: 
   death: { seconds: 3, loops: false, posture: (t) => between(DEATH, t) },
 };
 
+/**
+ * What only the Marionette of the levels does (`marionette-low.ts` adds it): the arena's knows nothing of it. `limp` says that
+ * its worn limbs are let hang as in the acts above, and `cut` which strings are torn.
+ */
+export interface MoreAct extends Act {
+  posture: (t: number, moment: Moment) => Posture;
+  limp: boolean;
+  cut?: (name: StringName, t: number) => number;
+}
+export const MORE: Record<string, MoreAct> = {};
+const actOf = (name: string): Act & { posture: (t: number, moment: Moment) => Posture } => ACTS[name] ?? MORE[name] ?? ACTS.idle!;
+
 /** Seconds back at which it is asked where the body was. */
 const PAST = [0.05, 0.1, 0.17, 0.25, 0.35, 0.48] as const;
 /**
@@ -491,7 +507,7 @@ const PAST = [0.05, 0.1, 0.17, 0.25, 0.35, 0.48] as const;
  * half a second and swings over once. Worked out from the time alone, like all that it does.
  */
 function wakeOf(act: string, t: number, moment: Moment, now: Posture): Wake {
-  const { posture: pose, loops } = ACTS[act] ?? ACTS.idle!;
+  const { posture: pose, loops } = actOf(act);
   const body = (p: Posture): readonly number[] => {
     const [s, c] = [Math.sin(p.spin[0]), Math.cos(p.spin[0])];
     return [c * p.hips[0] + s * p.hips[2], p.hips[1] + p.lift[0], c * p.hips[2] - s * p.hips[0], p.spin[0] + p.lean[1]];
@@ -518,7 +534,7 @@ function wakeOf(act: string, t: number, moment: Moment, now: Posture): Wake {
 /** How what hangs on it swings at a moment, led over from the act before like the rest. */
 export function wakeAt(act: string, t: number, moment: Moment): Wake {
   const { before, since = moment.t } = moment;
-  const of = (name: string, at: number): Wake => wakeOf(name, at, moment, (ACTS[name] ?? ACTS.idle!).posture(at, moment));
+  const of = (name: string, at: number): Wake => wakeOf(name, at, moment, actOf(name).posture(at, moment));
   if (!before || since >= BLEND) return of(act, t);
   const [old, now, k] = [of(before.act, before.t + since), of(moment.act, moment.t), smooth(0, BLEND, since)];
   const over = (a: number, b: number): number => lerp(a, b, k);
@@ -533,7 +549,7 @@ export function wakeAt(act: string, t: number, moment: Moment): Wake {
 export function postureAt(act: string, t: number, moment: Moment, wear = (p: Posture, _act: string, _t: number, _seconds: number): Posture => p): Posture {
   const { before, since = moment.t } = moment;
   const of = (name: string, at: number): Posture => {
-    const { posture: pose, seconds } = ACTS[name] ?? ACTS.idle!;
+    const { posture: pose, seconds } = actOf(name);
     return wear(pose(at, moment), name, at, seconds);
   };
   if (!before || since >= BLEND) return of(act, t);

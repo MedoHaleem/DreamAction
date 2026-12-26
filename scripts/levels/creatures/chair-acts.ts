@@ -1,6 +1,7 @@
 import { Matrix4, Quaternion, Vector3 } from "three";
 import type { World } from "../../../src/levels/world";
-import { BREAKS, CANE, CHAIRS, type ChairOwn, HOME, ownPlace, SCRAPE, SIT, SLEEVES, STAB } from "../../../src/levels/foes/chair";
+import { BREAKS, CANE, CHAIRS, type ChairOwn, HOME, LEAN, leanAt, LIGHT, OPENS, ownPlace, PIECES, SCRAPE, SIT, SLEEVES, SPILL, STAB } from "../../../src/levels/foes/chair";
+import { faltering, type Foot, mix, sitting, stabbing, along, stamping, type Stand, standing, type Way, WAYS } from "../../../src/levels/foes/chair-steps";
 import type { Vec3 } from "../../../src/ui/campaign/town/mesh";
 import { type Act, type Creature, type Glow, lerp, type Moment, type Rig, smooth } from "../../arena/creatures/rig";
 import { share } from "../../arena/creatures/marionette-forms";
@@ -31,12 +32,6 @@ const LATE: Readonly<Record<(typeof CHANNELS)[number], number>> = { at: 0, tilt:
 const STAND: Posture = { at: [0, -0.06, 0], tilt: [0, 0, 0], back: [0, 0, 0], L: [0.22, -2.0, 0.2, 0], R: [0.22, -2.0, 0.2, 0], lamp: [0, 0] };
 const as = (change: Partial<Posture>, from: Posture = STAND): Posture => ({ ...from, ...change });
 
-/** How it comes to a posture: evenly; at one speed; faster and faster, as a blow does; quickly and then slowly; or past it and back. */
-type Way = "even" | "flat" | "hit" | "out" | "over";
-const WAYS: Readonly<Record<Way, (k: number) => number>> = {
-  even: (k) => k * k * (3 - 2 * k), flat: (k) => k, hit: (k) => k * k, out: (k) => 1 - (1 - k) ** 3,
-  over: (k) => 1 - Math.exp(-5.2 * k) * Math.cos(k * 8.6) * (1 - k * k),
-};
 type Keys = readonly (readonly [second: number, posture: Posture, way?: Way])[];
 function at(keys: Keys, t: number, channel: (typeof CHANNELS)[number]): number[] {
   const next = keys.findIndex(([second]) => second > t);
@@ -56,22 +51,21 @@ function between(keys: Keys, t: number, blows: readonly number[] = []): Posture 
 
 /** The world it stands in, as `chair-effects.ts` hands it over with every picture; null in the workshop. */
 export const stage: { w: World | null } = { w: null };
-interface Stand { x: number; up: number; z: number }
 type Feet = Record<Leg, Stand>;
-interface Known { feet: Feet; stabs: readonly Vec3[]; side: 1 | -1; phase: number }
+interface Known { feet: Feet; stabs: readonly Vec3[]; side: 1 | -1; phase: number; painted: number }
 const known = new Map<number, Known>();
 
 const STRIDE = 2.1;
 function live({ seed, way, speed, act, phase: shown = act === BREAKS.act ? 1 : 0 }: Moment): Known {
   const foe = stage.w?.foes.find(({ id, who }) => id === seed && who === "chair");
   if (foe) {
-    const { feet, stabs, side, phase } = foe.own as ChairOwn;
+    const { feet, stabs, side, phase, painted } = foe.own as ChairOwn;
     const now: Known = {
       feet: Object.fromEntries(LEG_NAMES.map((leg) => {
         const [x, z] = ownPlace(foe, feet[leg]);
         return [leg, { x, up: feet[leg].up, z }];
       })) as Feet,
-      stabs: stabs.map((at): Vec3 => { const [x, z] = ownPlace(foe, at); return [x, at.y - foe.y, z]; }), side, phase,
+      stabs: stabs.map((at): Vec3 => { const [x, z] = ownPlace(foe, at); return [x, at.y - foe.y, z]; }), side, phase, painted,
     };
     known.set(seed, now);
     return now;
@@ -88,7 +82,7 @@ function live({ seed, way, speed, act, phase: shown = act === BREAKS.act ? 1 : 0
     const forth = phase < 0.6 ? STRIDE * (0.3 - phase) : STRIDE * lerp(-0.3, 0.3, swing);
     return [leg, { x, up: phase < 0.6 ? 0 : Math.sin(((phase - 0.6) / 0.4) * Math.PI) * 0.36 * fast, z: z + forth * fast }];
   })) as Feet;
-  return { feet, stabs: [], side: 1, phase: shown };
+  return { feet, stabs: [], side: 1, phase: shown, painted: 0 };
 }
 
 // ---------- From a posture to the bones ----------
@@ -106,10 +100,6 @@ function point(rig: Rig, bone: string, parent: string, was: Vector3, wasSide: Ve
   rig.turns[rig.at(bone)]!.copy(carried.invert().multiply(frame(way, side).multiply(frame(was, wasSide).invert())));
 }
 
-interface Foot extends Stand {
-  /** Which way its last piece points, from the ankle to the tip. Left out: as it stands, a little outwards. */
-  way?: Vec3;
-}
 /**
  * Three pieces in one upright plane. The knee lies above a leg that reaches out, outside of one that hangs and behind one
  * that is raised: always on the same side of the line from hip to foot, so that no piece ever turns about its own length.
@@ -205,7 +195,7 @@ function setSleeve(rig: Rig, side: "L" | "R", [out, up, forth, held]: Posture["L
 }
 
 /** The posture itself, the legs under it, and then all that hangs on it. */
-function take(rig: Rig, p: Posture, { sleeves, hem, tail, lamp }: Drag, feet: Record<Leg, Foot>, { hangs = 0.7, wind = [0, 0, 0] as Three, worn = 0 } = {}): void {
+function take(rig: Rig, p: Posture, { sleeves, hem, tail, lamp }: Drag, feet: Record<Leg, Foot>, { hangs = 0.7, wind = [0, 0, 0] as Three, worn = 0, leans = 0 } = {}): void {
   rig.move("seat", ...p.at).turn("seat", ...p.tilt).turn("back", ...p.back);
   // At the end the coat has slipped to its right, off one shoulder of the chair.
   const slips = Math.max(0, worn - 1);
@@ -230,6 +220,11 @@ function take(rig: Rig, p: Posture, { sleeves, hem, tail, lamp }: Drag, feet: Re
   const after = pulled(tail);
   rig.turn("tail", within(lifts(after) * 1.3, 0.72, 0.4), 0, -after.x * 0.25);
   for (const [name, way] of [["hemL", 1], ["hemR", -1]] as const) rig.turn(name, free(Math.min(0, -bow) * 0.75 + swing * 0.8), 0, (way * Math.max(0, pull.y * 0.55) - p.tilt[2] * 0.5 + pull.x * 0.3) * (1 - lying));
+  // Out along its rail, by so much as the rules say, however the seat is held just now.
+  if (leans > 0) {
+    const off = new Vector3(0, LEAN.up * leans, LEAN.ahead * leans).applyQuaternion(rig.turns[rig.at("seat")]!.clone().invert());
+    rig.move("lamp", off.x, off.y, off.z);
+  }
   rig.turn("lamp", -p.tilt[0] * hangs - p.lamp[0] - lamp[0], 0, -p.tilt[2] * hangs + p.lamp[1] + lamp[1]);
 }
 
@@ -255,11 +250,11 @@ const STABS: Keys = [
   [S3.at - 0.12, as({ at: [-0.44, 0.26, -0.72], tilt: [-0.6, 0.12, 0.23], back: [-0.26, 0, 0], ...out([1.8, -0.2, -0.6, 0.85]), lamp: [0.3, 0.1] })],
   [S3.at, as({ at: [0.2, -0.52, 0.78], tilt: [0.46, -0.05, -0.1], back: [0.32, 0, 0], ...out([0.5, -1.4, 1.3, 0.6]) }), "hit"],
   [S3.at + 0.22, as({ at: [0.22, -0.66, 0.84], tilt: [0.54, -0.06, -0.13], back: [0.44, 0, 0], ...out([0.3, -1.8, 0.7, 0.2]) }), "out"],
-  // It is stuck in the ground: it leans back and pulls twice, its lamp open below it, and with the second pull it comes out.
-  [3.0, as({ at: [-0.12, -0.34, -0.16], tilt: [-0.3, 0.05, 0.1], back: [-0.12, 0, 0], ...out([0.8, -1.6, -0.7, 0.5]) }), "out"],
-  [3.16, as({ at: [0.02, -0.42, 0.06], tilt: [-0.14, 0, 0.02], back: [0.16, 0, 0], ...out([0.4, -1.9, 0.4, 0.2]) }), "out"],
-  [3.46, as({ at: [-0.26, -0.2, -0.36], tilt: [-0.42, 0.06, 0.16], back: [-0.24, 0, 0], ...out([1.0, -1.4, -0.9, 0.7]) })],
-  [3.58, as({ at: [-0.34, -0.34, -0.66], tilt: [-0.34, 0.03, 0.12], back: [-0.1, 0, 0], ...out([1.2, -1.3, 0.4, 0.5]) }), "out"],
+  // It is stuck in the ground: it leans back, no farther than the leg lets it, and pulls twice, its lamp open below it, and with the second pull it comes out.
+  [3.0, as({ at: [0.02, -0.5, 0.45], tilt: [-0.16, 0.05, 0.07], back: [-0.3, 0, 0], ...out([0.8, -1.6, -0.7, 0.5]) }), "out"],
+  [3.16, as({ at: [0.08, -0.56, 0.5], tilt: [-0.02, 0, 0.0], back: [0.2, 0, 0], ...out([0.4, -1.9, 0.4, 0.2]) }), "out"],
+  [3.46, as({ at: [-0.02, -0.46, 0.44], tilt: [-0.22, 0.06, 0.1], back: [-0.42, 0, 0], ...out([1.0, -1.4, -0.9, 0.7]) })],
+  [3.6, as({ at: [-0.24, -0.34, -0.2], tilt: [-0.34, 0.03, 0.12], back: [-0.1, 0, 0], ...out([1.2, -1.3, 0.4, 0.5]) }), "out"],
   [4.2, STAND, "over"],
 ];
 
@@ -378,6 +373,25 @@ const STAMPS: Keys = [
   [CHAIRS.seconds, STAND],
 ];
 
+/** It fills itself up to its collar, opens its arms like a scarecrow, turns and lets it all run out of its cuffs. */
+const POURS: Keys = [
+  [0, STAND],
+  [SPILL.marks, as({ at: [0, -0.62, 0.05], tilt: [0.16, 0, 0], back: [0.4, 0, 0], ...out([-0.45, -1.3, 1.0, 0.95]) })],
+  [0.78, as({ at: [0, 0.12, -0.12], tilt: [-0.1, -0.42, 0.06], back: [-0.24, -0.16, 0], ...out([1.95, 0.22, -0.2, 1], [1.95, 0.05, 0.35, 1]), lamp: [0.1, 0] }), "out"],
+  [1.14, as({ at: [0, 0.2, -0.14], tilt: [-0.12, 0.42, -0.06], back: [-0.28, 0.16, 0], ...out([1.95, 0.05, 0.35, 1], [1.95, 0.22, -0.2, 1]), lamp: [0.1, 0] })],
+  [SPILL.at - 0.12, as({ at: [0, 0.32, -0.2], tilt: [-0.16, 0.05, 0], back: [-0.36, 0, 0], ...out([1.7, 1.0, -0.1, 1]), lamp: [0.14, 0] })],
+  [SPILL.at, as({ at: [0, -0.6, 0.12], tilt: [0.12, 0, 0], back: [0.3, 0, 0], ...out([1.55, -1.35, 0.3, 1]) }), "hit"],
+  [SPILL.at + 0.18, as({ at: [0, -0.74, 0.14], tilt: [0.16, 0, 0], back: [0.42, 0, 0], ...out([1.7, -1.2, 0.2, 0.9]) }), "out"],
+  // Emptied, it sags against its own back, and shakes the last of it from one arm.
+  [2.12, as({ at: [0, -0.34, -0.34], tilt: [-0.32, 0, 0.04], back: [0.5, 0, 0], ...out([0.5, -1.9, 0.3, 0.3]) })],
+  [2.6, as({ at: [0, -0.4, -0.32], tilt: [-0.3, 0, 0], back: [0.62, 0, 0], ...out([1.5, -1.0, 0.7, 0.9], [0.4, -1.95, 0.3, 0.2]) })],
+  [2.78, as({ at: [0, -0.4, -0.32], tilt: [-0.3, 0, -0.03], back: [0.58, 0, 0], ...out([1.25, -1.5, 0.6, 0.9], [0.4, -1.95, 0.3, 0.2]) }), "hit"],
+  [3.0, as({ at: [0, -0.4, -0.32], tilt: [-0.3, 0, 0], back: [0.62, 0, 0], ...out([1.5, -1.05, 0.7, 0.9], [0.4, -1.95, 0.3, 0.2]) })],
+  [3.2, as({ at: [0, -0.42, -0.32], tilt: [-0.3, 0, -0.03], back: [0.6, 0, 0], ...out([1.2, -1.55, 0.6, 0.8], [0.4, -1.95, 0.3, 0.2]) }), "hit"],
+  [3.9, as({ at: [0, -0.34, -0.3], tilt: [-0.26, 0, 0.02], back: [0.4, 0, 0], ...out([0.4, -1.95, 0.3, 0.2]) })],
+  [SPILL.seconds, STAND, "over"],
+];
+
 const CURLED = as({ at: [0, -1.26, 0], lamp: [0, 1.05], tilt: [0.1, 0, 0], back: [0.5, 0, 0], ...out([-0.1, -1.4, 0.9, 0.6]) });
 const RISES: Keys = [
   [0, CURLED],
@@ -452,104 +466,6 @@ const DIES: Keys = [
   [4.3, as({ at: [-0.46, -1.08, 0.05], tilt: [0.02, 0.09, 1.52], back: [0.13, 0, 0.0], ...out([0.75, -1.4, 1.0, 0.2], [0.5, -0.35, 1.5, 0.95]) })],
 ];
 
-// ---------- Legs that an attack moves by itself ----------
-
-type Track = readonly (readonly [second: number, x: number, up: number, z: number, way?: Vec3, how?: Way])[];
-const DOWN: Vec3 = [0.12, -1, 0.12];
-/** A foot led through places; between them it goes in a straight line, and its last piece turns with it. */
-function along(track: Track, t: number): Foot {
-  const next = track.findIndex(([second]) => second > t);
-  const [a, b] = next === 0 ? [track[0]!, track[0]!] : next < 0 ? [track.at(-1)!, track.at(-1)!] : [track[next - 1]!, track[next]!];
-  const k = a === b ? 0 : WAYS[b[5] ?? "even"]((t - a[0]) / (b[0] - a[0]));
-  const [p, q] = [a[4] ?? DOWN, b[4] ?? DOWN];
-  return { x: lerp(a[1], b[1], k), up: lerp(a[2], b[2], k), z: lerp(a[3], b[3], k), way: [lerp(p[0], q[0], k), lerp(p[1], q[1], k), lerp(p[2], q[2], k)] };
-}
-const mix = (a: Foot, b: Foot, k: number): Foot => ({ x: lerp(a.x, b.x, k), up: lerp(a.up, b.up, k), z: lerp(a.z, b.z, k), ...(b.way && k > 0 && { way: a.way ? [lerp(a.way[0], b.way[0], k), lerp(a.way[1], b.way[1], k), lerp(a.way[2], b.way[2], k)] as const : b.way }) });
-/** The way a foot points while it only stands, so that a track can begin and end with it. */
-const standing = (leg: Leg): Vec3 => {
-  const [ankle, tip] = [onLeg(leg, LEGS[leg].ankle), footOf(leg)];
-  return [tip[0] - ankle[0], tip[1] - ankle[1], tip[2] - ankle[2]];
-};
-
-function stabbing(aims: readonly Vec3[]): Track {
-  const [hx, hz] = HOME.FL;
-  const first = aims[0] ?? [0.3, 0, 3.5];
-  const second = aims[1] ?? first;
-  const third = aims[2] ?? second;
-  // Raised, it stands over him like a scorpion's tail, its point already towards where it will go.
-  const over = ([x, , z]: Vec3, share: number, up: number, back: number): readonly [number, number, number] => [lerp(0.95, x, share), up, Math.max(1.5, z * 0.72 - back)];
-  const towards = ([x, , z]: Vec3, down: number, flat: number): Vec3 => {
-    const far = Math.hypot(x, z) || 1;
-    return [(x / far) * flat, down, (z / far) * flat];
-  };
-  const looks = (at: Vec3): Vec3 => towards(at, -0.62, 0.8);
-  // The farther it reaches, the flatter its last piece lies.
-  const down = (at: Vec3): Vec3 => towards(at, -1, lerp(0.35, 0.95, smooth(2.6, 4.5, Math.hypot(at[0], at[2]))));
-  const [r1, r2, r3] = [over(first, 0.35, 2.55, 0.1), over(second, 0.4, 2.35, 0.1), over(third, 0.35, 3.35, 0.4)];
-  const into = (second_: number, [x, , z]: Vec3, deep: number, way: Vec3, how?: Way): Track[number] => [second_, x, -deep, z, way, how];
-  const [x, , z] = third;
-  return [
-    [0.15, hx, 0, hz, standing("FL")], [0.36, hx * 0.95, 0.9, hz * 0.95, [0.3, -1, 0.3]], [0.6, ...r1, looks(first), "out"], [S1.at - 0.12, r1[0], r1[1] + 0.18, r1[2] - 0.2, looks(first)],
-    into(S1.at, first, 0, down(first), "hit"), into(S1.at + 0.15, first, 0, down(first)), [S2.at - 0.28, ...r2, looks(second), "out"], [S2.at - 0.12, r2[0], r2[1] + 0.2, r2[2] - 0.2, looks(second)],
-    into(S2.at, second, 0, down(second), "hit"), into(S2.at + 0.15, second, 0, down(second)), [S3.at - 0.34, ...r3, looks(third), "out"], [S3.at - 0.13, r3[0], r3[1] + 0.22, r3[2] - 0.25, looks(third)],
-    into(S3.at, third, 0.09, down(third), "hit"), into(3.3, third, 0.09, down(third)), into(3.46, third, 0.05, down(third)), [3.62, x * 0.7 + 0.4, 1.1, z * 0.85, [0.3, -1, 0.3], "out"], [3.95, hx, 0, hz, standing("FL"), "hit"],
-  ];
-}
-
-/** How far its feet slide apart as it sits down, against where they stand. */
-const WIDE = 1.4;
-function sitting(leg: Leg, p: Posture, t: number): Foot {
-  const { side, front } = LEGS[leg];
-  const [hx, hz] = HOME[leg];
-  const home: Foot = { x: hx, up: 0, z: hz, way: standing(leg) };
-  // In the air the legs hang folded under it, and spread before it lands.
-  const off = Math.max(0, p.at[1] - 0.45);
-  const air = smooth(SIT.jumps, SIT.jumps + 0.22, t);
-  const wide = smooth(1.45, SIT.lands, t);
-  const fold = lerp(0.62, WIDE, wide);
-  const tucked: Foot = { x: hx * fold, up: off + lerp(0.5, 0, wide) * air, z: hz * fold, way: [side * 0.3, -1, front * 0.3] };
-  const spread: Foot = { x: hx * WIDE, up: 0, z: hz * WIDE, way: [side * 0.55, -1, front * 0.55] };
-  if (t < SIT.lands) return mix({ ...home, up: off }, { ...tucked, up: Math.max(0, tucked.up) }, air);
-  if (front < 0) {
-    // The hind ones carry it now: they come in under it one after the other, and go back at the end.
-    const under: Foot = { x: side * 1.15, up: 0, z: -1.75, way: [side * 0.2, -1, -0.25] };
-    const from = side > 0 ? 2.04 : 2.12;
-    const k = smooth(from, from + 0.22, t);
-    const there = mix(spread, under, k);
-    there.up = Math.sin(k * Math.PI) * 0.22;
-    const back = smooth(4.3 + (side > 0 ? 0 : 0.16), 4.5 + (side > 0 ? 0 : 0.16), t);
-    const gone = mix(there, home, back);
-    return { ...gone, up: gone.up + Math.sin(back * Math.PI) * 0.18 };
-  }
-  // The front ones paddle in the air until it has the ground again.
-  const paw = Math.sin(t * 7.5 + (side > 0 ? 0 : 2.4));
-  const air2: Foot = { x: side * (1.35 + paw * 0.12), up: 1.95 + paw * 0.36, z: 2.25 - paw * 0.2, way: [side * 0.25, -0.75, 0.75 + paw * 0.3] };
-  const lifted = mix(spread, air2, smooth(2.06, 2.46, t));
-  return mix(lifted, home, WAYS.hit(Math.min(1, Math.max(0, (t - 4.0) / 0.32))));
-}
-
-function stamping(leg: Leg, t: number): Foot {
-  const { side } = LEGS[leg];
-  const [hx, hz] = HOME[leg];
-  const late = side > 0 ? 0 : 0.03;
-  const lands: readonly [number, number, number] = [side * 1.25, 0, 2.1];
-  return along([
-    [0.25, hx, 0, hz, standing(leg)], [0.44 + late, hx, 1.2, hz + 0.3, [side * 0.2, -1, 0.3]], [0.74, side * 1.3, 2.75, 1.75, [side * 0.12, -0.8, 0.7], "out"], [CHAIRS.stamps - 0.11, side * 1.25, 3.0, 1.6, [side * 0.1, -0.7, 0.8]],
-    [CHAIRS.stamps, ...lands, [side * 0.2, -1, 0.2], "hit"], [1.32, ...lands, [side * 0.2, -1, 0.2]], [1.45, side * 1.4, 0.3, 1.9, [side * 0.25, -1, 0.25], "out"], [1.58, hx, 0, hz, standing(leg)],
-  ], t);
-}
-
-/** As it falters its front right leg slides out from under it, and its knee sinks; it drags it back as it gets up. */
-function faltering(t: number, from: Foot): Foot {
-  const [hx, hz] = HOME.FR;
-  const folded: Foot = { x: hx - 0.8, up: 0.03, z: hz + 0.45, way: [-0.75, -0.8, 0.5] };
-  const given = WAYS.hit(Math.min(1, Math.max(0, (t - 0.14) / 0.24)));
-  const back = smooth(2.2, 2.5, t);
-  const there = mix({ ...from, way: standing("FR") }, folded, given);
-  const home = mix(there, { x: hx, up: 0, z: hz, way: standing("FR") }, back);
-  return { ...home, up: home.up + Math.sin(back * Math.PI) * 0.35 };
-}
-
 /** They unfold one after another, and each knocks on the ground. */
 export const UNFOLDS: Readonly<Record<Leg, number>> = { FL: 0.78, BR: 1.08, FR: 1.36, BL: 1.6 };
 function rising(leg: Leg, t: number): Foot {
@@ -586,12 +502,12 @@ function dying(leg: Leg, t: number, from: Foot): Foot {
 export const acts: Readonly<Record<string, Act>> = {
   idle: { seconds: 4.8, loops: true }, walk: { seconds: STRIDE / 2.7, loops: true }, rise: { seconds: 3.2, loops: false },
   stab: { seconds: STAB.seconds, loops: false }, sit: { seconds: SIT.seconds, loops: false }, sleeves: { seconds: SLEEVES.seconds, loops: false },
-  scrape: { seconds: SCRAPE.seconds, loops: false }, cane: { seconds: CANE.seconds, loops: false }, chairs: { seconds: CHAIRS.seconds, loops: false },
+  scrape: { seconds: SCRAPE.seconds, loops: false }, cane: { seconds: CANE.seconds, loops: false }, chairs: { seconds: CHAIRS.seconds, loops: false }, spill: { seconds: SPILL.seconds, loops: false },
   stagger: { seconds: 2.8, loops: false }, death: { seconds: 4.3, loops: false }, [BREAKS.act]: { seconds: BREAKS.seconds, loops: false },
   meetBows: { seconds: 2.78, loops: false },
 };
 const PLAYS: Readonly<Record<string, readonly [keys: Keys, blows: readonly number[]]>> = {
-  stab: [STABS, STAB.hits.map(({ at: second }) => second)], sit: [SITS, [SIT.lands]], sleeves: [HUGS, [SLEEVES.at]], scrape: [SCRAPES, [SCRAPE.rams]], cane: [CANES, [...CANE.shots]], chairs: [STAMPS, [CHAIRS.stamps, ...snaps]],
+  stab: [STABS, STAB.hits.map(({ at: second }) => second)], sit: [SITS, [SIT.lands]], sleeves: [HUGS, [SLEEVES.at]], scrape: [SCRAPES, [SCRAPE.rams]], cane: [CANES, [...CANE.shots]], chairs: [STAMPS, [CHAIRS.stamps, ...snaps]], spill: [POURS, [SPILL.at]],
   rise: [RISES, []], stagger: [FALTERS, []], death: [DIES, []], [BREAKS.act]: [BURSTS, [BREAKS.at]], meetBows: [BOWS, []],
 };
 const mirror = ({ at: a, tilt, back, L, R, lamp }: Posture): Posture => ({ at: [-a[0], a[1], a[2]], tilt: [tilt[0], -tilt[1], -tilt[2]], back: [back[0], -back[1], -back[2]], L: R, R: L, lamp: [lamp[0], -lamp[1]] });
@@ -630,10 +546,23 @@ const wornAt = (act: string, t: number, phase: number): number => (act === BREAK
 /** First it stoops and stalks; at the end it hangs over its split leg. */
 const STOOPS: Posture = { at: [0, -0.16, 0.12], tilt: [0.07, 0, 0], back: [0.17, 0, 0], L: [0.1, 0, 0.12, 0.12], R: [0.1, 0, 0.12, 0.12], lamp: [0, 0] };
 const LIMPS: Posture = { at: [-0.12, -0.3, 0.12], tilt: [0.06, 0, 0.13], back: [0.24, 0, -0.1], L: [0.2, 0, 0.1, 0.2], R: [0.05, 0, 0.3, 0.25], lamp: [0, 0] };
+/** Without the binding of a front leg its seat hangs forward over it. */
+const HANGS: Readonly<Record<keyof typeof PIECES, Posture>> = {
+  legL: { at: [0.1, -0.16, 0.1], tilt: [0.15, 0, -0.07], back: [0.05, 0, 0.03], L: [0, 0, 0.1, 0.05], R: [0, 0, 0.1, 0.05], lamp: [0, 0] },
+  legR: { at: [-0.1, -0.16, 0.1], tilt: [0.15, 0, 0.07], back: [0.05, 0, -0.03], L: [0, 0, 0.1, 0.05], R: [0, 0, 0.1, 0.05], lamp: [0, 0] },
+};
 const plus = (p: Posture, more: Posture, k: number): Posture => Object.fromEntries(CHANNELS.map((name) => [name, p[name].map((value, i) => value + more[name][i]! * k)])) as unknown as Posture;
 function bent(p: Posture, worn: number, k: number): Posture {
   if (worn === 0 || k === 0) return p;
   return worn <= 1 ? plus(p, STOOPS, worn * k) : plus(plus(p, STOOPS, (2 - worn) * k), LIMPS, (worn - 1) * k);
+}
+/** A front leg that nothing binds any more gives way outwards at its ankle, wherever it stands. */
+function loosened(leg: Leg, foot: Foot): Foot {
+  if (foot.way || foot.up > 0.3) return foot;
+  const { side } = LEGS[leg];
+  // Where it has stayed behind the body it is stretched, and has nothing left to give.
+  const slack = smooth(0.4, 1.2, foot.z) * smooth(-0.2, 0.8, foot.x * side);
+  return slack > 0 ? { ...foot, way: [side * lerp(0.2, -0.55, slack), -1, lerp(0.1, 0.75, slack)] } : foot;
 }
 /** Its posture is its own between attacks; in them it is where the rules say. */
 const own = (act: string, t: number): number => {
@@ -659,13 +588,22 @@ function showWear(rig: Rig, worn: number, t: number, act: string, { time }: Mome
 }
 
 export const pose: Creature["pose"] = (rig, act, t, moment) => {
-  const { feet, stabs, side, phase } = live(moment);
+  const { feet, stabs, side, phase, painted } = live(moment);
+  const lost = (moment.broken ?? []).filter((name): name is keyof typeof PIECES => name in PIECES);
+  const leans = (lost.length === 0 ? 0 : 1 + LEAN.more * (lost.length - 1)) * leanAt(act, t);
+  const hung = (p: Posture, k: number): Posture => lost.reduce((sum, name) => plus(sum, HANGS[name], k), p);
+  // Paint shows him at once; at the end it runs down him, and he is gone again.
+  const seen = Math.min(1, painted / 1.2);
+  rig.size("sitter", Math.max(1e-3, seen > 0 ? 0.6 + 0.4 * Math.sqrt(seen) : 0), Math.max(1e-3, Math.sqrt(seen)), Math.max(1e-3, seen > 0 ? 0.6 + 0.4 * Math.sqrt(seen) : 0));
+  // Its eyes burn through his breast, or he would hide them.
+  const through = smooth(0, 0.5, seen);
+  rig.move("eyes", 0, 0.02 * through, 0.74 * through);
   const worn = wornAt(act, t, phase);
   const play = PLAYS[act];
   if (!play) {
     // The angrier it is, the less it can keep still.
     const quick = 1 + worn * 0.3;
-    const of = (second: number): Posture => bent(act === "walk" ? walking(feet, moment, second, worn) : idling(second * quick, moment.time), worn, 1);
+    const of = (second: number): Posture => hung(bent(act === "walk" ? walking(feet, moment, second, worn) : idling(second * quick, moment.time), worn, 1), 1);
     const now = of(t);
     const stands: Record<Leg, Foot> = { ...feet };
     if (act !== "walk") {
@@ -675,8 +613,10 @@ export const pose: Creature["pose"] = (rig, act, t, moment) => {
       stands.FR = { ...feet.FR, up: feet.FR.up + off(0) * 0.1 };
       stands.BL = { ...feet.BL, up: feet.BL.up + off(1) * 0.1 };
     }
+    if (lost.includes("legL")) stands.FL = loosened("FL", stands.FL);
+    if (lost.includes("legR")) stands.FR = loosened("FR", stands.FR);
     const drag = dragged(of, t);
-    take(rig, now, drag, stands, { worn, wind: act === "walk" ? [-moment.speed.left * 0.05, 0, -moment.speed.ahead * 0.05] : [Math.sin(moment.time * 1.3) * 0.02, 0, Math.sin(moment.time * 0.9) * 0.03] });
+    take(rig, now, drag, stands, { worn, leans, wind: act === "walk" ? [-moment.speed.left * 0.05, 0, -moment.speed.ahead * 0.05] : [Math.sin(moment.time * 1.3) * 0.02, 0, Math.sin(moment.time * 0.9) * 0.03] });
     // It blinks, both eyes at once, and once again.
     const blink = Math.max(...[3.3, 3.62].map((second) => smooth(second - 0.07, second, t) * smooth(second + 0.1, second + 0.02, t)));
     if (act === "idle") rig.size("eyes", 1, 1 - blink * 0.9, 1);
@@ -690,12 +630,12 @@ export const pose: Creature["pose"] = (rig, act, t, moment) => {
       const step = Math.abs(Math.sin(second * 13));
       p.at = [p.at[0], p.at[1] + step * 0.1, p.at[2]];
     }
-    return bent(act === "scrape" && side < 0 ? mirror(p) : p, worn, own(act, second));
+    return hung(bent(act === "scrape" && side < 0 ? mirror(p) : p, worn, own(act, second)), own(act, second) * leanAt(act, second));
   };
   const p = of(t);
   // What waits to strike trembles, more and more.
   const next = blows.find((second) => second > t);
-  const shiver = next !== undefined && (act === "stab" || act === "sleeves" || act === "chairs" || act === BREAKS.act) ? smooth(0.32, 0.12, next - t) * smooth(0.02, 0.12, next - t) * (act === BREAKS.act ? 0.035 : 0.016) : 0;
+  const shiver = next !== undefined && (act === "stab" || act === "sleeves" || act === "chairs" || act === "spill" || act === BREAKS.act) ? smooth(0.32, 0.12, next - t) * smooth(0.02, 0.12, next - t) * (act === BREAKS.act ? 0.035 : 0.016) : 0;
   p.tilt = [p.tilt[0] + Math.sin(t * 61) * shiver, p.tilt[1], p.tilt[2] + Math.sin(t * 53) * shiver];
   const legs: Record<Leg, Foot> = { ...feet };
   for (const leg of LEG_NAMES) {
@@ -703,7 +643,7 @@ export const pose: Creature["pose"] = (rig, act, t, moment) => {
       const track = along(stabbing(stabs), t);
       legs.FL = mix(feet.FL, track, smooth(0.15, 0.34, t) * (t < 4 ? 1 : 0));
     }
-    if (act === "sit") legs[leg] = mix(feet[leg], sitting(leg, p, t), t < 4.75 ? smooth(SIT.jumps - 0.06, SIT.jumps + 0.06, t) : 0);
+    if (act === "sit") legs[leg] = mix(feet[leg], sitting(leg, p.at[1], t), t < 4.75 ? smooth(SIT.jumps - 0.06, SIT.jumps + 0.06, t) : 0);
     if (act === "chairs" && leg[0] === "F") legs[leg] = mix(feet[leg], stamping(leg, t), t < 1.6 ? smooth(0.25, 0.4, t) : 0);
     if (act === "rise") legs[leg] = rising(leg, t);
     if (act === "death") legs[leg] = dying(leg, t, feet[leg]);
@@ -714,7 +654,9 @@ export const pose: Creature["pose"] = (rig, act, t, moment) => {
   // Where it goes over the ground, the cloth trails behind; the ram and the leap have more than enough of that by themselves.
   const run = act === "scrape" ? 0.05 : act === "sit" ? 0.03 : 0.06;
   const drag = dragged(of, t);
-  take(rig, p, drag, legs, { worn, hangs: 0.7 * free, wind: [-moment.speed.left * run, 0, -0.9 * ram - (ram ? 0 : moment.speed.ahead * run)] });
+  if (lost.includes("legL") && act !== "death") legs.FL = loosened("FL", legs.FL);
+  if (lost.includes("legR") && act !== "death") legs.FR = loosened("FR", legs.FR);
+  take(rig, p, drag, legs, { worn, leans, hangs: 0.7 * free, wind: [-moment.speed.left * run, 0, -0.9 * ram - (ram ? 0 : moment.speed.ahead * run)] });
   if (act === "stab" || act === "cane" || act === "rise") {
     const wide = act === "rise" ? smooth(2.2, 2.4, t) * smooth(3.1, 2.8, t) : Math.max(...blows.map((second) => smooth(second - 0.5, second - 0.15, t) * smooth(second + 0.2, second, t)));
     rig.size("eyes", 1 + wide * 0.18, 1 + wide * 0.4, 1);
@@ -732,15 +674,20 @@ export function glow(act: string, t: number, moment: Moment): Glow {
   const bare = (much: number): number => 0.92 + beat * (1 - much) + much * (0.16 + Math.sin(time * 3 * TAU) * 0.2);
   let [weak, threat, gone] = [bare(0), 0.95 + beat, 0];
   const warns = (blows: readonly number[], long = 0.6): number => Math.max(0, ...blows.map((second) => smooth(second - long, second - 0.1, t) * smooth(second + 0.3, second, t)));
-  if (act === "stab") [weak, threat] = [bare(open(2.8, 3.7)), threat + 0.45 * warns(STAB.hits.map(({ at: second }) => second))];
-  if (act === "sit") [weak, threat] = [bare(open(2.1, 4.1)), threat + 0.45 * warns([SIT.jumps, SIT.lands])];
-  if (act === "sleeves") [weak, threat] = [bare(open(2.0, 3.2)), threat + 0.45 * warns([SLEEVES.at], 0.8)];
-  if (act === "scrape") [weak, threat] = [bare(open(3.15, 4.2)), threat + 0.45 * Math.max(warns([SCRAPE.rams]), warns([SCRAPE.runs], 0.4))];
-  if (act === "cane") [weak, threat] = [bare(open(2.1, 3.3)), threat + 0.6 * warns(CANE.shots)];
-  if (act === "chairs") [weak, threat] = [bare(Math.max(open(0.55, 1.05), open(3.2, 4.2))), threat + 0.45 * warns([CHAIRS.stamps, ...snaps], 0.5)];
+  const opens = OPENS[act] ? open(...OPENS[act]) : 0;
+  if (act === "stab") [weak, threat] = [bare(opens), threat + 0.45 * warns(STAB.hits.map(({ at: second }) => second))];
+  if (act === "sit") [weak, threat] = [bare(opens), threat + 0.45 * warns([SIT.jumps, SIT.lands])];
+  if (act === "sleeves") [weak, threat] = [bare(opens), threat + 0.45 * warns([SLEEVES.at], 0.8)];
+  if (act === "scrape") [weak, threat] = [bare(opens), threat + 0.45 * Math.max(warns([SCRAPE.rams]), warns([SCRAPE.runs], 0.4))];
+  if (act === "cane") [weak, threat] = [bare(opens), threat + 0.6 * warns(CANE.shots)];
+  if (act === "chairs") [weak, threat] = [bare(Math.max(open(0.55, 1.05), opens)), threat + 0.45 * warns([CHAIRS.stamps, ...snaps], 0.5)];
+  if (act === "spill") [weak, threat] = [bare(opens), threat + 0.45 * warns([SPILL.at], 1.1)];
   if (act === "rise") [weak, threat] = [smooth(0.15, 0.3, t) * (t < 0.62 && t > 0.42 ? 0.35 : 1) * weak, smooth(1.95, 2.15, t) * threat + smooth(2.2, 2.4, t) * smooth(3.0, 2.7, t) * 0.5];
-  if (act === BREAKS.act) [weak, threat] = [bare(open(BREAKS.at, BREAKS.at + 0.75)), threat + 0.8 * smooth(0.1, BREAKS.at, t) * smooth(BREAKS.seconds, BREAKS.at + 0.6, t)];
+  if (act === BREAKS.act) [weak, threat] = [bare(opens), threat + 0.8 * smooth(0.1, BREAKS.at, t) * smooth(BREAKS.seconds, BREAKS.at + 0.6, t)];
   if (act === "stagger") [weak, threat] = [bare(open(0.4, 2.3)), lerp(1, 0.25, smooth(0.1, 0.4, t)) * (Math.sin(t * 23) > -0.4 ? 1 : 0.4)];
+  // Shots have put its light out until it stirs again.
+  const foe = stage.w?.foes.find(({ id, who }) => id === moment.seed && who === "chair");
+  if (foe && act !== "rise") weak *= lerp(1, 0.18, smooth(LIGHT.points * 0.75, LIGHT.points, (foe.own as ChairOwn).spent));
   // From mark to mark its eyes burn brighter; at the end the lamp has a loose wire, and drops out for a moment.
   threat *= 1 + worn * 0.16;
   if (worn > 1 && act !== "death") weak *= Math.sin(time * 2.3) + Math.sin(time * 5.9) > 1.72 ? 0.6 : 1 + Math.max(0, worn - 1) * 0.08;

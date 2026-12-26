@@ -1,7 +1,7 @@
 import * as THREE from "three";
 import type { V3 } from "../../../src/arena/fight";
 import { doingOf } from "../../../src/levels/meet";
-import { ballAt, type BellOwn, DROP, hoursAt, leansAt, POUND, strokesIn, SWEEP, sweepAt, THROW, TOLL, TWELVE } from "../../../src/levels/foes/bell";
+import { ballAt, type BellOwn, DROP, hoursAt, leansAt, POUND, strokesIn, SWEEP, sweepAt, THROW, TOLL, TWELVE, WHIRL } from "../../../src/levels/foes/bell";
 import { ahead, type Foe, type Spot, type Zone } from "../../../src/levels/world";
 import { blend, hex, PaintMesh, type Rgb, scale, type Vec3 } from "../../../src/ui/campaign/town/mesh";
 import { facet, loft, smooth } from "../../arena/creatures/rig";
@@ -562,6 +562,19 @@ export const effects: Effects = (kit) => {
         // The crack sings, up a chime of five notes; bronze only clanks.
         if (mark.hit === "weak") kit.sound("clock-bell", { x, y, z }, 0.55, [1.5, 1.69, 1.89, 2.25, 2.52][sings++ % 5]);
         else kit.sound("clock-tick", { x, y, z }, 0.7, 0.55);
+        return;
+      }
+      if (event.kind === "piece" && event.who === "bell") {
+        // The iron springs, the amber flies out of it, and its own weight tears the bell round: it groans once about itself.
+        const foe = w.foes.find(({ id }) => id === event.id);
+        ring(event, 1.7, 0.75);
+        kit.sound("boss-snap", event, 1.8, 0.7);
+        kit.burst([event.x, event.y, event.z], 26, AMBER, 7, 0.1);
+        kit.burst([event.x, event.y, event.z], 14, DUST, 4, 0.12);
+        if (foe) {
+          const at = { x: foe.x, y: foe.y, z: foe.z };
+          later.push({ t: 0.12, run: () => dust(at, 1.3, 26, 5) }, { t: WHIRL.takes, run: () => { ring(at, 1.1, 0.62); breaks(at, 1.2, 8, 3); } });
+        }
         return;
       }
       if (event.kind === "own" && event.what === "bell-mark") {

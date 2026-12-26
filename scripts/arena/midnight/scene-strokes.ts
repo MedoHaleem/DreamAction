@@ -34,8 +34,14 @@ const DRY = 0.05;
 export class Strokes {
   readonly data = new Float32Array(MOST * SIZE);
   count = 0;
+  /** Set for what is only there to be pretty: from this eye it thins out near by, so that it never covers the fight. */
+  thins: V | null = null;
   /** Along a curve from `a` past `b` to `c`, `wide` metres to either side. `lies` keeps it flat on the floor; otherwise it faces whoever looks. */
   add(a: V, b: V, c: V, wide: number, color: Rgb, glow: number, seed: number, kind = LIGHT, taper = 1, lies = false): void {
+    if (this.thins) {
+      const far = Math.hypot(b[0] - this.thins[0], b[1] - this.thins[1], b[2] - this.thins[2]);
+      wide *= 0.15 + 0.85 * Math.max(0, Math.min(1, (far - 3) / 6)) ** 1.5;
+    }
     if (this.count >= MOST || !(wide > 0.004)) return;
     if (wide < DRY && kind !== STRING) {
       const middle: V = [a[0] / 4 + b[0] / 2 + c[0] / 4, a[1] / 4 + b[1] / 2 + c[1] / 4, a[2] / 4 + b[2] / 2 + c[2] / 4];

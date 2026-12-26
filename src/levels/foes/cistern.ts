@@ -1,12 +1,16 @@
-import { type Attack, bossDanger, bossDoing, bossMind, type BossOwn, bossOwn, type BossPlan, bossTakes } from "../boss";
+import { type Attack, bossDanger, bossDoing, bossMind, type BossOwn, bossOwn, type BossPlan, bossTakes, hasPiece, type Piece, piecesLeft } from "../boss";
+import { footing } from "../ground";
+import { rowOf } from "../hits";
 import {
-  ahead, blow, chance, clamp, type Foe, type FoeKind, headingTo, hurt, inZone, isSafe, layZone, leadOn, lob, near, passes, PLAIN, roomTo, smooth, type Spot, throwBolt, turnTo, type World,
+  ahead, blow, chance, clamp, type Foe, type FoeKind, headingTo, hurt, inZone, isSafe, layZone, leadOn, lob, near, passes, PLAIN, roomTo, smooth, type Spot, throwBolt, turnTo, type Volume, type World,
 } from "../world";
+import { SPOTS } from "./cistern-clasps";
 import { shapes } from "./cistern-shapes";
 
 /**
  * The Cistern: a water tower that walks. Its feet are part of the rules. Each stands somewhere on the roof until it takes a
  * step, and the picture puts the legs where they are, so that nothing slides and a stomp hurts exactly where the foot comes down.
+ * Its roof may lean while it fights: whatever it puts on the floor lies on that slope, and its water runs down it.
  */
 
 /** Where its feet stand when it stands straight, in its own metres, [to its left, ahead]: front left, front right, back left, back right. */
@@ -28,6 +32,26 @@ export const CISTERN = {
   /** At each mark on its bar: it holds its breath, something gives, and it settles as it stands from then on. */
   breaks: { gives: 0.62, seconds: 1.6 },
 } as const;
+
+/** The clasps of the two hoops round its barrel. Each that snaps lets the crack in its belly gape wider by so much of what it was. */
+export const CLASPS = { upper: { health: 250 }, lower: { health: 250 } } as const satisfies Readonly<Record<string, Piece>>;
+export const WIDENS = 0.4;
+const CRACK = 0.6;
+const CLASP = 0.36;
+
+/** How much steeper than level the floor under it is, for each metre to +x and to +z. */
+export function slopeOf({ on }: Pick<Foe, "on">): { x: number; z: number } {
+  if (!on || on.shape !== "box" || !on.rise || on.mover !== undefined) return { x: 0, z: 0 };
+  const [steep, turn] = [on.rise / (2 * on.hd), on.turn ?? 0];
+  return { x: steep * Math.sin(turn), z: steep * Math.cos(turn) };
+}
+/** How high its floor lies at a place, also beyond the edge of it. */
+export function groundAt(foe: Pick<Foe, "on" | "x" | "y" | "z">, { x, z }: { x: number; z: number }): number {
+  const slope = slopeOf(foe);
+  return foe.y + (x - foe.x) * slope.x + (z - foe.z) * slope.z;
+}
+/** What a slope does: metres a second at which a puddle runs down it, and the share by which its suction loses uphill and gains downhill, for each metre of fall to a metre. */
+const DRAINS = { puddle: 5.2, gulp: 3.4 } as const;
 
 /** How far a sweeping jet stands off straight ahead, for the pipe on its left; the other one is its mirror. */
 export const jetAngle = (t: number): number => {
@@ -85,10 +109,16 @@ export interface CisternOwn extends BossOwn {
   worn: number;
   /** How often he has seen each of its attacks. */
   seen: Record<string, number>;
+  /** How far the crack has widened for the clasps that are gone: 0 to 2. */
+  wide: number;
 }
 type Cistern = Foe<CisternOwn>;
 
-const at = (foe: Foe, [left, forth]: readonly [number, number], up = 0): Spot => ahead(foe, forth, left, up);
+/** A place in its own metres, on the floor or so far above it. */
+const at = (foe: Foe, [left, forth]: readonly [number, number], up = 0): Spot => {
+  const spot = ahead(foe, forth, left);
+  return { ...spot, y: groundAt(foe, spot) + up };
+};
 const flat = (a: { x: number; z: number }, b: { x: number; z: number }): number => Math.hypot(a.x - b.x, a.z - b.z);
 const own = (w: World, what: string, { x, y, z }: Spot, loud = 1): void => void w.events.push({ kind: "own", what, x, y, z, loud });
 
@@ -112,15 +142,14 @@ function tread(w: World, foe: Cistern, dt: number): void {
   /** Where a foot belongs if the body goes on like this for so many seconds. */
   const home = (i: number, later: number): Spot => {
     const heading = foe.heading + clamp(turning * later, -0.9, 0.9);
-    const spot = ahead({ x: foe.x + foe.vx * later, y: foe.y, z: foe.z + foe.vz * later, heading }, STANCE[i]![1], STANCE[i]![0]);
-    return spot;
+    return ahead({ x: foe.x + foe.vx * later, y: foe.y, z: foe.z + foe.vz * later, heading }, STANCE[i]![1], STANCE[i]![0]);
   };
   feet.forEach((foot, i) => {
     foot.was = { x: foot.x, y: foot.y, z: foot.z };
     if (foot.taken) return;
     const { step } = foot;
     if (!step) {
-      foot.y = foe.y;
+      foot.y = groundAt(foe, foot);
       return;
     }
     step.t += dt;
@@ -128,10 +157,10 @@ function tread(w: World, foe: Cistern, dt: number): void {
     if (k < 0.6) step.to = home(i, step.lasts - step.t + (fast > 0.2 ? STEP_RULES.carry : 0));
     const over = smooth(0, 1, k);
     [foot.x, foot.z] = [step.from.x + (step.to.x - step.from.x) * over, step.from.z + (step.to.z - step.from.z) * over];
-    foot.y = foe.y + step.high * Math.sin(Math.PI * k ** 0.8);
+    foot.y = groundAt(foe, foot) + step.high * Math.sin(Math.PI * k ** 0.8);
     foot.turn += turnTo(foot.turn, foe.heading + turning * (step.lasts - step.t)) * smooth(0, 1, k);
     if (k < 1) return;
-    [foot.step, foot.y] = [null, foe.y];
+    [foot.step, foot.y] = [null, groundAt(foe, foot)];
     own(w, "cistern-step", foot, step.high);
   });
   // Who goes next is asked once all of them have moved, and the foot that is furthest from where it belongs is asked first.
@@ -223,7 +252,8 @@ const stomp: Attack<CisternOwn> = {
         const straight = foe.heading + bearing;
         const way = straight + clamp(turnTo(straight, headingTo(foe, aim)), -0.95, 0.95);
         const far = clamp(flat(foe, aim), 1.9, reach + 1.2);
-        const to = { x: foe.x + Math.sin(way) * far, y: foe.y, z: foe.z + Math.cos(way) * far };
+        const to = { x: foe.x + Math.sin(way) * far, y: 0, z: foe.z + Math.cos(way) * far };
+        to.y = groundAt(foe, to);
         mine.stomp.to = to;
         layZone(w, foe, to, { kind: "cistern-stomp", r, warn: hits - marks, lasts: 0.1, damage: 16, push: 6 });
       }
@@ -234,7 +264,8 @@ const stomp: Attack<CisternOwn> = {
     foot.x = from.x + (goal.x - from.x) * over;
     foot.z = from.z + (goal.z - from.z) * over;
     // Up quickly, a little further while it aims, and down as if dropped.
-    foot.y = foe.y + (s < falls ? high * (0.93 * smooth(0, 0.5, s) + 0.07 * smooth(0.5, falls, s)) : high * (1 - Math.min(1, (s - falls) / (hits - falls)) ** 2));
+    const floor = groundAt(foe, foot);
+    foot.y = floor + (s < falls ? high * (0.93 * smooth(0, 0.5, s) + 0.07 * smooth(0.5, falls, s)) : high * (1 - Math.min(1, (s - falls) / (hits - falls)) ** 2));
     if (to && s < hits) {
       // Its body follows the foot, so that the leg can reach.
       const way = headingTo(foe, to);
@@ -244,10 +275,10 @@ const stomp: Attack<CisternOwn> = {
       turn(foe, way - askew, dt, 0.05);
     }
     if (passes(s - dt, dt, hits)) {
-      foot.y = foe.y;
+      foot.y = floor;
       blow(w, foe, foot);
     }
-    if (s >= hits) foot.y = foe.y;
+    if (s >= hits) foot.y = floor;
     if (s >= every - 0.04 && s >= hits) {
       mine.stomp = null;
       if (n === count - 1) foot.taken = false;
@@ -291,8 +322,9 @@ export function jetLine(w: World, foe: Foe, angle: number, side: 1 | -1): { a: S
   const a = ahead(foe, forth, left, up);
   const heading = foe.heading + side * angle;
   const { range } = CISTERN.jets;
-  const long = Math.hypot(up, range);
-  const way = [(Math.sin(heading) * range) / long, -up / long, (Math.cos(heading) * range) / long] as const;
+  const falls = a.y - groundAt(foe, { x: a.x + Math.sin(heading) * range, z: a.z + Math.cos(heading) * range });
+  const long = Math.hypot(falls, range);
+  const way = [(Math.sin(heading) * range) / long, -falls / long, (Math.cos(heading) * range) / long] as const;
   return { a, way, free: Math.min(long, roomTo(w, a, [...way], long)) };
 }
 /** One jet in the world, as far as it has come by then. */
@@ -316,6 +348,20 @@ const flood: Attack<CisternOwn> = {
     if (passes(t - dt, dt, pours)) blow(w, foe, at(foe, [0, start]));
   },
 };
+/** Whatever it has on the floor lies on the slope, and its puddles run down it until they pour over the edge. */
+function drains(w: World, foe: Cistern): void {
+  const slope = slopeOf(foe);
+  if (slope.x === 0 && slope.z === 0) return;
+  for (const zone of w.zones) {
+    if (zone.by !== foe.id) continue;
+    zone.y = groundAt(foe, zone);
+    if (zone.kind !== "cistern-puddle") continue;
+    [zone.vx, zone.vz] = [-slope.x * DRAINS.puddle, -slope.z * DRAINS.puddle];
+    if (!footing(w, zone)) zone.t = Math.max(zone.t, zone.warn + zone.lasts - DRY);
+  }
+}
+/** Seconds in which a puddle dries up; the picture shrinks it for as long. */
+const DRY = 0.35;
 /** A wave comes out of the hatch narrow and spreads as it runs; it throws him the way it goes. */
 function waves(w: World, foe: Cistern): void {
   for (const zone of w.zones) {
@@ -371,7 +417,7 @@ const squat: Attack<CisternOwn> = {
     // It comes out of its spin with its crack towards him, and lies there dizzy: that is his opening.
     if (t > from) turn(foe, headingTo(foe, w.hero), dt, t < to ? 0.12 : 0.05);
     const lag = whipLag(flat(foe, w.hero));
-    if (t < from || t > to + lag || foe.struck || flat(foe, w.hero) > r || w.hero.y > foe.y + 2.4) return;
+    if (t < from || t > to + lag || foe.struck || flat(foe, w.hero) > r || w.hero.y > groundAt(foe, w.hero) + 2.4) return;
     const [before, now] = [whirlAt(t - dt - lag), whirlAt(t - lag)];
     const bearing = headingTo(foe, w.hero) - foe.heading;
     for (const side of [1, -1]) {
@@ -395,6 +441,7 @@ const lobs: Attack<CisternOwn> = {
       const way = headingTo(foe, w.hero) + Math.PI / 2;
       const aside = i === 1 ? 2.3 : i === 2 ? -2.3 : 0;
       const to = { x: aim.x + Math.sin(way) * aside + (chance(w) - 0.5) * 0.6, y: aim.y, z: aim.z + Math.cos(way) * aside + (chance(w) - 0.5) * 0.6 };
+      to.y += groundAt(foe, to) - groundAt(foe, w.hero);
       throwBolt(w, foe, from, lob(from, to, flies, weight), { kind: "cistern-drop", r: 0.42, weight, lasts: flies + 0.4, damage: 12, leaves: { kind: "cistern-puddle", by: foe.id, r: 1.5, warn: 0, lasts: 5, damage: 0, every: null, slows: 0.5, tall: 0.5 } });
       layZone(w, foe, to, { kind: "cistern-splash", r, warn: flies, lasts: 0.1, damage: 12, push: 3 });
       blow(w, foe, from);
@@ -417,7 +464,10 @@ const gulp: Attack<CisternOwn> = {
       const gap = flat(foe, hero);
       const way = headingTo(hero, jaws);
       // Stronger the nearer he is; whoever runs from it gets away, and whoever stands still does not.
-      const pull = (4.3 - clamp((gap - 3) / 12, 0, 1) * 2.2) * smooth(sucks, sucks + 0.4, t) * (1 - smooth(bites - 0.15, bites, t));
+      // On a slope it has to drag him up against it from below, and has him sooner from above.
+      const slope = slopeOf(foe);
+      const uphill = Math.sin(way) * slope.x + Math.cos(way) * slope.z;
+      const pull = (4.3 - clamp((gap - 3) / 12, 0, 1) * 2.2) * (1 - uphill * DRAINS.gulp) * smooth(sucks, sucks + 0.4, t) * (1 - smooth(bites - 0.15, bites, t));
       if (!isSafe(hero) && hero.on && !w.over) {
         const share = clamp(flat(hero, jaws) / 0.6, 0, 1);
         [hero.kx, hero.kz] = [near(hero.kx, Math.sin(way) * pull * share, 0.05, dt), near(hero.kz, Math.cos(way) * pull * share, 0.05, dt)];
@@ -450,7 +500,7 @@ function isDue(w: World, foe: Cistern, name: string): boolean {
 
 const PLAN: BossPlan<CisternOwn> = {
   attacks: Object.fromEntries(Object.entries(ALL).map(([name, attack]) => [name, { ...attack, may: (w: World, foe: Cistern) => isDue(w, foe, name) }])),
-  keeps: 9, pause: [1.3, 1, 0.75], falters: 800, hide: 0.35, turns: 0.035,
+  keeps: 9, pause: [1.3, 1, 0.75], falters: 800, hide: 0.5, turns: 0.035, pieces: CLASPS,
   changes(w, foe) {
     foe.own.breaks = 0;
     foe.own.wait = Math.max(foe.own.wait, CISTERN.breaks.seconds + 0.25);
@@ -471,17 +521,40 @@ function breaking(w: World, foe: Cistern, dt: number): void {
   mine.worn = Math.min(mine.phase, mine.worn + dt * 6);
 }
 
+/** Where shots meet it: its barrel, and in front its crack; the clasps sit to either side, and are hidden once their side is turned away. */
+function volumes(foe: Cistern, w: World): Volume[] {
+  const [, , low, high, first, second, third] = rowOf(w, foe);
+  const list: Volume[] = ([[low + 1.1, first], [(low + high) / 2, second], [high - 1.25, third]] as const).map(([up, forth]) => ({ ...ahead(foe, forth, 0, up), r: 1.5 }));
+  const { act, t } = cistern.doing(foe, w);
+  const { seconds, rows } = SPOTS[act] ?? SPOTS.idle!;
+  const on = seconds > 0 ? clamp((t ?? 0) / seconds, 0, 1) * (rows.length - 1) : 0;
+  const [from, to, k] = [rows[Math.floor(on)]!, rows[Math.ceil(on)]!, on % 1];
+  const spot = (n: number): Spot => {
+    const [left, up, forth] = [0, 1, 2].map((i) => from[n * 3 + i]! + (to[n * 3 + i]! - from[n * 3 + i]!) * k) as [number, number, number];
+    return ahead(foe, forth, left, up);
+  };
+  const faced = headingTo(foe, w.hero);
+  if (Math.cos(turnTo(foe.heading, faced)) > -0.1) list.push({ ...spot(0), r: CRACK * (1 + WIDENS * foe.own.wide), weak: true });
+  for (const [i, piece] of Object.keys(CLASPS).entries()) {
+    const at = spot(i + 1);
+    if (hasPiece(foe, piece) && Math.cos(turnTo(headingTo(foe, at), faced)) > 0.1) list.push({ ...at, r: CLASP, weak: true, piece });
+  }
+  return list;
+}
+
 /** Full and burst open after it has swallowed. */
 const isOpen = (foe: Foe): boolean => foe.attack === "gulp" && foe.at > CISTERN.gulp.full && foe.at < CISTERN.gulp.shuts;
+/** Burst open it feels a hit more, and while it strains against its hoops hardly at all: nobody shoots it past what it does then. */
+const worth = (foe: Cistern, weak: boolean): number => (isOpen(foe) && weak ? 1.3 : foe.own.breaks !== null ? 0.2 : 1);
 
 export const cistern: FoeKind = {
-  tune: { ...PLAIN, near: 8, radius: 1.5, weakRadius: 0.55, faces: 1, health: 3300, speed: 1.9, rise: 4.2, stagger: 2.6, tall: 5.2, heavy: true, kick: 0 },
-  shapes,
+  tune: { ...PLAIN, near: 8, radius: 1.5, weakRadius: 0.55, faces: 1, health: 2750, speed: 1.9, rise: 4.2, stagger: 2.6, tall: 5.2, heavy: true, kick: 0 },
+  shapes, volumes: (foe, w) => volumes(foe as Cistern, w),
   boss: { title: "The Cistern", marks: [0.66, 0.33], ends: 4.2 },
   starts(_, foe, more) {
     const mine: CisternOwn = {
-      ...bossOwn(more), feet: STANCE.map((where): Foot => ({ ...at(foe, where), was: at(foe, where), turn: foe.heading, step: null, taken: false })), water: { fore: 0, left: 0, vFore: 0, vLeft: 0 },
-      stomp: null, thrown: new Set(), due: null, leap: [0, 0], heading: foe.heading, turning: 0, before: { vx: 0, vz: 0 }, bitten: false, wet: new Set(), breaks: null, worn: 0, seen: {},
+      ...bossOwn(more, CLASPS), feet: STANCE.map((where): Foot => ({ ...at(foe, where), was: at(foe, where), turn: foe.heading, step: null, taken: false })), water: { fore: 0, left: 0, vFore: 0, vLeft: 0 },
+      stomp: null, thrown: new Set(), due: null, leap: [0, 0], heading: foe.heading, turning: 0, before: { vx: 0, vz: 0 }, bitten: false, wet: new Set(), breaks: null, worn: 0, seen: {}, wide: 0,
     };
     foe.own = mine;
   },
@@ -510,7 +583,8 @@ export const cistern: FoeKind = {
       // Whatever it was about, the foot comes down.
       foe.own.stomp = null;
       for (const foot of (foe as Cistern).own.feet) {
-        if (foot.taken && foot.y > foe.y + 0.05) foot.step = { from: { x: foot.x, y: foe.y, z: foot.z }, to: { x: foot.x, y: foe.y, z: foot.z }, t: 0.25, lasts: 0.5, high: foot.y - foe.y };
+        const up = foot.y - groundAt(foe, foot);
+        if (foot.taken && up > 0.05) foot.step = { from: { x: foot.x, y: foe.y, z: foot.z }, to: { x: foot.x, y: foe.y, z: foot.z }, t: 0.25, lasts: 0.5, high: up };
         foot.taken = false;
       }
       if (foe.attack === null) w.zones = w.zones.filter((zone) => zone.by !== foe.id || zone.t >= zone.warn || zone.kind === "cistern-splash");
@@ -518,8 +592,11 @@ export const cistern: FoeKind = {
     tread(w, foe, dt);
     slosh(foe, dt);
     waves(w, foe);
+    drains(w, foe);
+    // It tears open as the clasp flies off, not from one picture to the next.
+    foe.own.wide = near(foe.own.wide, Object.keys(CLASPS).length - piecesLeft(foe), 0.06, dt);
   },
-  takes: (w, foe, hit) => bossTakes(w, foe, isOpen(foe) && hit.weak ? { ...hit, points: hit.points * 1.5 } : hit, PLAN),
+  takes: (w, foe, hit) => bossTakes(w, foe, { ...hit, points: hit.points * worth(foe as Cistern, hit.weak) }, PLAN),
   doing: (foe) => ((foe as Cistern).own.breaks !== null && foe.attack === null && foe.mood === "chase" ? { act: "breaks", t: (foe as Cistern).own.breaks } : bossDoing(foe)),
   danger: (foe) => sooner(bossDanger(foe, PLAN), (foe as Cistern).own.due),
 };

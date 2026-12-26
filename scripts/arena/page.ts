@@ -410,6 +410,7 @@ export async function openArena(root: HTMLElement): Promise<void> {
         break;
       case "hurt":
         shake = 1;
+        him.struck(event);
         sounds.play("hurt");
         sting.getAnimations().forEach((animation) => animation.cancel());
         sting.animate([{ opacity: 0.85 }, { opacity: 0 }], 450);

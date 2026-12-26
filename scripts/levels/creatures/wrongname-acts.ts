@@ -1,9 +1,9 @@
 import { Euler, Quaternion, Vector3 } from "three";
-import { BOXES, BREAKS, COLLAPSE, HAMMER, IDLE as STANDS, LABEL, looks, poured, RAIN, RISE, SWAT, swatAngle, swatStep } from "../../../src/levels/foes/wrongname";
+import { BOXES, BREAKS, COLLAPSE, CRACKS, HAMMER, IDLE as STANDS, LABEL, looks, poured, RAIN, RISE, SWAT, swatAngle, swatStep } from "../../../src/levels/foes/wrongname";
 import { type Act, lerp, type Moment, type Rig, smooth } from "../../arena/creatures/rig";
-import { askew, between, crumbling, type Foot, type Jolt, type Key, falling, lifted, loosen, lying, type Posture, pouring, put, rattle, stacking, swell, take, type Three, wear } from "./wrongname-rig";
+import { askew, between, type Foot, type Jolt, type Key, falling, lifted, loosen, lying, type Posture, pouring, put, rattle, stacking, swell, take, type Three, wear } from "./wrongname-rig";
 import { gather, MEET_JOLTS, meetKeys, MEETS, postureAt } from "./wrongname-meet";
-import { SIDES } from "./wrongname-shape";
+import { CARTON, LOOSE_BOXES, SIDES } from "./wrongname-shape";
 
 /**
  * How the Wrong Name moves. Every act is a list of postures and the seconds he is in them; the seconds of an attack are the
@@ -365,36 +365,21 @@ const rise: readonly Key[] = [
   [RISE.seconds, GUARD],
 ];
 
-// ---------- What he loses at each mark ----------
+// ---------- What he loses at the mark ----------
 
 const GRIPS: Arm = { hand: [1.7, 4.55, -0.25], elbow: [3.4, 4, 0.7], fist: [0.9, 0.9, 0] };
 /** The box behind his right shoulder goes: he claps a hand on the place, too late. */
-const breaks2: readonly Key[] = [
+const cracks: readonly Key[] = [
   [0, GUARD],
   [0.2, from(OPEN, { hips: [0.06, -0.2, -0.2], lean: [-0.06, 0, 0.04], belly: [-0.08, 0, 0.04], chest: [-0.16, -0.16, 0.12], head: [0, -0.5, 0.12], handR: [-2.3, 3, 0.8], handL: [2.1, 1.7, 0.8], shrug: [0, 1], flaps: [0.4] })],
   [0.5, from(OPEN, { ...arms(-1, GRIPS), hips: [0.08, -0.34, -0.12], lean: [0.08, 0, 0.05], belly: [0.06, -0.06, 0.05], chest: [0.12, -0.2, 0.14], head: [0.1, -0.7, 0.12], shrug: [0, 1.2] })],
-  [BREAKS.bursts - 0.08, from(OPEN, { ...arms(-1, GRIPS), hips: [0.1, -0.38, -0.12], lean: [0.1, 0, 0.05], belly: [0.08, -0.08, 0.05], chest: [0.16, -0.24, 0.16], head: [0.14, -0.74, 0.12], shrug: [0, 1.4] })],
-  [BREAKS.bursts + 0.08, from(OPEN, { hips: [-0.06, -0.3, 0.12], lean: [0.14, 0.06, -0.04], belly: [0.12, 0.08, -0.04], chest: [0.26, 0.24, -0.12], head: [-0.1, 0.1, -0.1], handR: [-2.6, 2.6, 0.7], elbowR: [-3.2, 3.2, -0.4], handL: [2, 1.4, 1], shrug: [0, -0.4], open: [0, 1], flaps: [0.8] })],
+  [CRACKS.bursts - 0.08, from(OPEN, { ...arms(-1, GRIPS), hips: [0.1, -0.38, -0.12], lean: [0.1, 0, 0.05], belly: [0.08, -0.08, 0.05], chest: [0.16, -0.24, 0.16], head: [0.14, -0.74, 0.12], shrug: [0, 1.4] })],
+  [CRACKS.bursts + 0.08, from(OPEN, { hips: [-0.06, -0.3, 0.12], lean: [0.14, 0.06, -0.04], belly: [0.12, 0.08, -0.04], chest: [0.26, 0.24, -0.12], head: [-0.1, 0.1, -0.1], handR: [-2.6, 2.6, 0.7], elbowR: [-3.2, 3.2, -0.4], handL: [2, 1.4, 1], shrug: [0, -0.4], open: [0, 1], flaps: [0.8] })],
   // One shake of the head, and he looks at who did that.
-  [BREAKS.bursts + 0.34, from(OPEN, { hips: [0, -0.32, 0.04], chest: [0.2, 0.06, -0.04], head: [0.1, 0.4, 0.1], handR: [-2.1, 1.7, 0.9] })],
-  [BREAKS.bursts + 0.56, from(OPEN, { hips: [0, -0.3, 0.02], chest: [0.2, 0, 0], head: [0, -0.34, -0.08], handR: [-1.7, 1.9, 1.1] })],
-  [BREAKS.seconds, GUARD],
+  [CRACKS.bursts + 0.34, from(OPEN, { hips: [0, -0.32, 0.04], chest: [0.2, 0.06, -0.04], head: [0.1, 0.4, 0.1], handR: [-2.1, 1.7, 0.9] })],
+  [CRACKS.bursts + 0.56, from(OPEN, { hips: [0, -0.3, 0.02], chest: [0.2, 0, 0], head: [0, -0.34, -0.08], handR: [-1.7, 1.9, 1.1] })],
+  [CRACKS.seconds, GUARD],
 ];
-/** Down on both fists, swelling, until the embers break through him. */
-const HUNCHED = from(OPEN, {
-  hips: [0, -0.6, 0.02], lean: [0.24, 0, 0], belly: [0.22, 0, 0], chest: [0.34, 0, 0], head: [0.36, 0, 0], footL: [0.2, 0.2, 0, 0], footR: [0.2, -0.4, 0, 0.2],
-  handL: [1.75, 1.06, 1.5], handR: [-1.75, 1.06, 1.5], elbowL: [3.2, 2.6, 0], elbowR: [-3.2, 2.6, 0], floor: [1, 1], shrug: [0.6, 0.6], flaps: [0.2],
-});
-const breaks3: readonly Key[] = [
-  [0, GUARD],
-  [0.28, HUNCHED],
-  [BREAKS.bursts - 0.1, from(HUNCHED, { hips: [0, -0.52, 0], chest: [0.42, 0, 0], head: [0.46, 0, 0], shrug: [1.2, 1.2] })],
-  [BREAKS.bursts + 0.06, from(HUNCHED, { hips: [0, -0.4, 0.1], lean: [0.14, 0, 0], belly: [-0.04, 0, 0], chest: [-0.18, 0, 0], head: [-0.6, 0, 0], shrug: [-0.4, -0.4], flaps: [1] }), "hit"],
-  [BREAKS.bursts + 0.4, from(HUNCHED, { hips: [0.05, -0.44, 0.08], lean: [0.16, 0, 0.02], belly: [0, 0, 0.02], chest: [-0.1, 0.08, 0.04], head: [-0.5, 0.3, 0.1], shrug: [0, 0], flaps: [0.7] })],
-  [BREAKS.bursts + 0.66, from(HUNCHED, { hips: [-0.03, -0.46, 0.04], lean: [0.18, 0, -0.02], belly: [0.06, 0, -0.02], chest: [0.02, -0.08, -0.04], head: [-0.36, -0.3, -0.1], shrug: [0, 0], flaps: [0.4] })],
-  [BREAKS.seconds, GUARD],
-];
-
 /** The bottle has been hit in the open: both fists are far from it. */
 const HIT = from(OPEN, { chest: [0, 0.05, 0], handL: [2, 1.9, 0.8], handR: [-2, 1.9, 0.8] });
 const stagger: readonly Key[] = [
@@ -410,21 +395,16 @@ const stagger: readonly Key[] = [
   [2.6, from(OPEN, { hips: [0.05, -0.34, 0], lean: [0.16, 0, 0], chest: [0.24, 0.06, 0], head: [-0.1, 0, 0], footL: [0.12, 0.34, 0, 0], footR: [0.12, -0.36, 0.1, 0.2], handL: [1.7, 1.06, 1], handR: [-1.3, 1.7, 1.4], floor: [1, 0], flaps: [0.2] })],
   [3, GUARD],
 ];
-/** When he begins to come apart for good, when his name comes free, and when he has gone. */
-export const DEATH = { crumbles: 1.3, frees: [2.45, 2.65, 2.85], burns: 3.1, seconds: 4.4 } as const;
 const HOLDING = from(OPEN, {
   hips: [0, -0.4, -0.1], lean: [0.14, 0, 0], belly: [0.14, 0, 0], chest: [0.3, 0, 0], head: [0.5, 0, 0.05], handL: [0.95, 2.5, 1.15], handR: [-0.95, 2.4, 1.15], elbowL: [2.7, 1.8, 0.6], elbowR: [-2.7, 1.8, 0.6], open: [1, 1], flaps: [0.4],
 });
-const death: readonly Key[] = [
+/** His bar is empty: both hands to the bottle, too late; then everything he is made of falls in on it. */
+const breaks: readonly Key[] = [
   [0, HIT],
-  [0.16, from(OPEN, { hips: [0, -0.04, -0.24], lean: [-0.14, 0, 0], chest: [-0.36, 0.1, 0.05], head: [-0.5, 0.1, 0.1], handL: [2.4, 2.9, 0.8], handR: [-2.5, 3, 0.8], open: [1, 1], flaps: [0.9] })],
-  // Both hands to the bottle, too late; he sinks over it.
-  [0.6, HOLDING],
-  [DEATH.crumbles - 0.25, from(HOLDING, { hips: [0, -0.62, -0.08], lean: [0.2, 0, 0.03], belly: [0.18, 0, 0], chest: [0.38, 0, 0.05], head: [0.62, 0, 0.1], handL: [0.95, 2.45, 1.15], handR: [-0.95, 2.35, 1.15], open: [0.6, 0.6], flaps: [0.3] })],
-  // And lifts his face once more.
-  [DEATH.crumbles, from(HOLDING, { hips: [0, -0.6, -0.1], lean: [0.12, 0, 0], belly: [0.1, 0, 0], chest: [0.16, 0, 0.02], head: [-0.2, 0, 0.04], handL: [1.05, 2.4, 1.15], handR: [-1.05, 2.3, 1.15], open: [0.8, 0.8], flaps: [0.3] })],
-  [DEATH.crumbles + 0.7, from(OPEN, { hips: [0, -0.72, 0], lean: [0.2, 0, 0], chest: [0.3, 0, 0], head: [0.1, 0, 0] })],
-  [DEATH.seconds, from(OPEN, { hips: [0, -0.72, 0], lean: [0.2, 0, 0], chest: [0.3, 0, 0], head: [0.1, 0, 0] })],
+  [0.14, from(OPEN, { hips: [0, -0.04, -0.24], lean: [-0.14, 0, 0], chest: [-0.36, 0.1, 0.05], head: [-0.5, 0.1, 0.1], handL: [2.4, 2.9, 0.8], handR: [-2.5, 3, 0.8], open: [1, 1], flaps: [0.9] })],
+  [0.5, HOLDING],
+  [BREAKS.implodes, from(HOLDING, { hips: [0, -0.62, -0.08], lean: [0.2, 0, 0.03], belly: [0.18, 0, 0], chest: [0.38, 0, 0.05], head: [0.2, 0, 0.1], handL: [0.95, 2.45, 1.15], handR: [-0.95, 2.35, 1.15], open: [0.6, 0.6], flaps: [0.3] })],
+  [BREAKS.seconds, from(HOLDING, { hips: [0, -0.62, -0.08], lean: [0.2, 0, 0.03] })],
 ];
 
 // ---------- On his feet ----------
@@ -474,7 +454,7 @@ function walking(moment: Moment): Posture {
 /** He breathes behind his fist, and once in every round he takes it away and looks whether the bottle is still there. */
 function standing(t: number, mark = 0): Posture {
   const round_ = (t / STANDS.seconds) * TURN;
-  // He is out of breath after each mark.
+  // He is out of breath after the mark.
   const k = round_ * (2 + mark);
   const [air, late, shift] = [Math.sin(k) * (1 + mark * 0.35), Math.sin(k - 0.6) * (1 + mark * 0.3), Math.sin(round_)];
   const sees = looks(part(t / STANDS.seconds) * STANDS.seconds);
@@ -499,22 +479,21 @@ const EVERY: Readonly<Record<string, Moves>> = {
   rain: { seconds: RAIN.seconds, loops: false, keys: rain, jolts: [{ t: RAIN.stamps, much: 0.18, from: 0 }, ...[1, 4, 6].map((i) => ({ t: RAIN.stamps + RAIN.first + i * RAIN.between, much: 0.05, from: 4.6 }))] },
   label: { seconds: LABEL.seconds, loops: false, keys: label, jolts: [{ t: level + 0.03, much: 0.05, from: 2.5 }, { t: slanted + 0.03, much: 0.07, from: 1 }] },
 };
-const broken = (keys: readonly Key[]): Moves => ({ seconds: BREAKS.seconds, loops: false, keys, jolts: [{ t: 0.01, much: 0.1, from: 4 }, { t: BREAKS.bursts, much: 0.2, from: 3 }] });
-/** All of them three times: as he is whole, and as he is after each mark on his bar. */
+/** All of them twice: as he is whole, and as he is after the mark on his bar. */
 export const ACTS: Readonly<Record<string, Moves>> = {
   ...EVERY,
   rise: { seconds: RISE.seconds, loops: false, keys: rise, jolts: [{ t: RISE.stacks + RISE.lasts + 0.02, much: 0.1, from: 4.6 }, ...RISE.strikes.map((t) => ({ t, much: 0.05, from: 4 })), { t: RISE.covers, much: 0.08, from: 2.4 }] },
   // Only in the scene in which one meets him.
   meet: { seconds: MEETS.seconds, loops: false, jolts: MEET_JOLTS },
-  death: { seconds: DEATH.seconds, loops: false, keys: death, jolts: [{ t: 0.01, much: 0.14, from: 2.6 }] },
-  ...Object.fromEntries([2, 3].flatMap((n) => Object.entries(EVERY).map(([name, moves]) => [`${name}${n}`, moves]))),
-  breaks2: broken(breaks2), breaks3: broken(breaks3),
+  breaks: { seconds: BREAKS.seconds, loops: false, keys: breaks, jolts: [{ t: 0.01, much: 0.14, from: 2.6 }] },
+  ...Object.fromEntries(Object.entries(EVERY).map(([name, moves]) => [`${name}2`, moves])),
+  cracks2: { seconds: CRACKS.seconds, loops: false, keys: cracks, jolts: [{ t: 0.01, much: 0.1, from: 4 }, { t: CRACKS.bursts, much: 0.2, from: 3 }] },
 };
 const MEET = meetKeys(GUARD, OPEN);
-/** What an act is, and how many marks he has lost by then. */
+/** What an act is, and whether he has passed the mark by then. */
 export function actOf(act: string): { name: string; mark: number } {
-  const last = /[23]$/.exec(act);
-  return { name: last ? act.slice(0, -1) : act, mark: act === "death" ? 2 : last ? Number(last[0]) - 1 : 0 };
+  const worn = act.endsWith("2");
+  return { name: worn ? act.slice(0, -1) : act, mark: worn || act === "breaks" ? 1 : 0 };
 }
 
 /** How near a blow is, 0 to 1: embers flare by it, and the boxes of the limb that strikes stand apart. */
@@ -527,16 +506,16 @@ const swells: Readonly<Record<string, (rig: Rig, t: number) => void>> = {
   boxes: (rig, t) => void (swell(rig, "R", ARM, Math.max(nears(t, first, 0.3), nears(t, third, 0.3))), swell(rig, "L", ARM, Math.max(nears(t, second, 0.3), nears(t, third, 0.3)))),
   rain: (rig, t) => swell(rig, "R", LEG, nears(t, RAIN.stamps)),
   label: (rig, t) => void (swell(rig, "R", ARM, nears(t, level)), swell(rig, "L", ARM, nears(t, slanted))),
-  breaks: (rig, t) => {
-    for (const [side] of SIDES) swell(rig, side, [...ARM, "pad", "chest", "low", "thigh"], 1.2 * smooth(0.2, BREAKS.bursts - 0.05, t) * (1 - smooth(BREAKS.bursts, BREAKS.bursts + 0.5, t)));
+  cracks: (rig, t) => {
+    for (const [side] of SIDES) swell(rig, side, [...ARM, "pad", "chest", "low", "thigh"], 1.2 * smooth(0.2, CRACKS.bursts - 0.05, t) * (1 - smooth(CRACKS.bursts, CRACKS.bursts + 0.5, t)));
   },
 };
 
-/** After each mark he hangs lower and more to one side, his head askew, his shoulders at two heights, his lids open. */
+/** After the mark he hangs lower and more to one side, his head askew, his shoulders at two heights, his lids open. */
 function tired(p: Posture, mark: number, time: number): Posture {
   if (mark === 0) return p;
-  const k = mark / 2;
-  const shiver = mark > 1 ? 0.007 * Math.sin(time * 37) : 0;
+  const k = mark * 0.75;
+  const shiver = 0.005 * Math.sin(time * 37);
   return {
     ...p, lean: [p.lean[0] + 0.06 * k, p.lean[1], p.lean[2] + 0.05 * k], belly: [p.belly[0] + 0.05 * k, p.belly[1], p.belly[2] + 0.05 * k],
     chest: [p.chest[0] + 0.07 * k + shiver, p.chest[1], p.chest[2] + 0.05 * k + shiver], head: [p.head[0] - 0.08 * k, p.head[1], p.head[2] - 0.24 * k + shiver * 2],
@@ -552,11 +531,11 @@ export function pose(rig: Rig, called: string, t: number, moment: Moment): void 
   if (act === "label") p = writing(p, t);
   if (act === "hammer") p = strain(p, smooth(0.7, 1, t) * (1 - smooth(1.05, 1.1, t)), moment.time);
   if (act === "rain") p = flinching(strain(p, smooth(0.75, 1, t) * (1 - smooth(1.05, 1.1, t)), moment.time), t);
-  if (act === "breaks") p = strain(p, 2 * smooth(0.3, BREAKS.bursts - 0.1, t) * (1 - smooth(BREAKS.bursts - 0.03, BREAKS.bursts, t)), moment.time);
-  if (act === "death") p = strain(p, 1.4 * smooth(0.6, 0.8, t) * (1 - smooth(1, 1.2, t)), moment.time);
+  if (act === "cracks") p = strain(p, 2 * smooth(0.3, CRACKS.bursts - 0.1, t) * (1 - smooth(CRACKS.bursts - 0.03, CRACKS.bursts, t)), moment.time);
+  if (act === "breaks") p = strain(p, 1.6 * smooth(0.45, BREAKS.implodes, t), moment.time);
   // What he has just lost is still on him until it bursts.
-  const lost = act === "breaks" && t < BREAKS.bursts ? mark - 1 : mark;
-  take(rig, tired(p, act === "breaks" ? mark - 1 + smooth(BREAKS.bursts, BREAKS.seconds, t) : mark, moment.time));
+  const lost = act === "cracks" && t < CRACKS.bursts ? mark - 1 : mark;
+  take(rig, tired(p, act === "cracks" ? mark - 1 + smooth(CRACKS.bursts, CRACKS.seconds, t) : mark, moment.time));
   askew(rig, lost);
   swells[act]?.(rig, t);
   if (act === "walk") {
@@ -573,19 +552,46 @@ export function pose(rig: Rig, called: string, t: number, moment: Moment): void 
   if (act === "boxes") robbed(rig, t);
   if (act === "collapse" && t > falls) heap(rig, t, moment.time);
   if (act === "rise" && t < RISE.stacks + RISE.lasts) arrive(rig, t, moment.time);
-  if (act === "death" && t > DEATH.crumbles) {
-    loosen(rig, (i, body) => crumbling(i, body, t - DEATH.crumbles), 1 - smooth(DEATH.crumbles, DEATH.crumbles + 0.7, t));
-    // Of the frame inside, the arms go out at once: nothing bare is left standing about.
-    for (const [side] of SIDES) for (const limb of ["arm", "fore", "hand"]) rig.size(`e-${limb}${side}`, Math.max(0.001, 1 - smooth(DEATH.crumbles - 0.05, DEATH.crumbles + 0.12, t)));
-    lifted(rig, smooth(DEATH.crumbles + 1, DEATH.crumbles + 1.3, t) * (1 - smooth(2.9, 3.6, t)), moment.time);
-  }
+  if (act === "breaks" && t > BREAKS.implodes - 0.2) caves(rig, t, moment.time);
   wear(rig, lost, moment.time);
   if (act === "meet") gather(rig, t);
-  // His name: struck out as he comes, and free again when he goes.
-  if (act === "rise" || act === "death") for (const i of [0, 1, 2] as const) {
-    const drawn = act === "rise" ? smooth(RISE.strikes[i] - 0.04, RISE.strikes[i] + 0.08, t) : 1 - smooth(DEATH.frees[i], DEATH.frees[i] + 0.3, t);
-    rig.size(`scratch${i}`, Math.max(0.001, drawn));
-  }
+  // His name: struck out as he comes.
+  if (act === "rise") for (const i of [0, 1, 2] as const) rig.size(`scratch${i}`, Math.max(0.001, smooth(RISE.strikes[i] - 0.04, RISE.strikes[i] + 0.08, t)));
+}
+
+/** Everything is drawn in on the bottle, drops as one heap, goes down with the floor, and lies in the cellar as it fell. */
+function caves(rig: Rig, t: number, time: number): void {
+  const { implodes, falls: gives, gone } = BREAKS;
+  const embers = 1 - smooth(implodes - 0.35, implodes + 0.05, t);
+  const middle = new Vector3(...rig.point("b-carton", [CARTON.at[0] / 100, CARTON.at[1] / 100, CARTON.at[2] / 100]));
+  const down = t > gives && t < gone ? 10 * (t - gives) ** 2 : 0;
+  lifted(rig, 0.6 * smooth(implodes, implodes + 0.4, t), time);
+  loosen(rig, (i, body) => {
+    const drawn = 0.42 * smooth(implodes - 0.2, implodes, t);
+    const near = { at: body.at.clone().lerp(middle, drawn), turn: body.turn };
+    if (t < implodes) return near;
+    const own = t >= gone ? lying(i, time, (0.25 * Math.max(0, Math.sin(time * 1.3) - 0.72)) / 0.28) : falling(i, near, (t - implodes) * 1.5) ?? near;
+    // The open one has sunk in between the others.
+    if (LOOSE_BOXES[i]!.bone === "b-carton") own.at.y -= 0.4 * smooth(implodes, implodes + 0.4, t);
+    if (t >= gone) return own;
+    // Not all of it goes at once.
+    own.at.y -= down * (0.8 + 0.4 * Math.abs(Math.sin(i * 3.1)));
+    return own;
+  }, embers, t < gives || t >= gone);
+}
+/** What its boxes do when the thing inside them stands up: they fly apart, and are gone. */
+export function scatter(rig: Rig, t: number, moment: Moment): void {
+  pose(rig, "breaks", BREAKS.gone + 0.01, moment);
+  const k = smooth(0.05, 0.62, t);
+  LOOSE_BOXES.forEach(({ bone, turn }, i) => {
+    if (bone === "b-head") return;
+    const { at, turn: lies } = lying(i, moment.time, 1 - smooth(0, 0.1, t));
+    const out = Math.hypot(at.x, at.z) || 1;
+    const far = k * (1.6 + 1.2 * Math.abs(Math.sin(i * 4.7)));
+    at.add(new Vector3((at.x / out) * far, Math.max(-at.y, (4.6 + 2 * Math.sin(i * 2.9)) * t - 11 * t * t), (at.z / out) * far));
+    put(rig, bone, at, new Quaternion().setFromEuler(new Euler(t * (4 + (i % 3)), t * 3, 0)).multiply(lies).multiply(turn.clone().invert()));
+    rig.sizes[rig.at(bone)]!.multiplyScalar(bone === "b-carton" ? 1e-3 : Math.max(1e-3, 1 - smooth(0.3, 0.85, t)));
+  });
 }
 
 /** Holding himself back trembles through him. */

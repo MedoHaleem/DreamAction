@@ -1,8 +1,8 @@
 import { expect, test } from "vitest";
 import { advance, bring, createWorld } from "../play";
 import { flatGap, moodOf, STAND, STEP } from "../world";
-import { liesAt, midnight, type MidnightOwn } from "./midnight";
-import { BENCH, DOMINO, DOMINOES, GALLERY, HAND, handAt, HORSES, horseAt, JACK, JACKS, LIMELIGHTS, limelightAt, LIT, PAPER, PAPERS, PENDULUMS, pendulumAt, POLES, QUAY, RING, STAGE, WALK, Y } from "./midnight-plan";
+import { crankAt, cranks, liesAt, midnight, type MidnightOwn, STONE_AT } from "./midnight";
+import { BENCH, DOMINO, DOMINOES, GALLERY, HAND, handAt, HORSES, horseAt, JACK, JACKS, LATCHES, LIMELIGHTS, limelightAt, LIT, PAPER, PAPERS, PENDULUMS, pendulumAt, POLES, QUAY, RING, round, STAGE, WAITS, WALK, Y } from "./midnight-plan";
 
 type Midnight = ReturnType<typeof createWorld> & { own: MidnightOwn };
 const opened = (part: number): Midnight => createWorld(midnight, { part }) as Midnight;
@@ -21,11 +21,11 @@ test("a box warns, strikes along its lane once, and hits a nightmare harder than
   const w = opened(2);
   const { x, z } = JACKS[0];
   playing(w, "b-jacks");
-  const [he, foe] = [{ x: x + 5, z }, bring(w, { who: "winder", x: x + 8, y: Y.bench, z }, "b-jacks")];
+  const [he, foe] = [{ x: x + 5, z }, bring(w, { who: "intruder", x: x + 8, y: Y.bench, z }, "b-jacks")];
   moodOf(foe, "chase");
   const before = foe.health;
   const stay = (): void => void (Object.assign(w.hero, { ...he, y: Y.bench }), Object.assign(foe, { x: x + 8, z }));
-  steps(w, 0.2, stay);
+  steps(w, JACKS[0].at + 0.2, stay);
   const lane = w.zones.find(({ kind }) => kind === "jack")!;
   expect(lane.warn).toBeGreaterThanOrEqual(0.6);
   steps(w, JACK.warn - 0.4, stay);
@@ -67,7 +67,7 @@ test("three volleys tear a paper screen, and there is a way past each that still
   const { id, x, z } = PAPERS[0];
   const volley = (): void => {
     w.fired++;
-    w.events.push({ kind: "shot", from: [x - 4, 4.4, z], to: [x, 4.4, z], hit: null, more: [] } as never);
+    Object.assign(w.hero, { x: x - 4, y: Y.bench, z, yaw: Math.PI / 2, pitch: 0 });
     midnight.rules!.step!(w as never, STEP);
     w.events.length = 0;
   };
@@ -113,7 +113,11 @@ test("the dominoes lie down one after another and make one bridge without a gap 
   playing(w, "b-dominoes");
   Object.assign(w.hero, { x: QUAY.x, y: Y.quay, z: QUAY.z });
   expect(w.off.has("stone")).toBe(false);
-  steps(w, liesAt(4) - 0.1);
+  steps(w, 1);
+  expect(w.own.falling).toBeNull();
+  // He walks up to the first, and leans on it until it gives way.
+  Object.assign(w.hero, { x: STONE_AT.x, z: STONE_AT.z - 1 });
+  steps(w, WAITS.push + liesAt(4) - 0.1);
   expect(w.off.has("stone")).toBe(true);
   expect(DOMINOES.map(({ id }) => w.off.has(id))).toEqual(DOMINOES.map((_, i) => i >= 4));
   steps(w, 6 * DOMINO.beat + 0.3);
@@ -133,4 +137,65 @@ test("each pendulum leaves the way free long enough to pass, and none swings wit
   }
   expect(new Set(PENDULUMS.slice(0, 3).map(({ phase }) => phase)).size).toBe(3);
   expect(WALK.r1 - WALK.r0).toBeGreaterThan(2.6);
+});
+
+test("each nightmare that a pendulum strikes springs a latch, and the second one opens the gate and sweeps the rest away", () => {
+  const w = opened(1);
+  Object.assign(w.beats["b-lured"]!, { begun: w.time, queue: [] });
+  w.off.delete("gate-walk");
+  const [low, high] = [PENDULUMS[0]!, PENDULUMS[2]!];
+  const struck = (plan: typeof low): void => {
+    const foe = bring(w, { who: "teeth", ...round(WALK, WALK.mid, 5, Y.bench) }, "b-lured");
+    moodOf(foe, "chase");
+    const before = w.own.latches;
+    for (let i = 0; i < 400 && w.own.latches === before; i++) {
+      Object.assign(foe, { x: plan.x, y: plan.y, z: plan.z });
+      advance(w, STAND);
+    }
+    expect(w.own.latches).toBe(before + 1);
+  };
+  struck(low);
+  expect(w.beats["b-lured"]!.done).toBeNull();
+  struck(high);
+  steps(w, 0.1);
+  expect(w.beats["b-lured"]!.done).not.toBeNull();
+  expect(w.off.has("gate-walk")).toBe(true);
+  expect(w.foes.filter(({ beat }) => beat === "b-lured")).toHaveLength(0);
+  expect(LATCHES).toHaveLength(2);
+});
+
+test("a crank can be shot only while its box is at work, and a jammed box strikes no more", () => {
+  const w = opened(2);
+  playing(w, "b-jacks");
+  Object.assign(w.hero, { x: -30, y: Y.bench, z: -89 });
+  const crank = () => w.bolts.find(({ kind }) => kind === "crank");
+  steps(w, 0.5);
+  expect(crank()).toBeUndefined();
+  steps(w, JACKS[0].at);
+  expect(crank()).toMatchObject(crankAt(0));
+  // As a shot does it.
+  w.bolts = w.bolts.filter(({ kind }) => kind !== "crank");
+  steps(w, 0.1);
+  expect(w.own.jammed).toEqual([true, false, false]);
+  let lanes = 0;
+  steps(w, JACK.period * 1.5, () => void (cranks(w.own, 0) && lanes++, (w.hero.health = 100)));
+  expect(lanes).toBe(0);
+  expect(w.zones.some(({ kind, x }) => kind === "jack" && Math.abs(x - JACKS[0].x) < 7 && Math.abs(w.zones[0]!.z - JACKS[0].z) < 0.1)).toBe(false);
+  for (const i of [1, 2]) {
+    for (let k = 0; k < 900 && w.own.cranks[i] === null; k++) advance(w, STAND);
+    w.bolts = w.bolts.filter(({ id }) => id !== w.own.cranks[i]);
+    steps(w, 0.05);
+  }
+  expect(w.beats["b-jacks"]!.done).not.toBeNull();
+});
+
+test("the old nightmares are guests: in at most four beats, at most three at once, and never alone", () => {
+  const old = ["intruder", "teeth", "phone", "pursuer"];
+  const theirs = midnight.beats.filter(({ comes = [] }) => comes.some(({ who }) => old.includes(who)));
+  expect(theirs.length).toBeLessThanOrEqual(4);
+  for (const { comes = [] } of theirs) {
+    expect(comes.some(({ who }) => !old.includes(who))).toBe(true);
+    expect(comes.filter(({ who }) => old.includes(who)).length).toBeLessThanOrEqual(3);
+  }
+  expect(midnight.beats.some(({ comes = [] }) => comes.some(({ who }) => who === "winder"))).toBe(false);
 });

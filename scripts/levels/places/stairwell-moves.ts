@@ -1,7 +1,7 @@
 import * as THREE from "three";
-import { BOARDS, CHAINS, CLOCKS, COVER, DEG, DIAL, HOUSE, PENDULUM, PERCHES, TREADS, TURN, Y } from "../../../src/levels/places/stairwell-plan";
+import { BOARDS, CHAINS, CLOCKS, COVER, DEG, DIAL, HANDS, HOUSE, MASTERS, PENDULUM, PERCHES, TREADS, TURN, Y } from "../../../src/levels/places/stairwell-plan";
 import { FOES } from "../../../src/levels/foes";
-import { LEAPS, type Tower } from "../../../src/levels/places/stairwell-rules";
+import { ESCAPE, HOLD, LEAPS, type Tower } from "../../../src/levels/places/stairwell-rules";
 import type { Happening, Pose } from "../../../src/levels/world";
 import { hex, PaintMesh, random } from "../../../src/ui/campaign/town/mesh";
 import { outOfPose } from "../greybox-shapes";
@@ -12,9 +12,9 @@ import { type Hold, staging } from "./stairwell-hold";
 import { FACE } from "./stairwell-hours";
 import { type Lights, P, type Site, siteOf } from "./stairwell-kit";
 import { LAMPS, RIVER } from "./stairwell-outside";
-import { ANCHORS, atticDoor, caseLeaf, fightWheel, grille, LID, lid, littleLeaf, MASTER, rideWheel } from "./stairwell-rooms";
+import { ANCHORS, atticDoor, caseLeaf, fightWheel, grille, HEART, LID, lid, littleLeaf, MASTER, rideWheel, TALLY } from "./stairwell-rooms";
 import { board, drawbridge, tread } from "./stairwell-ways";
-import { bars, clockBird, clockHand, hand, hanger, idleWheel, patchEdge, patchFill, pendulum, pivot, spring } from "./stairwell-works";
+import { bars, clockBird, clockHand, clockHeart, hand, hanger, idleWheel, patchEdge, patchFill, pendulum, pivot, spring } from "./stairwell-works";
 
 /** Everything in the clock tower that moves, comes or goes. */
 
@@ -38,7 +38,7 @@ const IDLE: readonly { r: number; deg: number; y: number; size: number; beat: nu
   { r: 12.9, deg: -150, y: -5, size: 2, beat: 18 }, { r: 12.6, deg: -135.6, y: -5.2, size: 1.25, beat: -28.8 }, { r: 12.3, deg: -164.6, y: -5.25, size: 1.3, beat: -27.7 },
   // High on the wall across from the attic.
   { r: 14.85, deg: -214, y: 6.2, size: 2.1, beat: 12, upright: true }, { r: 14.8, deg: -202.6, y: 7.7, size: 1.15, beat: -21.9, upright: true }, { r: 14.8, deg: -224.4, y: 4.3, size: 1.2, beat: -21, upright: true },
-  { r: 14.85, deg: -286, y: 1.4, size: 1.7, beat: -14, upright: true }, { r: 14.8, deg: -277.2, y: 0, size: 0.95, beat: 25, upright: true },
+  { r: 14.85, deg: -286, y: 7.6, size: 1.7, beat: -14, upright: true }, { r: 14.8, deg: -277.2, y: 6.2, size: 0.95, beat: 25, upright: true },
   // Below the works and in the room of the dial.
   { r: 14, deg: -92, y: -14.2, size: 1.7, beat: 15 }, { r: 13.6, deg: -196, y: -14.4, size: 2.1, beat: -15 }, { r: 13.9, deg: -210, y: -14.6, size: 1.35, beat: 23.3 },
   { r: 15.8, deg: -252, y: -17.4, size: 2.3, beat: 10, upright: true }, { r: 15.75, deg: -264.5, y: -15.9, size: 1.3, beat: -17.7, upright: true }, { r: 15.8, deg: -174, y: -16.3, size: 1.9, beat: -12, upright: true },
@@ -51,7 +51,7 @@ const SMOKE: readonly Smoke[] = [
   { points: [P(14.6, -183, 0.6), P(13.2, -196, 2.4), P(12.9, -212, 2.7), P(12.4, -226, 3.8)], wide: 1.1, curl: 1.5, face: -215 },
   { points: [P(14.6, -268, 3.6), P(12, -262, 3.2), P(9, -250, 2.2), P(6.6, -232, 1.7), P(5.6, -205, 2.4)], wide: 1.25, curl: -1.5, face: -235 },
   { points: [P(14.6, -304, 4.2), P(12.4, -314, 5), P(12, -322, 5.6), P(11.4, -328, 6.4)], wide: 0.9, curl: 1.4, face: -330 },
-  { points: [P(14.7, -250, -0.2), P(14.2, -258, 0.7), P(13.7, -268, 0.5), P(13.3, -280, 1.2)], wide: 0.95, curl: 1.5, face: -200 },
+  { points: [P(14.7, -250, -0.2), P(14.2, -258, 0.7), P(12.6, -264, 1.5), P(10.8, -266, 3.2)], wide: 0.95, curl: 1.5, face: -200 },
   { points: [P(8.6, -84, -4.6), P(7.4, -110, -5.6), P(7.6, -136, -6), P(6.4, -160, -6.6)], wide: 1, curl: -1.5, face: -140 },
   { points: [P(5.9, -318, -8.6), P(5.4, -290, -9.4), P(4.6, -258, -8.2), P(4.2, -220, -7.4)], wide: 0.9, curl: 1.4, face: -260 },
   { points: [P(14.6, -223, -8.7), P(13.6, -206, -7.6), P(13.7, -190, -7.4), P(13.4, -176, -6.9)], wide: 1, curl: -1.4, face: -190 },
@@ -113,6 +113,7 @@ export function moves(kit: Kit, lights: Lights["halos"], mood: Mood, deep: Pick<
   const leaves = thing(({ mesh }) => littleLeaf(mesh), 24);
   const birds = [of(clockBird(false), CLOCKS.length), of(clockBird(true), CLOCKS.length)] as const;
   const springs = of(spring(), CLOCKS.length);
+  const hearts = [of(clockHeart(HEART.r0, HEART.r1, true), MASTERS.length), of(clockHeart(HEART.r0, HEART.r1, false), MASTERS.length)] as const;
   const rows = [0, 1, 2, 3].map((row) => {
     const { hw, hd } = CLOCKS[row]!.patch;
     return { edge: of(patchEdge(hw, hd), CLOCKS.length / 4), fill: of(patchFill(hw, hd), CLOCKS.length / 4) };
@@ -120,7 +121,7 @@ export function moves(kit: Kit, lights: Lights["halos"], mood: Mood, deep: Pick<
   const ajar = CLOCKS.map(() => 0);
   const dead = CLOCKS.map(() => null as number | null);
 
-  const all: readonly Thing[] = [...carried.map(([, one]) => one), ...treads, scythe, calmScythe, ...hands.flatMap(({ calm, hot }) => [calm, hot]), hub, ...chains.flatMap(({ whole, rest, end }) => [whole, rest, end]), wheel, lids, longs, shorts, leaves, ...birds, springs, ...rows.flatMap(({ edge, fill }) => [edge, fill])];
+  const all: readonly Thing[] = [...carried.map(([, one]) => one), ...treads, scythe, calmScythe, ...hands.flatMap(({ calm, hot }) => [calm, hot]), hub, ...chains.flatMap(({ whole, rest, end }) => [whole, rest, end]), wheel, lids, longs, shorts, leaves, ...birds, springs, ...hearts, ...rows.flatMap(({ edge, fill }) => [edge, fill])];
 
   const [m, n, o] = [new THREE.Matrix4(), new THREE.Matrix4(), new THREE.Matrix4()];
   const put = (one: Thing, pose: Pose): void => one.put(outOfPose(pose, m));
@@ -143,6 +144,12 @@ export function moves(kit: Kit, lights: Lights["halos"], mood: Mood, deep: Pick<
       ajar[i] = clamp(ajar[i]! + (open || state.silent ? dt / 0.14 : -dt / 0.3), 0, 1);
       if (state.silent) dead[i] = (dead[i] ?? 0) + dt;
       else dead[i] = null;
+      if (clock.leads) {
+        // It beats with the tower, and harder the nearer it is to its end.
+        const { heart } = state;
+        const beats = heart ? 1 + (0.04 + 0.05 * (1 - Math.min(1, heart.health! / 24))) * Math.exp(-(tower.t % 1) * 5) : 1;
+        hearts[state.silent ? 1 : 0].put(onWall(14.98 - HEART.out, clock.deg, clock.y, m).multiply(n.makeScale(beats, beats, 1)));
+      }
       onWall(14.675, clock.deg, clock.y, front);
       // The lid turns on its left side; one that was shot hangs by it, askew.
       const swing = state.silent ? 1.9 + 0.5 * settling(dead[i]!, 9, 2.2) : ajar[i]! * 2.05;
@@ -182,6 +189,13 @@ export function moves(kit: Kit, lights: Lights["halos"], mood: Mood, deep: Pick<
     onWall(MASTER.r - 0.26, MASTER.deg, MASTER.y, front);
     point(longs, front, minute, 0.5, 0.02);
     point(shorts, front, HOUR, 0.34, 0.01);
+    // Around it, gold for each of the twelve that is silent.
+    const done = MASTERS.filter((i) => tower.clocks[i]!.silent).length;
+    for (let i = 0; i < MASTERS.length; i++) {
+      const turn = ((i + 0.5) / MASTERS.length) * TAU;
+      from.set(Math.sin(turn) * 0.78, Math.cos(turn) * 0.78, 0.04).applyMatrix4(front);
+      quick.box([from.x, from.y, from.z], [0.09, 0.09, 0.05], i < done ? GOLD : hex("#2a2230"), i < done ? 1.7 : 0, [0, MASTER.deg * DEG, 0]);
+    }
   }
   function twelveDoors({ w }: Scene, tower: Tower): void {
     if (w.part > 1) return;
@@ -259,6 +273,32 @@ export function moves(kit: Kit, lights: Lights["halos"], mood: Mood, deep: Pick<
     }
   }
 
+  /** A lamp for each beat, over the hatch that goes down with them. */
+  function tally({ w }: Scene, tower: Tower): void {
+    const { begun, done } = w.beats.chains!;
+    if (w.part < 4 || begun === null || tower.gates.hatch >= 1) return;
+    const lit = done !== null ? HOLD.seconds : Math.floor(w.time - begun);
+    for (let i = 0; i < HOLD.seconds; i++) {
+      const [x, y, z] = P(TALLY.r0 + ((TALLY.r1 - TALLY.r0) * (i + 0.5)) / HOLD.seconds, TALLY.deg, TALLY.y);
+      quick.box([x, y, z], [0.36, 0.13, 0.09], i < lit ? GOLD : hex("#2a2230"), i < lit ? 1.7 : 0, [0, TALLY.deg * DEG, 0]);
+    }
+  }
+
+  /** The big hand is about to go on by a tick: the field that it will cross fills up from the hand, and where it will stop is a line. */
+  function goesOn(turn: number, tick: number, clock: number): void {
+    const [full, wide] = [Math.min(1, tick / ESCAPE.warn), ESCAPE.turns * DEG];
+    if (tick >= ESCAPE.warn) return;
+    const [y, long] = [Y.dial + 0.06, HANDS.minute.long];
+    const beats = 0.75 + 0.35 * Math.sin(clock * 16);
+    for (let i = 0; i < 9; i++) {
+      const r = 2 + (i * (long - 2)) / 8;
+      quick.hoop([0, y, 0], r, 0.05, EMBER, 0.55, 6, turn, turn + wide);
+      quick.hoop([0, y + 0.01, 0], r - 0.32, 0.34, EMBER, beats * (0.5 + 0.9 * full), 6, turn, turn + wide * full);
+    }
+    const [end, middle] = [turn + wide, long / 2 + 0.6];
+    quick.box([Math.sin(end) * middle, y + 0.02, Math.cos(end) * middle], [0.12, 0.03, long - 1.2], EMBER, 1.5, [0, end, 0]);
+  }
+
   /** Gold: here he can leap now. */
   function leaps({ w, clock, hero }: Scene, tower: Tower): void {
     for (const one of LEAPS) {
@@ -289,7 +329,7 @@ export function moves(kit: Kit, lights: Lights["halos"], mood: Mood, deep: Pick<
   }
 
   return {
-    draws: ["clock-bird"],
+    draws: ["clock-bird", "clock-heart"],
     show(scene) {
       const { w, k, clock } = scene;
       const hold = w.meet ? (staging.at?.(w.meet.t) ?? null) : null;
@@ -313,9 +353,11 @@ export function moves(kit: Kit, lights: Lights["halos"], mood: Mood, deep: Pick<
       const swing = hold?.swing ? hold.swing(swung) : swung;
       // Over the gallery it goes through its notch and touches nobody: there it does not burn.
       if (swing !== null) (swing > 0 ? scythe : calmScythe).put(m.makeRotationY(PENDULUM.deg * DEG).multiply(n.makeRotationX(-Math.asin(clamp(swing / PENDULUM.long, -1, 1)))).setPosition(0, PENDULUM.pivot, 0));
-      const { run, warn, move } = tower.hands;
-      const live = run > 0.02 || move !== null || (warn > 0 && Math.sin(clock * 16) > -0.2);
-      for (const { name, calm, hot } of hands) put(live ? hot : calm, mover(`hand-${name}`));
+      const { run, warn, move, tick } = tower.hands;
+      const flashes = warn > 0 && Math.sin(clock * 16) > -0.2;
+      const live = run > 0.02 || move !== null || (tick === null && flashes);
+      for (const { name, calm, hot } of hands) put(live || (name === "minute" && tick !== null && (flashes || tick >= ESCAPE.warn)) ? hot : calm, mover(`hand-${name}`));
+      if (tick !== null) goesOn(mover("hand-minute").turn, tick, clock);
       hub.at(0, Y.dial, 0);
       const own = ticked(Math.max(0, tower.t - (1 - k) / 60));
       const beats = hold?.beats?.(own) ?? own;
@@ -328,6 +370,7 @@ export function moves(kit: Kit, lights: Lights["halos"], mood: Mood, deep: Pick<
       twelveDoors(scene, tower);
       moonface(scene);
       chainsOf(scene, tower, mover("board-0"));
+      tally(scene, tower);
       leaps(scene, tower);
       air(scene, hold?.dust?.(scene.dream) ?? scene.dream);
       light(scene.eye[1], hold?.mood);
@@ -363,7 +406,15 @@ export function moves(kit: Kit, lights: Lights["halos"], mood: Mood, deep: Pick<
           return play("hour", 1.2, 1.3);
         case "silenced":
           kit.burst([at.x, at.y, at.z], 9, hex("#ecc060"), 3, 0.06);
-          return play("weak-1", 1);
+          return play("weak-1", 0.5, 1.2);
+        case "master-silenced":
+          kit.burst([at.x, at.y, at.z], 22, hex("#ffb02e"), 5, 0.08);
+          kit.burst([at.x, at.y, at.z], 10, hex("#ecc060"), 3, 0.07);
+          kit.sound("clock-bell", at, 0.7, 1.7);
+          return play("weak-1", 1.3);
+        case "clocks-silenced":
+          kit.shake(0.6);
+          return play("clock-bell", 1.3, 0.7);
         case "tread":
           kit.shake(0.4);
           dust(8, 0.1);
@@ -386,6 +437,11 @@ export function moves(kit: Kit, lights: Lights["halos"], mood: Mood, deep: Pick<
           dust(14);
           return play("pursuer-slam", 1.1, 1.3);
         case "hands-warn": return play("windup", 1.2, 0.7);
+        case "hand-warns": return play("windup", 1.3, 1.15);
+        case "hand-ticks":
+          kit.shake(1.1);
+          kit.sound("clock-heart", at, 1.5, 0.6);
+          return play("boss-snap", 1.3, 0.75);
         case "hands-start": return play("clock-heart", 1.3, 0.7);
         case "hand-hit": return play("hit-1", 1.2, 0.8);
         case "bell-struck":

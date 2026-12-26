@@ -3,7 +3,7 @@ import { describe, expect, it } from "vitest";
 import { advance, createWorld } from "../../../src/levels/play";
 import { ACTS, aimOf, FALLEN, type Leviathan, stanceAt, STREAM, streamOf, wayOf, WHEN, wornOf } from "../../../src/levels/foes/leviathan";
 import { trialOf } from "../../../src/levels/trial";
-import { moodOf, type Orders, strikeUp, type World } from "../../../src/levels/world";
+import type { Orders, World } from "../../../src/levels/world";
 
 const NOTHING: Orders = { ahead: 0, right: 0, yaw: 0, pitch: 0, eye: [0, 1.6, 0], aim: false, fire: false, dodge: false, reload: false };
 const beast = (w: World): Leviathan => w.foes.find((foe): foe is Leviathan => foe.who === "leviathan")!;
@@ -23,22 +23,6 @@ function meets(only: string): World {
 }
 
 describe("the Leviathan", () => {
-  it("goes back into the water after a stagger in the deck", () => {
-    const w = meets("bite");
-    const foe = beast(w);
-    foe.own.phase = 1;
-    strikeUp(w, foe, "swallow");
-    w.hero.x = foe.x + 5;
-    expect(until(w, () => foe.attack === "swallow" && foe.at > WHEN.swallow.bursts + 0.6)).toBe(true);
-    const strays = (): number => Math.min(...foe.own.spots.map(({ x, z }) => Math.hypot(foe.x - x, foe.z - z)));
-    expect(strays()).toBeGreaterThan(0.3);
-    strikeUp(w, foe, null);
-    moodOf(foe, "stagger");
-    until(w, () => false, 10);
-    expect(strays()).toBeLessThan(0.3);
-    expect(foe.own.hole).toBeNull();
-  });
-
   it("has a breath that takes its time to the far end", () => {
     const w = meets("breath");
     const foe = beast(w);

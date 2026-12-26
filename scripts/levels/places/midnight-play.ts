@@ -1,19 +1,19 @@
 import { Matrix4 } from "three";
-import { jackAt, liesAt, type MidnightOwn } from "../../../src/levels/places/midnight";
-import { CURTAIN, DOMINO, DOMINOES, HORSES, horseAt, JACK, JACKS, LIMELIGHTS, limelightAt, PAPERS, RING, Y } from "../../../src/levels/places/midnight-plan";
+import { crankAt, cranks, jackAt, liesAt, type MidnightOwn, STONE_AT } from "../../../src/levels/places/midnight";
+import { CURTAIN, DOMINO, DOMINOES, HORSES, horseAt, JACK, JACKS, LATCHES, LIMELIGHTS, limelightAt, PAPERS, RING, WAITS, Y } from "../../../src/levels/places/midnight-plan";
 import type { Happening, World, Zone } from "../../../src/levels/world";
 import { hex, PaintMesh, type Rgb, type Vec3 } from "../../../src/ui/campaign/town/mesh";
 import type { Mood } from "../mood";
 import type { Kit, Scene, Shown, Thing } from "../things";
 import { fine, L, type Look, T, tint } from "./midnight-kit";
 import { DOOR, HANGING, HOUSES, LAMPS_AT } from "./midnight-theatre";
-import { AXLE, crank, domino, glove, hand, horse, lampDrum, puppetHead, screen, shutter, spring } from "./midnight-toys";
+import { AXLE, crank, domino, glove, hand, horse, lampDrum, latch, puppetHead, screen, shutter, spring } from "./midnight-toys";
 import { silk } from "./opera-kit";
 
 /** The toys at play: all on the way to midnight that moves, opens, strikes, falls or listens. The clock and the last scene are in `midnight-moves.ts`. */
 
 const { sin, cos, PI, max, min, abs, floor, hypot, atan2 } = Math;
-const [EMBER, CREAM, GOLD] = [hex("#ff4a22"), hex("#fff3d2"), hex("#ffd75e")];
+const [EMBER, CREAM, GOLD, AMBER] = [hex("#ff4a22"), hex("#fff3d2"), hex("#ffd75e"), hex("#ffb02e")];
 const clamp = (v: number, low = 0, high = 1): number => max(low, min(high, v));
 const smooth = (a: number, b: number, v: number): number => {
   const k = clamp((v - a) / (b - a));
@@ -43,7 +43,9 @@ export function play(kit: Kit): Pick<Shown, "show" | "happen"> {
     return thing;
   };
   const horses = [of((m) => horse(m), 3), of((m) => horse(m, T.candy, L.silver), 3)];
-  const [cranks, gloves, springs] = [of(crank, 3), of(glove, 3), of(spring, 3)];
+  const keys = [false, true].map((hot) => of((m) => crank(m, hot), 3));
+  const latches = [false, true].map((shut) => of((m) => latch(m, shut), 2));
+  const [gloves, springs] = [of(glove, 3), of(spring, 3)];
   const palm = of(hand);
   const drums = of(lampDrum, 2);
   const stones = DOMINOES.map(({ pips }) => of((m) => domino(m, pips)));
@@ -63,19 +65,20 @@ export function play(kit: Kit): Pick<Shown, "show" | "happen"> {
       m.quad(p(a, 2.25), p(b, 2.25), p(b, 1.1 + (i % 3) * 0.3), p(a, 1.1 + (i % 3) * 0.3), look, [0, 1, 0]);
     }
   });
-  // Shadows on the paper: a hat, a long coat, fingers that reach.
+  // Shadows on the paper: a tin soldier with his tall shako, the drum before him, and the bayonet over his shoulder.
   const shadow = of((m) => {
     const ink: Look = { ...fine(L.ink), id: m.freshId() };
     const flat = (points: readonly (readonly [number, number])[]): void => {
       for (let i = 1; i < points.length - 1; i++) m.twoSided([0, points[0]![1], points[0]![0]], [0, points[i]![1], points[i]![0]], [0, points[i + 1]![1], points[i + 1]![0]], [0, points[0]![1], points[0]![0]], ink);
     };
-    flat([[-0.42, 0], [0.42, 0], [0.34, 0.9], [0.22, 1.5], [-0.22, 1.5], [-0.34, 0.9]]);
-    flat(Array.from({ length: 10 }, (_, i) => [sin((i * PI) / 5) * 0.19, 1.68 + cos((i * PI) / 5) * 0.22] as const));
-    flat([[-0.36, 1.82], [0.36, 1.82], [0.18, 1.88], [0.15, 2.2], [-0.15, 2.2], [-0.18, 1.88]]);
-    for (const s of [-1, 1]) {
-      flat([[s * 0.2, 1.4], [s * 0.26, 1.24], [s * 0.82, 1.5], [s * 0.8, 1.62]]);
-      for (const k of [-1, 0, 1]) flat([[s * 0.78, 1.5 + k * 0.05], [s * 0.8, 1.58 + k * 0.05], [s * 1.14, 1.62 + k * 0.17]]);
-    }
+    for (const x of [-0.19, 0.19]) flat([[x - 0.13, 0], [x + 0.13, 0], [x + 0.12, 0.9], [x - 0.12, 0.9]]);
+    flat([[-0.32, 0.8], [0.32, 0.8], [0.4, 1.42], [-0.4, 1.42]]);
+    flat(Array.from({ length: 12 }, (_, i) => [sin((i * PI) / 6) * 0.4, 0.98 + cos((i * PI) / 6) * 0.3] as const));
+    flat(Array.from({ length: 10 }, (_, i) => [sin((i * PI) / 5) * 0.16, 1.55 + cos((i * PI) / 5) * 0.17] as const));
+    flat([[-0.2, 1.64], [0.2, 1.64], [0.24, 2.02], [-0.24, 2.02]]);
+    flat([[-0.05, 2.02], [0.05, 2.02], [0.08, 2.3], [-0.08, 2.3]]);
+    for (const s of [-1, 1]) flat([[s * 0.34, 1.32], [s * 0.54, 1.3], [s * 0.52, 1.44], [s * 0.34, 1.46]]);
+    flat([[0.4, 0.7], [0.47, 0.7], [0.6, 2.1], [0.57, 2.1]]);
   }, 9);
   const fleck = (look: Look, w: number, h: number): Thing => of((m) => m.twoSided([-w, 0, 0], [0, -h * 0.6, 0.04], [w, 0, 0], [0, h, 0.02], look), 60);
   const [dust, stars, bits] = [fleck({ ...T.cream, glow: 0.35 }, 0.03, 0.04), fleck({ ...T.paper, glow: 1.1 }, 0.05, 0.08), fleck({ ...T.sugar, glow: 0.9 }, 0.045, 0.06)];
@@ -104,7 +107,9 @@ export function play(kit: Kit): Pick<Shown, "show" | "happen"> {
       });
     }
     // The great curtain is flown up into the arch.
-    rose = w.off.has(CURTAIN.id) ? (w.part > 0 ? 1 : min(1, rose + dt / 2.4)) : 0;
+    // It is nearly up when he may pass.
+    const { begun } = w.beats["b-reveal"]!;
+    rose = w.part > 0 ? 1 : begun !== null && w.time - begun > WAITS.curtain - 2.2 ? min(1, rose + dt / 2.6) : 0;
     const up = smooth(0, 1, rose);
     if (w.part < 3) cloth.put(m1.makeScale(1, max(0.06, 1 - up * 0.94), 1).setPosition(CURTAIN.x, CURTAIN.high * up * 0.94, CURTAIN.z));
   }
@@ -136,7 +141,7 @@ export function play(kit: Kit): Pick<Shown, "show" | "happen"> {
     if (w.part < 1 || w.part > 3) return;
     HOUSES.forEach(({ x, z, turn }, i) => {
       const { begun } = w.beats["b-duel"]!;
-      const t = begun === null ? -1 : w.time - begun - [3.4, 8.4][i]!;
+      const t = begun === null ? -1 : w.time - begun - [3.4, 6.4][i]!;
       const open = 2 * smooth(0, 0.18, t) * (1 - smooth(3, 3.8, t)) + 0.04 * sin(dream * 9) * (t > 0.2 && t < 3 ? 1 : 0);
       for (const s of [-1, 1]) {
         const [ox, oz] = [s * DOOR.half, DOOR.z + 0.02];
@@ -144,19 +149,44 @@ export function play(kit: Kit): Pick<Shown, "show" | "happen"> {
       }
     });
     JACKS.forEach(({ x, z, turn, reach }, i) => {
-      const playing = ["b-jacks", "b-rehearsal"].some((id) => w.beats[id]!.begun !== null && w.beats[id]!.done === null);
-      const t = playing ? jackAt(i, own.jacks) : null;
+      const jammed = own.jammed[i]!;
+      const playing = w.beats["b-jacks"]!.begun !== null && w.beats["b-jacks"]!.done === null;
+      const t = playing && !jammed ? jackAt(i, own.jacks) : null;
       const { warn, lasts, back } = JACK;
       const winds = t !== null && t < warn ? t / warn : 0;
       let out = 0;
       if (t !== null && t >= warn) out = t < warn + 0.09 ? (t - warn) / 0.09 : t < warn + lasts ? 1 : 1 - smooth(warn + lasts, warn + lasts + back, t);
       const shake = winds * 0.03 * sin(dream * 60);
       const place = m3.makeRotationY(turn).setPosition(x, Y.bench + JACK.r, z);
-      cranks.put(m1.copy(place).multiply(m2.makeRotationX(winds * winds * 26).setPosition(JACK.r + 0.02, 0.1, -0.2)));
-      const tip = 0.42 - winds * 0.4 + out * (reach - 0.9) + shake;
+      const hot = playing && cranks(own, i);
+      const key = crankAt(i);
+      // It spins as it winds up, runs back as the glove flies, and sticks askew once it is jammed.
+      keys[hot ? 1 : 0]!.put(m1.makeRotationZ(jammed ? 0.34 : 0).multiply(m2.makeRotationY(turn + (jammed ? 0.5 : winds * winds * 26 - out * 5))).setPosition(key.x, key.y + shake, key.z));
+      if (hot) quick.hoop([key.x, key.y, key.z], 0.72 + 0.07 * sin(dream * 12), 0.07, AMBER, 0.8, 18);
+      const tip = jammed ? 1.5 : 0.42 - winds * 0.4 + out * (reach - 0.9) + shake;
+      // Out of a jammed box it hangs down to the boards.
+      if (jammed) place.multiply(m2.makeRotationX(0.3));
       gloves.put(m1.copy(place).multiply(m2.makeRotationZ(0.06 * sin(dream * 2 + i)).setPosition(shake, 0, tip)));
       springs.put(m1.copy(place).multiply(m2.makeScale(1, 1, max(0.3, tip + JACK.r - 0.15)).setPosition(0, 0, -JACK.r + 0.15)));
     });
+  }
+
+  function latched({ w, clock }: Scene, own: MidnightOwn): void {
+    if (w.part > 2) return;
+    const on = w.beats["b-lured"]!.begun !== null && w.beats["b-lured"]!.done === null;
+    // They sit on the posts of the gate, and are gone up with it.
+    if (!on) return;
+    LATCHES.forEach(({ x, y, z }, i) => {
+      const shut = i >= own.latches;
+      latches[shut ? 1 : 0]!.put(m1.makeRotationY(PI / 2).setPosition(x, y, z));
+      if (shut) quick.hoop([x + 0.1, y - 1.88, z], 0.5 + 0.06 * sin(clock * 4), 0.08, GOLD, 0.9, 18);
+    });
+    // The blow runs along the bridge to the latch.
+    const t = own.sprung ? (w.time - own.sprung.at) / 0.45 : 1;
+    if (t >= 1) return;
+    const [{ from }, to] = [own.sprung!, LATCHES[own.latches - 1]!];
+    const spot = (k: number): Vec3 => [from.x + (to.x - from.x) * k, from.y + (to.y - from.y) * k + sin(k * PI) * 1.6, from.z + (to.z - from.z) * k];
+    for (let k = 0; k < 6; k++) quick.beam(spot(max(0, t - 0.05 * k - 0.05)), spot(max(0, t - 0.05 * k)), 0.13 - k * 0.018, GOLD, 1.3 - k * 0.15);
   }
 
   function gallery({ w, dream }: Scene): void {
@@ -220,10 +250,20 @@ export function play(kit: Kit): Pick<Shown, "show" | "happen"> {
       const t = own.falling === null ? -1 : own.falling - liesAt(i);
       const k = clamp(1 + t / DOMINO.falls);
       // It falls as things do, faster and faster, and jumps once when it lies.
-      const lean = (PI / 2) * (k * k * k) - (t > 0 && t < 0.3 ? 0.045 * sin((t / 0.3) * PI) : 0);
+      const rocks = i === 0 && own.falling === null && own.leans > 0 ? 0.05 * (own.leans / WAITS.push) * (1 - cos((own.leans / 0.7) * PI * 2)) : 0;
+      const lean = (PI / 2) * (k * k * k) - (t > 0 && t < 0.3 ? 0.045 * sin((t / 0.3) * PI) : 0) + rocks;
       const back = DOMINO.long / 2;
       stones[i]!.put(m1.makeRotationY(turn).multiply(m2.makeRotationX(lean)).setPosition(x - sin(turn) * back, y - DOMINO.thick * (1 - k / 2), z - cos(turn) * back));
     });
+  }
+
+  function push({ w, clock }: Scene, own: MidnightOwn): void {
+    const { begun, done } = w.beats["b-dominoes"]!;
+    if (begun === null || done !== null || own.falling !== null) return;
+    // Here he leans on it: a ring of gold that fills as it gives way.
+    const at: Vec3 = [STONE_AT.x, STONE_AT.y + 0.04, STONE_AT.z - 1.1];
+    quick.hoop(at, 0.8 + 0.05 * sin(clock * 3), 0.08, GOLD, 0.8, 26);
+    if (own.leans > 0) quick.hoop(at, 0.55, 0.2, GOLD, 1.2, 26, 0, (own.leans / WAITS.push) * PI * 2);
   }
 
   function lanes(zone: Zone): void {
@@ -271,6 +311,8 @@ export function play(kit: Kit): Pick<Shown, "show" | "happen"> {
       theatre(scene);
       limelights(scene);
       bench(scene, own);
+      latched(scene, own);
+      push(scene, own);
       gallery(scene);
       carousel(scene, own);
       bridge(scene, own);
@@ -293,6 +335,10 @@ export function play(kit: Kit): Pick<Shown, "show" | "happen"> {
       switch (event.what) {
         case "limelit": return done(kit.sound("sight-in", event, 0.4, 1.5), puff(CREAM, 6, 2.4, 0.05));
         case "jack-crank": return done(kit.sound("windup", event, 0.7, 1.1));
+        case "jack-jams": return done(kit.sound("boss-snap", event, 1.2, 1.3), kit.sound("strike", event, 0.9, 0.6), kit.shake(0.14), puff(AMBER, 22, 5));
+        case "latch-springs": return done(kit.sound("clock-bell", event, 0.9, 1.7), kit.sound("boss-snap", event, 0.8, 1.5), puff(GOLD, 24, 4.5));
+        case "shutter-up": return done(kit.sound("boss-creak-1", event, 0.9, 0.8));
+        case "domino-leans": return done(kit.sound("stone", event, 0.5, 1.3), kit.shake(0.06));
         case "jack-strike": return done(kit.sound("boss-snap", event, 1.1, 0.75), kit.shake(0.2), puff(T.leather.color, 8, 4));
         case "jack-hit": return done(kit.sound("strike", event, 1.1, 0.7), puff(GOLD, 12, 4));
         case "paper-hit": return done(kit.sound("dodge", event, 0.7, 1.7), puff(T.paper.color, 6, 2.4));

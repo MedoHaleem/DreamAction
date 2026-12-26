@@ -14,6 +14,9 @@ export interface BossScene {
   block: Block | null;
   at: { x: number; z: number };
   hero: { x: number; z: number; tangled: number; bound: number };
+  /** Its left hand flies, not the right one; and how high and how far ahead its weak spot is, where the arena's own numbers do not say it. */
+  left?: boolean;
+  weak?: readonly [up: number, out: number];
   /** Its left palm, which the noose hangs from. */
   palm: V3;
   /** How far the picture lies between two steps, 0..1. */

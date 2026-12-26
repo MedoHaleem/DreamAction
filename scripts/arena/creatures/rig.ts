@@ -59,6 +59,8 @@ export interface Moment {
   reach?: number;
   /** Which part of the fight with the Marionette it is, 0 to 2: it breaks down further with each. */
   phase?: number;
+  /** Pieces that have broken off it: the bones called `piece-<name>`, or `piece-<name>-…`, are not drawn any more. */
+  broken?: readonly string[];
   /** Multiplier for weapon fire bloom, 1 when left out. */
   flash?: number;
 }
@@ -223,6 +225,12 @@ export class Rig {
 
 /** Poses a creature, leading over from the act before. */
 export function strike(creature: Creature, rig: Rig, moment: Moment): void {
+  pose(creature, rig, moment);
+  for (const name of moment.broken ?? []) {
+    for (const { name: bone } of rig.bones) if (bone === `piece-${name}` || bone.startsWith(`piece-${name}-`)) rig.size(bone, 1e-3);
+  }
+}
+function pose(creature: Creature, rig: Rig, moment: Moment): void {
   const { act, t, before, since = t } = moment;
   rig.reset();
   if (!before || since >= BLEND) {

@@ -1,10 +1,16 @@
 import { Quaternion, Vector3 } from "three";
-import { ACTS, aimOf, BARE, sagOf, spineOf, type Stance, stanceAt, type Vec, wayOf, WHEN, wornOf } from "../../../src/levels/foes/leviathan";
+import { crawlers, lyingOf } from "../../../src/levels/foes/leviathan-beached";
+import { bodyOf, type Crawl, crawlAt, crawlBetween, type CrawlName, CRAWLS, CRAWL_WHEN, deepAt, isCrawl, LANTERN, LANTERNS, type Lying, thinAt, wayBehind } from "../../../src/levels/foes/leviathan-crawl";
+import { ACTS, aimOf, BARE, sagOf, type Spine, spineOf, type Stance, stanceAt, type Vec, wayOf, WHEN, wornOf } from "../../../src/levels/foes/leviathan";
 import { PaintMesh, type Vec3 } from "../../../src/ui/campaign/town/mesh";
+import { paceOf } from "../../../src/arena/spells";
+import { STEP, type World } from "../../../src/levels/world";
 import { type Bone, type Creature, lerp, type Moment, type Part, type Rig, smooth } from "../../arena/creatures/rig";
 import { fin, girth, type Lay, layNeck, LINE, NECK, plate, row, tube } from "./leviathan-body";
 import { FOLDED, WOUNDS, wound } from "./leviathan-wounds";
 import { straight, turnOf } from "./leviathan-coil";
+import { fallAt } from "./leviathan-fall";
+import { flukeParts, lanternParts } from "./leviathan-back";
 import { BREAK, headParts, JOINT, LID } from "./leviathan-head";
 
 export { effects } from "./leviathan-effects";
@@ -15,6 +21,9 @@ export const loose = /frill|fan|horn|wound/;
  * The Leviathan's body on its bones. The neck's bones sit on the curve that `src/levels/foes/leviathan.ts` works out, so
  * that rules and picture never part. What comes up out of the water behind the neck is modelled small and hidden in the
  * neck's foot, one piece inside the other; in every act the pieces take their places on the curve in their true size.
+ *
+ * In its second form it lies on the ground with all of these pieces. Its curve then follows the way that it has come
+ * (`leviathan-crawl.ts`), and is told from the same place of its chest at which the page draws it.
  */
 
 const RIBS = 12;
@@ -31,6 +40,8 @@ const START = NECK - 0.3;
 const bones: Bone[] = [
   ...Array.from({ length: RIBS + 1 }, (_, i): Bone => ({ name: `n${i}`, at: LINE.at(i * RIB).p as Vec3 })),
   ...Array.from({ length: DEEP }, (_, i): Bone[] => [{ name: `d${i} top`, at: [FOOT[0], FOOT[1] + LINK * SMALL, FOOT[2]] }, { name: `d${i} end`, at: FOOT }]).flat(),
+  // What only its second form shows: the end of its tail, and the lanterns on its back.
+  { name: "fluke", at: FOOT }, ...LANTERNS.map((_, i): Bone => ({ name: `lantern ${i}`, at: FOOT })),
   // The crest has bones of its own on the same places: it bristles.
   ...Array.from({ length: RIBS + 1 }, (_, i): Bone => ({ name: `f${i}`, at: LINE.at(i * RIB).p as Vec3 })),
   ...WOUNDS.flatMap(({ rib, at }, i): Bone[] => [{ name: `wound ${i}`, parent: `n${rib}`, at }]),
@@ -131,7 +142,7 @@ function stanceNow(act: string, t: number, moment: Moment, ago = 0): Stance {
   const now = Math.max(0, t - ago);
   const own = stanceAt(act, now, way);
   // What begins below the water, or ends there, has nothing to lead over from.
-  if (!before || now >= LEAD || act === "rise" || act === "arrive" || before.act === act) return own;
+  if (!before || now >= LEAD || act === "rise" || act === "surface" || act === "arrive" || before.act === act) return own;
   return mixed(stanceAt(before.act, before.t + now, way), own, smooth(0, act === "stagger" ? 0.14 : LEAD, now));
 }
 
@@ -147,11 +158,70 @@ const SWELLS = [8.5, 10.95] as const;
 export const drawn = new Map<number, { joint: Vector3; turn: Quaternion }>();
 let latest: Rig | null = null;
 
+// ---------- On the ground ----------
+
+/**
+ * How far the page is between two steps of the rules. It draws its nightmares before it tells anybody, so this goes by the clock
+ * of the dream, and is set right in every frame by the effects.
+ */
+const clock: { w: World | null; ahead: number } = { w: null, ahead: 0 };
+const between = (time: number): number => (clock.w ? Math.max(0, Math.min(1, (time - clock.ahead - clock.w.dream) / (STEP * paceOf(clock.w)))) : 1);
+export function setClock(w: World, dream: number, k: number): void {
+  Object.assign(clock, { w, ahead: dream - w.dream - k * STEP * paceOf(w) });
+}
+/** Which of the acts of its second form this is, if any. It falls in the form that it had. */
+const crawlOf = (act: string, seed: number): CrawlName | null => (isCrawl(act) ? act : act === "death" && crawlers.has(seed) ? "dies" : null);
+/** In the workshop it lies in a bend of its own, and goes along it. */
+const PACE = 4.1;
+function lyingNow(act: CrawlName, t: number, { seed, time, way }: Moment, dead: boolean): Lying {
+  const foe = crawlers.get(seed);
+  if (!foe) {
+    const come = act === "slithers" ? t * PACE + way : way;
+    const at = { x: 0, y: 0, z: 0, heading: 0 };
+    return { ...at, way: wayBehind(at), come, basin: null };
+  }
+  const k = dead ? 1 : between(time);
+  return lyingOf(foe, { x: lerp(foe.was.x, foe.x, k), y: lerp(foe.was.y, foe.y, k), z: lerp(foe.was.z, foe.z, k) });
+}
+function crawlNow(act: CrawlName, t: number, moment: Moment, come: number, ago = 0): Crawl {
+  const { before, seed } = moment;
+  const own = crawlers.get(seed)?.own;
+  const now = Math.max(0, t - ago);
+  const at = (name: CrawlName, when: number): Crawl => {
+    const foe = crawlers.get(seed);
+    const s = foe && name === "dies" ? fallAt(foe, when, come) : crawlAt(name, when, own?.aim ?? (name === "snaps" ? 5 : 1), own?.look ?? 0, come);
+    // Once the rules have turned its way, its body has not swung any more.
+    return own && own.swing === 0 ? { ...s, swing: 0 } : s;
+  };
+  const last = before && now < LEAD && before.act !== act ? crawlOf(before.act, seed) : null;
+  return last && last !== act ? crawlBetween(at(last, before!.t + now), at(act, now), smooth(0, LEAD, now)) : at(act, now);
+}
+
+/** All that both forms are drawn from: its stance now and a moment ago, the curve of its body, and what it has on it. */
+interface Now {
+  s: Stance;
+  ago(seconds: number): Stance;
+  spine: Spine;
+  worn: number;
+  /** Null in the water. */
+  crawls: CrawlName | null;
+}
+function nowOf(act: string, t: number, moment: Moment): Now {
+  const crawls = crawlOf(act, moment.seed);
+  if (!crawls) {
+    const s = stanceNow(act, t, moment);
+    return { s, ago: (seconds) => stanceNow(act, t, moment, seconds), spine: spineOf(s), worn: wornOf(wayNow(act, moment)), crawls };
+  }
+  const lying = lyingNow(crawls, t, moment, act === "death");
+  const s = crawlNow(crawls, t, moment, lying.come);
+  return { s, ago: (seconds) => crawlNow(crawls, t, moment, lying.come, seconds), spine: bodyOf(lying, s), worn: 1 + Math.min(1, moment.phase ?? 0), crawls };
+}
+
 function settle(rig: Rig, act: string, t: number, moment: Moment): void {
   latest = rig;
-  const s = stanceNow(act, t, moment);
-  const spine = spineOf(s);
-  const worn = wornOf(wayNow(act, moment));
+  const { s, ago, spine, worn, crawls } = nowOf(act, t, moment);
+  /** It thins out only where all of it can be seen. */
+  const thin = (down: number): number => (crawls ? thinAt(down) : 1);
   const swells = act === "coil" ? smooth(1.4, 1.62, t) * (1 - smooth(3.2, 3.45, t)) : 0;
   const thick = (down: number): number => 1 + 0.15 * swells * SWELLS.reduce((sum, at) => sum + Math.exp(-(((down - at) / 0.62) ** 2)), 0);
   for (let i = 0; i <= RIBS; i++) {
@@ -161,7 +231,7 @@ function settle(rig: Rig, act: string, t: number, moment: Moment): void {
     const turn = turnOf(place).multiply(HOME[i]!);
     rig.turns[i]!.copy(turn);
     // It bristles from the water upwards, and lies flat again in the same order.
-    const angry = Math.min(1.4, stanceNow(act, t, moment, (1 - i / RIBS) * 0.2).ember);
+    const angry = Math.min(1.4, ago((1 - i / RIBS) * 0.2).ember);
     const stands = 0.95 + 0.07 * worn + 0.17 * angry + 0.03 * Math.sin(moment.time * 3.3 - i * 0.8);
     rig.move(`f${i}`, place.p[0] - at[0], place.p[1] - at[1], place.p[2] - at[2]).size(`f${i}`, 1 + (stands - 1) * 0.5, 1, stands * thick(i * RIB));
     rig.turns[rig.at(`f${i}`)]!.copy(turn);
@@ -171,9 +241,10 @@ function settle(rig: Rig, act: string, t: number, moment: Moment): void {
     const place = spine.at(down - s.run);
     const n = rig.at(name);
     const { at } = bones[n]!;
-    rig.move(name, place.p[0] - at[0], place.p[1] - at[1], place.p[2] - at[2]).size(name, thick(down) / SMALL);
+    rig.move(name, place.p[0] - at[0], place.p[1] - at[1], place.p[2] - at[2]).size(name, (thick(down) * thin(down)) / SMALL, 1 / SMALL, (thick(down) * thin(down)) / SMALL);
     rig.turns[n]!.copy(turnOf(place));
   }
+  settleBack(rig, spine, crawls, t, moment);
 
   // The head, and what hangs on it: that answers a little later to where the head was.
   const joint = s.run ? spine.at(-s.run).p : s.knots[6];
@@ -183,10 +254,10 @@ function settle(rig: Rig, act: string, t: number, moment: Moment): void {
   rig.turn("jaw", (s.jaw - 1) * 0.4 + 0.012 * Math.sin(moment.time * 3.1));
   rig.turn("tongue", Math.max(-0.12, (s.jaw - 0.9) * -0.35) + 0.05 * Math.sin(moment.time * 2.3), 0.05 * Math.sin(moment.time * 1.7));
   const back = turn.clone().invert();
-  const [soon, late] = [stanceNow(act, t, moment, 0.07), stanceNow(act, t, moment, 0.14)];
+  const [soon, late] = [ago(0.07), ago(0.14)];
   const speed = (a: Stance, b: Stance, by: number): Vector3 => new Vector3(...a.knots[6]).sub(new Vector3(...b.knots[6])).divideScalar(by);
   const [fast, was] = [speed(s, soon, 0.07), speed(soon, late, 0.07)];
-  const flat = joint[1] < 1.35 && joint[1] > 0 ? smooth(0.6, 1.35, joint[1]) * 0.28 + 0.72 : 1;
+  const flat = joint[1] < 1.35 && (joint[1] > 0 || crawls) ? smooth(0.6, 1.35, joint[1]) * 0.28 + 0.72 : 1;
   // A bag of oil: it hangs down, lags behind, and is thrown forward when the head stops.
   const pull = was.clone().sub(fast).multiplyScalar(0.05).add(new Vector3(0, -1, 0)).clampLength(0.6, 1.6).applyQuaternion(back);
   // Under a head that lies on the planks there is no room to swing forwards: it would come through the jaw.
@@ -202,8 +273,8 @@ function settle(rig: Rig, act: string, t: number, moment: Moment): void {
   for (const [side, k] of [["left", 1], ["right", -1]] as const) {
     rig.turn(`lid ${side}`, 0, Math.sin(bare * Math.PI) * 0.8 * k, 0).size(`lid ${side}`, lid);
     // Shut, there is only the dark hollow. The one beside the broken horn goes first.
-    const beat = act === "idle" ? (t + 0.4) % 3 : 1;
-    const shut = act === "death" ? smooth(0, 0.25, t - WHEN.death.falls - (side === "left" ? 0.35 : 0.75)) : 1 - smooth(0.05, 0.1, Math.abs(beat - 0.1));
+    const beat = act === "idle" || act === "lies" ? (t + 0.4) % 3 : 1;
+    const shut = act === "death" || crawls === "dies" ? smooth(0, 0.25, t - (crawls ? CRAWL_WHEN.dies : WHEN.death).falls - (side === "left" ? 0.35 : 0.75)) : 1 - smooth(0.05, 0.1, Math.abs(beat - 0.1));
     const wide = 0.92 + 0.2 * Math.min(1, s.ember);
     rig.size(`eye ${side}`, wide, wide * (1 - 0.97 * shut), wide);
   }
@@ -228,18 +299,42 @@ function settle(rig: Rig, act: string, t: number, moment: Moment): void {
   }
 }
 
+/** The end of its tail, and its lanterns: they stand up out of its back, and swing a little behind it. */
+function settleBack(rig: Rig, spine: Spine, crawls: CrawlName | null, t: number, { time }: Moment): void {
+  const put = (name: string, [x, y, z]: Vec, turn: Quaternion, size: number): void => {
+    rig.move(name, x - FOOT[0], y - FOOT[1], z - FOOT[2]).size(name, size);
+    rig.turns[rig.at(name)]!.copy(turn);
+  };
+  const end = START + DEEP * LINK;
+  const tail = spine.at(end - 0.1);
+  put("fluke", tail.p, turnOf(tail), crawls ? 1 / SMALL : 0.001);
+  LANTERNS.forEach(({ down, wide }, i) => {
+    const place = spine.at(down);
+    const high = deepAt(down) * LANTERN.off;
+    const p = place.p.map((v, n) => v - place.belly[n]! * high) as unknown as Vec;
+    // It has them only on the ground: as it shows itself they burst out of its back one after another.
+    const out = crawls === "shows" ? smooth(0.12 + i * 0.13, 0.3 + i * 0.13, t) : crawls === "pours" ? 0.55 : 1;
+    const sways = new Quaternion().setFromAxisAngle(new Vector3(0, 1, 0), Math.sin(time * 2.6 + i * 1.9) * 0.05);
+    put(`lantern ${i}`, p, turnOf(place).multiply(sways), crawls ? Math.max(0.55, out + 0.25 * Math.sin(out * Math.PI)) * (wide / SMALL) : 0.001);
+  });
+}
+
 export const creature: Creature = {
   name: "leviathan", height: 6, shadow: 1.1, bones,
-  parts: () => [...neckParts(), ...deepParts(), ...headParts(), ...WOUNDS.flatMap(wound)],
-  acts: ACTS,
+  parts: () => [...neckParts(), ...deepParts(), ...headParts(), ...flukeParts("fluke", FOOT, SMALL), ...LANTERNS.flatMap((_, i) => lanternParts(`lantern ${i}`, FOOT, SMALL)), ...WOUNDS.flatMap(wound)],
+  acts: { ...ACTS, ...CRAWLS },
   pose: settle,
   glow(act, t, moment) {
-    const { ember, weak } = stanceNow(act, t, moment);
+    const crawls = crawlOf(act, moment.seed);
+    const { ember, weak } = crawls ? crawlNow(crawls, t, moment, 0) : stanceNow(act, t, moment);
     if (act === "breath" && latest) {
       const n = latest.at("head");
       drawn.set(moment.seed, { joint: new Vector3(...JOINT.head).add(latest.moves[n]!), turn: latest.turns[n]!.clone() });
     }
-    return { weak: smooth(BARE - 0.09, BARE + 0.09, weak) * (0.85 + 0.3 * weak) * (0.94 + 0.06 * Math.sin(moment.time * 5.2)), threat: ember, gone: act === "death" ? smooth(WHEN.death.drags + 1.25, WHEN.death.under + 0.1, t) : 0 };
+    const bare = smooth(BARE - 0.09, BARE + 0.09, weak) * (0.85 + 0.3 * weak);
+    // Its lanterns never go out before it does; they flare up as its throat opens.
+    const lit = crawls === "dies" ? lerp(bare, 0.25 * (1 - smooth(3, 4.2, t)), smooth(1, 2.4, t)) : crawls ? Math.max(0.62, bare) : bare;
+    return { weak: lit * (0.94 + 0.06 * Math.sin(moment.time * 5.2)), threat: ember, gone: crawls === "dies" ? smooth(3.6, 5.3, t) : act === "death" ? smooth(WHEN.death.drags + 1.25, WHEN.death.under + 0.1, t) : 0 };
   },
   // From the horns down to the water.
   burns: [6, 0],

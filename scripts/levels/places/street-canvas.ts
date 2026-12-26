@@ -1,5 +1,5 @@
 import * as THREE from "three";
-import { PAVING, put, ROUND, STREET, STROKES, TERRACE, TERRACE_LONG, YARD, YARD_ENDS } from "../../../src/levels/places/street-plan";
+import { ALLEY, PAILS, PAVING, put, ROUND, STAIR, STEPS, STOOP, STREET, STROKES, TERRACE, TERRACE_LONG, YARD, YARD_ENDS } from "../../../src/levels/places/street-plan";
 import type { Pose } from "../../../src/levels/world";
 import { STRIDE, type PaintMesh, type Vec3 } from "../../../src/ui/campaign/town/mesh";
 import { AIR, BREEZE, HALO_FRAGMENT, HALO_VERTEX, LIGHT, NOISE, SIGN_FRAGMENT, SIGN_VERTEX, TOWN_FRAGMENT, TOWN_VERTEX } from "../../../src/ui/campaign/town/shaders";
@@ -36,6 +36,8 @@ export function canvasOf(view: TownView): Canvas {
     /** From how far along the yard the white of the terrace is seen: from its back wall, until he has left it. */
     uYardEnds: { value: YARD_ENDS },
     uSplats: { value: Array.from({ length: 4 }, () => new THREE.Vector4(0, 0, 0, 0)) },
+    /** Ground that a bucket has given back while the white closes: where, how wide, and which paint. */
+    uIslands: { value: Array.from({ length: PAILS.length }, () => new THREE.Vector4(0, 0, 0, 0)) },
     /** How much of the sky is painted. */
     uSkyInk: { value: 1 },
     uGone: { value: 0 }, uGoneAt: { value: new THREE.Vector4(0, 0, 1, 1) },
@@ -52,7 +54,7 @@ export function canvasOf(view: TownView): Canvas {
 const f = (value: number): string => value.toFixed(3);
 /** `gHot` is how far a place lies from the nearest edge that hurts; it holds after a call of `inkOf`. */
 export const INK = /* glsl */ `
-uniform vec4 uFront,uAhead,uBand,uTerrace,uSlabs,uClose,uDrain;uniform float uVoid;uniform vec2 uRound;uniform float uRun,uEnd,uYardEnds,uStrokes[${STROKES.length}];
+uniform vec4 uIslands[${PAILS.length}];uniform vec4 uFront,uAhead,uBand,uTerrace,uSlabs,uClose,uDrain;uniform float uVoid;uniform vec2 uRound;uniform float uRun,uEnd,uYardEnds,uStrokes[${STROKES.length}];
 const float AT[${STROKES.length}]=float[${STROKES.length}](${STROKES.map(({ side }) => f(side)).join(",")});
 float gHot=99.;
 vec2 seen(vec4 f,vec2 p){vec2 d=p-f.xy;return vec2(d.x*f.w-d.y*f.z,d.x*f.z+d.y*f.w);}
@@ -64,6 +66,10 @@ float edge(float to,float across,float along,float seed,float rough){
   if(to>3.*rough)return to;if(to<-3.*rough)return to;
   float m=to+strokes(across/rough,along,seed)*rough;
   return min(m,.30+m*.62/rough-vn(vec2(across*31.+seed*3.,along*1.3)));} // a dry brush leaves streaks bare
+// The stoop in the yard and the stair in the alley are ground as well, though they lie higher than the rest.
+bool raised(vec3 P){if(P.y>1.95)return false;vec2 a=seen(vec4(${[YARD.x, YARD.z, Math.sin(YARD.turn), Math.cos(YARD.turn)].map(f).join(",")}),P.xz);
+  if(a.x>${f(STOOP.inner - 0.1)}&&a.x<${f(STOOP.outer + 0.1)}&&a.y>${f(STEPS[0]!.from - 0.1)}&&a.y<${f(STEPS.at(-1)!.to + 0.1)})return true;
+  a=seen(vec4(${[ALLEY.x, ALLEY.z, Math.sin(ALLEY.turn), Math.cos(ALLEY.turn)].map(f).join(",")}),P.xz);return a.x>${f(STAIR.drop - 0.1)}&&a.x<${f(STAIR.outer + 0.2)}&&a.y>7.9&&a.y<${f(STAIR.ends + 0.1)};}
 float inkOf(vec3 P,bool flat_){
   vec2 a=seen(uFront,P.xz);
   // It is quicker along the houses than on the road, and quickest at their roofs.
@@ -100,6 +106,7 @@ float inkOf(vec3 P,bool flat_){
     vec2 d=P.xz-uRound;float r=length(d),gone=uEnd*70.,w=99.;
     if(flat_)w=max(edge(uClose.y-r,atan(d.x,d.y)*9.,r,61.,.6),edge(r-12.9-gone,atan(d.x,d.y)*9.,r,73.,.5));
     else if(r>uClose.y&&uEnd>0.)w=edge((mix(3.6,.43,uEnd)-abs(atan(a.x,a.y-28.)))*min(r,22.),P.y*1.1+r*.2,r,79.,1.1);
+    if(flat_)for(int i=0;i<${PAILS.length};i++){vec4 s=uIslands[i];if(s.z<=0.)continue;vec2 o=P.xz-s.xy;w=max(w,edge(s.z-length(o),atan(o.x,o.y)*3.5,length(o),81.+float(i),.45));}
     gHot=min(gHot,w);m=min(m,w);}
   if(uDrain.w>0.){vec2 d=P.xz-uDrain.xy;float r=length(d);
     m=min(m,edge(flat_?uDrain.z-r:uDrain.w-r-P.y*.5,flat_?atan(d.x,d.y)*9.:P.y*1.1+r*.2,r,91.,1.3));}
@@ -130,6 +137,13 @@ vec3 splattered(vec3 alb,vec3 P){
     vec2 cell=floor(d*3.2+k);float drop=length(fract(d*3.2+k)-.5-(h2(cell)-.5)*.5)-.30*h1(cell+k)*smoothstep(2.,1.,r/s.z);
     if(r<rim||drop<0.)alb=mix(alb,PAINTS[i]*(.8+.5*vn(d*5.)),.9);}
   return alb;}
+// Fresh paint, laid round in broad strokes, thick and shiny at its rim.
+const vec3 FRESH[3]=vec3[3](vec3(.035,.20,.55),vec3(.05,.36,.20),vec3(.11,.09,.34));
+vec3 repainted(vec3 alb,vec3 P){
+  for(int i=0;i<${PAILS.length};i++){vec4 s=uIslands[i];if(s.z<=0.)continue;vec2 d=P.xz-s.xy;float r=length(d);if(r>s.z+.6)continue;
+    float a=atan(d.y,d.x),turns=vn(vec2(r*4.2+float(i)*5.,a*1.4)),fine=vn(vec2(r*19.,a*2.2+float(i))),rim=smoothstep(s.z-.9,s.z-.1,r);
+    alb=mix(alb,FRESH[i]*(.55+.75*turns+.5*fine),(.62+.3*rim)*smoothstep(s.z+.5,s.z+.1,r));}
+  return alb;}
 `;
 
 /** The town's painter for a place that may be bare. `uGone` wipes a single thing away: a white stroke runs over it, and takes it along. */
@@ -138,13 +152,13 @@ export const STREET_FRAGMENT = ((): string => {
 void main(){
   vec3 N=normalize(vN)`);
   text = swap(text, "if(skin==7){", /* glsl */ `
-  bool flat_=N.y>.6&&vP.y<.6;float ink=inkOf(vP,flat_);
+  bool flat_=N.y>.6&&(vP.y<.6||raised(vP));float ink=inkOf(vP,flat_);
   if(uGone>0.){float s=(uGoneAt.z==0.&&uGoneAt.w==0.?2.9-vP.y:0.)/2.9+dot(vP.xz-uGoneAt.xy,uGoneAt.zw)+strokes(vP.y*1.6,vP.x+vP.z,5.)*.16;
     if(uGone*2.7-1.7>s)discard;if(uGone*2.7-1.>s)ink=-1.;}
   if(ink<0.){if(uVoid>.99&&!flat_)discard;float near=smoothstep(-.9,0.,ink)*(1.-uVoid);
     o0=vec4(squash(paper(vP,N,flat_?feet(vP):1.)*(1.-.10*near)),1.);o1=vec4(octE(N),1.,weave(vP,N));return;}
   if(skin==7){`);
-  text = swap(text, "vec3 c;\n  if(vI.z>0.)", "if(flat_)alb=splattered(alb,vP);\n  vec3 c;\n  if(vI.z>0.)");
+  text = swap(text, "vec3 c;\n  if(vI.z>0.)", "if(flat_)alb=repainted(splattered(alb,vP),vP);\n  vec3 c;\n  if(vI.z>0.)");
   // The town's roads lean to blue; these are of the grey-green of old asphalt, and light enough for his coat to stand out.
   text = swap(text, "alb*=mix(vec3(.66,.80,1.16),vec3(1.30,1.06,.90),mid);alb*=.86+.50*big;}", /* glsl */ `alb*=mix(vec3(.90,.94,.90),vec3(1.24,1.06,.90),mid);alb*=1.02+.42*big;
     // Drawn along the road, as a broad brush would do it.

@@ -1,5 +1,5 @@
 import "../../../src/levels/foes"; // first, because the kinds and what they share need one another
-import { AJAR, doorAt, HANGS, REACH, rushedBy, type StokerOwn, sweepAt, TIMES, twistAt } from "../../../src/levels/foes/stoker";
+import { AJAR, doorAt, HANGS, REACH, rushedBy, type StokerOwn, STRIDE, sweepAt, TIMES, twistAt } from "../../../src/levels/foes/stoker";
 import type { World } from "../../../src/levels/world";
 import { type Act, type Glow, lerp, type Moment, type Rig, smooth, through } from "../../arena/creatures/rig";
 import { BLADE } from "./stoker-body";
@@ -253,6 +253,29 @@ const BLAZE: Keys = [
   [TIMES.blaze.seconds, STAND],
 ];
 
+// ---------- 7. The backdraft ----------
+
+/** Arms out of the way of the wind that it draws in. */
+const SPREAD: Partial<Posture> = { handL: [2.3, 2.0, 0.05], fistL: [-0.2, 0, 0.3], elbowL: [2.3, 1.4, -1], elbowR: [-3, 1.4, -1.4], grip: [-1.75, 1.75, 0.35], tip: [-2.15, 0.0, 0.5] };
+const BACKDRAFT: Keys = [
+  [0, STAND],
+  // A stamp to stand by, and the belly forward.
+  [0.28, posture(STAND, { hips: [0.02, -0.28, 0.06], lean: [0.1, 0, 0], belly: [0.06, 0, 0], chest: [0.22, 0, 0], head: [0.05, 0, 0], ...WIDE, ...STAKE, handL: [1.7, 1.3, 0.7], elbowL: [2.4, 1.7, -0.6], box: [0.12, 0] })],
+  // It draws the wind in, and swells.
+  [0.7, posture(STAND, { hips: [0, -0.18, -0.12], lean: [-0.05, 0, 0], belly: [-0.1, 0, 0], chest: [-0.2, 0, 0], head: [-0.12, 0, 0], ...WIDE, ...SPREAD, swell: [1.06], neck: [0.03], box: [-0.08, 0] })],
+  [TIMES.backdraft.blasts - 0.06, posture(STAND, { hips: [0, -0.24, -0.2], lean: [-0.08, 0, 0], belly: [-0.14, 0, 0], chest: [-0.28, 0, 0], head: [-0.2, 0, 0], ...WIDE, ...SPREAD, handL: [2.35, 2.25, -0.1], swell: [1.13], neck: [0.06], box: [-0.12, 0] })],
+  // And gives it back.
+  [TIMES.backdraft.blasts + 0.08, posture(STAND, { hips: [0, -0.3, 0.12], lean: [0.08, 0, 0], belly: [0.08, 0, 0], chest: [0.06, 0, 0], head: [-0.15, 0, 0], ...WIDE, ...SPREAD, handL: [2.1, 1.5, -0.6], swell: [0.96], box: [0.25, 0] })],
+  [TIMES.backdraft.ends, posture(STAND, { hips: [0, -0.32, 0.02], lean: [0.04, 0, 0], belly: [0.02, 0, 0], chest: [0, 0, 0], head: [-0.05, 0, 0], ...WIDE, ...SPREAD, handL: [2.05, 1.5, -0.4], swell: [0.98] })],
+  // Burnt out, it hangs over its open belly.
+  [1.95, posture(STAND, { hips: [0, -0.4, 0], lean: [0.06, 0, 0], belly: [-0.04, 0, 0], chest: [0.3, 0, 0], head: [0.32, 0, 0], ...WIDE, ...STAKE, handL: [1.6, 0.95, 0.3], elbowL: [2.4, 1.6, -1], neck: [0.05], box: [0.12, 0] })],
+  [2.4, posture(STAND, { hips: [0, -0.33, 0], lean: [0.03, 0, 0], belly: [-0.06, 0, 0], chest: [0.16, 0, 0], head: [0.16, 0, 0], ...WIDE, ...STAKE, handL: [1.6, 1.0, 0.3], elbowL: [2.4, 1.6, -1], swell: [1.03] })],
+  [2.9, posture(STAND, { hips: [0, -0.36, 0], lean: [0.05, 0, 0], belly: [-0.04, 0, 0], chest: [0.24, 0, 0], head: [0.24, 0, 0], ...WIDE, ...STAKE, handL: [1.6, 1.0, 0.35], elbowL: [2.4, 1.6, -1] })],
+  [3.18, posture(STAND, { hips: [0.05, -0.2, 0], chest: [0.02, 0.1, 0], ...WIDE, footR: [0.12, -0.16, 0.05, 0.1], elbowR: [-3, 1.4, -1.4], handL: [2.0, 1.6, 1.0], elbowL: [2.6, 1.8, 0] })],
+  [3.42, posture(STAND, { hips: [0, -0.16, 0.02], chest: [0.16, -0.1, 0], footL: [0.12, 0.16, 0, 0], footR: [0.08, -0.1, 0, 0], handL: [0.85, 1.4, 1.12], elbowL: [2.4, 1.6, 0.2], box: [0.06, 0] })],
+  [TIMES.backdraft.seconds, STAND],
+];
+
 // ---------- Not its own doing ----------
 
 const KNEEL: Posture = posture(STAND, {
@@ -366,7 +389,7 @@ export interface Gait {
   off: number;
   heel: number;
 }
-export const WALK: Gait = { stride: 1.7, down: 0.6, lands: 0.52, high: 0.15, off: 0.42, heel: -0.16 };
+export const WALK: Gait = { stride: STRIDE, down: 0.6, lands: 0.52, high: 0.15, off: 0.42, heel: -0.16 };
 const RUN: Gait = { stride: 2.5, down: 0.38, lands: 0.5, high: 0.26, off: 0.6, heel: 0.1 };
 /** One foot in its round, 0 as it lands: ahead, up and roll. On the ground it goes back as fast as the body goes on. */
 function step({ stride, down, lands, high, off, heel }: Gait, k: number): readonly [number, number, number] {
@@ -506,6 +529,7 @@ export const ACTS: Readonly<Record<string, Act & { keys?: Keys }>> = {
   steam: { seconds: TIMES.steam.seconds, loops: false, keys: STEAM },
   "blaze-left": { seconds: TIMES.blaze.seconds, loops: false, keys: BLAZE },
   "blaze-right": { seconds: TIMES.blaze.seconds, loops: false, keys: BLAZE },
+  backdraft: { seconds: TIMES.backdraft.seconds, loops: false, keys: BACKDRAFT },
 };
 
 /** How far a coal is from the box to the blade, one after the other, and gone once they are thrown. */
@@ -520,6 +544,7 @@ function coalsAt(t: number): Extra["coals"] {
 const JOLTS: Readonly<Record<string, readonly (readonly [second: number, much: number])[]>> = {
   boils: [[TIMES.boils.bursts, 1.3], [1.5, 0.5]], rise: [[1.42, 0.7], [STAMPS, 1]], stagger: [[0.68, 1.2], [2.22, 0.7]], death: [[BLOWS, 1.7], [2.92, 0.7], [3.28, 0.8]], shovel: [[1.86, 0.6]], slam: [[TIMES.slam.lands, 1.4]],
   rush: [[0.46, 0.4], [TIMES.rush.sticks, 1.3], [TIMES.rush.free, 0.6]], steam: [[TIMES.steam.blasts, 0.8]], blaze: [[0.76, 0.6]],
+  backdraft: [[0.26, 0.5], [TIMES.backdraft.blasts, 1.4]],
 };
 /** For each loose coal how high it hops, and how the steam flaps rattle. */
 function loosened(act: string, t: number): { hop: readonly number[]; rattle: number } {
@@ -595,6 +620,15 @@ export function pose(rig: Rig, act: string, t: number, moment: Moment): void {
       extra.fire = lerp(extra.fire * (1 - 0.45 * smooth(0.95, 1.2, t) * (1 - burning)), 1.75, burning) * (t > ends ? 0.75 : 1);
       break;
     }
+    case "backdraft": {
+      const { blasts, ends } = TIMES.backdraft;
+      const draws = smooth(0.3, 0.8, t) * (1 - smooth(blasts - 0.04, blasts, t));
+      // The fire goes small while the wind goes in, and then there is nothing but fire.
+      extra.fire = lerp(extra.fire * (1 - 0.6 * draws), 1.9, smooth(blasts - 0.02, blasts + 0.05, t) * (1 - smooth(ends - 0.1, ends + 0.2, t))) * (t > ends ? 0.8 : 1);
+      tremble = 0.022 * draws * smooth(0.6, blasts, t) + 0.014 * smooth(blasts, blasts + 0.05, t) * (1 - smooth(ends, ends + 0.1, t));
+      extra.valve = 0.14 * draws * (1 + Math.sin(time * 58));
+      break;
+    }
     case "rise":
       extra.buried = t < 1.36;
       extra.fire = t < LIT ? 0.05 : lerp(1.6, 0.8, smooth(LIT + 0.1, LIT + 0.6, t)) * smooth(LIT - 0.02, LIT + 0.08, t) + 0.75 * smooth(STAMPS - 0.05, STAMPS + 0.06, t) * (1 - smooth(2.86, 3.1, t));
@@ -636,7 +670,7 @@ export function glow(act: string, t: number, moment: Moment): Glow {
   const worn = wornAt(act, t, moment);
   // The hotter it is, the brighter its eyes, its coals and its cracks.
   let threat = 0.8 + 0.22 * worn + flicker * (1 + worn);
-  const warns: Readonly<Record<string, number>> = { shovel: TIMES.shovel.sweep, coals: TIMES.coals.throws, slam: TIMES.slam.lands, rush: TIMES.rush.goes, "rush-left": TIMES.rush.goes, "rush-right": TIMES.rush.goes, steam: TIMES.steam.blasts, "blaze-left": TIMES.blaze.burns, "blaze-right": TIMES.blaze.burns };
+  const warns: Readonly<Record<string, number>> = { shovel: TIMES.shovel.sweep, coals: TIMES.coals.throws, slam: TIMES.slam.lands, rush: TIMES.rush.goes, "rush-left": TIMES.rush.goes, "rush-right": TIMES.rush.goes, steam: TIMES.steam.blasts, "blaze-left": TIMES.blaze.burns, "blaze-right": TIMES.blaze.burns, backdraft: TIMES.backdraft.blasts };
   const warn = warns[act];
   if (warn !== undefined) threat = 0.9 + 0.15 * worn + 0.9 * smooth(0, warn * 0.6, t) * (1 - smooth(warn + 0.2, warn + 0.7, t)) + flicker * 1.6;
   if (act.startsWith("blaze") && t > TIMES.blaze.burns && t < TIMES.blaze.ends) weak += 0.35;

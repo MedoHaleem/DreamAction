@@ -1,5 +1,5 @@
 import { Matrix4 } from "three";
-import { DOMINO, HAND, JACK, PAPER } from "../../../src/levels/places/midnight-plan";
+import { CRANK, DOMINO, HAND, JACK, PAPER } from "../../../src/levels/places/midnight-plan";
 import { hex, type PaintMesh } from "../../../src/ui/campaign/town/mesh";
 import { around, fine, frameAt, L, lit, type Look, orb, placed, type Ring, T, tint, tube, type Vec3 } from "./midnight-kit";
 
@@ -95,13 +95,28 @@ export function jackbox(m: PaintMesh): void {
     for (const y of [0, 120]) f.box(0, h + (1 + y) * BOX, -w / 2 + 3 * BOX, 152 * BOX, 6 * BOX, 22 * BOX, T.amberwood);
   });
 }
-/** The crank on its side, which turns; its zero is the axle. */
-export function crank(m: PaintMesh): void {
-  m.bar([0, 0, 0], [20 * BOX, 0, 0], 4 * BOX, L.steel, 6);
-  m.bar([20 * BOX, 0, 0], [20 * BOX, -34 * BOX, 0], 4 * BOX, L.steel, 6);
-  m.bar([20 * BOX, -34 * BOX, 0], [30 * BOX, -34 * BOX, 0], 3 * BOX, L.steel, 6);
-  tube(m, [{ z: 0, y: 0, w: 0, h: 0 }, { z: 0.01, y: 0, w: 0, h: 0 }], L.steel, 3);
-  m.bar([29 * BOX, -34 * BOX, 0], [56 * BOX, -34 * BOX, 0], 7 * BOX, T.amberwood, 8);
+/** The wing key on the lid, which turns; its zero is the middle of the wings. Amber while a shot jams it, cold otherwise. */
+export function crank(m: PaintMesh, hot: boolean): void {
+  const look: Look = hot ? { color: hex("#ffb02e"), glow: 0.75, map: L.steel.map } : L.steel;
+  m.lathe(0, JACK.high - CRANK.up, 0, [[0.2, 0], [0.2, 0.05], [0.11, 0.08], [0.11, 0.14]], L.brass, 10);
+  m.bar([0, JACK.high - CRANK.up, 0], [0, 0.1, 0], 0.055, look, 8);
+  orb(m, 0, 0.12, 0, 0.1, look, 8);
+  // Two wings, each a ring with a pin through it.
+  for (const s of [-1, 1]) {
+    m.wire(Array.from({ length: 13 }, (_, i): Vec3 => [s * (0.33 + 0.23 * cos((i * PI) / 6)), 0.03 + 0.23 * sin((i * PI) / 6), 0]), 0.07, look, 6);
+    m.bar([0, 0.03, 0], [s * 0.12, 0.03, 0], 0.08, look, 6);
+  }
+}
+/** A brass latch on the post of the gate, its zero where the bolt sits; it looks along +z. Gold as long as it holds the way shut. */
+export function latch(m: PaintMesh, shut: boolean): void {
+  const f = frameAt(m, 0, 0, 0, 0);
+  f.box(0, -0.42, -0.08, 0.62, 0.84, 0.1, L.iron, { bevel: 0.04 });
+  for (const y of [-0.34, 0.28]) for (const x of [-0.23, 0.23]) orb(m, x, y, 0.04, 0.045, L.brass, 6);
+  const look: Look = shut ? { color: hex("#ffd75e"), glow: 0.9, map: L.steel.map } : L.steel;
+  // The bolt, and the ring it is drawn by: across while it holds, hanging once it has sprung.
+  if (shut) m.bar([-0.42, 0, 0.12], [0.42, 0, 0.12], 0.085, look, 8);
+  else m.bar([-0.1, 0.1, 0.12], [0.16, -0.62, 0.14], 0.085, look, 8);
+  m.wire(Array.from({ length: 11 }, (_, i): Vec3 => [(shut ? 0 : 0.1) + 0.15 * sin((i * PI) / 5), (shut ? -0.17 : -0.5) + 0.15 * cos((i * PI) / 5), 0.2]), 0.035, look, 6);
 }
 /** The padded glove, its cuff at zero and its knuckles along +z; and one metre of spring behind it, to be stretched. */
 export function glove(m: PaintMesh): void {

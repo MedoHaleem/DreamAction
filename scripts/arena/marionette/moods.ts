@@ -42,7 +42,7 @@ export function rise(to: Brush, spot: Spot, t: number): void {
 export const BEATS = 1.5;
 export const openAt = (s: number): number => smooth(0.35, SLUMP.down + 0.1, s) * (1 - smooth(SLUMP.seconds - SLUMP.up - 0.15, SLUMP.seconds - SLUMP.up + 0.25, s));
 /** It hangs slack: strings lie about on the floor, and amber beats around the place where it can be hurt. */
-export function slack(to: Brush, spot: Spot, block: Block): void {
+export function slack(to: Brush, spot: Spot, block: Block, at?: readonly [up: number, out: number]): void {
   const s = slumpAt(block);
   const lies = smooth(0.2, SLUMP.down + 0.15, s);
   const up = smooth(SLUMP.seconds - SLUMP.up + 0.05, SLUMP.seconds - 0.05, s);
@@ -64,7 +64,7 @@ export function slack(to: Brush, spot: Spot, block: Block): void {
   const beats = block.t * BEATS;
   const beat = beats % 1;
   // Six long uneven rays shoot out of the weak spot on each beat and fly off. They leave it free.
-  const [y, out] = shapeOf(block);
+  const [y, out] = at ?? shapeOf(block);
   const weak = round(spot, 0, out, y);
   const [sin, cos] = [Math.sin(spot.heading), Math.cos(spot.heading)];
   const shot = 1 - (1 - held(beat / 0.55)) ** 3;

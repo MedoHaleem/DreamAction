@@ -110,7 +110,7 @@ function wardrobe(view: TownView, who: PersonId) {
   const tone = (c: readonly [number, number, number]): THREE.IUniform => ({ value: new THREE.Vector3(...c) });
   const uniforms: Record<string, THREE.IUniform> = {
     ...view.shared,
-    uBones: { value: rig.bones }, uLegs: { value: rig.legs }, uDrag: { value: new THREE.Vector3() }, uScale: { value: 1 }, uLap: { value: 0 }, uFist: { value: 0 }, uContour: { value: 0 },
+    uBones: { value: rig.bones }, uLegs: { value: rig.legs }, uDrag: { value: new THREE.Vector3() }, uScale: { value: 1 }, uLap: { value: 0 }, uFist: { value: 0 }, uCoatRide: { value: new THREE.Vector2() }, uContour: { value: 0 },
     uWho: { value: FEATURES[look.like] }, uAge: { value: look.age }, uWide: { value: look.wide ?? 0 }, uBrows: { value: look.brows ?? 1 }, uBlink: { value: 0 }, uMouth: { value: 0 }, uBrowLift: { value: 0 }, uGaze: { value: new THREE.Vector2() },
     uSkin: tone(look.skin), uBlush: tone(look.blush), uShadow: tone(look.shadow), uIris: tone(look.iris), uLine: tone(look.line),
     uBrow: tone(look.brow), uLip: tone(look.lip), uStubble: tone(look.stubble),

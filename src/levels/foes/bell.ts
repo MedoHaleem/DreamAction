@@ -1,8 +1,12 @@
 import type { FoeKind } from "../world";
-import { type Attack, type BossOwn, bossDanger, bossDoing, bossMind, bossOwn, type BossPlan, bossTakes } from "../boss";
+import { barOf } from "../bars";
+import { type Attack, type BossOwn, bossDanger, bossDoing, bossMind, bossOwn, type BossPlan, bossTakes, DAZED, hasPiece, type Piece } from "../boss";
+import { rowOf } from "../hits";
 import { face, gapTo, go, wayTo } from "../minds";
-import { ahead, blow, chance, clamp, type Foe, headingTo, hurt, layZone, moodOf, PLAIN, passes, shove, type Spot, smooth, strikeUp, turnTo, type World, type Zone } from "../world";
+import type { Doing } from "../../arena/shape";
+import { ahead, blow, chance, clamp, type Foe, headingTo, hurt, layZone, moodOf, PLAIN, passes, shove, type Spot, smooth, strikeUp, turnTo, type Volume, type World, type Zone } from "../world";
 import { shapes } from "./bell-shapes";
+import { spots } from "./bell-spots";
 
 /**
  * The Toll: a church bell on stone legs. Everything it does falls on the beat of the clock tower, a second long, so an
@@ -31,6 +35,17 @@ export const strokesIn = (phase: number): number => (phase > 1 ? LAST.strokes : 
 export const ringsFor = (phase: number): number => TWELVE.seconds - (TWELVE.strokes - strokesIn(phase)) * TWELVE.every;
 /** A mark on its bar: how long it stands and breaks, and when the piece comes off. */
 export const BREAKS = { seconds: 1.8, at: 0.55 } as const;
+
+/** The two hangers in which its yoke lies on the crown. */
+export const BELL_PIECES = { left: { health: 300 }, right: { health: 300 } } as const satisfies Record<string, Piece>;
+/**
+ * As one of them breaks, the yoke's weight tears the bell round, once and as far as it takes for the crack to face him:
+ * for `takes` seconds. It is dazed for as much longer.
+ */
+export const WHIRL = { takes: 0.5, round: Math.PI * 2 } as const;
+
+/** The share of every hit that it feels from a mark on its bar until it has broken there. */
+const HOLDS = 0.4;
 
 /** How far the ball is out ahead of it, and how high its middle; null while it hangs in the bell. */
 export function ballAt(at: number): { ahead: number; up: number } | null {
@@ -91,6 +106,10 @@ export interface BellOwn extends BossOwn {
   breaks: number | null;
   /** How the arms stood to him one step ago. */
   arm: number;
+  /** A hanger has broken and tears it round: which way, and for how long already. */
+  whirl: { t: number; way: 1 | -1 } | null;
+  /** It has faltered or been dazed, and does not falter again before it has attacked. */
+  steady: boolean;
 }
 type Bell = Foe<BellOwn>;
 
@@ -298,19 +317,41 @@ const HASTE = [1, 1.2, 1.4] as const;
 const plan: BossPlan<BellOwn> = {
   attacks: { toll, pound, drop, clapper, sweep, twelve },
   keeps: 3.4,
-  pause: [0.6, 0.35, 0.15],
-  falters: 1300,
+  pause: [0.6, 0.35, 0.45],
+  falters: 650,
+  pieces: BELL_PIECES,
   hide: 0.45,
   turns: 0.05,
   changes(_, foe) {
-    // Never twelve and at once twelve again: when he has been that quick, two others come in between.
-    if (foe.own.last === "twelve" && foe.own.must === null) foe.own.owes = 2;
+    // Never twelve and at once twelve again: when he has been that quick, two others come in between. So they do after
+    // the last mark: there the dial's own hand begins to tick, and that has to be seen first.
+    if (foe.own.phase > 1 || (foe.own.last === "twelve" && foe.own.must === null)) foe.own.owes = 2;
     else foe.own.must = "twelve";
     foe.own.breaks = 0;
     foe.own.runs = 0;
     foe.own.wait = Math.min(foe.own.wait, 0.3);
   },
+  snaps(_, foe, piece) {
+    // Lying down it stays as it lies.
+    if (foe.mood !== "stagger") foe.own.whirl = { t: 0, way: piece === "left" ? 1 : -1 };
+  },
 };
+/** Round once and on to him, slower and slower. */
+function whirls(w: World, foe: Bell, dt: number): void {
+  const { whirl } = foe.own;
+  if (!whirl) return;
+  if (foe.mood !== "stagger") {
+    foe.own.whirl = null;
+    return;
+  }
+  const { takes, round } = WHIRL;
+  const left = (t: number): number => (1 - Math.min(1, t / takes)) ** 2;
+  const [was, is] = [left(whirl.t), left((whirl.t += dt))];
+  // What is missing to him is spread over the whole of it.
+  const missing = turnTo(foe.heading + whirl.way * round * was, headingTo(foe, w.hero));
+  foe.heading += whirl.way * round * (was - is) + missing * (1 - is / Math.max(was, 1e-6));
+  if (whirl.t >= takes) foe.own.whirl = null;
+}
 
 /** It stands and something of it breaks off. For the level: the hands of the dial move on once. */
 function breaking(w: World, foe: Bell, dt: number): void {
@@ -340,14 +381,49 @@ function due(w: World, foe: Bell): number | null {
   return attack === "toll" || attack === "twelve" ? null : first;
 }
 
+/** Seconds until each blow it has still to come in the attack it is at, and until the rings that are out reach him: for whoever else means to strike him. */
+export function blowsLeft(w: World, foe: Foe): number[] {
+  const { attack, at } = foe;
+  const gap = gapTo(w, foe);
+  const reaches = (far: number): number => Math.max(0, far - TOLL.from) / TOLL.fast;
+  const comes = attack === "toll" ? TOLL.rings.map((s) => s + reaches(gap)) : attack === "pound" ? POUND.blows.map((one) => one.at) : attack === "drop" ? [DROP.lands]
+    : attack === "clapper" ? [THROW.out, THROW.there, THROW.back, THROW.home] : attack === "sweep" ? [SWEEP.from, SWEEP.to] : [];
+  return [...comes.map((s) => s - at), ...w.zones.filter(({ kind, by }) => kind === "bell-ring" && by === foe.id).map(({ r = 0 }) => (gap - r) / TOLL.fast)].filter((s) => s > -0.6);
+}
+
+/** The middle of its crack and of its two hangers in an act, in its own metres. */
+export function spotsOf({ act, t }: Doing): readonly (readonly [left: number, up: number, ahead: number])[] {
+  const { seconds, rows } = spots[act] ?? spots.idle!;
+  const at = seconds > 0 ? clamp((t ?? 0) / seconds, 0, 1) * (rows.length - 1) : 0;
+  const [from, to] = [rows[Math.floor(at)]!, rows[Math.ceil(at)]!];
+  return [0, 1, 2].map((k) => [0, 1, 2].map((i) => from[k * 3 + i]! + (to[k * 3 + i]! - from[k * 3 + i]!) * (at % 1)) as unknown as [number, number, number]);
+}
+/** Bronze from the lip to the crown, its feet and the yoke; the crack only for whoever stands before it. */
+function volumes(foe: Foe, w: World): Volume[] {
+  const { tune } = bell;
+  const doing = bell.doing(foe, w);
+  const [, , low, high, lower, middle, upper] = rowOf(w, foe);
+  const tall = high - low;
+  const drum = (out: number, share: number, r: number): Volume => ({ ...ahead(foe, out, 0, low + tall * share), r });
+  const list = [drum(lower, 0.1, 0.75), drum(lower, 0.33, 1.2), drum(middle, 0.55, 1.02), drum(upper, 0.74, 0.72), drum(upper, 0.92, 0.34)];
+  const [crack, ...hangers] = spotsOf(doing).map(([left, up, forth]) => ahead(foe, forth, left, up));
+  const { twist, spin } = foe.attack === "sweep" ? sweepAt(foe.at) : { twist: 0, spin: 0 };
+  if (Math.abs(turnTo(foe.heading + twist + spin, headingTo(foe, w.hero))) < 1.65) list.push({ ...crack!, r: tune.weakRadius, weak: true });
+  (["left", "right"] as const).forEach((piece, i) => {
+    if (hasPiece(foe as Bell, piece)) list.push({ ...hangers[i]!, r: 0.32, piece });
+  });
+  return list;
+}
+
 export const bell: FoeKind = {
-  tune: { ...PLAIN, radius: 1.3, weakRadius: 0.5, faces: 1, health: 3650, speed: 1.6, rise: 3.4, near: 11.5, stagger: 2.6, reach: 2.3, damage: 14, tall: 4.2, heavy: true },
+  tune: { ...PLAIN, radius: 1.3, weakRadius: 0.5, faces: 1, health: 2900, speed: 1.6, rise: 3.4, near: 11.5, stagger: 2.6, reach: 2.3, damage: 14, tall: 4.2, heavy: true },
   shapes,
   boss: { title: "The Toll", marks: [0.66, 0.33], ends: 4.9 },
   // From its level: `home`, the middle of the dial.
-  starts: (_, foe, own) => void (foe.own = { ...bossOwn(own), runs: 0, since: 0, home: (own?.home as Spot | undefined) ?? { x: foe.x, y: foe.y, z: foe.z }, must: null, owes: 0, due: null, spot: null, laid: [], turns: 1, gap: 0, seen: {}, breaks: null, arm: 0 } satisfies BellOwn),
+  starts: (_, foe, own) => void (foe.own = { ...bossOwn(own, BELL_PIECES), runs: 0, since: 0, home: (own?.home as Spot | undefined) ?? { x: foe.x, y: foe.y, z: foe.z }, must: null, owes: 0, due: null, spot: null, laid: [], turns: 1, gap: 0, seen: {}, breaks: null, arm: 0, whirl: null, steady: false } satisfies BellOwn),
   think(w, foe, dt) {
     const { own } = foe as Bell;
+    whirls(w, foe as Bell, dt);
     if (own.breaks !== null && foe.mood === "chase") {
       clear(w, foe);
       breaking(w, foe, dt);
@@ -365,7 +441,10 @@ export const bell: FoeKind = {
       // The last beat that is not too late: whatever reaches him from here.
       now = beat && own.must === null && own.since > dt && own.since + 1 > LULL;
       if (now) [own.runs, own.wait] = [gapTo(w, foe) <= 6.4 ? own.runs : RUN.eager, 0];
-    } else own.since = 0;
+    } else {
+      own.since = 0;
+      if (foe.at > 1) own.steady = false;
+    }
     // Even if that was the last one, as when it faltered before it rang.
     if (foe.attack === null && own.must !== null && own.last === own.must) own.last = null;
     const [before, heading] = [foe.attack, foe.heading];
@@ -384,8 +463,27 @@ export const bell: FoeKind = {
     if (foe.attack !== null && before === null) own.seen[foe.attack] = (own.seen[foe.attack] ?? 0) + 1;
     own.due = due(w, foe);
   },
-  // While it struggles to get its lip out of the floor, its crack is stretched wide open. What breaks does not falter as well.
-  takes: (w, foe, it) => (foe.own as BellOwn).breaks !== null ? it.points * (it.weak ? 1 : plan.hide) : bossTakes(w, foe, it.weak && foe.attack === "drop" && foe.at > DROP.lands + 0.6 && foe.at < 4.7 ? { ...it, points: it.points * 1.5 } : it, plan),
+  takes(w, foe, it) {
+    const { own } = foe as Bell;
+    // At a mark it holds itself together until it has broken: nobody shoots it through two of them at once.
+    const holds = own.breaks !== null || barOf(foe).marks.filter((mark) => foe.health <= mark * barOf(foe).health).length > own.phase ? HOLDS : 1;
+    // What breaks there does not falter as well, and loses no hanger until it stands again.
+    if (own.breaks !== null) {
+      let cost = it.points * (it.weak ? holds : plan.hide * holds);
+      for (const [name, points] of Object.entries(it.pieces ?? {})) {
+        const taken = clamp(points, 0, Math.max(0, (own.pieces[name] ?? 0) - 1));
+        own.pieces[name] = (own.pieces[name] ?? 0) - taken;
+        cost += taken * 0.5 * holds;
+      }
+      return cost;
+    }
+    // While it struggles to get its lip out of the floor, its crack is stretched wide open.
+    const cost = bossTakes(w, foe as Bell, it.weak && foe.attack === "drop" && foe.at > DROP.lands + 0.6 && foe.at < 4.7 ? { ...it, points: it.points * 1.5 } : it, plan);
+    if (foe.mood === "stagger") own.steady = true;
+    else if (own.steady) own.sore = 0;
+    if (own.whirl?.t === 0 && own.dazed !== null) own.dazed = DAZED.breaks + WHIRL.takes;
+    return cost * holds;
+  },
   // It has a body for every part of the fight: `walk`, `walk2` after the first mark, `walk3` after the second.
   doing(foe) {
     const { phase, breaks } = foe.own as BellOwn;
@@ -396,5 +494,6 @@ export const bell: FoeKind = {
   danger: ({ own }) => (own as BellOwn).due,
   // Up in the air nobody reaches it, and it pushes nobody aside.
   aloft: ({ attack, at }) => attack === "drop" && at > DROP.leaps + 0.12 && at < DROP.lands - 0.02,
+  volumes,
   falls: clear,
 };

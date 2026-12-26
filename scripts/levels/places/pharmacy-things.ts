@@ -1,5 +1,5 @@
 import { hex, type Look, PaintMesh, random, type Rgb, Skin, type Vec3 } from "../../../src/ui/campaign/town/mesh";
-import { BELT, COUNTER, DRAWER, NARROW, PRESS, RACK, ROUND, SHOT } from "../../../src/levels/places/pharmacy-rules";
+import { BELT, COUNTER, DRAWER, NARROW, PASSAGE, PRESS, RACK, ROUND, SHAFT, SHOT } from "../../../src/levels/places/pharmacy-rules";
 import { drawerWall } from "./pharmacy-back";
 import { cross } from "./pharmacy-front";
 import { Fitter, fine, type Frame, frame, OWN, type Range, shaded, TINT } from "./pharmacy-kit";
@@ -46,11 +46,11 @@ export const bell = (): PaintMesh => made(4, (at) => {
   at.mesh.lathe(0, -0.24, 0, [[0, 0], [0.025, 0.02], [0, 0.06]], fine(TINT.ink), 5);
   at.mesh.bar([0, -0.02, 0], [0, 0.1, 0], 0.01, fine(TINT.ink), 3);
 });
-/** Half of the shop's back wall: shelves on wheels, as high as the hall behind it needs them. */
-export const backWall = (seed: number): PaintMesh => made(seed, (at) => {
+/** Half of one of the shop's back walls: shelves on wheels, as high as the hall behind them needs them. The first is stocked as the shop is, the second only with brown bottles, and the third has nearly been sold out. */
+export const backWall = (seed: number, nth: 0 | 1 | 2): PaintMesh => made(seed, (at) => {
   const [hw, hd] = [2.36, 0.22];
   const f = frame(0, hd - 0.02, Math.PI);
-  at.shelf(f, { u: [-hw, hw], y: [0.16, 5.4], deep: hd * 2 - 0.02, pitch: 0.52, bay: 1.18, kind: "mixed" });
+  at.shelf(f, { u: [-hw, hw], y: [0.16, 5.4], deep: hd * 2 - 0.02, pitch: [0.52, 0.44, 0.75][nth]!, bay: 1.18, kind: (["mixed", "bottles", "boxes"] as const)[nth], full: [0.9, 0.97, 0.16][nth]! });
   at.panel(frame(0, hd, 0), [-hw, hw], [0.1, 5.4], 0, fine(TINT.steelDark));
   at.slab(OWN, [-hw, hw], [0.1, 0.2], [-hd, hd], fine(TINT.steelDark));
   for (const x of [-1.9, -0.7, 0.7, 1.9]) wheel(at, [x, 0.08, 0], 0.08, 0.05);
@@ -580,4 +580,43 @@ export const counterPiece = (): PaintMesh => made(22, (at) => {
   at.panel(OWN, [u1 - 0.12, u1 - 0.09], [0.33, 0.97], out + 0.038, fine(TINT.ice, { glow: 0.12 }));
   at.border(OWN, [u0, u1], [0.3, 1.0], [out, out + 0.055], 0.06, fine(TINT.steel));
   for (const u of [-0.3, 0.3]) at.slab(OWN, [u * hw - 0.02, u * hw + 0.02], [0.3, 1.0], [out, out + 0.04], fine(TINT.steel), "k");
+});
+
+/** One of the pieces of the floor inside the counter: a wedge with its point at the middle of the hall, looking along +z. Boards within, tiles without. */
+export const counterFloor = (pieces: number): PaintMesh => made(74, ({ mesh }) => {
+  const half = Math.PI / pieces;
+  const [r, inner] = [SHAFT.r - 0.01, COUNTER.r - 0.32];
+  const p = (t: number, out: number, y = 0): Vec3 => [Math.sin(t) * out, y, Math.cos(t) * out];
+  const up: Vec3 = [0, 1, 0];
+  const [board, tile, dark] = [fine(TINT.board, { id: 330 }), fine(hex("#64867a"), { id: 331 }), fine(TINT.ink, { id: 332 })];
+  mesh.tri(p(0, 0), p(-half, inner), p(half, inner), up, up, up, board);
+  for (const [a, b] of [[-half, 0], [0, half]] as const) mesh.quad(p(a, inner), p(a, r), p(b, r), p(b, inner), a < 0 ? tile : fine(shaded(hex("#64867a"), 0.8), { id: 333 }), up);
+  // Joints, a hatch ring, and what it is made of, seen when it tips.
+  for (const out of [0.9, 1.6]) mesh.quad(p(-half, out - 0.02, 0.002), p(-half, out + 0.02, 0.002), p(half, out + 0.02, 0.002), p(half, out - 0.02, 0.002), dark, up);
+  mesh.quad(p(-half, inner - 0.05, 0.003), p(-half, inner + 0.05, 0.003), p(half, inner + 0.05, 0.003), p(half, inner - 0.05, 0.003), fine(TINT.steelPale, { id: 334 }), up);
+  mesh.quad(p(-half, r, -0.16), p(half, r, -0.16), p(half, r, 0), p(-half, r, 0), dark);
+  for (const s of [-1, 1] as const) {
+    const [a, b, c, d] = [p(s * half, 0, -0.16), p(s * half, r, -0.16), p(s * half, r, 0), p(s * half, 0, 0)];
+    mesh.quad(a, b, c, d, dark);
+    mesh.quad(d, c, b, a, dark);
+  }
+  mesh.tri(p(0, 0, -0.16), p(half, r, -0.16), p(-half, r, -0.16), [0, -1, 0], [0, -1, 0], [0, -1, 0], dark);
+});
+/** What falls before the passage: slats of steel, thick with frost, seen from both sides. Its foot is at 0. */
+export const steelShutter = (): PaintMesh => made(75, (at) => {
+  const { half, high } = PASSAGE;
+  for (let y = 0; y < high; y += 0.24) at.slab(OWN, [-half + 0.02, half - 0.02], [y + 0.012, Math.min(high, y + 0.24)], [-0.06, 0.06], fine(shaded(TINT.ice, at.between(0.65, 0.95))));
+  at.slab(OWN, [-half + 0.02, half - 0.02], [-0.01, 0.14], [-0.09, 0.09], fine(TINT.iceDark));
+  for (let u = -half + 0.1; u < half - 0.3; u += 0.44) at.mesh.quad([u, 0.01, 0.096], [u + 0.2, 0.01, 0.096], [u + 0.36, 0.13, 0.096], [u + 0.16, 0.13, 0.096], fine(TINT.cream));
+});
+/** The amber of a small board: a glass bulb between two clamps, looking along +z. */
+export const relay = (): PaintMesh => made(76, ({ mesh }) => {
+  const [glass, steel] = [fine(AMBER, { glow: 3.2, id: 340 }), fine(TINT.steelPale, { id: 341 })];
+  mesh.lathe(0, -0.2, 0.05, [[0, 0], [0.1, 0.03], [0.17, 0.12], [0.18, 0.22], [0.13, 0.33], [0.06, 0.39], [0, 0.4]], glass, 10);
+  for (const y of [-0.3, 0.19]) mesh.lathe(0, y, 0.05, [[0.07, 0], [0.11, 0.03], [0.11, 0.09], [0.06, 0.12], [0, 0.12]], steel, 8);
+});
+/** Half of the lid that slides before it. */
+export const relayCover = (): PaintMesh => made(77, (at) => {
+  at.slab(OWN, [-0.17, 0.17], [-0.33, 0.33], [0.25, 0.29], fine(TINT.steel));
+  for (const y of [-0.2, 0, 0.2]) at.slab(OWN, [-0.12, 0.12], [y - 0.03, y + 0.03], [0.29, 0.305], fine(TINT.steelDark), "k");
 });

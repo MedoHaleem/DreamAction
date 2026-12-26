@@ -361,7 +361,7 @@ function bricks(site: Site, f: Frame, [x0, x1]: readonly [number, number], [y0, 
 /** Where old whitewash still clings to the bricks: a slow field of patches with ragged edges. */
 const washed = (x: number, y: number, seed: number): boolean => sin(x * 0.55 + seed * 1.7) + sin(y * 0.8 - x * 0.31 + seed) + 0.35 * sin(x * 2.9 + y * 3.7) > 1.12;
 
-const DRESS: Record<Exclude<Made, "thing" | "silk" | "flat">, Dresses> = {
+const DRESS: Record<Exclude<Made, "thing" | "silk" | "flat" | "forest" | "veil" | "chamber">, Dresses> = {
   foyer(site, f, long, high, index) {
     const { n, wide, at } = bays(long, 3.6);
     f.box(0, 0, 0.09, long, 0.34, 0.18, L.ink, { bevel: 0.04 });
@@ -567,18 +567,28 @@ const DRESS: Record<Exclude<Made, "thing" | "silk" | "flat">, Dresses> = {
     cornice(f, long, high, L.plum, L.brass);
   },
 };
-const CORE: Record<Exclude<Made, "thing" | "silk" | "flat">, Look> = { foyer: L.wine, court: L.slate, balcony: L.navy, brick: L.brick, shaft: L.soot, trap: L.soot, wardrobe: L.teal, mirror: L.blush, organ: L.violet };
+const CORE: Record<Exclude<Made, "thing" | "silk" | "flat" | "forest" | "veil" | "chamber">, Look> = { foyer: L.wine, court: L.slate, balcony: L.navy, brick: L.brick, shaft: L.soot, trap: L.soot, wardrobe: L.teal, mirror: L.blush, organ: L.violet };
 
 /** All the walls of the rules, each dressed on the sides from which it can be seen. */
 export function buildWalls(site: Site): void {
   WALLS.forEach((wall: Wall, index) => {
-    if (wall.shape !== "box" || wall.id || wall.tag === "thing") return;
+    if (wall.shape !== "box" || wall.id || wall.tag === "thing" || wall.tag === "chamber") return;
     const tag = wall.tag as keyof typeof DRESS;
     const { x, z, low, high, hw, hd, turn = 0 } = wall;
     frameAt(site.mesh, x, low, z, turn).box(0, tag === "balcony" ? -6.5 : 0, 0, hw * 2 + 0.1, high - low + (tag === "balcony" ? 6.5 : 0), hd * 2 - 0.02, CORE[tag]);
     for (const side of [1, -1]) {
       const floor = seenFrom(wall, side);
-      if (floor === null) continue;
+      if (floor === null) {
+        // The ballroom is seen from outside as well, from the terraces: there it is the dark back of a house.
+        if (tag === "mirror") {
+          const out = frameAt(site.mesh, x + sin(turn) * hd * side, low, z + cos(turn) * hd * side, side > 0 ? turn : turn + PI);
+          out.box(0, 0, 0, hw * 2 + 0.12, high - low + 0.02, 0.08, L.plum);
+          const bays = max(1, Math.round((hw * 2) / 2.6));
+          for (let i = 0; i <= bays; i++) out.box((i / bays - 0.5) * hw * 2, 0, 0.1, 0.24, high - low, 0.14, tint(L.violet, 0.9));
+          for (const y of [0.9, high - low - 0.34]) out.box(0, y, 0.12, hw * 2 + 0.1, 0.16, 0.2, L.brass);
+        }
+        continue;
+      }
       const foot = max(low, floor - 0.02);
       const face = frameAt(site.mesh, x + sin(turn) * hd * side, foot, z + cos(turn) * hd * side, side > 0 ? turn : turn + PI);
       // The great pipes stand before the long wall in the east: that one stays plain.

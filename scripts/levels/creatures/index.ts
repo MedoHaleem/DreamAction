@@ -2,7 +2,6 @@
 import "../../../src/levels/foes";
 import type { FoeName, NewFoe } from "../../../src/levels/world";
 import { intruder } from "../../arena/creatures/intruder";
-import { marionette } from "../../arena/creatures/marionette";
 import { phone } from "../../arena/creatures/phone";
 import { pursuer } from "../../arena/creatures/pursuer";
 import type { Creature } from "../../arena/creatures/rig";
@@ -20,8 +19,10 @@ import * as dish from "./dish";
 import * as hound from "./hound";
 import * as lampeel from "./lampeel";
 import * as leviathan from "./leviathan";
+import * as marionette from "./marionette";
 import * as queuer from "./queuer";
 import * as stoker from "./stoker";
+import * as tin_hussar from "./tin_hussar";
 import * as trunk from "./trunk";
 import * as washing from "./washing";
 import * as winder from "./winder";
@@ -35,10 +36,10 @@ import * as organ from "./organ";
 import * as scream from "./scream";
 
 const MADE: Readonly<Record<NewFoe, { creature: Creature; effects?: Effects; loose?: RegExp }>> = {
-  conductor, trunk, blank, hound, queuer, blister, washing, dish, cuckoo, winder, crab, lampeel,
+  conductor, trunk, blank, hound, queuer, blister, washing, dish, cuckoo, winder, crab, lampeel, tin_hussar,
   stoker, chair, wrongname, cistern, bell, leviathan,
   metronome, horn, harp, drum, masque, organ, scream,
-  marionette: { creature: marionette, loose: /^(cross|string|skirt|scarf)/ },
+  marionette,
 };
 
 /** Every nightmare of the levels as it looks, by name, the arena's own four among them. */

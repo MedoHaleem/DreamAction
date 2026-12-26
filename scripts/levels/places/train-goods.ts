@@ -212,7 +212,7 @@ export function goodsFront(b: Brush): void {
     for (const z of [0.1, 0.4]) net.bar([-1.3, 0, z], [1.3, 0, z], 0.03, INK.wood, 5);
     for (let i = 0; i < 3; i++) luggage(net.in({ x: -0.86 + i * 0.86, y: 0.03, z: 0.26, turn: (i % 3) * 0.1 }), (i + (s > 0 ? 1 : 0)) % 3);
   }
-  stableLamp(b.in({ z: 165.9 }));
+  stableLamp(b.in({ x: -1.9, z: 165.9 }));
 }
 
 /** A bale of hay to sit on, a blanket over it, and what somebody had with him who rode here without a ticket. */

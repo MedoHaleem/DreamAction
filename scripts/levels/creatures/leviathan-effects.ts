@@ -1,6 +1,7 @@
 import { Euler, Matrix4, Quaternion, Vector3 } from "three";
 import type { V3 } from "../../../src/arena/fight";
-import { FALLEN, type Leviathan, sideOf, spineOf, stanceAt, STREAM, streamOf, WHEN, wornOf } from "../../../src/levels/foes/leviathan";
+import { FALLEN, isCrawling, type Leviathan, sideOf, spineOf, stanceAt, STREAM, streamOf, WHEN, wornOf } from "../../../src/levels/foes/leviathan";
+import { hasPiece } from "../../../src/levels/boss";
 import { ahead, type Bolt, type Spot, type World, type Zone } from "../../../src/levels/world";
 import { doingOf } from "../../../src/levels/meet";
 import { hex, type Look, PaintMesh, random, type Rgb, type Vec3 } from "../../../src/ui/campaign/town/mesh";
@@ -8,8 +9,10 @@ import { createHerd } from "../../arena/creatures/herd";
 import { facet, lerp, smooth } from "../../arena/creatures/rig";
 import type { Effects, Quick } from "../things";
 import { away } from "./leviathan-body";
-import { drawn } from "./leviathan";
+import { drawn, setClock } from "./leviathan";
 import { coil, tailAt, within } from "./leviathan-coil";
+import { gripMesh, JOINT, jointMesh, squirms } from "./leviathan-grips";
+import { createGround, DRAWN } from "./leviathan-ground";
 
 /** The Leviathan's water, spray, wave, burning oil and shadow, the outlines of all its dangers, and its sounds. */
 
@@ -86,7 +89,7 @@ function beads(): PaintMesh {
   return mesh;
 }
 /** A metre and a half of breaking wave, running towards +z: a hollow back of deep water, streaked with foam, and a lip that breaks into claws. */
-const SURF = 1.5;
+export const SURF = 1.5;
 function surf(): PaintMesh {
   const mesh = new PaintMesh();
   const chance = random(21);
@@ -251,38 +254,6 @@ function puddle(): PaintMesh {
   });
   return mesh;
 }
-/** A flat dark patch: its shadow under the planks. */
-function blot(): PaintMesh {
-  const mesh = new PaintMesh();
-  for (let i = 0; i < 12; i++) {
-    const at = (k: number): Vec3 => [Math.sin((k / 12) * TAU), 0, Math.cos((k / 12) * TAU)];
-    facet(mesh, at(i), at(i + 1), [0, 0, 0], look(hex("#0a1a24")));
-  }
-  return mesh;
-}
-/** The hole it leaves in the deck: black water, and planks that stand up around it. About 1.7 m in radius. */
-function wreck(): PaintMesh {
-  const mesh = new PaintMesh();
-  const chance = random(57);
-  const n = 17;
-  for (let i = 0; i < n; i++) {
-    const [a, b] = [(i / n) * TAU, ((i + 1) / n) * TAU];
-    facet(mesh, [Math.sin(a) * 1.5, 0.02, Math.cos(a) * 1.5], [Math.sin(b) * 1.5, 0.02, Math.cos(b) * 1.5], [0, 0.02, 0], look(SOOT));
-    const [long, up, wide] = [0.75 + chance() * 0.7, 0.35 + chance() * 0.75, 0.12 + chance() * 0.09];
-    const m = a + chance() * 0.25;
-    // A plank hinges on its outer end; the inner one is torn and points up.
-    const at = (far: number, side: number, y: number): Vec3 => [Math.sin(m) * far + Math.cos(m) * side, y, Math.cos(m) * far - Math.sin(m) * side];
-    const [outer, inner] = [1.45 + long * 0.55, 1.45 - long * 0.45 * Math.cos(up)];
-    const high = long * Math.sin(up);
-    const [p, q, r, s] = [at(outer, -wide, 0.02), at(outer, wide, 0.02), at(inner, wide * 0.8, high), at(inner - 0.1, -wide * 0.9, high * 1.15 + 0.06)];
-    const under = (v: Vec3): Vec3 => [v[0], v[1] - 0.07, v[2]];
-    const wood = hex(["#4b3a30", "#5a4636", "#3b2f2a", "#66503c"][i % 4]!);
-    const middle = under(at((outer + inner) / 2, 0, high / 2));
-    for (const [u, v, w, tone] of [[p, q, r, wood], [p, r, s, wood], [under(p), under(r), under(q), hex("#231b1a")], [under(p), under(s), under(r), hex("#231b1a")], [q, under(q), under(r), hex("#2f2523")], [q, under(r), r, hex("#2f2523")], [p, s, under(s), hex("#2f2523")], [p, under(s), under(p), hex("#2f2523")], [r, under(r), under(s), hex("#8a7050")], [r, under(s), s, hex("#8a7050")]] as const) away(mesh, middle, u, v, w, look(tone));
-  }
-  return mesh;
-}
-
 /** How many clots and how many tongues are in the air at once, and how fast they fly, in metres a second. */
 const [CLOTS, SPRAY] = [24, 16];
 /** By how much the middle of the stream flies above the straight line between its ends, in metres. */
@@ -313,15 +284,12 @@ export const effects: Effects = (kit) => {
   const things = {
     foam: kit.thing(foamRing(), 10), crown: kit.thing(crown(), 14), beads: kit.thing(beads(), 14), surf: kit.thing(surf(), 20),
     clot: kit.thing(clot(3, 0.3, 3), CLOTS), tongue: kit.thing(clot(8, 0.17, 2), CLOTS + 16), thorn: kit.thing(thorn(), 1), hot: kit.thing(spot(true), 90), cold: kit.thing(spot(false), 90), glob: kit.thing(glob(), 8),
-    puddle: kit.thing(puddle(), 14), flame: kit.thing(flame(), 98), blot: kit.thing(blot(), 16), wreck: kit.thing(wreck(), 1),
+    puddle: kit.thing(puddle(), 14), flame: kit.thing(flame(), 98), grip: kit.thing(gripMesh(), 2), joint: kit.thing(jointMesh(), 2),
   };
   const log = createHerd(kit.view, coil, 1);
   let splashes: Splash[] = [];
-  let wake: Spot[] = [];
   let scorch: (Spot & { since: number; turn: number; wide: number })[] = [];
   let [drops, spray, now, heard, oozes] = [0, 0, 0, 0, 0];
-  /** The hole in the deck, which stays a little longer than it does. */
-  let hole: (Spot & { t: number; left: number }) | null = null;
   const last = { water: 0 };
   /** What it still does after its fall: the rules know it no longer. */
   let dying: (Spot & { heading: number; way: number; water: number; t: number }) | null = null;
@@ -333,7 +301,34 @@ export const effects: Effects = (kit) => {
   };
   const boss = (w: World): Leviathan | undefined => w.foes.find(({ who }) => who === "leviathan") as Leviathan | undefined;
 
+  const ground = createGround(kit, { put, splash, surf: things.surf, frame: (zone, glow, wide) => frame(quick, zone, glow, wide) as (left: number, front: number, up?: number) => [number, number, number] });
+  /** Its two coils on the edge of the deck, and what is left of them for a moment. */
+  let up = [0, 0];
+  const showGrips = (foe: Leviathan, dream: number): void => foe.own.grips.forEach((grip, i) => {
+    const level = foe.y - foe.own.water;
+    if (up[i]! < 0.55 && grip.up >= 0.55) {
+      // It slams down on the edge.
+      for (const left of [-1.7, 1.7]) splash({ ...ahead({ ...grip, heading: grip.turn }, -1, left), y: level }, 0.9, 1.1);
+      kit.sound("pursuer-slam", grip, 1.4, 0.75);
+      kit.sound("boss-creak", grip, 1.2, 0.7);
+      kit.shake(0.7);
+    }
+    up[i] = grip.up;
+    if (grip.up < 0.02) return;
+    // Up first, and then down over the edge.
+    const rise = smooth(0, 0.8, grip.up);
+    const over = 0.5 * Math.sin(smooth(0.35, 1, grip.up) * Math.PI) + squirms(dream, i);
+    const y = grip.y - (1 - rise) * 3.4 + over;
+    put(things.grip, grip.x, y, grip.z, grip.turn, 1);
+    if (hasPiece(foe, i ? "coil-right" : "coil-left")) {
+      const at = ahead({ ...grip, heading: grip.turn }, JOINT[2], JOINT[0], JOINT[1]);
+      put(things.joint, at.x, at.y - (1 - rise) * 3.4 + over, at.z, grip.turn, 1 + 0.07 * Math.sin(dream * 5 + i * 2));
+    }
+    for (const left of [-1.85, 1.85]) { const p = ahead({ ...grip, heading: grip.turn }, -1.2, left); put(things.foam, p.x, level + 0.01, p.z, dream * 0.4 + left, 0.66, 0.8); }
+  });
+
   const showZone = (zone: Zone, w: World): void => {
+    if (ground.showZone(zone)) return;
     const near = Math.min(1, zone.t / zone.warn);
     const on = zone.t >= zone.warn;
     const glow = on ? 2 : 0.7 + near * 0.9;
@@ -380,17 +375,6 @@ export const effects: Effects = (kit) => {
           quick.box(at(0, 0, 0.02), [hw * 2 * near, 0.015, zone.hd! * 1.8], DULL, 0.5, [0, zone.turn!, 0]);
           // And which way it will roll.
           for (let i = -3; i <= 3; i++) for (const side of [-0.3, 0.3]) quick.box(at(i * 1.9 + side, zone.hd! + 0.6 + near * (slides - 1.4) - Math.abs(side) * 1.1, 0.03), [0.8, 0.02, 0.1], EMBER, glow * 0.7, [0, zone.turn! + Math.sign(side) * 0.8, 0]);
-        }
-        return;
-      }
-      case "leviathan-swallow": {
-        quick.hoop([zone.x, zone.y + 0.05, zone.z], zone.r!, 0.12, EMBER, glow, 30);
-        // Teeth again, all around, closing.
-        for (let i = 0; i < 14; i++) {
-          const a = (i / 14) * TAU + zone.t * 0.6;
-          const long = zone.r! * (0.18 + near * 0.72);
-          const far = zone.r! - long / 2;
-          quick.box([zone.x + Math.sin(a) * far, zone.y + 0.045, zone.z + Math.cos(a) * far], [0.16, 0.02, long], on ? HOT : EMBER, glow * 0.8, [0, a, 0]);
         }
         return;
       }
@@ -484,15 +468,18 @@ export const effects: Effects = (kit) => {
   };
 
   return {
-    draws: ["leviathan-bite", "leviathan-wave", "leviathan-coil", "leviathan-swallow", "leviathan-oil", "leviathan-spit"],
+    draws: [...DRAWN, "leviathan-bite", "leviathan-wave", "leviathan-coil", "leviathan-oil", "leviathan-spit"],
     show({ w, k, dream, dt, eye }) {
       now = w.time;
+      setClock(w, dream, k);
       for (const thing of Object.values(things)) thing.clear();
       log.clear();
       for (const zone of w.zones) if (zone.kind.startsWith("leviathan")) showZone(zone, w);
       for (const bolt of w.bolts) if (bolt.kind === "leviathan-spit") showBolt(bolt, k, w.hero.y);
       const foe = boss(w);
-      if (foe) {
+      if (foe) showGrips(foe, dream);
+      if (foe && isCrawling(foe)) ground.show(foe, dt, dream);
+      else if (foe) {
         const { own, attack, at } = foe;
         const level = foe.y - own.water;
         dying = null;
@@ -641,6 +628,17 @@ export const effects: Effects = (kit) => {
             for (const s of [-1, 1]) quick.box([p.x + Math.cos(turn) * s * 0.3, y + 0.05, p.z - Math.sin(turn) * s * 0.3], [0.76, 0.02, 0.11], GOLD, lit, [0, turn - s * side * 0.7, 0]);
           }
         }
+        if (act === "breaks" && since !== null) {
+          // Its neck comes down on the planks once more, and then it lets go of them.
+          const at = (when: number): boolean => since - dt < when && since >= when;
+          if (at(WHEN.breaks.strikes)) {
+            for (let down = 0; down < 5; down += 0.8) { const { p } = spine.at(down); const from = ahead(foe, p[2], p[0]); kit.burst([from.x, foe.y + 0.2, from.z], 9, hex(down % 1.6 < 0.8 ? "#8a7050" : "#4b3a30"), 5.5, 0.15); }
+            kit.sound("pursuer-slam", foe, 2.8, 0.45);
+            kit.sound("boss-land", foe, 2.2, 0.55);
+            kit.shake(3.2);
+          }
+          if (at(WHEN.breaks.under - 0.2)) splash({ x: foe.x, y: level, z: foe.z }, 2, 1.7, 0.7);
+        }
         if (act === "arrive" && since !== null) {
           // The river boils where it will come, wider and wider.
           const boils = smooth(0, 0.8, since) * (1 - smooth(1.3, 2, since));
@@ -663,32 +661,15 @@ export const effects: Effects = (kit) => {
           }
         }
         // Water runs off its neck and jaws after it has been below.
-        const wet = attack === "swallow" ? at - WHEN.swallow.bursts : attack === "coil" ? at - WHEN.coil.sinks - 0.2 : attack === "wave" ? at - WHEN.wave.hits - 0.4 : act === "arrive" ? (since! - WHEN.arrive.up - 0.1) * 0.75 : attack === null && foe.mood === "rise" ? foe.t - 0.4 : -1;
+        const wet = attack === "coil" ? at - WHEN.coil.sinks - 0.2 : attack === "wave" ? at - WHEN.wave.hits - 0.4 : act === "arrive" ? (since! - WHEN.arrive.up - 0.1) * 0.75 : attack === null && foe.mood === "rise" ? foe.t - 0.4 : -1;
         if (wet > 0 && wet < 1.7 && Math.random() < dt * 34 * (1 - wet / 1.7)) {
           const { p, belly } = spine.at(Math.random() * 3.2);
           const from = ahead(foe, p[2] + belly[2] * 0.45, p[0] + (Math.random() - 0.5) * 0.8, p[1] - 0.3);
           kit.burst([from.x, from.y, from.z], 2, Math.random() < 0.4 ? FOAM : PALE, 0.5, 0.075);
         }
-        // Its shadow goes along under the planks, body and all.
-        if (attack === "swallow" && at > WHEN.swallow.under - 0.1 && at < WHEN.swallow.bursts) {
-          if (!wake.length || Math.hypot(wake[0]!.x - foe.x, wake[0]!.z - foe.z) > 0.28) wake.unshift({ x: foe.x, y: foe.y, z: foe.z });
-          wake.length = Math.min(wake.length, 13);
-          const deep = smooth(WHEN.swallow.under - 0.1, 1.5, at);
-          const near = smooth(WHEN.swallow.locks, WHEN.swallow.bursts, at);
-          wake.forEach((spot, i) => put(things.blot, spot.x, spot.y + 0.016 + i * 0.0007, spot.z, i, (0.95 - i * 0.055) * deep * (1 + (i === 0 ? near * 0.6 : 0)), 1));
-          if (Math.random() < dt * 9) kit.burst([foe.x + (Math.random() - 0.5) * 1.6, foe.y + 0.05, foe.z + (Math.random() - 0.5) * 1.6], 3, PALE, 1.6 + near * 2, 0.07);
-        } else wake = [];
-        hole = own.hole && { ...own.hole };
       } else {
-        wake = [];
-        if (hole) hole.left += dt * 0.35;
+        ground.showDying(dt);
         if (dying) showDying(dying, dt, dream);
-      }
-      // The deck of a dream mends itself: the planks lie down again once nothing holds them up.
-      if (hole) {
-        const lies = smooth(0, 0.6, hole.left);
-        if (lies < 1) put(things.wreck, hole.x, hole.y, hole.z, hole.x, smooth(0, 0.08, hole.t) * (1 - 0.45 * lies * lies) + 0.001, smooth(0, 0.08, hole.t) * (1 - lies) + 0.001);
-        else hole = null;
       }
       for (const one of scorch) {
         const left = 1 - (now - one.since) / 1.6;
@@ -734,6 +715,7 @@ export const effects: Effects = (kit) => {
         kit.shake(1.4);
         return true;
       }
+      if (event.kind === "fall" && event.who === "leviathan" && ground.falls(event.id, w)) return false;
       if (event.kind === "fall" && event.who === "leviathan") {
         dying = { x: event.x, y: event.y, z: event.z, heading: event.heading, way: event.way, water: last.water, t: 0 };
         splash({ x: event.x, y: event.y - last.water, z: event.z }, 1.6, 1.2, 0.6);
@@ -748,12 +730,22 @@ export const effects: Effects = (kit) => {
         return true;
       }
       if (event.kind === "zone" && event.zone.startsWith("leviathan")) return true;
+      if (event.kind === "piece" && event.who === "leviathan") {
+        kit.burst([event.x, event.y, event.z], 34, hex("#ffb02e"), 7, 0.14);
+        kit.burst([event.x, event.y, event.z], 20, EMBER, 5, 0.12);
+        kit.sound("weak", event, 2.2, 0.6);
+        kit.sound("boss-snap", event, 1.8, 0.8);
+        kit.sound("boss-up", event, 1.6, 0.9);
+        kit.shake(1.4);
+        return false;
+      }
+      if (foe && (event.kind === "own" || (event.kind === "attack" && event.who === "leviathan")) && isCrawling(foe) && ground.happen(event, w, foe)) return true;
       if (event.kind !== "attack" || event.who !== "leviathan" || !foe) return false;
       const { attack, blow } = event;
       const at = { x: event.x, y: event.y, z: event.z };
       const low = { ...at, y: at.y - foe.own.water };
       if (!blow) {
-        kit.sound(attack === "dive" || attack === "swallow" ? "boss-slump" : "boss-creak", at, 2, attack === "wave" || attack === "coil" ? 0.6 : 0.75);
+        kit.sound(attack === "dive" ? "boss-slump" : "boss-creak", at, 2, attack === "wave" || attack === "coil" ? 0.6 : 0.75);
         if (attack === "rage") {
           kit.sound("boss-snap", at, 2.2, 0.6);
           const { p } = spineOf(stanceAt("idle", 0, foe.way)).at(0);
@@ -764,7 +756,7 @@ export const effects: Effects = (kit) => {
         }
         if (attack === "bite") kit.sound("windup", at, 1.6, 0.7);
         if (attack === "breath" || attack === "spit") kit.sound("sight-in", at, 1.2, 0.55);
-        if (attack === "dive" || attack === "swallow") splash(low, 1.6, 1.3);
+        if (attack === "dive") splash(low, 1.6, 1.3);
         return true;
       }
       if (attack === "arrive" || attack === "rage") {
@@ -799,12 +791,6 @@ export const effects: Effects = (kit) => {
         kit.sound("angel-land", at, 2.4, 0.55);
         kit.sound("pursuer-slam", at, 2, 0.6);
         kit.shake(2.2);
-      } else if (attack === "swallow") {
-        splash(at, 1.9, 1.2, 0.5);
-        kit.burst([at.x, at.y + 0.5, at.z], 40, hex("#5a4636"), 9, 0.22);
-        kit.sound("boss-snap", at, 2.4, 0.65);
-        kit.sound("angel-land", at, 2, 0.8);
-        kit.shake(2.4);
       }
       return true;
     },

@@ -1,3 +1,4 @@
+import { DOCK } from "../../../src/levels/places/bridge-dock";
 import { HUB, SPAN } from "../../../src/levels/places/bridge-plan";
 import { bush } from "../../../src/ui/campaign/town/kit";
 import { Euler, Matrix4, Quaternion, Vector3 } from "three";
@@ -6,6 +7,7 @@ import { glim } from "../mood";
 import { between, girder, laced, lanternHead, P, palm, pier, planks, plus, railing, strut, type Stuff, stuffOf } from "./bridge-iron";
 import { house } from "./bridge-houses";
 import { flat, type Site, wear } from "./bridge-road";
+import { buildDock, landing } from "./bridge-dockyard";
 
 /** Parts 4 to 6 of the Storm Bridge, as far as they stand still: the pier of the swinging span, the keeper's hut, the sunken deck and the far bank. */
 
@@ -439,55 +441,6 @@ function gateYard(site: Site): void {
   for (const z of [-3.9, 3.9]) strut(mesh, [66.1, 3.6, Z + Math.sign(z) * 5.7], [66.1, 5, Z + z], 0.2, 0.2, stuff.lit(1), [1, 0, 0]);
 }
 
-function landing(site: Site): void {
-  const { mesh, stuff } = site;
-  const [x0, x1, half] = [69, 93, 7];
-  planks(mesh, stuff, x0, x1, Z - half, Z + half, FAR + 0.018, "z", { wide: 0.46, thick: 0.12, seed: 9 });
-  // Iron straps across the planks, and a white line for the ferry's gangway.
-  for (const z of [-4.6, 0, 4.6]) mesh.box((x0 + x1) / 2, FAR + 0.012, Z + z, x1 - x0, 0.016, 0.16, stuff.dark(z + 5), "b");
-  for (const s of [-1, 1]) {
-    girder(mesh, [x0, FAR - 0.42, Z + s * (half + 0.16)], [x1 + 0.3, FAR - 0.42, Z + s * (half + 0.16)], 0.3, 0.76, stuff.iron, s);
-    for (let x = x0 + 0.4; x < x1; x += 2.3) {
-      mesh.box(x + 0.75, FAR - 0.1, Z + s * (half + 0.17), 1.7, 0.26, 0.24, stuff.plank(x * 3), "b");
-      mesh.bar([x, -4, Z + s * (half + 0.45)], [x, FAR + 0.35 + ((x * 7) % 3) * 0.12, Z + s * (half + 0.45)], 0.19, stuff.plank(x), 8);
-      mesh.lathe(x, FAR + 0.1, Z + s * (half + 0.45), [[0.22, 0], [0.22, 0.07]], stuff.dark(x), 8);
-    }
-  }
-  girder(mesh, [x1 + 0.16, FAR - 0.42, Z - half], [x1 + 0.16, FAR - 0.42, Z + half], 0.3, 0.76, stuff.iron, 2);
-  for (let z = -half + 0.6; z < half; z += 2.3) mesh.box(x1 + 0.17, FAR - 0.1, Z + z + 0.6, 0.24, 0.26, 1.7, stuff.plank(z * 3), "b");
-  for (const s of [-1, 1]) {
-    girder(mesh, [x0 - 0.12, FAR - 0.42, Z + s * 3.6], [x0 - 0.12, FAR - 0.42, Z + s * half], 0.3, 0.76, stuff.iron, 1);
-    mesh.box(x0 - 0.1, FAR - 0.1, Z + s * 5.3, 0.24, 0.26, 3.3, stuff.plank(s + 2), "b");
-  }
-  // Bollards: cast iron, as thick as a man, with turns of rope.
-  for (const [x, z] of [[75, -4.4], [75.5, 4.6], [86.8, -1.9], [88, 2.4]] as const) {
-    mesh.lathe(x, FAR, Z + z, [[0.62, 0], [0.62, 0.1], [0.5, 0.16], [0.42, 0.3], [0.4, 1.05], [0.52, 1.2], [0.56, 1.34], [0.46, 1.5], [0, 1.58]], stuff.iron(Math.round(x)), 14);
-    for (const [y, r] of [[0.42, 0.47], [0.53, 0.48], [0.64, 0.465]] as const) mesh.lathe(x, FAR + y, Z + z, [[r - 0.06, 0], [r, 0.03], [r, 0.08], [r - 0.06, 0.11]], { color: scale(P.rope, 0.8 + r), id: mesh.freshId(), map: FINE_STROKES }, 14);
-    for (let i = 0; i < 6; i++) mesh.box(x + Math.sin(i * 1.047) * 0.55, FAR + 0.1, Z + z + Math.cos(i * 1.047) * 0.55, 0.09, 0.04, 0.09, stuff.lit(i), "b");
-    site.shades.push({ x, z: Z + z, hw: 0.42, hd: 0.42, high: 0.4 });
-  }
-  // Four masts at its corners, their lanterns swinging in the wind.
-  for (const x of [70.6, 91.6]) for (const s of [-1, 1]) {
-    const z = Z + s * (half + 3.1);
-    mesh.bar([x, -4, z], [x, 4.6, z], 0.13, stuff.plank(x + s), 8);
-    strut(mesh, [x, 4.2, z + s * 0.2], [x, 4.35, z - s * 2.6], 0.1, 0.12, stuff.plank(2));
-    strut(mesh, [x, 3.5, z], [x, 4.25, z - s * 1.4], 0.07, 0.08, stuff.plank(4));
-    mesh.wire([[x, 4.3, z - s * 2.4], [x, 3.95, z - s * 2.4]], 0.014, stuff.dark(1), 3);
-    lanternHead(mesh, x, 3.68, z - s * 2.4, 0.52, 2.8);
-    site.halos.push({ at: [x, 3.66, z - s * 2.4], size: 0.95 });
-    site.lamps.push(glim(x, 3.6, z - s * 2.4, "#ffbe70", 1.05, 12));
-  }
-  // Two low ones in the middle, on posts at the edge: whatever rises there out of the river is lit from below, and they do not stand before its face.
-  for (const s of [-1, 1]) {
-    const [x, z] = [84, Z + s * (half + 0.3)];
-    mesh.bar([x, -4, z], [x, -0.1, z], 0.13, stuff.plank(s + 3), 8);
-    mesh.box(x, -0.1, z, 0.4, 0.07, 0.4, stuff.dark(1), "");
-    lanternHead(mesh, x, 0.24, z, 0.46, 2.6);
-    site.halos.push({ at: [x, 0.24, z], size: 0.7 });
-    site.lamps.push(glim(x, 0.5, z, "#ffbe70", 1.25, 10));
-  }
-}
-
 /** Where the gate stands, how high its hinges are above the water, and how wide one of its leaves is. */
 export const GATE = { x: 105.8, y: -0.6, wide: 3.3 } as const;
 /** The other bank: a wall, two towers, and between them the gate that he has been walking towards all night. */
@@ -501,7 +454,11 @@ function farBank(site: Site): void {
   for (let i = 0; i < 46; i++) {
     const z = Z - 60 + i * 2.65 + next() * 1.4;
     const r = 0.8 + next() * 1.3;
-    mesh.lathe(x - 0.4 - next() * 1.6, -2.4, z, [[r, 0], [r * 0.9, r * 0.55], [r * 0.45, r * (0.9 + next() * 0.3)], [0, r * 1.15]], { ...stuff.stoneDark(i), map: FINE_STROKES }, 6);
+    const out = next() * 1.6;
+    const high = 0.9 + next() * 0.3;
+    // None where the dock is built against the bank.
+    if (z > DOCK.z0 - 3.5 && z < DOCK.z1 + 3.5) continue;
+    mesh.lathe(x - 0.4 - out, -2.4, z, [[r, 0], [r * 0.9, r * 0.55], [r * 0.45, r * high], [0, r * 1.15]], { ...stuff.stoneDark(i), map: FINE_STROKES }, 6);
   }
   for (const s of [-1, 1]) for (let i = 0; i < 16; i++) mesh.box(x + 1.4, -0.7, Z + s * (8.8 + i * 3.4), 1.1, 3 - (i % 3 === 2 ? 0.7 : 0), 3.34, stuff.stone(i * 2 + s), "b");
   for (const s of [-1, 1]) for (let i = 0; i < 16; i++) mesh.box(x + 1.4, i % 3 === 2 ? 1.6 : 2.3, Z + s * (8.8 + i * 3.4), 1.36, 0.22, 3.4, stuff.stoneLit(i), "b");
@@ -531,6 +488,8 @@ function farBank(site: Site): void {
   mesh.box(x + 1.4, 8.9, Z, 2.6, 1.4, 7, stuff.stone(4), "");
   // Storm light stands behind the bars, so that whatever leans across them is seen against it.
   const glow: Look = { color: hex("#93c8b8"), glow: 0.95, id: mesh.freshId() };
+  // From the dock one sees it from the side: walls stand there.
+  for (const s of [-1, 1]) mesh.box(x + 4.7, -0.7, Z + s * 7.25, 3.8, 9.9, 0.5, stuff.stone(s + 3), "b");
   mesh.quad([x + 6, -0.6, Z - 7], [x + 6, -0.6, Z + 7], [x + 6, 9, Z + 7], [x + 6, 9, Z - 7], glow, [-1, 0, 0]);
   // Steps down to the water, palms, and the town behind.
   for (let i = 0; i < 4; i++) mesh.box(x - 0.6 - i * 0.6, -0.95 - i * 0.28, Z, 0.7, 0.3, 6.4 + i * 0.5, stuff.stoneLit(i), "b");
@@ -576,6 +535,7 @@ export function buildWaterSide(site: Site): void {
   sunken(site);
   gateYard(site);
   landing(site);
+  buildDock(site);
   farBank(site);
   ruin(site);
 }
@@ -583,4 +543,5 @@ export function buildWaterSide(site: Site): void {
 export const IN_THE_RIVER: readonly (readonly [x: number, z: number, hw: number, hd: number])[] = [
   [0, 4.5, 7.3, 8.8], [0, 23.5, 5.3, 10.6], [0, 37, 5.6, 1.1], [0, 54, 5.6, 1.1], [0, 69.6, 5.4, 1.1], [0.6, 86.4, 1.2, 0.8], [0, 96, 5.4, 1.1], [0, Z, 5.6, 5.6],
   [17, Z, 1.2, 5], [31.75, Z - 1, 2.25, 1.5], [38.25, Z + 2.05, 1.8, 1.7], [44, Z - 1.7, 2, 1.5], [38.6, Z + 4.55, 1.5, 0.3], [47.1, Z - 2.7, 0.8, 0.7], [81, Z, 12.2, 7.2], [105, Z, 1.2, 60],
+  [(DOCK.x0 + DOCK.x1) / 2, (DOCK.z0 + DOCK.z1) / 2, (DOCK.x1 - DOCK.x0) / 2 + DOCK.thick, (DOCK.z1 - DOCK.z0) / 2 + DOCK.thick], [7.2, 99.4, 0.4, 3.6],
 ];

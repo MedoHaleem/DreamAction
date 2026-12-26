@@ -1,7 +1,7 @@
 import { meeting } from "../meets/stairwell";
 import type { Level } from "../world";
 import { at, floors, HOUSE, off, PERCHES, S, TREADS, TURN, walls, way, WHEELS, WINDOW, Y } from "./stairwell-plan";
-import { create, LEAPS, movers, pilot, step, type Tower } from "./stairwell-rules";
+import { create, HOLD, LEAPS, movers, pilot, step, type Tower } from "./stairwell-rules";
 
 /**
  * From the attic down the inside of the great clock to its dial. Where everything lies is in `stairwell-plan.ts`, and
@@ -39,7 +39,7 @@ export const stairwell: Level<Tower> = {
   abyss: 4.4,
   meeting,
   beats: [
-    { id: "down", part: 0, at: 0, idea: "Down: through the attic door to the head of a stair around an endless shaft; the pendulum swings past below.", until: { reach: S.cuckoo } },
+    { id: "down", part: 0, at: 0, idea: "Down: out of the attic and around an endless shaft on a narrow ledge, while the pendulum swings up out of the depth beside him.", until: { reach: S.cuckoo } },
     {
       id: "cuckoo", part: 0, at: S.cuckoo, idea: "Cuckoo: on the stroke twelve little doors open, and only one of them holds something with a beak.", says: "Twelve doors, and one of them is lived in.",
       // Which door it is, the rules decide.
@@ -51,7 +51,8 @@ export const stairwell: Level<Tower> = {
       comes: [{ who: "winder", ...spot(11, -205, Y.landing) }],
     },
     {
-      id: "clocks", part: 2, at: S.gallery, idea: "Every clock strikes at once: at each full round of the hand all throw out their birds; clocks that are shot stay silent.", says: "A clock that is shot stays silent.",
+      id: "clocks", part: 2, at: S.gallery, idea: "Every clock strikes at once: at each full round of the hand all throw out their birds, until the twelve with hearts of amber that lead them are shot silent.", says: "Twelve of them lead the others.",
+      until: { flag: "clocks-silenced" },
       // They come out with the strike, two at a time: the rules say when, and out of which clocks.
       comes: [0, 1, 2, 3].map((i) => ({ who: "cuckoo" as const, ...spot(13.6, -300 - i * 16, Y.gallery + 3), after: 999 })),
     },
@@ -62,10 +63,11 @@ export const stairwell: Level<Tower> = {
     },
     { id: "quiet", part: 4, at: S.balcony, idea: "Quiet: the stair hangs in front of the open louvres: the river, the town, midnight not yet.", says: "Not midnight yet.", until: { reach: S.chains } },
     {
-      id: "chains", part: 4, at: S.chains, idea: "Chains: the stair sways like the pendulum, and each chain that a Cuckoo cuts lowers one side.", says: "They want the chains, not you.",
+      id: "chains", part: 4, at: S.chains, idea: "Chains: fifteen beats until the hatch is down, on a stair that sways like the pendulum, and each chain that a Cuckoo cuts lowers one side.", says: "Keep them off the chains until the hatch is down.",
+      until: { seconds: HOLD.seconds }, most: 4,
       comes: [
-        // The one ahead of him has nearly done it: before his eyes the stair sinks. Then there are two at a time.
-        ...[2, 1, 0].map((chain, i) => ({ who: "cuckoo" as const, x: PERCHES[chain]!.x, y: PERCHES[chain]!.y, z: PERCHES[chain]!.z, heading: PERCHES[chain]!.turn, after: i * 3, own: { chain } })),
+        // The one ahead of him has nearly done it: before his eyes the stair sinks. Then they keep coming, each to a chain that still holds.
+        ...([[2, 0], [1, 3], [0, 5], [1, 8], [2, 10]] as const).map(([chain, after]) => ({ who: "cuckoo" as const, x: PERCHES[chain]!.x, y: PERCHES[chain]!.y, z: PERCHES[chain]!.z, heading: PERCHES[chain]!.turn, after, own: { chain } })),
         { who: "phone", ...spot(10.5, -396, Y.hanging), after: 4 },
       ],
     },

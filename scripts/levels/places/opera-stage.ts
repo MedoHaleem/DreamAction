@@ -1,5 +1,6 @@
 import { type PaintMesh, type Vec3 } from "../../../src/ui/campaign/town/mesh";
-import { around, column, drape, fine, footlight, frameAt, type Look, L, light, orb, type Site, swag, tint } from "./opera-kit";
+import { column, drape, fine, footlight, frameAt, type Look, L, light, orb, type Site, swag, tint } from "./opera-kit";
+import { stageBoards } from "./opera-chamber";
 import { pipe } from "./opera-organ";
 
 /** The stage he has been walking around, and the wing from which he comes on to it. Her scene is told on these boards: x = 0, z = 327 to 363. */
@@ -103,14 +104,8 @@ export function dresser(site: Site, x: number, y: number, z: number, turn: numbe
 
 export function buildStage(site: Site): void {
   const { mesh: m } = site;
-  // Boards along her way, and the rose inlaid where she will stand.
-  m.box(0, -0.9, 345, 30, 0.82, 36, L.ink, "");
-  const ids = [m.freshId(), m.freshId(), m.freshId()];
-  for (let i = 0; i < 24; i++) m.box(-14.375 + i * 1.25, -0.08, 345, 1.22, 0.08, 36, { ...tint([L.plum, L.walnut, L.plum][i % 3]!, 1.2 + (i % 2) * 0.12), id: ids[i % 3]! }, "");
-  for (const r of [3.1, 3.3, 7.2, 11, 11.2]) m.wire(Array.from({ length: 97 }, (_, j): Vec3 => [r * sin((PI * j) / 48), 0.012, 345 + r * cos((PI * j) / 48)]), 0.037, L.gilt);
-  around(24, (a) => {
-    for (const side of [-1, 1]) m.bar([sin(a) * 10.8, 0.015, 345 + cos(a) * 10.8], [sin(a + side * 0.12) * 7.4, 0.015, 345 + cos(a + side * 0.12) * 7.4], 0.035, L.bronze);
-  });
+  // Boards along her way, but for the lift in the middle of them: `opera-chamber.ts` has it.
+  stageBoards(site, false);
   proscenium(site, 329, 15, 11);
   // The organ's towers at the back, and between them the dark arch in which her outline stands.
   for (const side of [-1, 1]) {

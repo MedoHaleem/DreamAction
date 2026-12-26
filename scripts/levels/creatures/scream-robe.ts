@@ -105,7 +105,7 @@ const [ember, bronze] = [hex("#ff4a22"), hex("#563629")];
 export function robe(parts: Part[]): void {
   const drape: Part["bend"] = ([, y]) => ({ bone: "bust", share: smooth(0.1, 2.22, y) });
   // Closer together in front, where the cloth has most to show.
-  const across = 176;
+  const across = 152;
   const rounds = Array.from({ length: across }, (_, n) => { const a = (n / across) * Math.PI * 2; return a - 0.46 * Math.sin(a); });
   const ups = [0, 0.045, 0.1, 0.17, 0.25, ...Array.from({ length: 34 }, (_, i) => 0.33 + i * 0.064), 2.54, 2.66, 2.75, 2.81];
   // In front the rows of the net sag with the cloth, so that they run along the scoops and not across them.

@@ -1,7 +1,7 @@
 import * as THREE from "three";
 import type { V3 } from "../../../src/arena/fight";
 import { paceOf } from "../../../src/arena/spells";
-import { CISTERN, type CisternOwn, jetAngle, jetLine, jetLong, jetOf, whipLag, whirlAt } from "../../../src/levels/foes/cistern";
+import { CISTERN, type CisternOwn, jetAngle, jetLine, jetLong, jetOf, slopeOf, whipLag, whirlAt } from "../../../src/levels/foes/cistern";
 import { doingOf } from "../../../src/levels/meet";
 import { ahead, type Foe, type World, type Zone } from "../../../src/levels/world";
 import { blend, cross, hex, PaintMesh, type Rgb, scale, type Vec3 } from "../../../src/ui/campaign/town/mesh";
@@ -73,6 +73,27 @@ export const effects: Effects = (kit) => {
   /** It has fallen: where, and for how long; its rules' creature is gone by then. */
   let dying: { x: number; y: number; z: number; heading: number; t: number; id: number } | null = null;
   let spilled = 0;
+  /** How the floor under it leans: metres higher for each metre to +x and to +z. What is left of it lies on the same slope. */
+  let slope = { x: 0, z: 0 };
+  /** How high the floor lies at a place, as seen from another one on it. */
+  const lies = (from: { x: number; y: number; z: number }, x: number, z: number): number => from.y + (x - from.x) * slope.x + (z - from.z) * slope.z;
+  /** A ring on the floor. */
+  const circle = (at: { x: number; y: number; z: number }, r: number, wide: number, color: Rgb, glow: number, count = 28, from = 0, to = Math.PI * 2): void => {
+    if (!slope.x && !slope.z) return quick.hoop([at.x, at.y + 0.03, at.z], r, wide, color, glow, count, from, to);
+    const point = (i: number): V3 => {
+      const a = lerp(from, to, i / count);
+      const [x, z] = [at.x + Math.sin(a) * r, at.z + Math.cos(a) * r];
+      return [x, lies(at, x, z) + 0.02, z];
+    };
+    for (let i = 0; i < count; i++) quick.beam(point(i + 0.04), point(i + 0.96), wide, color, glow);
+  };
+  const shear = new THREE.Matrix4();
+  const puddle = (at: { x: number; y: number; z: number }, up: number, turn: number, r: number): void => {
+    if (r <= 0) return;
+    place.compose(pos.set(0, 0, 0), spin.setFromAxisAngle(upward, turn), size.setScalar(r));
+    shear.set(1, 0, 0, at.x, slope.x, 1, slope.z, at.y + up, 0, 0, 1, at.z, 0, 0, 0, 1);
+    puddles.put(place.premultiply(shear));
+  };
   /** Water that jumps up in points around a place: how far out it reaches, and how high. */
   const splash = (x: number, y: number, z: number, wide: number, high: number, turn: number): void => {
     if (wide > 0.02 && high > 0.02) splashes.put(place.compose(pos.set(x, y, z), spin.setFromAxisAngle(upward, turn), size.set(wide, high, wide)));
@@ -86,15 +107,18 @@ export const effects: Effects = (kit) => {
   /** The outline of a round place, and how much of its warning is over. */
   const round = (zone: Zone, clock: number): void => {
     const near = Math.min(1, zone.t / Math.max(0.01, zone.warn));
-    const [r, y] = [zone.r!, zone.y + 0.03];
+    const r = zone.r!;
     const glow = 0.8 + near * 1.1 + (near > 0.75 ? 0.4 * Math.sin(clock * 45) : 0);
-    quick.hoop([zone.x, y, zone.z], r, 0.1, EMBER, glow, Math.min(40, Math.ceil(r * 12)));
-    quick.hoop([zone.x, y, zone.z], r * near, 0.06, HOT, glow * 0.8, Math.min(30, 10 + Math.ceil(r * 5)));
+    circle(zone, r, 0.1, EMBER, glow, Math.min(40, Math.ceil(r * 12)));
+    circle(zone, r * near, 0.06, HOT, glow * 0.8, Math.min(30, 10 + Math.ceil(r * 5)));
   };
   const lane = (zone: Zone): void => {
     const near = Math.min(1, zone.t / zone.warn);
     const [c, s] = [Math.cos(zone.turn!), Math.sin(zone.turn!)];
-    const at = (x: number, z: number): V3 => [zone.x + x * c + z * s, zone.y + 0.03, zone.z - x * s + z * c];
+    const at = (x: number, z: number): V3 => {
+      const [px, pz] = [zone.x + x * c + z * s, zone.z - x * s + z * c];
+      return [px, lies(zone, px, pz) + 0.03, pz];
+    };
     const long = CISTERN.flood.runs * smooth(0, 0.6, near);
     for (const side of [-1, 1]) quick.beam(at(side * zone.hw!, 0), at(side * zone.hw!, long), 0.09, EMBER, 0.8 + near);
     quick.beam(at(-zone.hw!, long), at(zone.hw!, long), 0.07, EMBER, 0.7 + near * 0.6);
@@ -117,10 +141,11 @@ export const effects: Effects = (kit) => {
       const swell = 0.05 * Math.sin(clock * 5.2 + i * 0.75) + 0.035 * Math.sin(clock * 8.3 - i * 1.3);
       const high = (0.92 + 0.5 * (1 - smooth(0, 0.7, on)) + swell) * (1 - 0.2 * side * side) * grown * (0.4 + 0.6 * smooth(0, 0.16, 1 - Math.abs(side)));
       const z = -0.45 * side * side * (zone.hw! / CISTERN.flood.lane) + 0.07 * Math.sin(clock * 4.4 + i * 0.6);
-      if (Math.random() < 0.09) kit.burst([zone.x + x * c + (z + 0.5) * s, zone.y + high, zone.z - x * s + (z + 0.5) * c], 1, FOAM, 2.4, 0.07);
+      const floor = lies(zone, zone.x + x * c + z * s, zone.z - x * s + z * c);
+      if (Math.random() < 0.09) kit.burst([zone.x + x * c + (z + 0.5) * s, floor + high, zone.z - x * s + (z + 0.5) * c], 1, FOAM, 2.4, 0.07);
       // It leans further over as it runs, and rights itself again and again.
       const curl = 1 + 0.12 * Math.sin(clock * 6 + i * 0.5);
-      return { at: [zone.x + x * c + z * s, zone.y, zone.z - x * s + z * c] as V3, way: [c, 0, -s] as V3, across: [s, 0, c] as V3, wide: curl * (0.75 + 0.25 * grown), deep: high };
+      return { at: [zone.x + x * c + z * s, floor, zone.z - x * s + z * c] as V3, way: [c, 0, -s] as V3, across: [s, 0, c] as V3, wide: curl * (0.75 + 0.25 * grown), deep: high };
     }));
   };
   /** Lies across a line of water so that its ember side looks at whoever watches. */
@@ -150,7 +175,8 @@ export const effects: Effects = (kit) => {
     if (Math.random() < 0.25) kit.burst(line(0.98), 1, FOAM, 1.2, 0.045);
   };
   /** A leak: pieces of water, one after the other, that get longer and thinner as they fall. */
-  const leak = (from: V3, floor: number, thick: number, clock: number, seed: number): void => {
+  const leak = (from: V3, under: { x: number; y: number; z: number }, thick: number, clock: number, seed: number): void => {
+    const floor = lies(under, from[0], from[2]);
     const high = from[1] - floor;
     if (high < 0.3 || thick < 0.01) return;
     const PIECES = 5;
@@ -172,16 +198,20 @@ export const effects: Effects = (kit) => {
     ends.slice(0, many).forEach((end, i) => {
       const out = foe.heading + [0.05, 0.6, -0.55][i]!;
       const far = [0.55, 0.75, 0.7][i]! * (1 + 0.12 * Math.sin(clock * 5.4 + i));
-      trickle(world(rig.point("base", end)), [Math.sin(out) * far, 0, Math.cos(out) * far], foe.y, [0.24, 0.14, 0.12][i]! * much, clock, i * 1.3);
+      const from = world(rig.point("base", end));
+      const reach: V3 = [Math.sin(out) * far, 0, Math.cos(out) * far];
+      trickle(from, reach, lies(foe, from[0] + reach[0], from[2] + reach[2]), [0.24, 0.14, 0.12][i]! * much, clock, i * 1.3);
     });
     const pool = ahead(foe, 1.25);
     const wet = 1.5 * much * (many > 1 ? 1 : 0.7);
-    puddles.at(pool.x, foe.y + 0.006, pool.z, foe.id, wet);
+    pool.y = lies(foe, pool.x, pool.z);
+    puddle(pool, 0.006, foe.id, wet);
+    const wets = (a: number, r: number): V3 => [pool.x + Math.sin(a) * r, lies(pool, pool.x + Math.sin(a) * r, pool.z + Math.cos(a) * r) + 0.045, pool.z + Math.cos(a) * r];
     for (let i = 0; i < 15; i++) {
       const a = (i / 15) * Math.PI * 2 + dice(i, 41) * 0.3;
       const [r0, r1] = [wet * (0.25 + 0.2 * dice(i, 42)), wet * (0.5 + 0.32 * dice(i, 43)) * (0.92 + 0.08 * Math.sin(clock * 5.4 + i))];
       if (r1 <= r0) continue;
-      quick.beam([pool.x + Math.sin(a) * r0, foe.y + 0.045, pool.z + Math.cos(a) * r0], [pool.x + Math.sin(a) * r1, foe.y + 0.045, pool.z + Math.cos(a) * r1], 0.045, AMBER, (i % 3 ? 0.6 : 1.1) * much);
+      quick.beam(wets(a, r0), wets(a, r1), 0.045, AMBER, (i % 3 ? 0.6 : 1.1) * much);
     }
   };
 
@@ -212,7 +242,11 @@ export const effects: Effects = (kit) => {
             const { a, way: [x, , z], free } = jetLine(w, foe, lerp(now, over, i / STEPS), side);
             const far = free * Math.hypot(x, z);
             const long = Math.hypot(x, z) || 1;
-            return { far, on: (r: number): V3 => [a.x + (x / long) * r, foe.y + 0.03, a.z + (z / long) * r] };
+            const on = (r: number): V3 => {
+              const [px, pz] = [a.x + (x / long) * r, a.z + (z / long) * r];
+              return [px, lies(foe, px, pz) + 0.03, pz];
+            };
+            return { far, on };
           });
           const [first, last] = [rays[0]!, rays[STEPS]!];
           // The side it begins on stands out: from there it comes.
@@ -242,7 +276,8 @@ export const effects: Effects = (kit) => {
           const long = Math.hypot(end[0] - a[0], end[1] - a[1], end[2] - a[2]);
           stream((k) => [lerp(a[0], end[0], k), lerp(a[1], end[1], k) + 0.35 * k * (1 - k), lerp(a[2], end[2], k)], 0.17, clock, long);
           // Where it is low enough to hit him, a thin line on the floor goes along with it.
-          quick.beam([lerp(a[0], end[0], 0.18), foe.y + 0.03, lerp(a[2], end[2], 0.18)], [end[0], foe.y + 0.03, end[2]], 0.07, HOT, 1.4);
+          const near: V3 = [lerp(a[0], end[0], 0.18), 0, lerp(a[2], end[2], 0.18)];
+          quick.beam([near[0], lies(foe, near[0], near[2]) + 0.03, near[2]], [end[0], lies(foe, end[0], end[2]) + 0.03, end[2]], 0.07, HOT, 1.4);
           jumps(end[0], end[1], end[2], 0.62, 0.6, clock, i);
           if (Math.random() < 0.8) kit.burst([end[0], end[1] + 0.1, end[2]], 2, Math.random() < 0.8 ? FOAM : WATER, 3.6, 0.08);
           return end;
@@ -253,19 +288,21 @@ export const effects: Effects = (kit) => {
           const far = (2.05 - Math.sin(inward) * 1.02) / Math.tan(inward) + 0.85;
           const k = far / CISTERN.jets.range;
           if (k < 0.95) {
-            const meet = ahead(foe, far, 0, lerp(2.3, 0, k) + 0.1);
+            const meet = ahead(foe, far, 0);
+            meet.y = lies(foe, meet.x, meet.z) + lerp(2.3, 0, k) + 0.1;
             jumps(meet.x, meet.y, meet.z, 0.8, 0.8, clock, 3);
             jumps(meet.x, meet.y, meet.z, 0.45, 1.2, clock, 5);
             kit.burst([meet.x, meet.y, meet.z], 3, FOAM, 4.5, 0.1);
           }
         }
       }
-      if (t > to + 0.15 && t < to + 1.3) pipes.forEach((pipe, i) => leak(pipe, foe.y, 0.13 * (1 - smooth(to + 0.6, to + 1.3, t)), clock, i));
+      if (t > to + 0.15 && t < to + 1.3) pipes.forEach((pipe, i) => leak(pipe, foe, 0.13 * (1 - smooth(to + 0.6, to + 1.3, t)), clock, i));
     }
     if (act === "flood" && t > CISTERN.flood.pours - 0.1 && t < CISTERN.flood.ends + 0.25) {
       const { pours, ends, start } = CISTERN.flood;
       const much = smooth(pours - 0.1, pours + 0.02, t) * (1 - smooth(ends - 0.35, ends + 0.25, t));
-      const foot = ahead(foe, start + 0.95 + 0.06 * Math.sin(clock * 9), 0, 0.02);
+      const foot = ahead(foe, start + 0.95 + 0.06 * Math.sin(clock * 9), 0);
+      foot.y = lies(foe, foot.x, foot.z) + 0.02;
       const long = smooth(pours - 0.1, pours + 0.06, t);
       // One falling sheet: as wide as the hatch where it leaves it, and twice as wide as him on the floor.
       pour(sheet, (k) => {
@@ -275,11 +312,11 @@ export const effects: Effects = (kit) => {
       if (Math.random() < 0.9) kit.burst(world([(Math.random() - 0.5) * 2.4, 0.15, start + 1]), 3, Math.random() < 0.75 ? FOAM : WATER, 3.6, 0.09);
       for (let i = 0; i < 4; i++) {
         const p = ahead(foe, start + 1.1, (i - 1.5) * 0.62);
-        jumps(p.x, foe.y, p.z, 0.5 * much, 0.42 * much, clock, 11 + i);
+        jumps(p.x, lies(foe, p.x, p.z), p.z, 0.5 * much, 0.42 * much, clock, 11 + i);
       }
     }
     // What is left of it runs over the edge of the walkway.
-    if (act === "flood" && t > 2.65 && t < 4) for (const [i, x] of [-0.28, 0.05, 0.3].entries()) leak(world(rig.point("tank", [x, 2.58, 1.66])), foe.y, [0.09, 0.13, 0.08][i]! * (1 - smooth(3.1, 4, t)), clock, i * 5 + 2);
+    if (act === "flood" && t > 2.65 && t < 4) for (const [i, x] of [-0.28, 0.05, 0.3].entries()) leak(world(rig.point("tank", [x, 2.58, 1.66])), foe, [0.09, 0.13, 0.08][i]! * (1 - smooth(3.1, 4, t)), clock, i * 5 + 2);
     if (act === "squat") {
       const { marks, from, to, r } = CISTERN.squat;
       if (t > marks && t < from) {
@@ -288,7 +325,7 @@ export const effects: Effects = (kit) => {
         const near = (t - marks) / (from - marks);
         if (zone) for (const side of [1, -1]) {
           const begins = foe.heading + (side * Math.PI) / 2;
-          for (const far of [2.9, 4.05]) quick.hoop([zone.x, zone.y + 0.03, zone.z], far, 0.07, HOT, 0.5 + near * 0.8, 12, begins, begins + 2.6 * near);
+          for (const far of [2.9, 4.05]) circle(zone, far, 0.07, HOT, 0.5 + near * 0.8, 12, begins, begins + 2.6 * near);
         }
       }
       if (t > from - 0.12 && t < to + 0.1) {
@@ -301,26 +338,29 @@ export const effects: Effects = (kit) => {
             const far = r0 + (r - r0) * k;
             const a = foe.heading + whirlAt(t - whipLag(far)) + (side * Math.PI) / 2;
             const stray = (1 - k) ** 3;
-            return [lerp(foe.x + Math.sin(a) * far, start[0], stray), foe.y + 0.05 + (start[1] - foe.y) * (1 - k ** 1.7), lerp(foe.z + Math.cos(a) * far, start[2], stray)];
+            const [x, z] = [lerp(foe.x + Math.sin(a) * far, start[0], stray), lerp(foe.z + Math.cos(a) * far, start[2], stray)];
+            return [x, lerp(lies(foe, x, z) + 0.05, start[1], 1 - k ** 1.7), z];
           };
           stream(line, 0.2 * much, clock, r - r0);
           const goal = line(1);
           if (much > 0.3) for (let n = 0; n < 4; n++) {
             // It leaves water jumping behind it on the floor, which dies down.
             const a = foe.heading + whirlAt(t - whipLag(r) - n * 0.045) + (side * Math.PI) / 2;
-            jumps(foe.x + Math.sin(a) * (r - 0.1), foe.y, foe.z + Math.cos(a) * (r - 0.1), 0.5 - n * 0.07, 0.6 * (1 - n / 4.5), clock, 20 + i * 5 + n);
+            const [x, z] = [foe.x + Math.sin(a) * (r - 0.1), foe.z + Math.cos(a) * (r - 0.1)];
+            jumps(x, lies(foe, x, z), z, 0.5 - n * 0.07, 0.6 * (1 - n / 4.5), clock, 20 + i * 5 + n);
           }
           if (Math.random() < 0.8) kit.burst(goal, 2, FOAM, 3.4, 0.08);
         }
       }
-      if (t > to + 0.12 && t < 3.3) pipes.forEach((pipe, i) => leak(pipe, foe.y, 0.1 * (1 - smooth(2.8, 3.3, t)), clock, i));
+      if (t > to + 0.12 && t < 3.3) pipes.forEach((pipe, i) => leak(pipe, foe, 0.1 * (1 - smooth(2.8, 3.3, t)), clock, i));
     }
     if (act === "gulp") {
       const { opens, sucks, bites, mouth, r, full, shuts } = CISTERN.gulp;
       if (t > opens - 0.45 && t < bites) {
         const jaws = ahead(foe, mouth);
+        jaws.y = lies(foe, jaws.x, jaws.z);
         const near = Math.min(1, (t - opens + 0.45) / (sucks - opens + 0.45));
-        quick.hoop([jaws.x, foe.y + 0.03, jaws.z], r, 0.11, EMBER, 0.9 + near + 0.3 * Math.sin(clock * 30), 20);
+        circle(jaws, r, 0.11, EMBER, 0.9 + near + 0.3 * Math.sin(clock * 30), 20);
         // Everything runs towards the mouth: streaks of air along the floor, and up into it.
         const much = smooth(sucks - 0.1, sucks + 0.4, t) * (1 - smooth(bites - 0.2, bites, t));
         for (let i = 0; i < 40 * much; i++) {
@@ -331,7 +371,8 @@ export const effects: Effects = (kit) => {
           const on = (extra: number): V3 => {
             const d = far + extra;
             const lift = Math.exp(-d * 0.9);
-            return [jaws.x + (hatch[0] - jaws.x) * lift + Math.sin(a + 0.5 * (1 - life)) * d, foe.y + high + (hatch[1] - foe.y - high) * lift, jaws.z + (hatch[2] - jaws.z) * lift + Math.cos(a + 0.5 * (1 - life)) * d];
+            const [x, z] = [jaws.x + (hatch[0] - jaws.x) * lift + Math.sin(a + 0.5 * (1 - life)) * d, jaws.z + (hatch[2] - jaws.z) * lift + Math.cos(a + 0.5 * (1 - life)) * d];
+            return [x, lerp(lies(foe, x, z) + high, hatch[1], lift), z];
           };
           const [head, tail] = [on(0), on(Math.min(0.8, 0.25 + far * 0.1))];
           // It is air: thin, and never right before his eyes.
@@ -342,7 +383,7 @@ export const effects: Effects = (kit) => {
         // Rings run in to the place that it will bite.
         for (let i = 0; i < 2 && much > 0.5; i++) {
           const run = (clock * 1.1 + i / 2) % 1;
-          quick.hoop([jaws.x, foe.y + 0.035, jaws.z], r + (5.5 - r) * (1 - run), 0.05 * smooth(0, 0.6, run), HOT, 0.7, 30);
+          circle(jaws, r + (5.5 - r) * (1 - run), 0.05 * smooth(0, 0.6, run), HOT, 0.7, 30);
         }
       }
       if (t > full && t < shuts + 0.1) bleed(foe, rig, world, smooth(full, full + 0.15, t) * (1 - smooth(shuts - 0.8, shuts + 0.1, t)), clock, 3);
@@ -352,13 +393,13 @@ export const effects: Effects = (kit) => {
     const leaks = foe.mood === "rise" || act === "squat" ? 0 : Math.round(foe.own.worn) * 2;
     for (let i = 0; i < leaks; i++) {
       const a = [1.45, -1.7, 2.95, -2.95][i]!;
-      leak(world(rig.point("tank", [Math.sin(a) * 1.65, 2.58, Math.cos(a) * 1.65])), foe.y, 0.085, clock, i * 3 + 1);
+      leak(world(rig.point("tank", [Math.sin(a) * 1.65, 2.58, Math.cos(a) * 1.65])), foe, 0.085, clock, i * 3 + 1);
     }
     // From the holes in its wall it spits now and then, and its broken pipe drips.
     for (const [i, { at: [x, y, z], out: [ox, , oz] }] of TORN.entries()) {
       if (foe.own.worn > i + 0.5 && Math.random() < dt * 9) kit.burst(world(rig.point("tank", [x + ox * 0.15, y, z + oz * 0.15])), 1, FOAM, 1.6, 0.06);
     }
-    if (foe.own.worn > 1.5 && (act === "idle" || act === "walk" || act === "stomp")) leak(pipes[1]!, foe.y, 0.06, clock, 17);
+    if (foe.own.worn > 1.5 && (act === "idle" || act === "walk" || act === "stomp")) leak(pipes[1]!, foe, 0.06, clock, 17);
     if (foe.own.worn > 1.5 && Math.random() < dt * 10) {
       // Steam from under the lid, which lies askew.
       const steam = world(rig.point("lid", [0.9 - 1.8 * Math.random(), 4.4, 1.1]));
@@ -413,10 +454,10 @@ export const effects: Effects = (kit) => {
     if (gush > 0.05) {
       const runs = ahead({ x: 0, y: 0, z: 0, heading: at.heading }, 1);
       const far = 0.5 + 0.9 * gush;
-      const line = (k: number): V3 => [mouth[0] + runs.x * far * k ** 0.8, lerp(mouth[1], at.y + 0.02, k ** 1.8), mouth[2] + runs.z * far * k ** 0.8];
+      const line = (k: number): V3 => [mouth[0] + runs.x * far * k ** 0.8, lerp(mouth[1], lies(at, mouth[0] + runs.x * far, mouth[2] + runs.z * far) + 0.02, k ** 1.8), mouth[2] + runs.z * far * k ** 0.8];
       pour(gushes, line, (k) => [0.27 * gush * (0.9 + 0.5 * k), 0.13 * gush * (1 + 0.2 * Math.sin(at.t * 23 - k * 9))], [Math.cos(at.heading), 0, -Math.sin(at.heading)], at.t * 13);
       const end = line(1);
-      jumps(end[0], at.y, end[2], 0.7 * gush, 0.5 * gush, at.t, 71);
+      jumps(end[0], end[1], end[2], 0.7 * gush, 0.5 * gush, at.t, 71);
       if (Math.random() < 0.7 * gush) kit.burst([end[0], end[1] + 0.1, end[2]], 2, FOAM, 3.4, 0.09);
     }
     if (first(0.02)) kit.sound("boss-creak", at, 2.2, 0.5);
@@ -441,7 +482,8 @@ export const effects: Effects = (kit) => {
     const spread = smooth(1.42, 2.3, at.t) * (1 - smooth(3.4, 4.2, at.t));
     if (spread > 0) for (const [forth, left, r] of [[0.7, 0.3, 2.9], [2.3, 1.3, 1.6], [1.6, -1.7, 1.5], [-1.2, 1.7, 1.3]] as const) {
       const pool = ahead(at, forth * (0.4 + 0.6 * spread), left * (0.4 + 0.6 * spread));
-      puddles.at(pool.x, at.y + 0.005 + r * 0.001, pool.z, r * 7, r * spread);
+      pool.y = lies(at, pool.x, pool.z);
+      puddle(pool, 0.005 + r * 0.001, r * 7, r * spread);
     }
     if (at.t > 4.3) dying = null;
   };
@@ -455,12 +497,14 @@ export const effects: Effects = (kit) => {
       drawn = dream;
       const pace = paceOf(w);
       for (const thing of things) thing.clear();
+      const stands = w.foes.find(({ who }) => who === "cistern");
+      if (stands) slope = slopeOf(stands);
       for (const zone of w.zones) {
         if (zone.kind === "cistern-stomp" || (zone.kind === "cistern-splash" && zone.t < zone.warn) || (zone.kind === "cistern-whirl" && zone.t < zone.warn + zone.lasts * 0.8)) round(zone, clock);
         else if (zone.kind === "cistern-wave") {
           if (zone.t < zone.warn) lane(zone);
           else wave(zone, clock);
-        } else if (zone.kind === "cistern-puddle") puddles.at(zone.x, zone.y + 0.004, zone.z, zone.id * 1.7, zone.r! * (smooth(-0.05, 0.22, zone.t) - 0.9 * smooth(zone.lasts - 0.7, zone.lasts, zone.t)));
+        } else if (zone.kind === "cistern-puddle") puddle(zone, 0.004, zone.id * 1.7, zone.r! * (smooth(-0.05, 0.22, zone.t) - 0.9 * smooth(zone.lasts - 0.7, zone.lasts, zone.t)));
       }
       for (const bolt of w.bolts) {
         if (bolt.kind !== "cistern-drop") continue;
@@ -479,7 +523,8 @@ export const effects: Effects = (kit) => {
           const far = mark.r * (0.6 + 0.5 * dice(mark.seed, i)) * smooth(-0.02, 0.1, mark.t);
           const places = [0.05, 0.35, 0.68, 1].map((k, n): V3 => {
             const bend = a + (dice(i * 5 + n, mark.seed + 2) - 0.5) * 0.55 * Math.min(1, n);
-            return [mark.x + Math.sin(bend) * far * k, mark.y + 0.012, mark.z + Math.cos(bend) * far * k];
+            const [x, z] = [mark.x + Math.sin(bend) * far * k, mark.z + Math.cos(bend) * far * k];
+            return [x, lies(mark, x, z) + 0.012, z];
           });
           for (let n = 0; n < 3; n++) quick.beam(places[n]!, places[n + 1]!, [0.06, 0.036, 0.016][n]! * left, CLEFT);
         }
@@ -583,12 +628,20 @@ export const effects: Effects = (kit) => {
         }
         return true;
       }
+      if (event.kind === "piece" && event.who === "cistern") {
+        // The band flies apart, and the belly lets go of the breath it held.
+        const at: V3 = [event.x, event.y, event.z];
+        kit.sound("boss-snap", event, 2.4, 0.85);
+        kit.burst(at, 16, RUST, 6, 0.16);
+        kit.burst(at, 12, FOAM, 3.5, 0.08);
+        return;
+      }
       if (event.kind === "bolt" && event.bolt === "cistern-drop") {
         if (event.what === "thrown") return true;
         kit.sound("wave", event, 0.9, 1.6);
         kit.sound("stone", event, 0.7, 0.8);
         // It is a crown only where it falls into the roof. Broken in the air, or on him, it is spray.
-        const floor = w.foes.find(({ who }) => who === "cistern")?.y ?? w.hero.y;
+        const floor = lies(w.foes.find(({ who }) => who === "cistern") ?? w.hero, event.x, event.z);
         if (event.y - floor < 0.5) {
           kit.burst([event.x, floor + 0.1, event.z], 12, FOAM, 4, 0.08);
           crowns.push({ x: event.x, y: floor, z: event.z, t: 0, r: CISTERN.lob.r, seed: Math.random() * 50 });

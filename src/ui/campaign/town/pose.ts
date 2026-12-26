@@ -41,6 +41,7 @@ const arc = (from: P3, to: P3): M3 => {
     v[2] * v[0] * k - v[1], v[2] * v[1] * k + v[0], v[2] * v[2] * k + c,
   ];
 };
+const euler = ([x, y, z]: P3): M3 => mm(ry(y), mm(rx(x), rz(z)));
 const sided = (p: P3, side: 1 | -1): P3 => [p[0] * side, p[1], p[2]];
 /** A turn from the directions its x, y and z axes point in. */
 const facing = (x: P3, y: P3, z: P3): M3 => [x[0], y[0], z[0], x[1], y[1], z[1], x[2], y[2], z[2]];
@@ -99,6 +100,19 @@ export interface PoseInput {
   hands?: Partial<Record<1 | -1, HandPlace>>;
   /** Leans the back forward from the hips, in radians. */
   bow?: number;
+  /** What the body does on top of all that. The hands still go where they are told, so an aim stays true. */
+  body?: Body;
+}
+
+/** Turns are in radians: [forward, to his left, onto his right side]. */
+export interface Body {
+  /** Moves the hips: left, up, forward, in metres. */
+  at: P3;
+  hips: P3;
+  chest: P3;
+  head: P3;
+  /** How far each shoulder is drawn up, left then right, in metres. */
+  shrug: readonly [number, number];
 }
 
 /** A wrist in the person's own metres (left, up, forward), where the fingers point and which way the palm looks. */
@@ -187,7 +201,8 @@ export function pose(rig: Rig, place: Place, input: PoseInput): void {
   const tilt = -2.4 * rad * Math.sin(cycle - 0.6) * go + 0.9 * rad * drift;
   const pace = lerp(1.5 + go * (1.5 + 2 * Math.max(0, Math.min(1.9, speed) - 1)), 11.5, run);
   const lean = (lerp(lerp(pace + 13 * start - 8 * brake, stop?.lean ?? 0, w), -5, seated) + 27 * bow) * rad + (input.bow ?? 0);
-  const hipTurn = mm(ry(turn), rz(tilt));
+  const body = input.body;
+  const hipTurn = body ? mm(euler(body.hips), mm(ry(turn), rz(tilt))) : mm(ry(turn), rz(tilt));
 
   const feet = ([1, -1] as const).map((side, i) => {
     const step = ankle(u + i * 0.5, stride, onGround, run);
@@ -223,10 +238,13 @@ export function pose(rig: Rig, place: Place, input: PoseInput): void {
     });
   }
   height = lerp(height, SEAT[input.rest] ?? SEAT[last] ?? 0, seated);
-  const hips: P3 = [sway * (1 - seated), height + 0.055, -0.04 * seated];
+  const upright: P3 = [sway * (1 - seated), height + 0.055, -0.04 * seated];
+  const hips: P3 = body ? add(upright, body.at) : upright;
   joints.hips = { h: JOINT.hips, p: hips, r: hipTurn };
-  const chestTurn = mm(ry(-turn * 0.9), mm(rx(lean + breath * 0.006), rz(-tilt * 0.8)));
-  const chest = add(hips, mv(mm(rx(lean * 0.5), rz(tilt * 0.4)), sub(JOINT.chest, JOINT.hips)));
+  const back = mm(ry(-turn * 0.9), mm(rx(lean + breath * 0.006), rz(-tilt * 0.8)));
+  const chestTurn = body ? mm(euler(body.chest), back) : back;
+  const spine = mm(rx(lean * 0.5), rz(tilt * 0.4));
+  const chest = add(hips, mv(body ? mm(euler(times(body.chest, 0.5)), spine) : spine, sub(JOINT.chest, JOINT.hips)));
   joints.chest = { h: JOINT.chest, p: add(chest, [0, breath * 0.0015, 0]), r: chestTurn };
   const neck = add(joints.chest.p, mv(chestTurn, sub(JOINT.neck, JOINT.chest)));
   // Bread on the head leaves little room for a nod.
@@ -234,7 +252,7 @@ export function pose(rig: Rig, place: Place, input: PoseInput): void {
   const chat = input.talking * (Math.sin(time * 5.1) * 0.5 + Math.sin(time * 3.3 + 1) * 0.5);
   joints.head = {
     h: JOINT.neck, p: neck,
-    r: mm(ry(input.look.yaw + drift * 0.03), mm(rx(nod - 2 * rad + chat * 0.045 + breath * 0.004), rz(chat * 0.02 + drift * 0.012))),
+    r: mm(ry(input.look.yaw + drift * 0.03 + (body?.head[1] ?? 0)), mm(rx(nod - 2 * rad + chat * 0.045 + breath * 0.004 + (body?.head[0] ?? 0)), rz(chat * 0.02 + drift * 0.012 + (body?.head[2] ?? 0)))),
   };
 
   ([1, -1] as const).forEach((side, i) => {
@@ -247,7 +265,7 @@ export function pose(rig: Rig, place: Place, input: PoseInput): void {
     joints[`foot${tag}`] = { h: ank, p: leg.end, r: mm(ry(side * 0.16 * feet[i]!.turnedOut), rx(-feet[i]!.pitch)) };
 
     const [sho, elb, wri] = [sided(JOINT.shoulder, side), sided(JOINT.elbow, side), sided(JOINT.wrist, side)];
-    const at = add(joints.chest.p, mv(chestTurn, sub(sho, JOINT.chest)));
+    const at = add(joints.chest.p, mv(chestTurn, body ? add(sub(sho, JOINT.chest), [0, body.shrug[i]!, 0]) : sub(sho, JOINT.chest)));
     const walking = -Math.cos(cycle + (side > 0 ? 0 : Math.PI)) * (18 + 8 * Math.min(2.5, speed)) * 0.78 * go - 3;
     /** The arms of a runner; as he stops they sink from there to his sides. */
     const [forward, folded] = [along(RUN_ARM.forward, u + i * 0.5, true), along(RUN_ARM.bend, u + i * 0.5, true)];

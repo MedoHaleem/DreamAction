@@ -95,7 +95,8 @@ const isOpenAbove = (w: World, foe: Foe): boolean => isClear(w, [foe.x, foe.y + 
 function aims(w: World, foe: Foe<Blank>): void {
   const room = roomTo(w, { ...foe, y: foe.y + 0.6 }, [Math.sin(foe.heading), 0, Math.cos(foe.heading)], STROKE.runs + 1) - blank.tune.radius;
   const run = clamp(Math.min(gapTo(w, foe) - STROKE.out, room), 0, STROKE.runs);
-  foe.own.mark = { ...ahead(foe, run + STROKE.out), y: floorAt(w, foe), turn: foe.heading, run };
+  const at = ahead(foe, run + STROKE.out);
+  foe.own.mark = { ...at, y: floorAt(w, { ...at, y: foe.y }), turn: foe.heading, run };
 }
 /** The brush comes across: whoever stands where the paint will lie is hit, unless something before him takes it. */
 function sweep(w: World, foe: Foe<Blank>): void {

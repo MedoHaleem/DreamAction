@@ -1,8 +1,9 @@
 import { COAL } from "../../../src/levels/places/train-plan";
 import { FINE_STROKES, type Look, random, type Vec3 } from "../../../src/ui/campaign/town/mesh";
 import { type Brush, deco, type Flat, INK, look, shine } from "./train-brush";
-import { CAR, outer, SIDES, underframe } from "./train-cars";
+import { CAR, SIDES, underframe } from "./train-cars";
 import { heap } from "./train-furniture";
+import { bunker, bunkerAt, BUNKERS, EDGE } from "./train-open";
 
 /** The tender he fights on, and the engine that shines in front of it. */
 
@@ -12,7 +13,7 @@ const ASH = shine("#4a1420", 0.55);
 const MOUTH = { r: 1.35, y: 1.35 } as const;
 
 export function tender(b: Brush, z0: number, z1: number): void {
-  const [zc, long, half] = [(z0 + z1) / 2, z1 - z0, 5];
+  const [long, half] = [z1 - z0, 5];
   // Steel plates, riveted along their seams; the seams near the engine glow.
   const [nx, nz] = [4, 7];
   for (let i = 0; i < nx; i++) {
@@ -29,24 +30,8 @@ export function tender(b: Brush, z0: number, z1: number): void {
   }
   tread(b, half, z0, long, nx, nz);
   for (let j = 4; j < nz; j++) b.box(0, 0, z0 + (j * long) / nz, half * 1.8, 0.012, 0.035, INK.ironDeep, "b");
-  // The bunkers: plates with ribs, and coal behind and on them.
-  for (const s of SIDES) {
-    b.box(s * (COAL.side + 0.05), 0, zc, 0.1, COAL.sideHigh, long, INK.iron);
-    b.box(s * (COAL.side + 0.06), COAL.sideHigh - 0.05, zc, 0.2, 0.09, long, INK.ironLight);
-    const f = b.in({ x: s * COAL.side, z: zc, turn: -s * Math.PI / 2 });
-    for (let i = 0; i <= 10; i++) f.box(-long / 2 + (i * long) / 10, 0, 0.004, 0.09, COAL.sideHigh - 0.05, 0.03, INK.ironLight, "n");
-    for (let i = 0; i < 10; i++) if (i % 2) deco(f.in({ x: -long / 2 + ((i + 0.5) * long) / 10, y: 0.52 }), 1.7, 0.7, INK.giltDark, 1, 0.03);
-    const g = outer(b, s, zc).in({ z: 1.35 });
-    g.plate(-long / 2, long / 2, CAR.sill, 1.08, [], INK.body);
-    for (let i = 0; i < 7; i++) deco(g.in({ x: -long / 2 + ((i + 0.5) * long) / 7, y: 0.5 }), long / 7 - 0.4, 1, INK.gilt, i % 2);
-    b.box(s * 5.55, 1.04, zc, 0.12, 0.1, long, INK.edge);
-    b.quad(...((s > 0 ? [[4.6, 0.98, z1], [5.5, 1.04, z1], [5.5, 1.04, z0], [4.6, 0.98, z0]] : [[-5.5, 1.04, z1], [-4.6, 0.98, z1], [-4.6, 0.98, z0], [-5.5, 1.04, z0]]) as [Vec3, Vec3, Vec3, Vec3]), INK.coal);
-    for (let i = 0; i < 70; i++) {
-      const k = (i * 13) % 23;
-      const size = 0.14 + 0.016 * (k % 7);
-      b.in({ x: s * (4.76 + 0.2 * ((i * 7) % 4)), y: 0.9 + 0.02 * (k % 4), z: z0 + 0.3 + (i * (long - 0.6)) / 69, turn: k }).slab(0, 0, 0, size * 1.4, size * 0.9, size * 1.1, size * 0.25, i % 3 ? INK.coal : INK.coalLight, INK.coalLight);
-    }
-  }
+  // The bunkers along its sides do not stand for ever: when they go, `train-moving.ts` puts others in their place, which fall.
+  for (const s of SIDES) for (let i = 0; i < BUNKERS; i++) bunker(b.in({ x: s * EDGE, z: bunkerAt(i) - 0.03, turn: s > 0 ? 0 : Math.PI }));
   COAL.heaps.forEach(([x, z], i) => {
     heap(b.in({ x, z }), COAL.r, COAL.high, i, 240);
     // Crumbs around it, flat enough to run over.

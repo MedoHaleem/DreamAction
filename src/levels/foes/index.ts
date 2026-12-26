@@ -14,6 +14,7 @@ import { leviathan } from "./leviathan";
 import { marionette } from "./marionette";
 import { queuer } from "./queuer";
 import { stoker } from "./stoker";
+import { tin_hussar } from "./tin_hussar";
 import { trunk } from "./trunk";
 import { washing } from "./washing";
 import { winder } from "./winder";
@@ -30,7 +31,7 @@ import { scream } from "./scream";
 /** Every nightmare a level can bring, by name. */
 export const FOES: Readonly<Record<FoeName, FoeKind>> = {
   intruder, teeth, phone, pursuer,
-  conductor, trunk, blank, hound, queuer, blister, washing, dish, cuckoo, winder, crab, lampeel,
+  conductor, trunk, blank, hound, queuer, blister, washing, dish, cuckoo, winder, crab, lampeel, tin_hussar,
   stoker, chair, wrongname, cistern, bell, leviathan, marionette,
   metronome, horn, harp, drum, masque, organ, scream,
 };

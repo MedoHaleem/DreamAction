@@ -1,4 +1,4 @@
-import { CHAINS, CLOCKS, DEG, DIAL, DOORS, HOUSE, MEET, NOTCH, STAIR, TURN, WHEELS, WIDE, Y } from "../../../src/levels/places/stairwell-plan";
+import { CHAINS, CLOCKS, DEG, DIAL, DOORS, HOUSE, LEDGE, MEET, NOTCH, STAIR, TURN, WHEELS, WIDE, Y } from "../../../src/levels/places/stairwell-plan";
 import { lantern } from "../../../src/ui/campaign/town/buildings";
 import { FINE_STROKES, hex, LONG_STROKES, type Look, type PaintMesh, random, type Rgb, scale, Skin, type Vec3 } from "../../../src/ui/campaign/town/mesh";
 import { candles, chain, cog, disc, face, floorPlane, type Frame, frameAt, hoop, mixTone, numerals, on, P, type Plane, planeOf, type Site, solid, stone, stoneTone, stroke, throwLight, TONE, wallPlane, WARM } from "./stairwell-kit";
@@ -352,7 +352,13 @@ function caseOf(site: Site, i: number): void {
   }
   hoop(mesh, plane, LID, LID + 0.055, 0.2, 0.31, { ...rim, color: scale(TONE.brass, 0.85 + next() * 0.4) }, 20, { bevel: 0.02 });
   disc(mesh, plane, 0, LID + 0.01, 0.268, { color: hex("#140d16"), map: FINE_STROKES }, 16);
+  if (!CLOCKS[i]!.leads) return;
+  // One that leads wears a crown of brass, and the bed for its ring of amber.
+  hoop(mesh, plane, LID + 0.055, HEART.r1 + 0.03, 0.18, HEART.out, { ...rim, color: scale(TONE.brassDark, 0.8) }, 24, { bevel: 0.02 });
+  for (const [t, high] of [[-0.5, 0.2], [-0.25, 0.24], [0, 0.34], [0.25, 0.24], [0.5, 0.2]] as const) stroke(mesh, plane, Math.sin(t) * 0.45, Math.cos(t) * 0.45, Math.sin(t) * (0.45 + high), Math.cos(t) * (0.45 + high), 0.12, 0.24, { ...rim, color: TONE.brassLit, id: 61 }, 0.015);
 }
+/** The ring of amber around the face of a clock that leads: from where to where, and how far out from the wall. */
+export const HEART = { r0: 0.345, r1: 0.45, out: 0.3 } as const;
 /** The lid of a clock: its face, with a hinge at its left and its middle at 0. It faces +z. */
 export function lid(mesh: PaintMesh): void {
   const plane = planeOf([0, 0, 0], [1, 0, 0], [0, 1, 0]);
@@ -384,7 +390,9 @@ function gallery(site: Site): void {
   for (let d = from - 3.4; d > to; d -= 14.4) {
     if (Math.abs(d + 327.4) < 5) continue;
     const f = frameAt(mesh, ...P(0, d, 0), d * DEG);
-    f.box(0, high - 0.36, 11, 0.3, 0.34, 8.2, wood(TONE.woodDark, 1.3), { bevel: 0.04 });
+    // Where the ledge runs above, none stands out into the way of the pendulum, but for the one with a lantern.
+    const r0 = d + 360 > LEDGE.to + 6 && d + 360 < LEDGE.from ? LEDGE.r0 - 0.7 : WIDE.r0 + 0.4;
+    f.box(0, high - 0.36, (r0 + 15.1) / 2, 0.3, 0.34, 15.1 - r0, wood(TONE.woodDark, 1.3), { bevel: 0.04 });
   }
   for (let i = 0; i < CLOCKS.length; i++) caseOf(site, i);
   // One dial among them is the master of all.
@@ -394,7 +402,7 @@ function gallery(site: Site): void {
   disc(mesh, plane, 0, MASTER.size, 0.22, { color: scale(TONE.cream, 1.05), map: FINE_STROKES }, 28);
   numerals(mesh, plane, MASTER.size * 0.78, 0.17, 0.23, { color: TONE.ink }, 1.2);
   // The middle one hangs clear of the pendulum.
-  for (const [r, d] of [[9.6, -300.5], [12.6, (NOTCH.from + NOTCH.to) / 2 + 3], [9.6, -354]] as const) onChain(site, r, d, low + 3.6, high, 0.62, 1.5);
+  for (const [r, d] of [[9.6, -300.5], [12.6, (NOTCH.from + NOTCH.to) / 2 + 3], [9.6, -351]] as const) onChain(site, r, d, low + 3.6, high, 0.62, 1.5);
 }
 /** A straight piece of a moulding along the wall. */
 function wedge5(mesh: PaintMesh, a: number, b: number, r: number, y: number, high: number): void {
@@ -707,8 +715,13 @@ function glow(site: Site): void {
   for (const [i, at] of up.entries()) throwLight(site, at, i % 2 ? "#ff4a18" : "#ff6a26", i ? 1.25 : 0.8, i ? 10.5 : 13, 17, true);
 }
 
+/** The bar over the last hatch: a lamp in it for each beat that he has to hold the stair. */
+export const TALLY = { deg: TURN.hatch, y: Y.hanging + 3.3, r0: 13.15, r1: 15.65 } as const;
+
 export function rooms(site: Site): void {
   const { mesh, next } = site;
+  const bar = frameAt(mesh, ...P((TALLY.r0 + TALLY.r1) / 2, TALLY.deg, TALLY.y - 0.16), TALLY.deg * DEG);
+  bar.box(0, 0, 0, 0.3, 0.32, TALLY.r1 - TALLY.r0 + 0.35, { color: scale(TONE.iron, 1.2), map: FINE_STROKES }, { bevel: 0.04 });
   hut(site);
   house(site);
   gantry(site);
@@ -720,14 +733,15 @@ export function rooms(site: Site): void {
   glow(site);
   for (const { deg, y, r } of NICHES) candles(site, P(r + 0.24, deg, y + 0.01), 2 + Math.floor(next() * 3), 0.62, 6.5);
   // Lanterns along the way.
-  sconce(site, -18, 2.6);
+  // Along the ledge they hang high, as he is seen from close to the wall there.
+  for (const [deg, y] of [[47, 3.9], [16, 3.9], [-18, 2.6]] as const) sconce(site, deg, y);
   for (const [deg, y] of [[-95, 0.6], [-118, -0.4], [-140, -1], [-172.4, -0.2], [-213, -1.1], [-235, -2.4], [-262, -3.8], [-283, -4.9]] as const) sconce(site, deg, y);
   for (const [deg, y] of [[-386, -6.1], [-412, -7.7], [-122, -9.4], [-160, -9.4], [-204, -9.4], [-239, -9.4], [-276, -9.4], [-318, -9.8], [-335, -10.8]] as const) sconce(site, deg, y);
   for (const deg of [-343.6, -354, -366, -378, -391]) sconce(site, deg, -11.35, 16, 0.85, 8);
   for (const deg of [-405, -421, -438, -455, -472]) sconce(site, deg, Y.hanging + ((Y.dial - Y.hanging) * (deg - TURN.far[1])) / (TURN.foot - TURN.far[1]) + 2.5, 16, 0.75, 7.5);
   for (const deg of [-486, -520, -558, -594, -632, -672, -710]) candles(site, P(15.55, deg, Y.dial), 3 + Math.floor(next() * 3), 0.6, 7);
   // Burnt down along the edge of the ways, where nobody treads.
-  for (const [r, deg, y] of [[14.3, -11.5, Y.attic], [6.8, -57, Y.attic], [9.1, -137, Y.landing], [6.75, -168, Y.landing], [6.7, -200, Y.landing], [6.8, -296, Y.gallery], [6.7, -340, Y.gallery], [14.5, -441, Y.gears], [14.6, -307, Y.gears], [15.4, -400.5, Y.hanging], [14.5, 21, Y.attic]] as const) candles(site, P(r, deg, y + 0.01), 3 + Math.floor(next() * 3), 0.55, 6.5);
+  for (const [r, deg, y] of [[14.3, -11.5, Y.attic], [6.8, -57, Y.attic], [9.1, -137, Y.landing], [6.75, -168, Y.landing], [6.7, -200, Y.landing], [6.8, -296, Y.gallery], [6.7, -340, Y.gallery], [14.5, -441, Y.gears], [14.6, -307, Y.gears], [15.4, -400.5, Y.hanging], [14.6, 38, Y.attic], [14.6, 62, Y.attic]] as const) candles(site, P(r, deg, y + 0.01), 3 + Math.floor(next() * 3), 0.55, 6.5);
   // Wheels that were taken out of the works once lean on the walls and lie on the ledges.
   const spare = (deg: number, y: number, size: number, lean: number, r: number, tone = TONE.brass): void => {
     const base = wallPlane(r, deg, y);

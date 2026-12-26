@@ -283,6 +283,26 @@ export function castRay(g: Ground, from: V3, way: V3, range: number, { solid = f
   return best;
 }
 
+/** Which way the surface looks that a ray has met at a place. */
+export function facing(g: Ground, what: Floor | Wall, at: V3, way: V3): V3 {
+  if (!("low" in what)) return [0, way[1] > 0 ? -1 : 1, 0];
+  const pose = poseOf(g, what.mover);
+  const own = into(pose, { x: at[0], y: at[1], z: at[2] });
+  const [low, high] = [own.y - what.low, what.high - own.y];
+  const [dx, dz] = [own.x - what.x, own.z - what.z];
+  const turn = pose.turn + (what.shape === "box" ? (what.turn ?? 0) : 0);
+  const out = (x: number, z: number): V3 => [x * Math.cos(turn) + z * Math.sin(turn), 0, -x * Math.sin(turn) + z * Math.cos(turn)];
+  if (what.shape === "post") {
+    const far = Math.hypot(dx, dz);
+    if (Math.min(low, high) < Math.abs(what.r - far)) return [0, low < high ? -1 : 1, 0];
+    return out(dx / (far || 1), dz / (far || 1));
+  }
+  const [lx, , lz] = wayInto(what.turn ?? 0, [dx, 0, dz]);
+  const sides = [what.hw - Math.abs(lx), what.hd - Math.abs(lz), low, high];
+  const least = sides.indexOf(Math.min(...sides));
+  return least === 0 ? out(Math.sign(lx), 0) : least === 1 ? out(0, Math.sign(lz)) : [0, least === 2 ? -1 : 1, 0];
+}
+
 /** Whether nothing stands between two points. */
 export function isClear(g: Ground, a: V3, b: V3): boolean {
   const way: V3 = [b[0] - a[0], b[1] - a[1], b[2] - a[2]];

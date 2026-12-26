@@ -11,7 +11,7 @@ import type { TownView } from "../../../src/ui/campaign/town/view";
  */
 
 /** x and z between which there is anything. */
-export const BOUNDS = [-16, 16, -36, 198] as const;
+export const BOUNDS = [-16, 16, -36, 221] as const;
 
 const add = (view: TownView, geometry: THREE.BufferGeometry, vertexShader: string, fragmentShader: string, own: Record<string, THREE.IUniform> = {}, side: THREE.Side = THREE.FrontSide): THREE.Mesh => {
   const mesh = new THREE.Mesh(geometry, new THREE.RawShaderMaterial({ glslVersion: THREE.GLSL3, vertexShader, fragmentShader, uniforms: { ...view.shared, ...own }, side, blending: THREE.NoBlending }));
@@ -189,6 +189,10 @@ export interface Patch {
   wet: number;
   /** Round instead of square: its middle is that of the box, and its radius half its width. */
   disc?: boolean;
+  /** Metres it has risen at its northern end. */
+  rise?: number;
+  /** The radius of a hole in the middle of a round one. */
+  hole?: number;
 }
 /** A tube under the ceiling, for its mirror image. */
 export interface Tube {
@@ -263,14 +267,17 @@ void main(){vec3 V=vP-uEye;float far=length(V),down=clamp(-V.y/far,.10,1.);
 `;
 export function layGround(view: TownView, patches: readonly Patch[], tubes: readonly Tube[], cold: { value: THREE.Vector4 }): void {
   const [position, tint, how]: [number[], number[], number[]] = [[], [], []];
-  for (const { x: [x0, x1], z: [z0, z1], y = 0, color, kind, wet, disc } of patches) {
+  for (const { x: [x0, x1], z: [z0, z1], y = 0, color, kind, wet, disc, rise = 0, hole = 0 } of patches) {
     const [cx, cz, r] = [(x0 + x1) / 2, (z0 + z1) / 2, (x1 - x0) / 2];
     const corners = disc
-      ? Array.from({ length: 48 }, (_, i) => [0, 1].map((n) => ((i + n) / 48) * Math.PI * 2)).flatMap(([a, b]) => [[cx, cz], [cx + Math.sin(a!) * r, cz + Math.cos(a!) * r], [cx + Math.sin(b!) * r, cz + Math.cos(b!) * r]] as const)
+      ? Array.from({ length: 48 }, (_, i) => [0, 1].map((n) => ((i + n) / 48) * Math.PI * 2)).flatMap(([a, b]) => {
+          const p = (t: number, out: number): readonly [number, number] => [cx + Math.sin(t) * out, cz + Math.cos(t) * out];
+          return hole > 0 ? [p(a!, hole), p(a!, r), p(b!, r), p(a!, hole), p(b!, r), p(b!, hole)] : [p(a!, 0), p(a!, r), p(b!, r)];
+        })
       : ([[x0, z1], [x1, z1], [x1, z0], [x0, z1], [x1, z0], [x0, z0]] as const);
     const c = hex(color);
     for (const [px, pz] of corners) {
-      position.push(px!, y, pz!);
+      position.push(px!, y + (rise * (pz! - z0)) / (z1 - z0), pz!);
       tint.push(...c);
       how.push(kind, wet, cx, cz);
     }
@@ -294,20 +301,19 @@ export interface Spark {
   color: Rgb;
 }
 export interface Lights {
-  /** Every light that is not always there, in every picture; `cold` is how much of the light in the cold room is left. */
-  show(sparks: readonly Spark[], cold: number): void;
+  /** Every light that is not always there, in every picture; `left` is how much of the light in each room that can go dark is left. */
+  show(sparks: readonly Spark[], left: readonly number[]): void;
 }
 /** Changes the lamplight that was worked out for the level. Call it after the page has laid it. */
-export function wakeLights({ shared }: TownView, coldRoom: readonly [z0: number, z1: number]): Lights {
+export function wakeLights({ shared }: TownView, rooms: readonly (readonly [z0: number, z1: number])[]): Lights {
   const texture = shared.tLamp!.value as THREE.DataTexture;
   const { data, width, height } = texture.image as { data: Uint16Array; width: number; height: number };
   const field = shared.uField!.value as THREE.Vector4;
   const [cellX, cellZ] = [1 / (field.z * width), 1 / (field.w * height)];
   const base = Float32Array.from(data, (v) => THREE.DataUtils.fromHalfFloat(v));
-  const [cold0, cold1] = coldRoom.map((z) => Math.round((z - field.y) / cellZ)) as [number, number];
-  let was = 1;
+  const dims = rooms.map((room) => ({ from: Math.round((room[0] - field.y) / cellZ), to: Math.round((room[1] - field.y) / cellZ), was: 1 }));
   let dirty: (readonly [number, number, number, number])[] = [];
-  const share = (row: number): number => (row >= cold0 && row < cold1 ? was : 1);
+  const share = (row: number): number => dims.find(({ from, to }) => row >= from && row < to)?.was ?? 1;
   const lay = ([i0, i1, j0, j1]: readonly [number, number, number, number]): void => {
     for (let j = j0; j <= j1; j++) for (let i = i0; i <= i1; i++) for (let n = 0; n < 3; n++) data[(j * width + i) * 4 + n] = THREE.DataUtils.toHalfFloat(base[(j * width + i) * 4 + n]! * share(j));
   };
@@ -316,11 +322,12 @@ export function wakeLights({ shared }: TownView, coldRoom: readonly [z0: number,
     return [fit((x - radius - field.x) / cellX, width), fit((x + radius - field.x) / cellX, width), fit((z - radius - field.y) / cellZ, height), fit((z + radius - field.y) / cellZ, height)];
   };
   return {
-    show(sparks, cold) {
+    show(sparks, left) {
       for (const one of dirty) lay(one);
-      if (Math.abs(cold - was) > 0.01) {
-        was = cold;
-        lay([0, width - 1, Math.max(0, cold0), Math.min(height - 1, cold1 - 1)]);
+      for (const [i, dim] of dims.entries()) {
+        if (Math.abs(left[i]! - dim.was) <= 0.01) continue;
+        dim.was = left[i]!;
+        lay([0, width - 1, Math.max(0, dim.from), Math.min(height - 1, dim.to - 1)]);
       }
       dirty = sparks.map(box);
       sparks.forEach(({ x, z, radius, power, color }, n) => {
@@ -390,20 +397,22 @@ export interface Mist {
   x: readonly [number, number];
   z: readonly [number, number];
   count: number;
+  /** How high its floor lies. */
+  y?: number;
 }
 const MIST_VERTEX = /* glsl */ `
-precision highp float;precision highp int;layout(location=0) in vec2 corner;layout(location=1) in vec4 seed;layout(location=2) in vec4 room;
+precision highp float;precision highp int;layout(location=0) in vec2 corner;layout(location=1) in vec4 seed;layout(location=2) in vec4 room;layout(location=3) in float low;
 ${NOISE}${LIGHT}
 uniform mat4 uVP;uniform vec3 uRight,uUp;uniform float uTime;flat out vec4 vSeed;out vec2 vQ;out vec3 vC;
 void main(){bool flake=seed.w>.72;float t=uTime*(.035+.05*seed.x)+seed.y,life=fract(t),k=floor(t);
   vec2 r=vec2(h1(vec2(seed.x*91.+k,3.)),h1(vec2(seed.z*77.+k,9.)));
   vec3 at=vec3(mix(room.x,room.y,r.x),0.,mix(room.z,room.w,r.y));vec2 drift=vec2(sin(uTime*.3+seed.x*9.),cos(uTime*.23+seed.z*8.));
-  at.xz+=drift*.5+vec2(.6,.9)*(life-.5)*1.6;at.y=flake?mix(4.6,0.05,life):.20+.42*seed.z*seed.z+.06*sin(uTime*.5+seed.y*20.);
+  at.xz+=drift*.5+vec2(.6,.9)*(life-.5)*1.6;at.y=low+(flake?mix(4.6,0.05,life):.20+.42*seed.z*seed.z+.06*sin(uTime*.5+seed.y*20.));
   float grow=smoothstep(0.,.25,life)*smoothstep(1.,.7,life),size=flake?.022+.02*seed.x:(.55+.75*seed.x)*grow;
   float far=length(at-uEye);size*=flake?1.:smoothstep(.8,2.6,far);
   vec3 p=at+uRight*corner.x*size+(flake?uUp*corner.y*size:vec3(0.,1.,0.)*corner.y*size*.13);
   vSeed=vec4(seed.xyz,flake?1.:0.);vQ=corner;
-  vC=distant(shade(vec3(.50,.70,.74),vec3(0.,1.,0.),vec3(at.x,.3,at.z)),at);gl_Position=uVP*vec4(p,1.);}
+  vC=distant(shade(vec3(.50,.70,.74),vec3(0.,1.,0.),vec3(at.x,low+.3,at.z)),at);gl_Position=uVP*vec4(p,1.);}
 `;
 const MIST_FRAGMENT = /* glsl */ `
 precision highp float;precision highp int;
@@ -414,12 +423,13 @@ void main(){float br=vn(vec2(vQ.x*3.,vQ.y*5.)+vSeed.xy*50.);float e=dot(vQ,vQ)*(
 `;
 export function layMist(view: TownView, rooms: readonly Mist[]): void {
   const total = rooms.reduce((sum, { count }) => sum + count, 0);
-  const [seed, room] = [new Float32Array(total * 4), new Float32Array(total * 4)];
+  const [seed, room, low] = [new Float32Array(total * 4), new Float32Array(total * 4), new Float32Array(total)];
   let n = 0;
-  for (const { x, z, count } of rooms) {
+  for (const { x, z, count, y = 0 } of rooms) {
     for (let i = 0; i < count; i++, n++) {
       seed.set([h1(n, 1), h1(n, 2), h1(n, 3), h1(n, 4)], n * 4);
       room.set([...x, ...z], n * 4);
+      low[n] = y;
     }
   }
   const geometry = new THREE.InstancedBufferGeometry();
@@ -427,6 +437,7 @@ export function layMist(view: TownView, rooms: readonly Mist[]): void {
   geometry.setIndex([0, 1, 2, 0, 2, 3]);
   geometry.setAttribute("seed", new THREE.InstancedBufferAttribute(seed, 4));
   geometry.setAttribute("room", new THREE.InstancedBufferAttribute(room, 4));
+  geometry.setAttribute("low", new THREE.InstancedBufferAttribute(low, 1));
   geometry.instanceCount = total;
   add(view, geometry, MIST_VERTEX, MIST_FRAGMENT, {}, THREE.DoubleSide);
 }

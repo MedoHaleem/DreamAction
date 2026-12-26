@@ -1,5 +1,5 @@
 import { Euler, Matrix4, Quaternion, Vector3 } from "three";
-import { CISTERN, type CisternOwn, GULP_SNAPS, jetAngle, STANCE, whirlAt } from "../../../src/levels/foes/cistern";
+import { CISTERN, type CisternOwn, GULP_SNAPS, jetAngle, slopeOf, STANCE, whirlAt, WIDENS } from "../../../src/levels/foes/cistern";
 import { type Foe, STEP } from "../../../src/levels/world";
 import type { Vec3 } from "../../../src/ui/campaign/town/mesh";
 import { type Act, type Glow, lerp, type Moment, type Rig, smooth } from "../../arena/creatures/rig";
@@ -309,6 +309,8 @@ export interface Link {
 export const LINKS = new Map<number, Link>();
 
 interface Stand {
+  /** Metres above the floor under it. */
+  up: number;
   /** Aside, up, ahead, and the turn of its plate against the body. */
   at: Three;
   turn: number;
@@ -319,15 +321,24 @@ interface Spotlike {
   y: number;
   z: number;
 }
+/** How the floor under it leans, as its body sees it: metres higher for each metre to its left and ahead. */
+function leanOf(foe: Foe<CisternOwn>): { x: number; z: number } {
+  const [{ x, z }, sin, cos] = [slopeOf(foe), Math.sin(foe.heading), Math.cos(foe.heading)];
+  return { x: x * cos - z * sin, z: x * sin + z * cos };
+}
 /** Where the rules have its feet, as its body in this picture sees them. */
 function linked({ foe, k: last, dream, pace }: Link, time: number): Stand[] {
   const k = (((last + (time - dream) / (STEP * pace)) % 1) + 1) % 1;
   const [x, y, z] = mix(foe.was, foe, k);
   const [sin, cos] = [Math.sin(foe.heading), Math.cos(foe.heading)];
+  const slope = slopeOf(foe);
   return foe.own.feet.map((foot): Stand => {
     const [fx, fy, fz] = mix(foot.was, foot, k);
     const [dx, dz] = [fx - x, fz - z];
-    return { at: [dx * cos - dz * sin, Math.max(0, fy - y), dx * sin + dz * cos], turn: foot.turn - foe.heading };
+    // On a roof that leans the floor under a foot lies higher or lower than the one under its middle.
+    const floor = dx * slope.x + dz * slope.z;
+    const up = Math.max(0, fy - y - floor);
+    return { at: [dx * cos - dz * sin, floor + up, dx * sin + dz * cos], turn: foot.turn - foe.heading, up };
   });
 }
 
@@ -409,12 +420,14 @@ function face(rig: Rig, bone: string, parent: string, to: Quaternion): void {
 /** Further down it does not go for a foot that is out of reach; then the leg is stretched and the foot drags. */
 const LOWEST = -1.45;
 /** Puts the legs under it. Hips too high for a foot that stands would pull it off the ground, so they come down instead. */
-function legs(rig: Rig, feet: readonly Stand[], hold: number, fold: number, buckle: number): void {
-  const ankles = feet.map(({ at: [x, y, z], turn }) => {
+function legs(rig: Rig, feet: readonly Stand[], floor: Quaternion, hold: number, fold: number, buckle: number): void {
+  const ankles = feet.map(({ at: [x, y, z], turn, up }) => {
     // A foot in the air hangs from its ankle, toe down.
-    const hang = Math.min(0.5, y * 0.42);
+    const hang = Math.min(0.5, up * 0.42);
     const out = Math.atan2(x, z);
     const tip = new Quaternion().setFromAxisAngle(new Vector3(Math.cos(out), 0, -Math.sin(out)), hang).multiply(turned(0, turn));
+    // Its sole lies flat on whatever slope there is.
+    tip.premultiply(new Quaternion().slerp(floor, 1 - Math.min(1, up * 3)));
     return { tip, at: [x, y + 0.16, z] as Vec3 };
   });
   const move = rig.moves[rig.at("base")]!;
@@ -486,7 +499,7 @@ const SNAPS = 0.56;
 const PIPES = [["L", 1], ["R", -1]] as const;
 /** Half as wide as the tank: about so far from its middle the lid rests on the edge. */
 const RIM = 1.24;
-function take(rig: Rig, p: Posture, feet: readonly Stand[], spin: number, hold: number, worn: number, fold = 0, buckle = 0): void {
+function take(rig: Rig, p: Posture, feet: readonly Stand[], floor: Quaternion, spin: number, hold: number, worn: number, wide: number, fold = 0, buckle = 0): void {
   rig.turn("all", 0, spin, 0);
   rig.move("base", ...p.base).turn("base", ...p.lean);
   const swell = 1 + p.swell[0] * 0.036;
@@ -498,13 +511,17 @@ function take(rig: Rig, p: Posture, feet: readonly Stand[], spin: number, hold: 
   const off = Math.hypot(...p.slip);
   rig.move("lid", p.slip[1], (RIM - off) * Math.sin(Math.min(0.5, Math.hypot(nod, tip))) + Math.min(0.06, thrown * 0.15) - off * 0.12, p.slip[0]).turn("lid", nod, 0, tip);
   rig.turn("hatch", 0, p.hatch[0], 0).move("eye", p.eye[0], p.eye[1], 0);
-  const open = p.gape[0];
+  // Each clasp that is gone lets the belly part further: as much wider as the rules have it.
+  const grows = 1 + WIDENS * wide;
+  const open = Math.max(p.gape[0], 0.85 * Math.min(1, wide) + 0.05 * Math.max(0, wide - 1));
   // While it is closed, the torn edges lie well inside the belly.
   const shut = 1 - Math.min(1, open * 4);
-  rig.move("gape", 0, -0.062 * open + 0.06 * shut, 0.128 * open - 0.1 * shut).size("gape", 0.9 + 0.12 * open - 0.2 * shut);
-  for (const [bone, size] of [["lips", smooth(0.2, 0.55, open) * (0.85 + 0.15 * open)], ["halo", smooth(0.3, 0.75, open) * (0.8 + 0.2 * open)]] as const) {
+  rig.move("gape", 0, -0.062 * open + 0.06 * shut, 0.128 * open - 0.1 * shut).size("gape", (0.9 + 0.12 * open - 0.2 * shut) * grows, (0.9 + 0.12 * open - 0.2 * shut) * (1 + (grows - 1) * 0.6), 0.9 + 0.12 * open - 0.2 * shut);
+  // Torn iron and light belong to the belly that bursts, and must not leave its round, so they grow little.
+  const burst = Math.max(0, p.gape[0]);
+  for (const [bone, size] of [["lips", smooth(0.2, 0.55, burst) * (0.85 + 0.15 * burst)], ["halo", smooth(0.3, 0.75, burst) * (0.8 + 0.2 * burst)]] as const) {
     const grown = Math.max(0.05, size) / STOWED.size;
-    rig.size(bone, grown).move(bone, 0, 0, STOWED.deep * grown * size);
+    rig.size(bone, grown * (1 + (grows - 1) * 0.25), grown, grown).move(bone, 0, 0, STOWED.deep * grown * size);
   }
   for (const [n, [vein, torn]] of ([["vein1", "torn1"], ["vein2", "torn2"]] as const).entries()) {
     const grown = Math.max(0.05, smooth(n + 0.05, n + 0.9, worn));
@@ -517,7 +534,7 @@ function take(rig: Rig, p: Posture, feet: readonly Stand[], spin: number, hold: 
     rig.turn(`arm${side}`, p.arm[0] + odd, -p.sweep[0] * way, p.arm[1] * way).turn(`fore${side}`, p.fore[0] + odd * 0.5, 0, p.fore[1] * way).turn(`nose${side}`, p.nose[0], 0, p.nose[1] * way);
     rig.turn(`wheel${side}`, 0, p.valve[0] * TAU * way, 0);
   }
-  legs(rig, feet, hold, fold, buckle);
+  legs(rig, feet, floor, hold, fold, buckle);
 }
 
 /** Points a pipe from its elbow on: `share` of the way to two directions, as its body sees them; for the left one, and mirrored for the other. */
@@ -548,8 +565,8 @@ const push = (p: Posture, change: Partial<Posture>): Posture =>
 /** Its weight goes to the feet that stand: away from one that is up, and into one that comes down. */
 function weigh(p: Posture, feet: readonly Stand[], hold: number): Posture {
   let [x, z, up] = [0, 0, 0];
-  feet.forEach(({ at: [, y] }, i) => {
-    const much = Math.min(1, y / ST.high) * hold;
+  feet.forEach(({ up: lift }, i) => {
+    const much = Math.min(1, lift / ST.high) * hold;
     x += Math.sign(STANCE[i]![0]) * much;
     z += Math.sign(STANCE[i]![1]) * much;
     up += much;
@@ -574,7 +591,7 @@ function standing(t: number, { seed }: Moment): Posture {
 }
 function walking(moment: Moment, feet: readonly Stand[]): Posture {
   const k = (moment.way / GAIT.stride) * TAU;
-  const up = feet.reduce((sum, { at: [, y] }) => sum + y, 0) / 0.7;
+  const up = feet.reduce((sum, foot) => sum + foot.up, 0) / 0.7;
   return push(STAND, {
     base: [0.05 * Math.sin(k), -0.12 + 0.07 * Math.min(1, up), 0], lean: [0.045, 0.03 * Math.sin(k), 0.02 * Math.sin(k)], tank: [0.02 * Math.sin(k * 2 - 0.7), -0.02 * Math.sin(k), 0.03 * Math.sin(k - 0.8)],
     lid: [0.02 + 0.02 * Math.sin(k * 2), 0, 0.012 * Math.sin(k * 2)], arm: [0.12 * Math.sin(k * 2 - 0.9), 0.05], fore: [0.16 * Math.sin(k * 2 - 1.5), 0.03], odd: [0.16 * Math.sin(k - 0.4)], nose: [0.08 * Math.sin(k * 2 - 2), 0],
@@ -673,22 +690,29 @@ export function pose(rig: Rig, act: string, t: number, moment: Moment): void {
   const link = LINKS.get(seed);
   const hold = holds(act, t);
   const spin = act === "squat" ? whirlAt(t) : 0;
-  const ground = link ? linked(link, time) : LEGS.map((_, i): Stand => ({ at: act === "walk" ? trotting(i, moment) : act === "stomp" ? stomping(i, t) : still(i), turn: 0 }));
+  const ground = link ? linked(link, time) : LEGS.map((_, i): Stand => {
+    const at = act === "walk" ? trotting(i, moment) : act === "stomp" ? stomping(i, t) : still(i);
+    return { at, turn: 0, up: at[1] };
+  });
+  const floor = link ? leanOf(link.foe) : { x: 0, z: 0 };
   const feet = ground.map((stand, i): Stand => {
     if (hold >= 1) return stand;
     const [x, y, z] = carried(act, i, t);
     const [sin, cos] = [Math.sin(spin), Math.cos(spin)];
-    const own: Three = [x * cos + z * sin, y, -x * sin + z * cos];
-    return { at: [lerp(own[0], stand.at[0], hold), lerp(own[1], stand.at[1], hold), lerp(own[2], stand.at[2], hold)], turn: lerp(spin % TAU, stand.turn, hold) };
+    const [ox, oz] = [x * cos + z * sin, -x * sin + z * cos];
+    const own: Three = [ox, y + ox * floor.x + oz * floor.z, oz];
+    return { at: [lerp(own[0], stand.at[0], hold), lerp(own[1], stand.at[1], hold), lerp(own[2], stand.at[2], hold)], turn: lerp(spin % TAU, stand.turn, hold), up: lerp(y, stand.up, hold) };
   });
   const buckle = act === "stagger" ? smooth(0.16, 0.46, t) * (1 - smooth(2.0, 2.26, t)) : 0;
   if (buckle > 0) {
-    const [{ at: [x, y, z], turn }, far] = [feet[0]!, 1 + 0.12 * smooth(0.14, 0.34, t) * (1 - smooth(2.05, 2.35, t))];
-    feet[0] = { at: [x * far, y + 0.22 * Math.sin(Math.PI * smooth(2.05, 2.35, t)), z * far], turn };
+    const [{ at: [x, y, z], turn, up }, far] = [feet[0]!, 1 + 0.12 * smooth(0.14, 0.34, t) * (1 - smooth(2.05, 2.35, t))];
+    const lift = 0.22 * Math.sin(Math.PI * smooth(2.05, 2.35, t));
+    feet[0] = { at: [x * far, y + lift + (far - 1) * (x * floor.x + z * floor.z), z * far], turn, up: up + lift };
   }
   const p = postureAt(act, t, moment, ground, hold, link);
   const worn = act === "rise" ? 0 : wornNow(link, moment);
-  take(rig, p, feet, spin, hold, worn, act === "squat" ? folded(t) : 0, buckle);
+  const flat = new Quaternion().setFromUnitVectors(new Vector3(0, 1, 0), new Vector3(-floor.x, 1, -floor.z).normalize());
+  take(rig, p, feet, flat, spin, hold, worn, link?.foe.own.wide ?? moment.broken?.length ?? 0, act === "squat" ? folded(t) : 0, buckle);
   rattle(rig, p, postureAt(act, Math.max(0, t - AFTER), { ...moment, time: time - AFTER, way: moment.way - moment.speed.ahead * AFTER }, ground, hold, link), AFTER, moment, link?.foe.own.water ?? { fore: 0, left: 0 });
 
   // After the second mark its right pipe hangs from a broken elbow whenever it does not need it.

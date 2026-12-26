@@ -1,6 +1,6 @@
 import * as THREE from "three";
-import { ARM, bayAt, BOARDS, CARS, GOODS, HATCHES, LANES, LID, ON_PLATFORM, PLATFORM, ROOF, SLIDES } from "../../../src/levels/places/train-plan";
-import type { TrainOwn } from "../../../src/levels/places/train";
+import { ARM, bayAt, BOARDS, CARS, GOODS, HATCHES, LANES, LID, ON_PLATFORM, PIN, PLATFORM, ROOF, SLIDES, TORN } from "../../../src/levels/places/train-plan";
+import { RUN, type TrainOwn } from "../../../src/levels/places/train";
 import { clamp, type Happening, type Pose, smooth, type World } from "../../../src/levels/world";
 import { hex, type Rgb, type Vec3 } from "../../../src/ui/campaign/town/mesh";
 import { createHerd } from "../../arena/creatures/herd";
@@ -14,6 +14,7 @@ import { cart, chandelier, crate, globe, sconceGlass, suitcase, table, trunk } f
 import { HUNG } from "./train-hung";
 import { bale, bayFloor, bayRoof, bayWall, goodsFront, rearEnd, rope, splinters, stableLamp } from "./train-goods";
 import { type Air, createNight, MOOD } from "./train-night";
+import { bareEdge, bunker, bunkerAt, BUNKERS, EDGE, LANDS } from "./train-open";
 import { arm, armLight, backdrop, girder, land, LAND, mast, mouth, piece, PIVOT, POLE, pole, portal, ring, RING, sign, SPAN, span, tower, wires } from "./train-outside";
 
 /** Everything on the night train that moves, comes and goes, and the world that runs past it. */
@@ -35,9 +36,14 @@ export const firebox: { leads: ((w: World) => { open: number; blazes: number; da
 
 /** What stands behind this place, the whole train up to the goods wagon, rolls away once the last coupling is gone. */
 const REAR = 150;
-/** Lets that part of the still mesh roll back by so many metres: its paint and light stay as they were, only the haze takes it. */
-function loosen(view: Kit["view"]): THREE.Vector2 {
-  const uTail = { value: new THREE.Vector2(REAR, 0) };
+/**
+ * Lets that part of the still mesh roll back by so many metres: its paint and light stay as they were, only the haze takes it.
+ * With `z` at 1 the bunkers of the tender, which stand still as well for as long as they stand, fold away under its floor.
+ */
+function loosen(view: Kit["view"]): THREE.Vector3 {
+  const uTail = { value: new THREE.Vector3(REAR, 0, 0) };
+  const [z0, z1] = [(CARS.tender[0] - 0.1).toFixed(2), (CARS.tender[1] - 0.02).toFixed(2)];
+  const folds = `vec3 folded(vec3 p){float x=abs(position.x);if(uTail.z>.5&&position.z>${z0}&&position.z<${z1}&&position.y<1.6&&(x>5.2||(x>4.45&&position.y>.02)))p=vec3(sign(position.x)*4.5,-.34,position.z);return p;}`;
   const seen = new Set<THREE.RawShaderMaterial>();
   view.scene.traverse((one) => {
     if (!(one instanceof THREE.Mesh) || Array.isArray(one.material)) return;
@@ -49,8 +55,8 @@ function loosen(view: Kit["view"]): THREE.Vector2 {
     if (seen.has(material)) return;
     seen.add(material);
     material.uniforms = { ...material.uniforms, uTail };
-    material.vertexShader = material.vertexShader.replace("uniform mat4 uVP;", "uniform mat4 uVP;uniform vec2 uTail;").replace(from, "gl_Position=uVP*vec4(vP+WIND*vBlown-vec3(0.,0.,position.z<uTail.x?uTail.y:0.),1.);");
-    material.fragmentShader = material.fragmentShader.replace("void main(){", "uniform vec2 uTail;\nvoid main(){").replace("c=distant(c,vP);", "c=distant(c,vP-vec3(0.,0.,vP.z<uTail.x?uTail.y:0.));");
+    material.vertexShader = material.vertexShader.replace("uniform mat4 uVP;", "uniform mat4 uVP;uniform vec3 uTail;").replace("void main(){", `${folds}\nvoid main(){`).replace(from, "gl_Position=uVP*vec4(folded(vP)+WIND*vBlown-vec3(0.,0.,position.z<uTail.x?uTail.y:0.),1.);");
+    material.fragmentShader = material.fragmentShader.replace("void main(){", "uniform vec3 uTail;\nvoid main(){").replace("c=distant(c,vP);", "c=distant(c,vP-vec3(0.,0.,vP.z<uTail.x?uTail.y:0.));");
   });
   return uTail.value;
 }
@@ -183,7 +189,7 @@ export function createMoving(kit: Kit): ReturnType<NonNullable<Place["create"]>>
     b.lathe(0, 0.26, 0, [[0.17, 0], [0.13, 0.07], [0.04, 0.13], [0, 0.2]], INK.brass, 8);
     b.lathe(0, -0.04, 0, [[0, -0.02], [0.13, 0], [0.15, 0.04]], INK.brass, 8);
     b.lathe(0, 0, 0, [[0.11, 0], [0.145, 0.13], [0.11, 0.26]], glass!, 10);
-  }, 8));
+  }, 14));
 
   const tables = [0, 1].map((kind) => thing((b) => table(b, kind), 3));
   const loads = [0, 1].map((kind) => thing((b) => cart(b, 1.36, 0.86, kind * 2), 2));
@@ -203,6 +209,8 @@ export function createMoving(kit: Kit): ReturnType<NonNullable<Place["create"]>>
   const fires = [false, true].map((blazes) => thing((b) => fire(b, blazes)));
   const gratings = SIDES.map((side) => thing((b) => grating(b, side)));
 
+  const bunkers = thing(bunker, BUNKERS * 2);
+  const edges = thing(bareEdge);
   const crates = [thing((b) => crate(b, 1.3, 1.2, 1.2)), thing((b) => crate(b, 1.2, 1.2, 1.2)), thing((b) => {
     crate(b, 1.1, 0.62, 1.4);
     trunk(b.in({ y: 0.62, turn: Math.PI / 2 }), 1.2, 0.48, 0.8, 2);
@@ -347,6 +355,7 @@ export function createMoving(kit: Kit): ReturnType<NonNullable<Place["create"]>>
     signals(w, mover, dream);
     if (!firebox.leads?.(w)?.alone) wagon(mover("goods wagon"), dream, boss);
     engine(w, boss, dream, dt);
+    openTender(w, hero, eye, dream, dt, clock);
     danger(w, clock);
     rush(o.speed, o.dark, eye, hero, clock, w.part);
     for (const one_ of all) one_.show();
@@ -406,7 +415,11 @@ export function createMoving(kit: Kit): ReturnType<NonNullable<Place["create"]>>
       const leaves = id === "carriage door" && o.dark > 0.3 ? darkDoor : doors[id]!;
       leaves.forEach((leaf, i) => leaf.at(base.x + SIDES[i]! * (0.7 + 1.38 * smooth(0, 1, k)), base.y, z + base.z));
       // A small lamp over each door turns gold when the way is free.
-      if (id !== "stairs door") (wish ? goldLamp! : dullLamp!).at(base.x, base.y + 2.76, z + base.z - 0.3, 0, 0.72);
+      if (id === "goods door") {
+        // Three of them over the last one: each says that the pin has held so long.
+        const held = w.flags.has("pin-held") || wish ? Infinity : (o.clocks.uncoupled ?? 0);
+        PIN.lamps.forEach((lights, i) => (held >= lights ? goldLamp! : dullLamp!).at(base.x + (1 - i) * 0.55, base.y + 2.74, z + base.z - 0.32, 0, 0.95));
+      } else if (id !== "stairs door") (wish ? goldLamp! : dullLamp!).at(base.x, base.y + 2.76, z + base.z - 0.3, 0, 0.72);
     }
     if (back > 900) return;
     (o.dark > 0.3 ? deadBulbs : bulbs).put(m.makeTranslation(0, 0, -back));
@@ -449,6 +462,14 @@ export function createMoving(kit: Kit): ReturnType<NonNullable<Place["create"]>>
       const pulse = 1.5 + 0.7 * Math.sin(clock * 14);
       quick.box([sway.x, ROOF + 0.03, CARS.brake[0] + 0.08], [3.2, 0.03, 0.1], GOLD, pulse);
       for (const s of SIDES) quick.box([sway.x + s * 0.32, ROOF + 0.03, CARS.brake[0] + 0.75], [0.85, 0.03, 0.1], GOLD, pulse, [0, s * 0.75, 0]);
+    }
+    // The same for the second leap, on the side of the dining roof that is whole.
+    const [onVan, z] = [isPast && hero.z > CARS.brake[0] - 2 && hero.z < CARS.brake[1] + 0.6, CARS.diningRoof[0]];
+    for (const x of LANDS) (o.lands && onVan ? goldLamp! : dullLamp!).put(place(x, ROOF + 0.72, TORN.end - 0.2));
+    if (o.lands && onVan) {
+      const [pulse, x] = [1.5 + 0.7 * Math.sin(clock * 14), (LANDS[0] + LANDS[1]) / 2];
+      quick.box([x, ROOF + 0.03, z + 0.08], [3, 0.03, 0.1], GOLD, pulse);
+      for (const s of SIDES) quick.box([x + s * 0.32, ROOF + 0.03, z + 0.75], [0.85, 0.03, 0.1], GOLD, pulse, [0, s * 0.75, 0]);
     }
   }
 
@@ -552,6 +573,42 @@ export function createMoving(kit: Kit): ReturnType<NonNullable<Place["create"]>>
     const flares = 1 + 0.05 * Math.sin(time * 17) + 0.04 * Math.sin(time * 29);
     fires[blaze > 0.35 && w.beats.stoker!.done !== null ? 1 : 0]!.put(place(0, 0, z).scale(at.set(1, flares, 1)));
     gratings.forEach((one_, i) => one_.put(place(SIDES[i]! * 1.35, 0, z - 0.1, -SIDES[i]! * 2.5 * smooth(0, 1, blaze))));
+  }
+
+  /** The sides of the tender: they stand, shake, and fold outwards one after the other; then the wind has the place to itself. */
+  function openTender(w: World<TrainOwn>, hero: Scene["hero"], eye: Vec3, time: number, dt: number, clock: number): void {
+    const { opens, gust } = w.own;
+    tail.z = opens === null ? 0 : 1;
+    if (opens === null) return;
+    edges.put(m.identity());
+    if (opens < RUN.opens.gone + 0.3) for (const [n, side] of SIDES.entries()) for (let i = 0; i < BUNKERS; i++) {
+      const [z, turn] = [bunkerAt(i), side > 0 ? 0 : Math.PI];
+      const t = opens - RUN.opens.falls - 0.05 * ((i * 2 + n) % 5);
+      const leans = smooth(0, RUN.opens.falls, opens);
+      if (t <= 0) {
+        const shakes = 0.03 * leans;
+        turned.makeRotationZ(-side * (0.07 * leans * leans + Math.sin(time * 53 + i * 2) * shakes * 0.7)).setPosition(side * EDGE + Math.sin(time * 61 + i) * shakes, Math.sin(time * 47 + i * 3) * shakes * 0.6, z);
+        if (Math.random() < dt * 5 * leans) kit.burst([side * (EDGE - 0.4), 1.1, z + (Math.random() - 0.5) * 4], 3, INK.coalLight.color, 2, 0.08);
+      } else {
+        const jitter = 0.7 + 0.6 * hash(i * 3 + side + 5);
+        turned.makeRotationZ(-side * Math.min(2.8, 0.07 + 0.7 * t + 2.4 * t * t * jitter)).setPosition(side * (EDGE + 0.1 + 1.6 * t), -5.2 * Math.max(0, t - 0.4) ** 2, z - 1.5 * t - 7 * t * t * jitter);
+      }
+      bunkers.put(m.copy(turned).multiply(moved.makeRotationY(turn)));
+    }
+    if (!gust) return;
+    // The wind is seen before it is felt: thin streaks right across the floor, then a rush of them.
+    const [first, blows] = [smooth(0, RUN.gusts.warns, gust.t), gust.t > RUN.gusts.warns];
+    const fades = 1 - smooth(RUN.gusts.warns + RUN.gusts.lasts - 0.3, RUN.gusts.warns + RUN.gusts.lasts, gust.t);
+    for (let i = 0; i < 34; i++) {
+      const round = clock * ((blows ? 2.1 : 1) + 0.5 * hash(i)) + hash(i + 20);
+      const [k, n] = [fract(round), Math.floor(round) * 13 + i];
+      const [low, long] = [i % 3 === 0, (blows ? 2.4 : 1.3) * (0.6 + 0.6 * hash(n + 3))];
+      const [y, z] = [low ? 0.06 : 0.3 + 2.3 * hash(n + 9), hero.z + (hash(n) - 0.42) * 20];
+      const x = gust.way * (k * 15 - 7.5);
+      // Close to the eye a streak would be a bar across the picture.
+      if (z < CARS.tender[0] || z > CARS.tender[1] || Math.hypot(x - eye[0], z - eye[2]) < 5) continue;
+      quick.box([x, y + 0.12 * Math.sin(k * 7 + n), z], [long, 0.02 + (blows ? 0.014 : 0), low ? 0.06 : 0.025], PALE, (blows ? 1.1 : 0.35 + 0.5 * first) * Math.sin(k * Math.PI) * fades);
+    }
   }
 
   /** The warnings of the train itself: a red lane, a row that will slide, a board that will go. */
@@ -718,6 +775,30 @@ export function createMoving(kit: Kit): ReturnType<NonNullable<Place["create"]>>
         kit.sound("boss-snap", from, 1.3, 0.75);
         kit.burst([x, -0.1, z], 16, INK.planks.color, 3.6, 0.12);
         break;
+      case "pin holds":
+        kit.sound("sight-in", from, 1.5, 1.2);
+        kit.sound("boss-creak", { x: 0, y: -0.4, z }, 1.2, 0.8);
+        break;
+      case "pin held":
+        kit.sound("sight-in", from, 1.7, 1.5);
+        kit.sound("boss-snap", from, 1.5, 0.8);
+        kit.shake(0.6);
+        break;
+      case "walls crack":
+        kit.sound("boss-creak", from, 2.2, 0.6);
+        kit.sound("stone", from, 1.4, 0.7);
+        kit.shake(0.8);
+        break;
+      case "walls fall":
+        kit.sound("boss-fall", { x: 5, y: 0, z }, 1.7, 0.7);
+        kit.sound("boss-snap", { x: -5, y: 0, z }, 1.8, 0.6);
+        kit.sound("boss-sweep", { x: 0, y: 3, z }, 1.3, 0.55);
+        for (const s of SIDES) for (let i = 0; i < BUNKERS; i++) kit.burst([s * EDGE, 0.9, bunkerAt(i)], 14, INK.coalLight.color, 4.6, 0.16);
+        kit.shake(1.7);
+        break;
+      case "gust":
+        kit.sound("boss-sweep", from, 1.7, 0.5);
+        break;
       default:
         return;
     }
@@ -762,7 +843,7 @@ function brakeVan(b: Brush): void {
   underframe(b, z0 - 0.1, z1 + 0.1, 1.75);
   // Chains and hoses that hang between it and its neighbours.
   for (const [z, way] of [[z0, -1], [z1, 1]] as const) for (const x of [-0.9, 0, 0.9]) {
-    b.wire(Array.from({ length: 7 }, (_, i): Vec3 => [x * (1 - i / 14), -0.35 - 0.55 * Math.sin((i / 6) * Math.PI), z + way * (0.1 + i * 0.46)]), x ? 0.03 : 0.06, x ? INK.steel : INK.leather, 5);
+    b.wire(Array.from({ length: 7 }, (_, i): Vec3 => [x * (1 - i / 14), -0.35 - 0.55 * Math.sin((i / 6) * Math.PI), z + way * (0.1 + i * 0.6)]), x ? 0.03 : 0.06, x ? INK.steel : INK.leather, 5);
   }
   for (const side of SIDES) b.wire([[side * 1.7, s + 0.1, z0 + 0.1], [side * 2.02, ROOF + 0.3, z0 + 0.1], [side * 2.02, ROOF + 1.22, z0 + 0.1]], 0.03, INK.brass, 5);
 }

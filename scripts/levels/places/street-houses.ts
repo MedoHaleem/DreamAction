@@ -1,4 +1,4 @@
-import { ALLEY, BENCHES, BOARD, CANVAS, type Frame, FOUNTAIN, HOOPS, PAVING, POLES, put, ROUND, SHEETS, STREET, STROKES, TERRACE, TERRACE_LONG, TUBS, YARD } from "../../../src/levels/places/street-plan";
+import { ALLEY, BASIN, BENCHES, BOARD, CANVAS, type Frame, HOOPS, PAVING, PILE, POLES, put, ROUND, SHEETS, STAIR, STREET, STROKES, TERRACE, TERRACE_LONG, TUBS, YARD } from "../../../src/levels/places/street-plan";
 import { laundry } from "../../../src/ui/campaign/town/buildings";
 import { MOSQUE, type Shop } from "../../../src/ui/campaign/town/layout";
 import { blend, FINE_STROKES, hex, LONG_STROKES, type Look, PaintMesh, random, scale, Skin, type Vec3 } from "../../../src/ui/campaign/town/mesh";
@@ -7,6 +7,7 @@ import { glim } from "../mood";
 import { block, cable, createSet, GREEN, ground, house, houseAt, type HouseSpec, inPlace, IRON, mover, movedTo, nightly, LEANS, round, type Set_, sceneOf, settle, streetLamp, take, within } from "./street-kit";
 import { bench, coffeeHouse, crates, tree } from "./street-objects";
 import { blackboard, school } from "./street-school";
+import { basinOf, fenceOf, laid, roadOf, stairOf } from "./street-steps";
 
 /** Everything of the erased street that stands still: ground, houses, lamps, cables, and the pencil drawing under all of it. */
 
@@ -25,33 +26,9 @@ function terrace(set: Set_, frame: Frame, hand: 1 | -1, edge: number, from: numb
   }
 }
 
-/** Ground that is laid, stone by stone, over its own dark joints: `size` across and along the stretch, every other row shifted when it is `bond`. */
-function laid(set: Set_, frame: Frame, [s0, s1]: readonly [number, number], [f0, f1]: readonly [number, number], y: number, size: readonly [number, number], color: string, seed: number, { bond = true, gap = 0.02, vary = 0.3 } = {}): void {
-  const next = random(seed);
-  const base = hex(color);
-  const kinds = [base, blend(base, hex("#8d8670"), 0.35), blend(base, hex("#55706e"), 0.4)] as const;
-  ground(set, frame, [s0, s1], [f0, f1], y, { color: scale(base, 0.42), skin: Skin.stone, map: FINE_STROKES });
-  const at = (side: number, forth: number): Vec3 => {
-    const { x, z } = put(frame, side, forth);
-    return [x, y + 0.003, z];
-  };
-  const [rows, columns] = [Math.max(1, Math.round((f1 - f0) / size[1])), Math.max(1, Math.round((s1 - s0) / size[0]))];
-  const [d, w] = [(f1 - f0) / rows, (s1 - s0) / columns];
-  for (let k = 0; k < rows; k++) {
-    const shift = bond && k % 2 ? 0.5 : 0;
-    for (let i = 0; i < columns + (shift ? 1 : 0); i++) {
-      const [a, b] = [Math.max(s0, s0 + (i - shift) * w) + gap, Math.min(s1, s0 + (i + 1 - shift) * w) - gap];
-      const [p, q] = [f0 + k * d + gap, f0 + (k + 1) * d - gap];
-      if (b - a < 0.05) continue;
-      // Corners are worn round, and no two alike.
-      const jog = (): number => (next() - 0.5) * gap;
-      set.mesh.quad(at(a + jog(), q + jog()), at(b + jog(), q + jog()), at(b + jog(), p + jog()), at(a + jog(), p + jog()), { color: scale(kinds[Math.floor(next() * 3)]!, 1 - vary / 2 + next() * vary), skin: Skin.stone, map: FINE_STROKES, id: 1 + ((i * 37 + k * 89 + seed) % 253) }, [0, 1, 0]);
-    }
-  }
-}
 function groundOf(set: Set_): void {
   // One road under everything, so that no gap opens where stretches meet at an angle.
-  ground(set, CANVAS, [-60, 130], [-45, 240], 0, { color: hex("#6a756a"), skin: Skin.road });
+  roadOf(set, { color: hex("#6a756a"), skin: Skin.road });
   // The first strokes go from the colour of old paper to that of the street.
   STROKES.forEach(({ forth }, i) => ground(set, CANVAS, [-5, 5], [i ? forth - 1.1 : -4, forth + 1.1], 0.004, { color: blend(hex("#d9bd8a"), hex("#6e7b6f"), i / 6), map: LONG_STROKES }));
   ground(set, CANVAS, [-5, 5], [STROKES.at(-1)!.forth + 1.1, 19.5], 0.004, { color: hex("#6b786c"), skin: Skin.road });
@@ -74,26 +51,20 @@ function groundOf(set: Set_): void {
   const next = random(91);
   for (let at = 3; at < 50; at += 3.1) if (next() > 0.25) ground(set, STREET, [-0.07, 0.07], [at, at + 1.1 + next() * 0.7], 0.008, { color: hex("#b4bdab"), map: LONG_STROKES });
   for (const [side, forth, w, d] of [[-1.9, 6.5, 1.5, 2.1], [1.5, 22.4, 2.1, 1.2], [-2.6, 34.4, 1.2, 1.8], [2.4, 47.6, 1.8, 2.3]] as const) ground(set, STREET, [side - w / 2, side + w / 2], [forth - d / 2, forth + d / 2], 0.006, { color: hex("#3a4f50"), skin: Skin.road });
-  for (const [frame, side, forth] of [[CANVAS, 0.9, 25], [STREET, -1.1, 21.6], [STREET, 1.2, 41.4], [STREET, -5, 58], [ALLEY, 0.3, 11.5]] as const) {
+  for (const [frame, side, forth] of [[CANVAS, 0.9, 25], [STREET, -1.1, 21.6], [STREET, 1.2, 41.4], [STREET, -5, 55.4], [ALLEY, 0.3, 11.5]] as const) {
     const at = put(frame, side, forth);
     round(set, at.x, at.z, [0, 0.36], 0.03, { color: hex("#22323a"), map: FINE_STROKES }, 0, Math.PI * 2, 18);
     round(set, at.x, at.z, [0.36, 0.42], 0.032, { color: hex("#61767a"), map: FINE_STROKES }, 0, Math.PI * 2, 18);
   }
 
-  // The square is paved, in rings about its fountain.
-  laid(set, STREET, [-12.2, 12.2], [52.6, 88], 0.012, [0.96, 0.72], "#74827a", 503, { gap: 0.022, vary: 0.24 });
+  // The square is paved around the basin of its fountain.
+  const [near, far] = [65 - BASIN.edge, 65 + BASIN.edge];
+  ([[[-12.2, -BASIN.edge], [52.6, 88]], [[BASIN.edge, 12.2], [52.6, 88]], [[-BASIN.edge, BASIN.edge], [52.6, near]], [[-BASIN.edge, BASIN.edge], [far, 88]]] as const).forEach(([across, along], i) => laid(set, STREET, across, along, 0.012, [0.96, 0.72], "#74827a", 503 + i * 20, { gap: 0.022, vary: 0.24 }));
+  basinOf(set);
   for (const { side, forth } of PAVING) for (let i = 0; i < 3; i++) for (let k = 0; k < 2; k++) {
     const [a, b] = [side - 1.7 + i * 1.14, forth - 0.99 + k];
     ground(set, STREET, [a + 0.02, a + 1.1], [b + 0.02, b + 0.96], 0.02, { color: scale(hex("#8ba49c"), 0.8 + (((i * 5 + k * 3 + forth) * 0.37) % 1) * 0.35), skin: Skin.stone });
   }
-  const { x, z } = FOUNTAIN;
-  round(set, x, z, [2.3, 3.2], 0.02, { color: hex("#6f8786"), skin: Skin.paving });
-  round(set, x, z, [5.6, 6], 0.02, { color: hex("#7d9490"), skin: Skin.stone, map: FINE_STROKES });
-  for (let i = 0; i < 8; i++) {
-    const a = STREET.turn + ((i + 0.5) / 8) * Math.PI * 2;
-    round(set, x, z, [3.2, 5.6], 0.018, { color: hex("#647c7c"), skin: Skin.stone, map: FINE_STROKES }, a - 0.05, a + 0.05, 40);
-  }
-
   laid(set, ALLEY, [-5, 5], [0.5, 27], 0.0145, [0.62, 0.62], "#6a746c", 504);
   ground(set, ALLEY, [-0.17, 0.17], [1, 25], 0.02, { color: hex("#2b3c42"), skin: Skin.stone, map: FINE_STROKES });
   laid(set, YARD, [-11.4, 11.4], [0.6, 32.6], 0.0195, [1.9, 1.9], "#7d7968", 505, { bond: false, gap: 0.018, vary: 0.14 });
@@ -176,9 +147,10 @@ function squareOf(set: Set_): void {
 
 function alleyOf(set: Set_): void {
   terrace(set, ALLEY, 1, 2.5, 1, [{ long: 7, floors: 5, wall: "redbrick", seed: 91, shops: [door(2), shut(5, 2.4)], ends: "both", deep: 7 }]);
-  terrace(set, ALLEY, 1, 4.5, 8, [{ long: 11, floors: 4, wall: "brick", seed: 93, shops: [shut(2.6), door(5.6), shut(8.6, 2.6)], deep: 6 }]);
+  terrace(set, ALLEY, 1, STAIR.outer, 8, [{ long: 11, floors: 4, wall: "brick", seed: 93, shops: [shut(1.7, 2.4)], deep: 3.4 }]);
+  stairOf(set);
   terrace(set, ALLEY, 1, 2.5, 19, [{ long: 5.6, floors: 5, wall: "plaster", lean: "teal", seed: 95, shops: [door(2.8)], ends: "both", deep: 2.2 }]);
-  block(set, inPlace(ALLEY, 7.3, 20.2), 5, 3, 5, 96, { tone: "#46605c" });
+  block(set, inPlace(ALLEY, 7.3, 20.4), 5, 3, 5, 96, { tone: "#46605c" });
   terrace(set, ALLEY, -1, 2.5, 3.4, [{ long: 4.6, floors: 4, wall: "plaster", lean: "teal", seed: 97, shops: [door(2.3)], ends: "both", deep: 7 }]);
   terrace(set, ALLEY, -1, 4.5, 8, [{ long: 11, floors: 5, wall: "redbrick", seed: 99, shops: [door(1.6), shut(4.6), door(8.4)], deep: 6 }]);
   terrace(set, ALLEY, -1, 2.5, 19, [{ long: 6.2, floors: 4, wall: "brick", lean: "umber", seed: 101, plain: true, shops: [shut(3.2, 2.6)], ends: "both", deep: 7 }]);
@@ -186,21 +158,22 @@ function alleyOf(set: Set_): void {
   const next = random(8);
   for (const [forth, half, y] of [[2.6, 2.3, 5.4], [5.6, 2.3, 7.6], [9.4, 4.3, 5.2], [11.6, 4.3, 8.3], [14.6, 4.3, 5.8], [16.4, 4.3, 9], [21, 2.3, 5.4], [23.2, 2.3, 7.4]] as const) {
     const cloths = new PaintMesh();
-    const [a, b] = [put(ALLEY, half, forth), put(ALLEY, -half, forth + next() * 0.8)];
+    // Over the court they reach across the stair as well.
+    const [a, b] = [put(ALLEY, half > 4 ? STAIR.outer : half, forth), put(ALLEY, -half, forth + next() * 0.8)];
     laundry(cloths, [a.x, y, a.z], [b.x, y + next() * 0.5 - 0.2, b.z], 1, next);
     const toned = new PaintMesh();
     toned.take(movedTo(cloths, { x: 0, z: 0, heading: 0 }));
     settle(set, sceneOf(toned), { x: 0, z: 0, heading: 0 }, nightly(0.72, forth === 9.4 || forth === 14.6 || forth === 21 ? LEANS.umber : LEANS.teal), { least: 0.3, area: 0.12 });
   }
   // The lines on which the large sheets hang, and what stands about below them.
-  for (const { forth, hw } of SHEETS) {
+  for (const { forth, hw } of SHEETS.slice(0, 1)) {
     const [a, b] = [put(ALLEY, hw + 0.1, forth), put(ALLEY, -hw - 0.1, forth)];
     cable(set, [a.x, 2.62, a.z], [b.x, 2.62, b.z], 0.12, 0.016);
   }
   const tub = new PaintMesh();
   tub.lathe(0, 0, 0, [[0.3, 0], [0.42, 0.34], [0.45, 0.36], [0.4, 0.37], [0.37, 0.3], [0, 0.28]], { color: hex("#5f8f92"), map: FINE_STROKES }, 14);
   for (const { side, forth } of TUBS) settle(set, sceneOf(tub), inPlace(ALLEY, side, forth, 0, 0.02));
-  settle(set, sceneOf(crates(4, 1, 0.9, 0.8)), inPlace(ALLEY, -3.85, 18.2, 0.1, 0.02), nightly(0.8, LEANS.umber));
+  settle(set, sceneOf(crates(4, 1, 0.9, 0.8)), inPlace(ALLEY, PILE.side, PILE.forth, 0.1, 0.02), nightly(0.8, LEANS.umber));
 }
 
 /** A place on a wall: metres along it to the right of whoever faces it, up, and out of it. */
@@ -335,6 +308,7 @@ function yardOf(set: Set_): void {
       settle(set, sceneOf(post), inPlace(frame, hand * side, forth));
     }
   }
+  fenceOf(set);
   // Pages of an exercise book, and leaves from somebody's tree.
   const next = random(66);
   for (let i = 0; i < 46; i++) {
@@ -414,6 +388,7 @@ function lightsOf(set: Set_): void {
   };
   bracket(ALLEY, 2.45, 5, 3.9, GREEN, 1.2, 7);
   bracket(ALLEY, -4.45, 12.2, 4.1, GREEN, 1.2, 8);
+  bracket(ALLEY, STAIR.outer - 0.05, 15.2, 4.6, "#ffc070", 1.6, 7);
   bracket(ALLEY, 2.45, 23.6, 3.8, "#c8f0c0", 2, 10);
   bracket(YARD, -10.95, 9.4, 3.4, GREEN, 1.5, 11);
   bracket(YARD, 10.95, 22, 3.4, GREEN, 1.6, 12);
@@ -447,7 +422,7 @@ function lightsOf(set: Set_): void {
   // Cables from house to house, as they have grown over the years.
   const next = random(19);
   const across = (frame: Frame, forth: number, half: number, y: number, lean = 0): void => {
-    const [a, b] = [put(frame, half, forth), put(frame, -half, forth + lean)];
+    const [a, b] = [put(frame, frame === ALLEY && half > 4 ? STAIR.outer : half, forth), put(frame, -half, forth + lean)];
     cable(set, [a.x, y + next() * 0.8, a.z], [b.x, y - 0.4 + next() * 0.9, b.z], 0.35 + next() * 0.5);
   };
   for (const [forth, y] of [[20, 7], [24, 8.6], [27, 6.4], [31, 9.4]] as const) across(CANVAS, forth, 5, y, 3);

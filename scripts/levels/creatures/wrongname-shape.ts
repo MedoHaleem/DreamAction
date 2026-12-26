@@ -346,7 +346,7 @@ export const FANS: readonly { name: string; on: string; bends: string; at: Three
 
 /** Deep pitch-black ragged chest hollow holding the eerie smaller glowing amber bottle. */
 export const CARTON = { on: "chest", at: [0, 298, -2] as Three, size: [46, 66, 68] as Three, deep: 58, flap: 1.4 };
-const BOTTLE = { x: 0, low: 274, z: 8 };
+export const BOTTLE = { x: 0, low: 274, z: 8 };
 export const SPARE: Three = [46, 40, 44];
 
 /** Aged tattered prescription label offset clearly upper-left of the chest hollow, clear of the bottle cap. */
@@ -460,9 +460,9 @@ export const onHead = placing(BOXES.head!.at, BOXES.head!.turn);
 const onLabel = placing(LABEL_AT, LABEL_TURN);
 const onFace = ([x, y]: readonly [number, number], up = 0): Vec3 => onLabel([x, y, up]);
 
-export const CRACKS: readonly { bone: string; box: string; mark: 1 | 2; side: 1 | -1; seed: number }[] = [
-  ...([["padL", 1], ["chestR", -1], ["foreBR", 1], ["thighL", -1], ["upperL", 1]] as const).map(([box, side], i) => ({ bone: `crack-${box}`, box, mark: 1 as const, side, seed: 40 + i })),
-  ...([["chestL", 1], ["padR", -1], ["fistL", -1], ["foreBL", -1], ["pelvis", 1], ["shinR", 1], ["fistR", 1]] as const).map(([box, side], i) => ({ bone: `crack-${box}`, box, mark: 2 as const, side, seed: 60 + i })),
+export const CRACKS: readonly { bone: string; box: string; side: 1 | -1; seed: number }[] = [
+  ...([["padL", 1], ["chestR", -1], ["foreBR", 1], ["thighL", -1], ["upperL", 1]] as const).map(([box, side], i) => ({ bone: `crack-${box}`, box, side, seed: 40 + i })),
+  ...([["chestL", 1], ["padR", -1], ["fistL", -1], ["foreBL", -1], ["pelvis", 1], ["shinR", 1], ["fistR", 1]] as const).map(([box, side], i) => ({ bone: `crack-${box}`, box, side, seed: 60 + i })),
 ];
 
 export const FOLDS = [1 / 3, 2 / 3] as const;

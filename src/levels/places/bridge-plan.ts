@@ -1,3 +1,4 @@
+import type { DockOwn } from "./bridge-dock";
 import type { Foe, FloorBox, Spot, Wall, WallBox, World } from "../world";
 
 /**
@@ -9,6 +10,7 @@ import type { Foe, FloorBox, Spot, Wall, WallBox, World } from "../world";
  * Floors that go: `tip` (its height and slope are in `own.tip.floor`, not in the plan), `neck` (torn off as the boss comes).
  * Walls that go: `false-lamp`, `false-car` (each becomes a nightmare), `barrier`, `span-near` (comes), `span-far`, `hut-door`, `jam`.
  * Zones: `wave` (the open deck, for as long as the river draws back; without damage of its own) and `bite` (the whole tipping girder).
+ * What falls and what comes as the boss is beached, `bridge-dock.ts` says.
  * The fixed decks beside the span need rounded ends of radius `SPAN.rim`: its corners pass over them.
  *
  * What it says with `own` events:
@@ -16,6 +18,7 @@ import type { Foe, FloorBox, Spot, Wall, WallBox, World } from "../world";
  * 1.5 s before `wave-strike`, when it comes over the left rail; `wave-hit` it has him; `swept` it takes a nightmare over the edge.
  * `girder-down`, `girder-set` the hanger comes down, and hangs. `head-up` the head rises beside the tipping girder,
  * `girder-bitten` its jaws take the girder, `girder-back` another bobs up. `lamp-passes` the other eel shines now.
+ * `span-sweep` its tail comes up over the span, `span-swept` it falls on it.
  * `span-draw` the coil rises to push, `span-struck` the span turns on, `span-met` it meets the bank with a jolt.
  * `hut-coil` the serpent passes the window of the hut, `hut-door` the wind pushes its far door open.
  * `hammer-again` another crab comes, `gate-broken` it broke the wrecks, `neck-gone` the deck behind him falls into the river.
@@ -67,6 +70,14 @@ export const WRECKAGE: readonly Wall[] = [
   { shape: "box", x: 38.6, z: HUB.z + 4.5, hw: 1.5, hd: 0.36, low: -2.1, high: 0.5, tag: "wreck" },
   { shape: "box", x: 47.1, z: HUB.z - 2.7, hw: 0.95, hd: 0.72, turn: -0.5, low: -2.1, high: 0.4, tag: "wreck" },
 ];
+/**
+ * The girder beside the pier behind the gap: no way on, but a place above the two eels, with a star at its end. `up` and `down`
+ * are the leaps onto it and back.
+ */
+export const GIRDER = {
+  x0: 4.95, x1: 7.55, z0: 95.4, z1: 103.4, y: 1.6, star: { x: 6.4, z: 101.6 },
+  up: { from: { x: 3.3, z: 94.9 }, to: { x: 6.2, z: 97 } }, down: { from: { x: 5.5, z: 102.6 }, to: { x: 2.6, z: 102.6 } },
+} as const;
 /** The wrecks in the gate. */
 export const JAM = { x: 65, z: HUB.z, hw: 0.9, hd: 5.5 } as const;
 
@@ -93,6 +104,10 @@ export interface BridgeOwn {
   crab: { fast: number; gone: number };
   /** Seconds that he has been in the keeper's hut. */
   hut: number;
+  /** The serpent's tail across the turning span: where it falls, and the second of its blow (`WHEN.coil`). `sweeps` counts them. */
+  sweep: { x: number; y: number; z: number; turn: number; t: number } | null;
+  sweeps: number;
+  dock: DockOwn;
   /** For the machine that plays: whether it waits at the gate to be charged, or runs a round first. */
   lures: boolean;
   /** Beats whose beginning has been answered. */

@@ -1,6 +1,6 @@
-import { BASKETS, CORE, DISH_WOOD, DISHES, type Edges, FAR_DISH, FAR_MASTS, LANDING, LAUNDRY, LINES_ROOF, LOFT, PEN, RIM, ROOF_FIGHTS, ROOF_WAITS, SHEET_LINES, SKYLIGHT, TERRACE, TIPPING, TOWER, WEB } from "../../../src/levels/places/rooftops";
+import { BASKETS, CORE, DISH_WOOD, DISHES, type Edges, FAR_DISH, FAR_MASTS, FLANK, LANDING, LAUNDRY, LINES_ROOF, LEAN, LOFT, PEN, POCKET, ROOF_FIGHTS, ROOF_WAITS, SHEET_LINES, SKYLIGHT, TERRACE, TIPPING, TOP, TOWER, WEB } from "../../../src/levels/places/rooftops";
 import type { Level } from "../../../src/levels/world";
-import { blend, FINE_STROKES, hex, LONG_STROKES, type Look, PaintMesh, random, type Rgb, scale, Skin, type Vec3 } from "../../../src/ui/campaign/town/mesh";
+import { blend, FINE_STROKES, hex, LONG_STROKES, type Look, PaintMesh, random, type Rgb, scale, Skin, STRIDE, type Vec3 } from "../../../src/ui/campaign/town/mesh";
 import { glim, type Shade } from "../mood";
 import { type Garment, garment, SIZE } from "./rooftops-cloth";
 import { blot, brokenEdge, house, parapet, place, roofFloor, settle, STONE } from "./rooftops-house";
@@ -146,12 +146,48 @@ function dishRoof(yard: Yard): void {
   chimney(yard, 25, 44.6, 0.7, 0.6, far, 2.6);
   dish(yard, 21.2, far - 0.2, 44, 1.1, { high: 1.7 });
   dish(yard, 30.9, far - 0.2, 43.6, 1.7, { high: 3 });
-  dish(yard, 30.8, far - 0.2, 48.4, 1.1, { high: 1.6 });
   dish(yard, 23.4, far - 0.2, 41.2, 0.9, { high: 1.5 });
   aerial(yard, 29.85, far + 0.55, 51.8, 4, 0.3, 3);
   lampPost(yard, 22.15, far + 0.5, 48.75, 1, 2.1, { power: 1.4, radius: 8 });
   lampPost(yard, 28.1, far + 0.5, 51.85, -1.9, 2.2, { power: 1.5, radius: 8 });
   cable(yard, [[29.6, 43.6], [27.4, 43], [26.2, 44.2], [27.6, 45.4], [29.6, 45.2]], far);
+}
+
+/** Beside the way: the head of a great chimney that stands free, and a flank clad in tin beyond the far roof that gives back what is shot at it. */
+function pocket(yard: Yard): void {
+  const { mesh, next } = yard;
+  const { x0, x1, z0, z1, y } = POCKET;
+  const [cx, cz, w, d] = [(x0 + x1) / 2, (z0 + z1) / 2, x1 - x0, z1 - z0];
+  const brick: Look = { color: scale(TINT.brick, 0.95), skin: Skin.brick, id: mesh.freshId() };
+  const deep = 12;
+  mesh.box(cx, y - deep, cz, w - 0.5, deep - 0.7, d - 0.5, brick, "tb");
+  for (const [up, wide, high] of [[0.95, 0.4, 0.2], [0.75, 0.2, 0.22], [0.53, 0, 0.5]] as const) mesh.box(cx, y - up, cz, w - wide, high, d - wide, { ...brick, color: scale(TINT.brick, 0.75 + (1 - up) * 0.3), id: mesh.freshId() }, "t");
+  for (const up of [4, 8]) mesh.box(cx, y - up, cz, w - 0.4, 0.12, d - 0.4, { color: TINT.iron, map: FINE_STROKES }, "");
+  brokenEdge(mesh, { x: [x0 + 0.25, x1 - 0.25], z: [z0 + 0.25, z1 - 0.25] }, y - deep, { color: TINT.brick, skin: Skin.brick }, next, 2.4);
+  roofFloor(mesh, POCKET, 47);
+  // One flue of it still smokes a little, turned across the others.
+  const own: Yard = { ...yard, mesh: new PaintMesh([[0, 0, 0, 0]], { next: 4711 }) };
+  chimney(own, 0, 0, 0.4, 0.4, 0, 2.3);
+  place(mesh, own.mesh, [19.7, y, 37.4], Math.PI / 4);
+  mesh.bar([19.7, y + 1.75, 37.85], [19.7, y + 1.8, 38.15], 0.02, plain(mesh, TINT.iron), 4);
+  lantern(yard, [19.7, y + 1.8, 38.15], { power: 1.3, radius: 7, halo: 0.45 });
+
+  // The flank: a stack of brick, and on both sides sheets of tin, each a little brighter or duller than the next.
+  const { x, z, hw, hd, turn, low, high } = FLANK;
+  const stack = new PaintMesh([[0, 0, 0, 0]], { next: 4801 });
+  stack.box(0, low, 0, hw * 2 - 0.06, high - low - 0.1, hd * 2 - 0.05, { color: scale(TINT.brick, 0.85), skin: Skin.brick, id: stack.freshId() }, "b");
+  stack.box(0, high - 0.22, 0, hw * 2 + 0.16, 0.22, hd * 2 + 0.16, { color: STONE.coping, skin: Skin.stone, id: stack.freshId() }, "");
+  const [columns, rows] = [7, 3];
+  const from = FAR_DISH.y + 0.5;
+  // A broad gleam runs aslant over all the sheets, or it would pass for plaster from afar.
+  for (const s of [-1, 1]) for (let i = 0; i < columns; i++) for (let k = 0; k < rows; k++) {
+    const [wide, tall] = [(hw * 2 - 0.1) / columns, (high - 0.24 - from) / rows];
+    const gleam = Math.max(0, 1 - Math.abs(i - k * 1.1 - 2) / 2.2);
+    const shine = blend(scale(TINT.steel, 0.95 + 0.2 * next()), hex("#f4f8ff"), gleam);
+    stack.box((i + 0.5) * wide - hw + 0.05, from + k * tall + 0.015, s * (hd - 0.012), wide - 0.03, tall - 0.03, 0.024, { color: scale(shine, 1.05), glow: 0.4 * gleam, map: LONG_STROKES, id: stack.freshId() }, "");
+  }
+  brokenEdge(stack, { x: [-hw + 0.05, hw - 0.05], z: [-hd + 0.03, hd - 0.03] }, low + 0.1, { color: TINT.brick, skin: Skin.brick }, next, 1.4);
+  place(mesh, settle(stack), [x, 0, z], turn);
 }
 
 // ---------- 3: the pigeon loft ----------
@@ -496,7 +532,6 @@ function pillars(yard: Yard, level: Level): void {
 function tower(yard: Yard): void {
   const { mesh, next, lamps } = yard;
   const y = TOWER.y;
-  const edges: Edges = { ...TOWER, x0: TOWER.x0 + RIM, z1: TOWER.z1 - RIM };
   // Where the tower has stood for years: four footings and a stain, all of it flat.
   const [cx, cz] = [13.7, 177];
   blot(mesh, [cx, y + 0.008, cz], 2.4, { color: scale(STONE.tar, 0.9), skin: Skin.road, id: mesh.freshId() }, next, 1.1);
@@ -531,17 +566,12 @@ function tower(yard: Yard): void {
     mesh.lathe(x, y + 1.02, z, [[0.09, 0], [0.09, 0.07], [0, 0.09]], plain(mesh, TINT.rust), 8);
   }
   for (const s of [-1, 1]) lampPost(yard, 13.7 + s * 1.75, y + 0.5, 163.55, s > 0 ? -0.5 : 0.5, 2.3, { power: 1.7, radius: 10 });
-  lampPost(yard, 24.5, y + 0.5, 174, -Math.PI / 2, 2.2, { power: 1.2, radius: 9 });
-  lampPost(yard, 24.5, y + 0.5, 183.1, -2.2, 2.2, { power: 1, radius: 8, halo: 0.5 });
+  // Towards the corners lanterns stand on the wall itself, low, for there he backs away and the eye behind him needs room.
+  for (const x of [6.4, 21]) lantern(yard, [x, y + 1.07, 163.55], { size: 1.2, power: 1.3, radius: 10, halo: 0.5 });
   // The moon stands behind it all and reddens the far side of the roof.
-  for (const [x, z, power] of [[4, 190, 1.7], [13, 192, 2], [22, 190, 1.5], [-1, 178, 1.3]] as const) lamps.push(glim(x, y + 3, z, "#ff2a24", power, 17));
-  aerial(yard, 25.3, y, 178.4, 4.6, 0.4, 3);
-  dish(yard, 26, y - 1.9, 168.4, 1.2, { high: 1.7 });
-  // Beyond the reach of the eye that follows him along this edge.
-  washing(yard, [30.5, y + 2.2, 168.6], [30.5, y + 2, 178.4]);
-  for (const z of [168.6, 178.4]) mesh.bar([24.9, y - 0.5, z], [30.6, y + 2.3, z], 0.06, plain(mesh, TINT.wood, Skin.wood), 5);
+  for (const [x, z, power] of [[4, 190, 1.7], [13, 192, 2], [22, 190, 1.5], [-1, 178, 1.3], [29, 177, 1.2]] as const) lamps.push(glim(x, y + 3, z, "#ff2a24", power, 17));
   cable(yard, [[23.8, 165], [21.4, 164.6], [19.4, 165.2], [17.6, 164.4]], y);
-  paved(yard, edges);
+  paved(yard, TOP);
 }
 /** The last roof is laid with cement tiles: a band of stone along its edges, a ring round the place where the tower stood, a channel for the rain. All flat, and calm in the middle. */
 function paved({ mesh }: Yard, { x0, x1, z0, z1, y }: Edges): void {
@@ -614,16 +644,15 @@ function distance(yard: Yard): void {
   // Floating houses on both sides of the way, never on it. The tall one draws the eye from the start.
   for (const [x, z, w, d, top, floors, turn] of [
     [-27, 62, 9, 8, 17, 6, 0.3], [-24, 26, 8, 7, -3, 3, -0.2], [27, 14, 9, 8, -2, 4, 0.25], [44, 40, 10, 9, 9, 5, -0.3], [-20, 96, 8, 8, 1, 4, 0.5], [50, 82, 9, 8, 3, 4, 0.2], [-34, 128, 10, 9, 12, 6, -0.4], [2, 104, 7, 7, -4, 3, 0.15],
-    [52, 132, 9, 9, 13, 6, 0.35], [44, 168, 9, 8, 2, 4, -0.2], [-19, 166, 9, 8, 0, 4, 0.3], [4, 214, 10, 8, -1, 4, 0.2], [34, 222, 9, 9, 8, 5, -0.25], [-26, 232, 10, 9, 14, 6, 0.4], [-30, -14, 9, 8, 4, 4, 0.2], [28, -24, 9, 9, 6, 5, -0.3], [0, -38, 10, 9, 1, 4, 0.1],
+    [52, 132, 9, 9, 13, 6, 0.35], [-19, 166, 9, 8, 0, 4, 0.3], [4, 214, 10, 8, -1, 4, 0.2], [34, 222, 9, 9, 8, 5, -0.25], [-26, 232, 10, 9, 14, 6, 0.4], [-30, -14, 9, 8, 4, 4, 0.2], [28, -24, 9, 9, 6, 5, -0.3], [0, -38, 10, 9, 1, 4, 0.1],
   ] as const) farHouse(yard, x, z, [w, d], top, floors, turn);
   // Ropes from roof to roof, with washing that nobody will take in.
   washing(yard, [-23, 15.5, 58.6], [-4.7, 4.6, 48.6], { sag: 2.2, size: 1.3, gap: 0.9 });
   washing(yard, [-6.6, -0.9, 25.4], [-20.6, -3.4, 28], { sag: 1.4, size: 1.2, gap: 0.8 });
   washing(yard, [14, 5.4, 50.8], [21.8, 4.6, 45], { sag: 0.9, gap: 0.7 });
   washing(yard, [34.2, 5, 66], [46, 3.4, 80], { sag: 1.8, size: 1.2, gap: 0.9 });
-  washing(yard, [25.4, 8.6, 180], [40, 3.4, 170], { sag: 1.6, size: 1.2, gap: 0.8 });
   washing(yard, [34, 6, 145], [48, 14.6, 134], { sag: 1.6, size: 1.2, gap: 0.8 });
-  washing(yard, [13.4, 3.4, 40], [23, 1, 17], { sag: 1.7, size: 1.2, gap: 0.8 });
+  washing(yard, [13.6, 3.2, 35.2], [23, 1, 17], { sag: 1.7, size: 1.2, gap: 0.8 });
 
   // The town that stayed below: a dark shore on both sides, with its lamps.
   const shore = (x0: number, x1: number, z0: number, z1: number, count: number): void => {
@@ -655,7 +684,11 @@ function distance(yard: Yard): void {
 
 // ---------- All of it ----------
 
+/** Where the last house turns as it leans. */
+export const PIVOT: Vec3 = [(TOP.x0 + TOP.x1) / 2, TOWER.y, LEAN.about];
 export interface Built extends Yard {
+  /** The last house with all that stands on it, round `PIVOT`; its halos lie where they are at first. */
+  crown: Pick<Yard, "mesh" | "halos">;
   perches: Perch[];
   shades: Shade[];
 }
@@ -663,14 +696,16 @@ export function buildParts(level: Level): Built {
   const yard: Yard = { mesh: new PaintMesh(), next: random(1889), lamps: [], halos: [] };
   const { mesh } = yard;
   const perches: Perch[] = [];
+  // The last house will lean, all of it, so it is a piece of its own round the place about which it turns.
+  const crown: Yard = { mesh: new PaintMesh([[0, 0, 0, 0]], { next: 77 }), next: random(1890), lamps: yard.lamps, halos: [] };
   const roofs: [Edges, Parameters<typeof house>[2]][] = [
     [LAUNDRY, { floors: 3, seed: 4, front: "south" }], [LINES_ROOF, { floors: 3, seed: 5, wall: "brick" }], [DISHES, { floors: 4, seed: 8 }], [FAR_DISH, { floors: 2, seed: 9 }],
-    [LOFT, { floors: 3, seed: 12, wall: "brick" }], [TERRACE, { floors: 2, seed: 15, front: "south" }], [{ ...TOWER, x0: TOWER.x0 + RIM, z1: TOWER.z1 - RIM }, { floors: 4, seed: 21 }],
+    [LOFT, { floors: 3, seed: 12, wall: "brick" }], [TERRACE, { floors: 2, seed: 15, front: "south" }],
   ];
   for (const [edges, how] of roofs) house(mesh, edges, how);
   for (const [i, edges] of [LAUNDRY, LINES_ROOF, DISHES, FAR_DISH, LOFT, TERRACE].entries()) roofFloor(mesh, edges, i + 40);
   level.walls.forEach((wall, i) => {
-    if (wall.tag === "parapet" && !wall.mover) parapet(mesh, wall, i);
+    if (wall.tag === "parapet" && !wall.mover) parapet(wall.z > TOWER.z0 ? crown.mesh : mesh, wall, i);
   });
   laundryRoof(yard);
   linesRoof(yard);
@@ -678,9 +713,14 @@ export function buildParts(level: Level): Built {
   loftRoof(yard, perches);
   crossing(yard);
   pillars(yard, level);
-  tower(yard);
+  pocket(yard);
+  house(crown.mesh, TOP, { floors: 4, seed: 21 });
+  tower(crown);
+  settle(crown.mesh);
+  const { data } = crown.mesh;
+  for (let at = 0; at < data.length; at += STRIDE) for (const [k, middle] of PIVOT.entries()) data[at + k]! -= middle;
   distance(yard);
   settle(mesh);
   const shades = level.walls.flatMap((wall): Shade[] => (wall.mover || wall.id || !["stairhead", "chimney", "tank", "vent", "loft"].includes(wall.tag ?? "") ? [] : [wall.shape === "box" ? { x: wall.x, z: wall.z, hw: wall.hw, hd: wall.hd } : { x: wall.x, z: wall.z, hw: wall.r * 0.85, hd: wall.r * 0.85 }]));
-  return { ...yard, perches, shades };
+  return { ...yard, crown, perches, shades };
 }

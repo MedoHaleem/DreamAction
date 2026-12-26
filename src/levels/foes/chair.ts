@@ -1,8 +1,10 @@
-import { type Attack, type BossOwn, bossDanger, bossDoing, bossMind, bossOwn, type BossPlan, bossTakes } from "../boss";
+import { type Attack, type BossOwn, bossDanger, bossDoing, bossMind, bossOwn, type BossPlan, bossTakes, daze, hasPiece, type Piece, piecesLeft, press } from "../boss";
 import { footing } from "../ground";
+import { rowOf } from "../hits";
 import { face, gapTo, go } from "../minds";
-import { ahead, aimAt, blow, chance, clamp, type Foe, type FoeKind, headingTo, hurt, isSafe, layZone, leadOn, near, passes, PLAIN, shove, type Spot, smooth, strikeUp, throwBolt, type World } from "../world";
+import { ahead, aimAt, blow, chance, clamp, type Foe, type FoeKind, headingTo, hurt, isSafe, layZone, leadOn, moodOf, near, passes, PLAIN, shove, type Spot, smooth, strikeUp, throwBolt, type Volume, type World } from "../world";
 import { shapes } from "./chair-shapes";
+import { ankleOf } from "./chair-steps";
 
 /**
  * The Empty Chair: a coffee-house chair on four spider legs, two long and two short, each pair on one diagonal. It knows
@@ -12,7 +14,8 @@ import { shapes } from "./chair-shapes";
 // ---------- Where and when it strikes: the movements are cut to the same numbers ----------
 
 export const STAB = {
-  seconds: 4.2, far: 4.45, near: 1.9,
+  /** `short` is all it reaches without the binding of its front left leg. */
+  seconds: 4.2, far: 4.45, near: 1.9, short: 3.3,
   hits: [{ marks: 0.2, at: 0.9, r: 0.8, damage: 14 }, { marks: 1, at: 1.65, r: 0.8, damage: 14 }, { marks: 1.8, at: 2.5, r: 1.15, damage: 18 }],
 } as const;
 export const SIT = { seconds: 5, jumps: 0.62, marks: 1, lands: 1.8, r: 1.9, damage: 20, ring: { r: 2.2, wide: 0.6, fast: 7.5, lasts: 0.5, damage: 10 } } as const;
@@ -20,12 +23,39 @@ export const SLEEVES = { seconds: 3.7, runs: 0.1, marks: 0.58, at: 1.38, keeps: 
 export const SCRAPE = { seconds: 4.5, runs: 0.55, stops: 1.7, marks: 1.72, narrows: 2.06, narrow: 0.7, rams: 2.4, ends: 2.86, fast: 13.5, wide: 1.3, reach: 1.7, damage: 18 } as const;
 export const CANE = { seconds: 3.7, locks: 0.45, shots: [1.05, 1.7], count: 7, fan: 0.2, fast: 9.5, damage: 11, ahead: 1.05, up: 2.65 } as const;
 export const CHAIRS = { seconds: 4.6, marks: 0.3, stamps: 1.05, ahead: 2, wide: 1.45, first: 0.95, every: 0.34, count: 4, out: 1.4, r: 1.3, damage: 16 } as const;
+/** It pours out its coat in a ring: he is safe close to it, beyond, and on ground that is freshly painted. */
+export const SPILL = { seconds: 4.6, marks: 0.35, at: 1.5, inner: 2.9, r: 7.2, lasts: 0.4, damage: 17 } as const;
 
 /** Not an attack: at each mark on its bar something in it bursts, and while it rears its lamp is bare. */
 export const BREAKS = { act: "breaks", seconds: 1.9, at: 0.62 } as const;
 
 export type Leg = "FL" | "FR" | "BL" | "BR";
 export const LEGS = ["FL", "FR", "BL", "BR"] as const satisfies readonly Leg[];
+/** What holds its two front legs together, bound about the ankle. Each can be shot off. */
+export const PIECES = { legL: { health: 260 }, legR: { health: 260 } } as const satisfies Record<string, Piece>;
+export const CUFF = 0.32;
+/** Without one of them its seat leans forward, and the lamp slides out along its rail, in front of the rim: metres ahead and up. */
+export const LEAN = { ahead: 0.6, up: 0.14, more: 0.3 } as const;
+/** The share of that in each of its movements: where it rears, the lamp hangs in the middle again. */
+export function leanAt(act: string, t: number): number {
+  if (act === "rise" || act.startsWith("meet")) return 0;
+  if (act === "stagger") return smooth(2.2, 2.75, t);
+  if (act === BREAKS.act) return Math.max(smooth(0.3, 0, t), smooth(BREAKS.seconds - 0.3, BREAKS.seconds, t));
+  if (act === "sit") return Math.max(smooth(SIT.jumps, 0.3, t), smooth(4.4, SIT.seconds, t));
+  if (act === "chairs") return Math.max(smooth(0.6, 0.25, t), smooth(1.05, 1.5, t));
+  return act === "death" ? smooth(0.4, 0, t) : 1;
+}
+/** Seconds of each attack in which its lamp hangs open; else a seat on four sound legs shades it. */
+export const OPENS: Readonly<Record<string, readonly [from: number, to: number]>> = {
+  stab: [2.8, 3.7], sit: [2.1, 4.1], sleeves: [2, 3.2], scrape: [3.15, 4.2], cane: [2.1, 3.3], chairs: [3.2, 4.2], spill: [2.1, 4], breaks: [BREAKS.at, BREAKS.at + 0.75],
+};
+/** What a shot at the lamp is worth while it does not hang open: on four sound legs, on three, on two. */
+const SHADE = [0.55, 0.75, 0.95] as const;
+/** The light in its lamp: so many points of shots put it out, and each new attack, or its faltering, lights it again. What still strikes it in the dark counts little. */
+export const LIGHT = { points: 190, dark: 0.06 } as const;
+/** What a bucket of paint costs whoever sits in it, and for how long he is then seen. */
+export const PAINTED = { points: 80, seconds: 7 } as const;
+
 /** Where its feet stand when it stands still, to its left and ahead of it. */
 export const HOME: Readonly<Record<Leg, readonly [left: number, ahead: number]>> = { FL: [1.8, 1.8], FR: [-1.4, 1.42], BL: [1.4, -1.42], BR: [-1.8, -1.8] };
 
@@ -49,8 +79,16 @@ export interface ChairOwn extends BossOwn {
   /** The way its splinters go. */
   base: number;
   side: 1 | -1;
-  /** Its last two attacks: it goes through all it knows before it repeats itself. */
+  /** What it has done, the latest first: it goes through all it knows before it repeats itself. */
   done: string[];
+  /** What it has only just learnt, and wants to show. */
+  learnt: string | null;
+  /** The middle of the place it fights on, if the level has told it: it gives way to him there rather than pin him to the rim. */
+  middle: Spot | null;
+  /** Points that the light in its lamp has taken. */
+  spent: number;
+  /** Seconds for which paint still shows who sits in it. */
+  painted: number;
   /** Which two feet went last. */
   pair: 0 | 1;
 }
@@ -127,7 +165,7 @@ function walkOn(w: World, foe: Chair, dt: number): void {
   for (const leg of PAIRS[next]) if (!feet[leg].held && off(leg) > 0.06) Object.assign(feet[leg], { from: { x: feet[leg].x, z: feet[leg].z }, k: 0 });
 }
 
-// ---------- The six attacks ----------
+// ---------- The seven attacks ----------
 
 const standsAt = (w: World, at: Spot): boolean => footing(w, { x: at.x, y: at.y + 0.3, z: at.z }, 0.8) !== null;
 
@@ -144,13 +182,13 @@ const stab: Attack<ChairOwn> = {
     if (passes(at - dt, dt, dt)) own.stabs = [];
     if (at < 0.8) {
       face(foe, headingTo(foe, w.hero), dt, 0.09);
-      comes(w, foe, own.aim && own.stabs.length ? own.aim : w.hero, 3, at, 0.8);
+      comes(w, foe, own.aim && own.stabs.length ? own.aim : w.hero, hasPiece(foe, "legL") ? 3 : 2.3, at, 0.8);
     } else if (own.aim && at < STAB.hits[2].at) face(foe, headingTo(foe, own.aim), dt, 0.1);
     for (const { marks, at: lands, r, damage } of STAB.hits) {
       if (passes(at - dt, dt, marks)) {
         const way = headingTo(foe, w.hero);
         // With the first one it is still on its way to him.
-        const far = clamp(gapTo(w, foe), STAB.near, STAB.far + (at < 0.5 ? 2 : 0));
+        const far = clamp(gapTo(w, foe), STAB.near, (hasPiece(foe, "legL") ? STAB.far : STAB.short) + (at < 0.5 ? 2 : 0));
         own.aim = { x: foe.x + Math.sin(way) * far, y: foe.y, z: foe.z + Math.cos(way) * far };
         own.stabs.push(own.aim);
         layZone(w, foe, own.aim, { kind: "chair-stab", r, warn: lands - marks, lasts: 0.1, damage, push: 3 });
@@ -209,6 +247,8 @@ const sleeves: Attack<ChairOwn> = {
   },
 };
 
+/** Seconds. */
+const STUMBLES = 2.4;
 const scrape: Attack<ChairOwn> = {
   seconds: SCRAPE.seconds, warn: SCRAPE.rams, near: 2.4, far: 9,
   step(w, foe, at, dt) {
@@ -238,7 +278,10 @@ const scrape: Attack<ChairOwn> = {
       const [forth, aside] = [dx * Math.sin(foe.heading) + dz * Math.cos(foe.heading), dx * Math.cos(foe.heading) - dz * Math.sin(foe.heading)];
       if (!foe.struck && forth > -0.6 && forth < reach + 0.2 && Math.abs(aside) < wide + 0.1 && Math.abs(w.hero.y - foe.y) < 1.4 && hurt(w, damage, foe, 8)) foe.struck = true;
     }
-    if (passes(at - dt, dt, ends)) blow(w, foe, ahead(foe, 1.5));
+    if (!passes(at - dt, dt, ends)) return;
+    blow(w, foe, ahead(foe, 1.5));
+    // Nothing holds the leg on which it would stop.
+    if (!hasPiece(foe, "legR")) daze(w, foe, STUMBLES);
   },
 };
 
@@ -281,52 +324,142 @@ const chairs: Attack<ChairOwn> = {
   },
 };
 
+const spill: Attack<ChairOwn> = {
+  seconds: SPILL.seconds, warn: SPILL.at, far: 9, from: 2, weight: 1.6,
+  step(w, foe, at, dt) {
+    if (at < SPILL.marks) face(foe, headingTo(foe, w.hero), dt, 0.1);
+    if (passes(at - dt, dt, SPILL.marks)) layZone(w, foe, foe, { kind: "chair-spill", r: SPILL.r, inner: SPILL.inner, warn: SPILL.at - SPILL.marks, lasts: SPILL.lasts, damage: SPILL.damage, tall: 0.8, push: 2 });
+    if (passes(at - dt, dt, SPILL.at)) blow(w, foe);
+  },
+};
+
+/** Metres by which it stands too far from the middle; from there it goes back. */
+const astray = (foe: Chair, most: number): number => (foe.own.middle ? Math.hypot(foe.own.middle.x - foe.x, foe.own.middle.z - foe.z) - most : 0);
 const breaks: Attack<ChairOwn> = {
   seconds: BREAKS.seconds, warn: 0, may: () => false,
   step(w, foe, at, dt) {
+    if (at > BREAKS.at && astray(foe, 2.5) > 0) go(foe, headingTo(foe, foe.own.middle!), smooth(BREAKS.at, BREAKS.at + 0.2, at) * smooth(BREAKS.seconds, BREAKS.seconds - 0.2, at), 0, 5.5);
     if (at < BREAKS.at) face(foe, headingTo(foe, w.hero), dt, 0.08);
     if (passes(at - dt, dt, BREAKS.at)) w.events.push({ kind: "own", what: "chair-breaks", ...ahead(foe, -0.4, 0, 3.4) });
   },
 };
 
-const fresh = (name: string, attack: Attack<ChairOwn>): Attack<ChairOwn> => ({ ...attack, may: (_, { own }) => !own.done.includes(name) });
+const KNOWN = { stab, sit, sleeves, scrape, cane, chairs, spill } as const satisfies Record<string, Attack<ChairOwn>>;
+/** What it learns at each mark, and shows first of all. */
+const LEARNS = ["chairs", "spill"] as const;
+const fits = (w: World, foe: Chair, { near: least = 0, far = 99, from = 0 }: Attack<ChairOwn>): boolean => {
+  const gap = gapTo(w, foe);
+  return foe.own.phase >= from && gap >= least && gap <= far;
+};
+const fresh = (name: string, attack: Attack<ChairOwn>): Attack<ChairOwn> => ({ ...attack, may: (_, { own }) => (own.learnt === null ? !own.done.includes(name) : own.learnt === name) });
+/** Of what would reach him it has to have something left: else it forgets that which lies longest ago. */
+function recall(w: World, foe: Chair): void {
+  const { own } = foe;
+  if (own.learnt !== null && !fits(w, foe, KNOWN[own.learnt as keyof typeof KNOWN])) own.learnt = null;
+  const within = Object.entries(KNOWN).filter(([, attack]) => fits(w, foe, attack)).map(([name]) => name);
+  if (within.length > 1 && within.every((name) => own.done.includes(name))) own.done = own.done.filter((name, i) => i === 0 || !within.includes(name));
+}
+
 const plan: BossPlan<ChairOwn> = {
-  attacks: { ...Object.fromEntries(Object.entries({ stab, sit, sleeves, scrape, cane, chairs }).map(([name, attack]) => [name, fresh(name, attack)])), breaks },
-  keeps: 3.6, pause: [1.5, 1.1, 0.7], falters: 700, hide: 0.4, turns: 0.05,
-  changes: (w, foe) => strikeUp(w, foe, BREAKS.act),
+  attacks: { ...Object.fromEntries(Object.entries(KNOWN).map(([name, attack]) => [name, fresh(name, attack)])), breaks },
+  keeps: 3.6, pause: [1.5, 1.1, 0.7], falters: 700, hide: 0.4, turns: 0.05, pieces: PIECES,
+  changes(w, foe) {
+    foe.own.learnt = LEARNS[foe.own.phase - 1] ?? null;
+    strikeUp(w, foe, BREAKS.act);
+  },
 };
 
+const MARKS = [0.66, 0.33] as const;
+const HEALTH = 2100;
+const lost = (foe: Chair): number => Object.keys(PIECES).length - piecesLeft(foe);
+const isUp = ({ attack, at }: Foe): boolean => attack === "sit" && at > 0.72 && at < SIT.lands - 0.04;
+/** What it had only threatened with does not happen any more. */
+const calmed = (w: World, foe: Chair): void => void (w.zones = w.zones.filter(({ by, t, warn }) => by !== foe.id || (t >= warn && foe.attack !== null)));
+
 export const chair: FoeKind = {
-  tune: { ...PLAIN, radius: 1.2, weakRadius: 0.36, faces: 0, health: 3200, speed: 2.7, tall: 4, near: 7, rise: 3.2, stagger: 2.8, heavy: true },
+  tune: { ...PLAIN, radius: 1.2, weakRadius: 0.36, faces: 0, health: HEALTH, speed: 2.7, tall: 4, near: 7, rise: 3.2, stagger: 2.8, heavy: true },
   shapes,
-  boss: { title: "The Empty Chair", marks: [0.66, 0.33], ends: 4.5 },
+  boss: { title: "The Empty Chair", marks: MARKS, ends: 4.5 },
   starts(_, foe: Chair, own) {
     const feet = Object.fromEntries(LEGS.map((leg) => {
       const { x, z } = homeOf(foe, leg);
       return [leg, { x, z, up: 0, from: null, k: 0, held: false }];
     })) as Record<Leg, Foot>;
-    foe.own = { ...bossOwn(own), feet, aim: null, stabs: [], base: foe.heading, side: 1, pair: 0, done: [] };
+    foe.own = { ...bossOwn(own, PIECES), feet, aim: null, stabs: [], base: foe.heading, side: 1, pair: 0, done: [], learnt: null, middle: (own?.middle as Spot | undefined) ?? null, spent: 0, painted: 0 };
   },
   think(w, foe: Chair, dt) {
+    const { own } = foe;
     const had = foe.attack;
+    // At a mark it leaves off whatever it does: nobody passes over a phase, however well he is armed.
+    if (had !== null && had !== BREAKS.act && !isUp(foe) && foe.health <= (MARKS[own.phase] ?? -1) * HEALTH + 0.01) {
+      strikeUp(w, foe, null);
+      moodOf(foe, "chase");
+      calmed(w, foe);
+    }
+    if (foe.attack === null) recall(w, foe);
     bossMind(w, foe, dt, plan);
-    if (foe.attack !== null && foe.attack !== had && foe.attack !== BREAKS.act) foe.own.done = [foe.attack, ...foe.own.done].slice(0, 2);
+    if (foe.attack !== null && foe.attack !== had && foe.attack !== BREAKS.act) {
+      own.done = [foe.attack, ...own.done.filter((name) => name !== foe.attack)];
+      if (own.learnt === foe.attack) own.learnt = null;
+      own.spent = 0;
+    }
+    own.painted = Math.max(0, own.painted - dt);
+    if (foe.attack === null && foe.mood === "chase" && astray(foe, 5) > 0) go(foe, headingTo(foe, own.middle!), 1);
     // From mark to mark it stalks him faster.
-    if (foe.attack === null) [foe.vx, foe.vz] = [foe.vx, foe.vz].map((v) => v * (1 + 0.22 * foe.own.phase)) as [number, number];
+    if (foe.attack === null) [foe.vx, foe.vz] = [foe.vx, foe.vz].map((v) => v * (1 + 0.22 * own.phase)) as [number, number];
     // As it has stood up it drops all its weight on its feet: whoever has run in under it is pushed out.
     if (foe.mood === "rise" && passes(foe.t - dt, dt, 2.66) && gapTo(w, foe) < 2.6 && Math.abs(w.hero.y - foe.y) < 1.4) shove(w, foe, 8);
     walkOn(w, foe, dt);
   },
   takes(w, foe: Chair, hit) {
-    const points = bossTakes(w, foe, hit, plan);
-    // What it had only threatened with does not happen any more.
-    if (foe.mood === "stagger" || foe.health <= points) w.zones = w.zones.filter(({ by, t, warn }) => by !== foe.id || (t >= warn && foe.attack !== null));
-    return points;
+    const { own } = foe;
+    const [from, to] = OPENS[foe.attack ?? ""] ?? [9, 0];
+    const shaded = hit.by === "shot" && hit.weak && foe.mood !== "stagger" && own.painted === 0 && !(foe.at >= from && foe.at <= to);
+    // One blow never carries it over two marks, and only over one of them if it has faltered.
+    const least = (MARKS[own.phase + (foe.mood === "stagger" ? 1 : 0)] ?? 0) * HEALTH;
+    const stood = foe.mood !== "stagger";
+    const points = lit(own, bossTakes(w, foe, shaded ? { ...hit, points: hit.points * SHADE[lost(foe)]! } : hit, plan));
+    if (stood && foe.mood === "stagger" && own.dazed === null) own.spent = 0;
+    if (foe.mood === "stagger" || foe.health <= points) calmed(w, foe);
+    return least > 0 ? Math.min(points, Math.max(0, foe.health - least)) : points;
+  },
+  volumes(foe: Chair, w) {
+    const [up, out, low, high, ...thirds] = rowOf(w, foe);
+    const { act, t } = bossDoing(foe);
+    const leans = lost(foe) === 0 ? 0 : leanAt(act, t ?? 0) * (1 + LEAN.more * (lost(foe) - 1));
+    const list: Volume[] = thirds.map((off, i) => ({ ...ahead(foe, off, 0, low + ((high - low) * (i + 0.5)) / 3), r: 1.05 }));
+    list.push({ ...ahead(foe, out + LEAN.ahead * leans, 0, up + LEAN.up * leans), r: 0.36, weak: true });
+    const stabs = stabsOf(foe);
+    for (const [piece, leg] of [["legL", "FL"], ["legR", "FR"]] as const) {
+      if (!hasPiece(foe, piece)) continue;
+      const [x, z] = ownPlace(foe, foe.own.feet[leg]);
+      const [left, high_, forth] = ankleOf(leg, { x, up: foe.own.feet[leg].up, z }, act, t ?? 0, stabs);
+      list.push({ ...ahead(foe, forth, left, high_), r: CUFF, weak: true, piece });
+    }
+    return list;
   },
   doing: bossDoing,
   danger: (foe: Chair) => bossDanger(foe, plan),
-  aloft: ({ attack, at }) => attack === "sit" && at > 0.72 && at < SIT.lands - 0.04,
+  aloft: isUp,
 };
+/** What of a blow its lamp still lets through. */
+function lit(own: ChairOwn, points: number): number {
+  const bright = Math.min(points, Math.max(0, LIGHT.points - own.spent));
+  own.spent += points;
+  return bright + (points - bright) * LIGHT.dark;
+}
+/** Where its stabs of this attack go, as it sees them. */
+const stabsOf = (foe: Chair): (readonly [number, number, number])[] => foe.own.stabs.map((at) => {
+  const [x, z] = ownPlace(foe, at);
+  return [x, at.y - foe.y, z];
+});
+
+/** Paint falls on whoever sits in it: it costs him the same whatever he is shot with, and for a while he is seen. */
+export function splash(w: World, foe: Chair): void {
+  if (foe.mood === "rise" || isUp(foe)) return;
+  foe.own.painted = PAINTED.seconds;
+  press(w, foe, PAINTED.points);
+}
 
 /** How far a place in the world lies to its left and ahead of it. */
 export const ownPlace = (foe: Foe, { x, z }: { x: number; z: number }): [left: number, ahead: number] => {

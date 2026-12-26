@@ -1,5 +1,5 @@
 import * as THREE from "three";
-import { hex, type Rgb } from "../../../src/ui/campaign/town/mesh";
+import { hex, type Rgb, type Vec3 } from "../../../src/ui/campaign/town/mesh";
 import { HALO_FRAGMENT, HALO_VERTEX, LIGHT, NOISE, SKY, TILE } from "../../../src/ui/campaign/town/shaders";
 import type { TownView } from "../../../src/ui/campaign/town/view";
 
@@ -239,15 +239,21 @@ export interface Halo {
   color: Rgb;
 }
 /** The town's halos belong to the town and go out with it: these are the roofs' own. */
-export function hangHalos(view: TownView, halos: readonly Halo[]): void {
+/** The answer hangs them somewhere else, in the same order. */
+export function hangHalos(view: TownView, halos: readonly Halo[]): (places: readonly Vec3[]) => void {
   const geometry = new THREE.InstancedBufferGeometry();
   geometry.setAttribute("corner", new THREE.Float32BufferAttribute([-1, -1, 1, -1, 1, 1, -1, 1], 2));
   geometry.setIndex([0, 1, 2, 0, 2, 3]);
-  geometry.setAttribute("centre", new THREE.InstancedBufferAttribute(new Float32Array(halos.flatMap(({ at, size }) => [...at, size])), 4));
+  const centre = new THREE.InstancedBufferAttribute(new Float32Array(halos.flatMap(({ at, size }) => [...at, size])), 4);
+  geometry.setAttribute("centre", centre);
   geometry.setAttribute("tint", new THREE.InstancedBufferAttribute(new Float32Array(halos.flatMap(({ color }) => [...color])), 3));
   geometry.setAttribute("sway", new THREE.InstancedBufferAttribute(new Float32Array(halos.length), 1));
   geometry.instanceCount = halos.length;
   const mesh = new THREE.Mesh(geometry, new THREE.RawShaderMaterial({ glslVersion: THREE.GLSL3, vertexShader: HALO_VERTEX, fragmentShader: HALO_FRAGMENT, uniforms: view.shared, blending: THREE.NoBlending, side: THREE.DoubleSide }));
   mesh.frustumCulled = false;
   view.scene.add(mesh);
+  return (places) => {
+    for (const [i, at] of places.entries()) centre.setXYZ(i, ...at);
+    centre.needsUpdate = true;
+  };
 }

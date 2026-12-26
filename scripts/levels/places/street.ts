@@ -1,3 +1,5 @@
+import type { Wall } from "../../../src/levels/ground";
+import { BASIN, FOUNTAIN } from "../../../src/levels/places/street-plan";
 import type { Mood } from "../mood";
 import type { Place } from "../things";
 import { streetSet } from "./street-houses";
@@ -12,8 +14,12 @@ const mood: Mood = {
   },
 };
 
+/** The two bowls of the fountain: he can stand under them, the camera must not. */
+const bowls = ([[1.12, 1.22, 1.66], [0.56, 2, 2.3]] as const).map(([r, low, high]): Wall => ({ shape: "post", x: FOUNTAIN.x, z: FOUNTAIN.z, r, low: low - BASIN.deep, high: high - BASIN.deep }));
+
 export const place: Place = {
   mood,
+  keeps: bowls,
   build() {
     const { mesh, lamps, shades } = streetSet();
     return { mesh, lamps, shades, bounds: [-34, 112, -20, 232] };

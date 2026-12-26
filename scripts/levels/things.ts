@@ -1,5 +1,6 @@
 import * as THREE from "three";
 import type { V3 } from "../../src/arena/fight";
+import type { Wall } from "../../src/levels/ground";
 import type { Happening, Level, Pose, World } from "../../src/levels/world";
 import { PaintMesh, type Rgb } from "../../src/ui/campaign/town/mesh";
 import type { TownView } from "../../src/ui/campaign/town/view";
@@ -137,11 +138,15 @@ export interface Shown {
   happen?(event: Happening, w: World): boolean | void;
   /** Optional cutscene, camera, music, and boss-bar presentation state. */
   stage?(w: World): Stage | null;
+  /** What he should not miss: the camera turns there by itself, as long as the player leaves the mouse alone. */
+  looks?(w: World): { x: number; z: number } | null;
 }
 
 /** How a level looks. */
 export interface Place {
   mood: Mood;
+  /** What the rules let him pass but the camera must keep out of. */
+  keeps?: readonly Wall[];
   /** All that stands still, in the level's own metres. `Skin.water` is not drawn. Light keeps to the bounds of x and z. */
   build(level: Level): {
     mesh: PaintMesh;

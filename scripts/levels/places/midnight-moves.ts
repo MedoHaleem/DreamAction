@@ -2,10 +2,11 @@ import * as THREE from "three";
 import { ATTACKS } from "../../../src/arena/marionette";
 import { FIRST_HOUR } from "../../../src/arena/waves";
 import { FOES } from "../../../src/levels/foes";
-import type { MarionetteOwn } from "../../../src/levels/foes/marionette";
+import { drawnAs, type MarionetteOwn, slackAs } from "../../../src/levels/foes/marionette";
 import { midnightHour, type MidnightOwn, skipMidnightScene } from "../../../src/levels/places/midnight";
-import { GATES, pendulumAt, PENDULUMS } from "../../../src/levels/places/midnight-plan";
+import { GATES, pendulumAt, PENDULUMS, WAITS } from "../../../src/levels/places/midnight-plan";
 import type { Block } from "../../../src/arena/fight";
+import { rowOf } from "../../../src/levels/hits";
 import type { Foe, Happening, World } from "../../../src/levels/world";
 import { FINE_STROKES, hex, type Look, PaintMesh, Skin } from "../../../src/ui/campaign/town/mesh";
 import { leftPalm } from "../../arena/creatures/marionette";
@@ -161,7 +162,7 @@ export function midnightMoves(kit: Kit): ReturnType<NonNullable<Place["create"]>
 
   return {
     stage,
-    draws: ["jack"],
+    draws: ["jack", "crank"],
     happen(event: Happening, w: World<MidnightOwn>) {
       if (toys.happen?.(event, w)) return true;
       if (event.kind === "attack" && event.who === "marionette" && event.blow) return true;
@@ -262,8 +263,10 @@ export function midnightMoves(kit: Kit): ReturnType<NonNullable<Place["create"]>
       // Sliding brass portcullis gates (don't block cutscene cameras parked behind the arena entrance).
       gate.clear();
       for (const spec of GATES) {
-        const closed = !w.off.has(spec.id);
-        const drop = Math.max(0, Math.min(1, (gateDrops.get(spec.id) ?? 0) + (closed ? 1 : -1) * scene.dt * 3.4));
+        // The shutter before the stage goes up slowly, and is out of his way when the rules let him through.
+        const slow = spec.id === "gate-wings";
+        const closed = !w.off.has(spec.id) && !(slow && w.time - (w.beats["b-wake"]!.begun ?? 0) > WAITS.shutter - 1.7);
+        const drop = Math.max(0, Math.min(1, (gateDrops.get(spec.id) ?? (slow && closed ? 1 : 0)) + (closed ? 1 : -1) * scene.dt * (slow ? 0.55 : 3.4)));
         gateDrops.set(spec.id, drop);
         if (spec.id === "arena-gate" && staged !== null && scene.eye[2] < spec.z + 0.5) continue;
         if (drop > 0.01) {
@@ -279,7 +282,7 @@ export function midnightMoves(kit: Kit): ReturnType<NonNullable<Place["create"]>
         hour,
         struck: struckAt && { t: w.time - struckAt.t, loud: struckAt.loud },
         midnight: staged,
-        boss: boss?.own.phase ?? (own.phase === "won" ? 2 : null),
+        boss: (boss?.own.phase as 0 | 1 | 2 | undefined) ?? (own.phase === "won" ? 2 : null),
         fallen: w.won,
         eye: scene.eye,
         clock: scene.clock,
@@ -295,7 +298,8 @@ export function midnightMoves(kit: Kit): ReturnType<NonNullable<Place["create"]>
         wasStaged = false;
       }
 
-      const bossBlock: Block | null = boss ? ({ ...boss, kind: "marionette" } as unknown as Block) : null;
+      // To the arena's drawings it is what it was there: its new attacks and falls are told in the arena's own words.
+      const bossBlock: Block | null = boss ? ({ ...boss, kind: "marionette", ...(boss.mood === "stagger" && slackAs(boss)), ...(boss.attack !== null && drawnAs(boss.attack, boss.at)) } as unknown as Block) : null;
 
       // Midnight sky dome, cloud vortex, glowing numerals, red heart strings, black bars, and title.
       midnight.show(
@@ -327,11 +331,12 @@ export function midnightMoves(kit: Kit): ReturnType<NonNullable<Place["create"]>
           reach: boss.own.reach ?? ATTACKS.hand.reach,
           phase: boss.own.phase,
         };
+        const [weakUp, weakOut] = rowOf(w, boss);
         const [px, py, pz] = leftPalm(moment);
         const [s, c] = [Math.sin(boss.heading), Math.cos(boss.heading)];
         const palm: readonly [number, number, number] = [at.x + px * c + pz * s, py, at.z - px * s + pz * c];
         bossEffects.show({
-          boss: boss.own,
+          boss: { ...boss.own, id: boss.id, phase: boss.own.phase as 0 | 1 | 2, last: [] },
           block: bossBlock,
           at,
           palm,
@@ -340,6 +345,8 @@ export function midnightMoves(kit: Kit): ReturnType<NonNullable<Place["create"]>
           clock: scene.dream,
           dt: scene.dt,
           hero: { x: scene.hero.x, z: scene.hero.z, tangled: w.hero.tangled, bound: w.hero.bound },
+          left: boss.own.left,
+          weak: [weakUp, weakOut],
         });
       } else {
         bossEffects.show(null);

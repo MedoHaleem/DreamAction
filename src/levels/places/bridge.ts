@@ -1,12 +1,15 @@
 import { meeting } from "../meets/bridge";
 import type { Orders, V3 } from "../../arena/fight";
+import { SPELLS } from "../../arena/spells";
 import { FOES } from "../foes";
 import { footing } from "../ground";
 import { isAloft, weakOf } from "../hits";
 import { eyeOf } from "../pilot";
 import { bring } from "../play";
 import { alongPath, type Arrival, clamp, flatGap, type Floor, type FloorBox, type Foe, headingTo, isClear, type Level, near, pathAt, type Spot, STEP, turnTo, type Wall, type World } from "../world";
-import { type BridgeOwn, CABINS, CAR, CARS, FALSE_CAR, FALSE_LAMP, HUB, isOpen, JAM, LAMPS, LEFT, ofBeat, say, SPAN, WATER, WAVES, WINCHES, WRECKAGE } from "./bridge-plan";
+import { BROKEN } from "../bars";
+import { BASIN, BEACHED, dockFloors, dockLeaps, dockOwn, dockPath, dockWalls, moveDock, SPINE } from "./bridge-dock";
+import { type BridgeOwn, CABINS, CAR, CARS, FALSE_CAR, FALSE_LAMP, GIRDER, HUB, isOpen, JAM, LAMPS, LEFT, ofBeat, say, SPAN, WATER, WAVES, WINCHES, WRECKAGE } from "./bridge-plan";
 import { isSheltered, lees, moveGap, moveHut, moveSerpent, moveSpan, moveWaves } from "./bridge-river";
 
 /** The Storm Bridge. Up to the swinging span the way goes along +z, and from there, once it has turned, along +x. */
@@ -24,7 +27,7 @@ const path: readonly Spot[] = [
   { x: -0.8, y: 0, z: 75.7 }, { x: -0.8, y: 0, z: 79.3 }, { x: 0.6, y: -0.4, z: 82.4 }, { x: 0.6, y: -0.7, z: 90.8 }, { x: 0, y: 0, z: 94 },
   { x: 0, y: 0, z: Z }, { x: 21.5, y: 0, z: Z }, { x: 27, y: SUNK, z: Z },
   // From wreck to wreck.
-  { x: 31.7, y: DRY, z: Z - 1 }, { x: 38.2, y: DRY, z: Z + 2 }, { x: 44, y: DRY, z: Z - 1.6 }, { x: 48, y: SUNK, z: Z }, { x: 51, y: FAR, z: Z }, { x: 90, y: FAR, z: Z },
+  { x: 31.7, y: DRY, z: Z - 1 }, { x: 38.2, y: DRY, z: Z + 2 }, { x: 44, y: DRY, z: Z - 1.6 }, { x: 48, y: SUNK, z: Z }, { x: 51, y: FAR, z: Z }, ...dockPath,
 ];
 /** Metres along the path of a place on it. */
 const s = (x: number, z: number, y = 0): number => alongPath({ path } as unknown as Level, { x, y, z });
@@ -38,7 +41,7 @@ const TIP: FloorBox = deck(-0.3, 1.5, 81.6, 91.2, -0.4, { id: "tip", open: true,
 const floors: readonly Floor[] = [
   deck(-7, 7, -11, 13), deck(-5, 5, 13, 72),
   deck(-2.3, 0.7, 74.8, 79.7, 0, { mover: "hanger", tag: "girder", x: 0, z: 0 }), TIP,
-  deck(-5, 5, 93.2, 104),
+  deck(-5, 5, 93.2, 104), deck(GIRDER.x0, GIRDER.x1, GIRDER.z0, GIRDER.z1, GIRDER.y, { tag: "girder" }),
   { shape: "box", x: 0, z: 0, hw: SPAN.wide, hd: SPAN.half, y: 0, mover: "span" }, { shape: "ring", x: 0, z: 0, r0: 0, r1: SPAN.drum, y: 0, mover: "span" },
   ...[0, Math.PI].map((way): Floor => ({ shape: "ring", x: 0, z: 0, r0: SPAN.drum - 0.5, r1: SPAN.rim, from: way - 0.337, to: way + 0.337, y: 0, mover: "span" })),
   deck(12, 21.5, Z - 4.5, Z + 4.5),
@@ -50,7 +53,7 @@ const floors: readonly Floor[] = [
   slope(48, 51, 5, SUNK, FAR - SUNK),
   deck(51, 65.6, Z - 5.5, Z + 5.5, FAR),
   deck(65.6, 69, Z - 3.5, Z + 3.5, FAR, { id: "neck" }),
-  deck(69, 93, Z - 7, Z + 7, FAR),
+  ...dockFloors,
 ];
 
 const rail = (x0: number, x1: number, z0: number, z1: number, y = 0, more: Partial<Wall> = {}): Wall => ({ shape: "box", x: (x0 + x1) / 2, z: (z0 + z1) / 2, hw: Math.max(0.05, (x1 - x0) / 2), hd: Math.max(0.05, (z1 - z0) / 2), low: y, high: y + 1.1, see: true, tag: "rail", ...more } as Wall);
@@ -69,7 +72,7 @@ const walls: readonly Wall[] = [
   rail(5, 5, 13, 72), rail(-5, -5, 13, 72),
   ...CARS, ...CABINS,
   { shape: "box", ...FALSE_CAR, hw: 0.72, hd: 1.1, low: 0, high: CAR.high, tag: "car", id: "false-car" },
-  rail(-5, -5, 95.5, 104), rail(5, 5, 93.2, 104), rail(-5, -SPAN.wide, 104, 104), rail(SPAN.wide, 5, 104, 104),
+  rail(-5, -5, 95.5, 104), rail(5, 5, 93.2, 104), rail(GIRDER.x1, GIRDER.x1, GIRDER.z0, GIRDER.z1, GIRDER.y), rail(GIRDER.x0, GIRDER.x1, GIRDER.z1, GIRDER.z1, GIRDER.y), rail(-5, -SPAN.wide, 104, 104), rail(SPAN.wide, 5, 104, 104),
   // The span carries its own, its winches, and its gates.
   ...WINCHES.map(({ a, r }): Wall => ({ shape: "post", x: Math.sin(a) * r, z: Math.cos(a) * r, r: 0.5, low: 0, high: 1.3, tag: "winch", mover: "span" })),
   ...[-1, 1].flatMap((side) => [-1, 1].map((end) => rail(side * SPAN.wide, side * SPAN.wide, end > 0 ? 6.3 : -12, end > 0 ? 12 : -6.3, 0, { mover: "span" }))),
@@ -93,8 +96,7 @@ const walls: readonly Wall[] = [
   rail(51, 65.6, Z - 5.5, Z - 5.5, FAR), rail(51, 65.6, Z + 5.5, Z + 5.5, FAR),
   // He is to stand with his back to it: the camera looks through it, and it opens up before him.
   { shape: "box", ...JAM, low: FAR, high: FAR + 2.6, tag: "jam", id: "jam", see: true },
-  // Bollards, high enough to stand behind.
-  ...([[75, -4.4], [75.5, 4.6], [86.8, -1.9], [88, 2.4]] as const).map(([x, z]): Wall => ({ shape: "post", x, z: Z + z, r: 0.5, low: FAR, high: FAR + 1.5, tag: "bollard" })),
+  ...dockWalls,
 ];
 
 const eel = (spots: readonly (readonly [number, number])[], y = 0, more: Partial<Arrival> = {}): Arrival => ({ who: "lampeel", x: spots[0]![0], z: spots[0]![1], y, own: { spots: spots.map(([x, z]) => ({ x, y, z })) }, ...more });
@@ -119,15 +121,18 @@ export const bridge: Level<BridgeOwn> = {
     hanger: { x: -0.8, y: 5.5, z: 77.2, turn: 0 }, span: { x: HUB.x, y: 0, z: HUB.z, turn: 0 },
     "coil-1": { x: -9.5, y: WATER - 5, z: 4, turn: 0 }, "coil-2": { x: -9.9, y: WATER - 5, z: 0, turn: 0 }, "coil-3": { x: -10.3, y: WATER - 5, z: -4, turn: 0 }, head: { x: -10.5, y: WATER - 4, z: 8, turn: 0.25 },
   },
-  off: ["span-near", "to-hanger"],
+  off: ["span-near", "to-hanger", "to-scow", "to-dock", "lock-gate"],
   leaps: [
     { id: "to-hanger", from: { x: 0, y: 0, z: 71.7 }, to: { x: -0.8, y: 0, z: 75.8 }, wide: 2.4 },
     { from: { x: -0.8, y: 0, z: 79.3 }, to: { x: 0.6, y: -0.9, z: 82.4 }, wide: 1.6 },
     { from: { x: 0.6, y: -0.8, z: 90.7 }, to: { x: 0, y: 0, z: 94 }, wide: 1.1, high: 1.2 },
+    { from: { ...GIRDER.up.from, y: 0 }, to: { ...GIRDER.up.to, y: GIRDER.y }, wide: 0.9, high: 1.5 }, { from: { ...GIRDER.down.from, y: GIRDER.y }, to: { ...GIRDER.down.to, y: 0 }, wide: 0.9, high: 1.1 },
+    ...dockLeaps,
   ],
   gifts: [
-    { what: "star", x: 3.7, y: 0, z: 29.6 }, { what: "heart", x: -3.9, y: 0, z: 69.6 }, { what: "star", x: 3.8, y: 0, z: 97 }, { what: "heart", x: 17.3, y: 0, z: Z - 0.9 },
+    { what: "star", x: 3.7, y: 0, z: 29.6 }, { what: "heart", x: -3.9, y: 0, z: 69.6 }, { what: "star", ...GIRDER.star, y: GIRDER.y }, { what: "heart", x: 17.3, y: 0, z: Z - 0.9 },
     { what: "star", x: 38.3, y: DRY, z: Z + 2.8 }, { what: "heart", x: 61.5, y: FAR, z: Z + 4.4 },
+    { what: "heart", x: 88.4, y: BASIN.y, z: 136.6 }, { what: "star", x: SPINE.x, y: SPINE.y, z: 139.4 },
   ],
   meeting,
   beats: [
@@ -172,8 +177,14 @@ export const bridge: Level<BridgeOwn> = {
       id: "leviathan", part: 5, at: s(73.2, Z, FAR), idea: "Boss: the Leviathan, on a deck with water on three sides.", says: "This is what followed you.",
       // Its places are told by the height of the deck; its body goes on down into the water.
       // The first is beside the gate and not before it, so that its head stands against the sky.
-      comes: [{ who: "leviathan", x: 95.2, y: FAR, z: Z - 5.5, own: { water: FAR - WATER, spots: [{ x: 95.2, y: FAR, z: Z - 5.5 }, { x: 81, y: FAR, z: Z - 9.2 }, { x: 81, y: FAR, z: Z + 9.2 }] } }], first: { removes: ["neck"] },
+      comes: [{ who: "leviathan", x: 95.2, y: FAR, z: Z - 5.5, own: {
+        water: FAR - WATER, spots: [{ x: 95.2, y: FAR, z: Z - 5.5 }, { x: 81, y: FAR, z: Z - 9.2 }, { x: 81, y: FAR, z: Z + 9.2 }],
+        // Its coils hold on to the two sides of the landing that the way down does not need.
+        grips: [{ x: 91.2, y: FAR, z: Z + 7, turn: Math.PI }, { x: 88.4, y: FAR, z: Z - 7, turn: 0 }], basin: BASIN,
+      } }], until: { flag: BROKEN }, first: { removes: ["neck"] },
     },
+    { id: "span-collapse", part: 5, after: "leviathan", idea: "The landing tears apart behind him: over a sinking scow he leaps down into a drained dock, and it comes in after him.", says: "The deck is going. Run for the water, and leap.", until: { flag: "lock-shut" } },
+    { id: "leviathan-beached", part: 5, after: "span-collapse", idea: "The Leviathan on dry stone, with all of its length: bait it into a bollard, and stand high when the water comes.", says: "The lock holds. Now neither of you leaves.", turns: BEACHED },
   ],
   calls: ["crab"],
   abyss: 3.4,
@@ -192,7 +203,7 @@ export const bridge: Level<BridgeOwn> = {
       }
       return {
         swims: 2, lampsOut: w.part > 0 ? LAMPS.length : 0, wave: { phase: "calm", t: 2, front: WAVES.half, struck: 0 }, swell: 3, carried: 0, swept: new Map(), lowers: w.part >= 2 ? 1 : 0,
-        tip: { floor, rest: -0.4, tilt: 0.5, held: 0 }, bite: null, pair: { lit: null, t: 0 }, span: { struck: 0, t: 0, moves: false }, crab: { fast: 0, gone: 0 }, hut: 0, lures: true, seen: new Set(),
+        tip: { floor, rest: -0.4, tilt: 0.5, held: 0 }, bite: null, pair: { lit: null, t: 0 }, span: { struck: 0, t: 0, moves: false }, crab: { fast: 0, gone: 0 }, hut: 0, sweep: null, sweeps: 0, dock: dockOwn(), lures: true, seen: new Set(),
       };
     },
     step(w, dt) {
@@ -201,6 +212,7 @@ export const bridge: Level<BridgeOwn> = {
       moveSpan(w, dt);
       moveHut(w, dt);
       moveSerpent(w, dt);
+      moveDock(w, dt);
       for (const foe of w.foes) if (foe.who === "crab" || foe.who === "lampeel") foe.guard ??= GUARDS[foe.beat] ?? 1;
       if (isOpen(w, "two-lamps")) shineInTurn(w, dt);
       if (isOpen(w, "hammer")) hammer(w, dt);
@@ -349,7 +361,23 @@ function pilot(w: World<BridgeOwn>, draft: Orders): Orders {
     const dark = ofBeat(w, "two-lamps").find((foe) => foe.id !== own.pair.lit && !isAloft(foe));
     return dark ? lookAt(w, draft, dark) : { ...draft, fire: false };
   }
+  // A star above the pier, and nobody left who would mind: up the girder, along it, and down again at its end.
+  const star = w.level.gifts!.findIndex(({ y }) => y === GIRDER.y);
+  const above = hero.y > GIRDER.y - 0.3 && hero.x > GIRDER.x0;
+  if (w.part === 2 && !hero.leap && w.beats["two-lamps"]!.done !== null && (above || (!w.taken.has(star) && hero.lucidity < SPELLS.stars))) {
+    const { up, down } = GIRDER;
+    if (above) return walkTo(w, draft, !w.taken.has(star) ? GIRDER.star : hero.z > down.from.z - 0.8 && hero.x > down.from.x + 0.5 ? { x: hero.x - 2, z: down.from.z } : { x: down.to.x, z: down.from.z });
+    const way = headingTo(up.from, up.to);
+    const [run, off] = [flatGap(up.from, hero), Math.abs(turnTo(headingTo(hero, up.from), way))];
+    // A run-up in its direction.
+    const start = { x: up.from.x - Math.sin(way) * 2, z: up.from.z - Math.cos(way) * 2 };
+    return walkTo(w, draft, run < 2.6 && off < 0.35 ? up.to : flatGap(start, hero) < 0.5 ? up.to : start);
+  }
   if (isOpen(w, "under-water") && hero.x > 56) return draft.dodge ? draft : walkTo(w, draft, { x: 53.5, z: Z });
+  // The water runs in from both walls: up onto the dry stone, or behind a bollard when that is nearer.
+  const wash = w.zones.find((zone) => zone.kind === "leviathan-flood");
+  if (wash && !draft.dodge && hero.on?.tag === "dock" && wash.t > 0.35) return walkTo(w, draft, { x: SPINE.x, z: clamp(hero.z, SPINE.z0 + 0.8, SPINE.z1 - 0.8) });
+  if (wash && hero.on?.tag === "spine") return { ...draft, ahead: 0, right: 0, dodge: false };
   if (isOpen(w, "hammer") && !w.off.has("jam")) {
     const beast = ofBeat(w, "hammer")[0];
     const calm = { ...draft, fire: false, cast: null };

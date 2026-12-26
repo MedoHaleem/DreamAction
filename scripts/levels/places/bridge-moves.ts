@@ -1,6 +1,7 @@
 import * as THREE from "three";
 import type { V3 } from "../../../src/arena/fight";
 import { type Eel, lampOf } from "../../../src/levels/foes/lampeel";
+import { DOCK } from "../../../src/levels/places/bridge-dock";
 import { BITE } from "../../../src/levels/places/bridge-river";
 import { type BridgeOwn, CARS, FALSE_CAR, FALSE_LAMP, HUB, JAM, LAMPS, SPAN, WATER, WAVES, WINCHES } from "../../../src/levels/places/bridge-plan";
 import type { Happening, World } from "../../../src/levels/world";
@@ -16,6 +17,8 @@ import { type Carried, createCarried, createDabs, createHalos, createPools } fro
 import { armMesh, beamMesh, cableMesh, cogMesh, doorMesh, FAR, falseLampMesh, GATE, hangerMesh, headMesh, hullMesh, leafMesh, neckMesh, roadGlow, spanMesh, swingMesh, tipMesh, towerGlow, wreckMesh } from "./bridge-pieces";
 import { LAMPLIGHT, ROAD_LAMPS, roadLight, type Site, towerLight } from "./bridge-road";
 import { arch, FEET } from "./bridge-serpent";
+import { createCollapse } from "./bridge-collapse";
+import { GUTTERS } from "./bridge-dockyard";
 import { createRiver } from "./bridge-water";
 import { HUT, IN_THE_RIVER } from "./bridge-water-side";
 import { HIS_LAMPS, type Weather, weatherIn } from "./bridge-weather";
@@ -82,7 +85,8 @@ export function moves(kit: Kit, site: Site, bounds: readonly [number, number, nu
   const pools = createPools(view, [
     { x0: -4.55, x1: 4.55, z0: -10.9, z1: 13, y: up_, wet: 0.92 }, { x0: -4.2, x1: 4.2, z0: 13, z1: 34, y: up_, wet: 0.88 }, { x0: -4.34, x1: 4.34, z0: 35.9, z1: 71.9, y: up_, wet: 0.8 },
     { x0: -4.34, x1: 4.34, z0: 93.3, z1: 103.3, y: up_, wet: 0.85 }, { x0: 12.8, x1: 13.8, z0: Z - 4.4, z1: Z + 4.4, y: up_, wet: 0.82 }, { x0: 19.6, x1: 21.5, z0: Z - 4.4, z1: Z + 4.4, y: up_, wet: 0.78 },
-    { x0: 51, x1: 65.6, z0: Z - 4.9, z1: Z + 4.9, y: FAR + up_, wet: 0.8 }, { x0: 69, x1: 93, z0: Z - 6.9, z1: Z + 6.9, y: FAR + 0.04, wet: 1.02 },
+    { x0: 51, x1: 65.6, z0: Z - 4.9, z1: Z + 4.9, y: FAR + up_, wet: 0.8 },
+    { x0: DOCK.x0, x1: DOCK.x1, z0: DOCK.z0, z1: DOCK.z1, y: DOCK.y + 0.02, wet: 0.94 }, ...GUTTERS.map(([x0, x1]) => ({ x0: x0 + 0.12, x1: x1 - 0.12, z0: DOCK.z0, z1: DOCK.z1, y: DOCK.y + 0.024, wet: 0.1 })),
   ]);
   const gaze = new THREE.Vector4();
   createCarried(view, site.edge.mesh, gaze).put(new THREE.Matrix4());
@@ -139,6 +143,7 @@ export function moves(kit: Kit, site: Site, bounds: readonly [number, number, nu
       drop(x + rnd(wide), y + Math.random() * 0.3, z + rnd(deep), [rnd(1.3) + WIND[0] * 0.35 * blown, fast, rnd(1.3) + WIND[1] * 0.3 * blown], 0.022 + Math.random() ** 3 * 0.1, 0.55 + fast * 0.09);
     }
   };
+  const collapse = createCollapse(kit, { river, splash, drop }, gaze);
   const flow = (dt: number, eye: V3): void => {
     for (const one_ of drops) {
       one_.t += dt;
@@ -286,7 +291,9 @@ export function moves(kit: Kit, site: Site, bounds: readonly [number, number, nu
     // The muzzle light he carries lies at his feet in the wet, as the lamps do.
     shine.push({ at: [hero.x + Math.sin(hero.yaw) * 0.7, hero.y + 1.1, hero.z + Math.cos(hero.yaw) * 0.7], strong: 0.55 });
     const from = ({ at: [x, , z] }: { at: Vec3 }): number => Math.hypot(x - eye[0], z - eye[2]);
-    pools.mirror(shine.sort((a, b) => from(a) - from(b)));
+    shine.sort((a, b) => from(a) - from(b));
+    pools.mirror(shine);
+    collapse.mirror(shine);
   };
 
   // ---------- The keeper's hut ----------
@@ -713,7 +720,9 @@ export function moves(kit: Kit, site: Site, bounds: readonly [number, number, nu
   let clockNow = 0;
 
   return {
-    draws: ["wave", "bite"],
+    draws: ["wave", "bite", ...collapse.draws],
+    // It comes into the dock behind his back.
+    looks: (any) => (any as World<BridgeOwn>).foes.find((foe) => foe.who === "leviathan" && foe.own.pours) ?? null,
     show(scene) {
       const w = scene.w as World<BridgeOwn>;
       const { eye, dt, hero, clock } = scene;
@@ -740,6 +749,7 @@ export function moves(kit: Kit, site: Site, bounds: readonly [number, number, nu
       twoLamps(w, clock);
       if (!told) waves(w, dt, hero);
       dangers(w);
+      collapse.show(w, scene);
       flow(dt, eye);
       rain(told?.falls ?? clock, eye, hero, told?.hangs, told?.wind);
       // In the scene the river, its spray and the lightning are its own.
@@ -769,7 +779,7 @@ export function moves(kit: Kit, site: Site, bounds: readonly [number, number, nu
     },
     happen(event) {
       if (event.kind !== "own") return false;
-      answer(event);
+      if (!collapse.happen(event)) answer(event);
       return true;
     },
   };

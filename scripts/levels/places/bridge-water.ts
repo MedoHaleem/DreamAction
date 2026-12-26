@@ -1,4 +1,5 @@
 import * as THREE from "three";
+import { DOCK, SCOW } from "../../../src/levels/places/bridge-dock";
 import { HUB, WATER, WAVES } from "../../../src/levels/places/bridge-plan";
 import { hex, type Vec3 } from "../../../src/ui/campaign/town/mesh";
 import { LIGHT, NOISE, SKY, TILE } from "../../../src/ui/campaign/town/shaders";
@@ -12,8 +13,11 @@ import type { TownView } from "../../../src/ui/campaign/town/view";
 const vec = (color: string): string => `vec3(${hex(color).map((v) => v.toFixed(4)).join()})`;
 const num = (v: number): string => v.toFixed(3);
 /** What stands in the water has foam round it: so many places, the last of which move. */
-export const FOAMS = 24;
+export const FOAMS = 26;
 const LEES = 9;
+
+/** The dock with its walls. No water is drawn inside of it, and none runs high beside it. */
+const DOCK_AT = `vec2(${num((DOCK.x0 + DOCK.x1) / 2)},${num((DOCK.z0 + DOCK.z1) / 2)}),vec2(${num((DOCK.x1 - DOCK.x0) / 2 + 0.3)},${num((DOCK.z1 - DOCK.z0) / 2 + 0.3)})`;
 
 const SWELL = /* glsl */ `
 uniform float uTime;uniform vec4 uSurge,uDrawn;
@@ -22,6 +26,9 @@ float away(vec2 p,vec2 c,vec2 h){vec2 d=max(abs(p-c)-h,0.);return length(d);}
 float calm(vec2 p){float d=min(away(p,vec2(0.,50.),vec2(7.,66.)),away(p,vec2(48.,${num(HUB.z)}),vec2(52.,7.5)));
   float a=mix(.46,1.15,smoothstep(2.,24.,d));
   a=min(a,mix(.34,1.15,smoothstep(1.,14.,away(p,vec2(72.,${num(HUB.z)}),vec2(22.,7.)))));
+  a=min(a,mix(.3,1.15,smoothstep(1.,14.,away(p,${DOCK_AT}))));
+  // The scow lies low: no wave runs over its planks.
+  a=min(a,mix(.05,1.15,smoothstep(.4,8.,away(p,vec2(${num(SCOW.x)},${num(SCOW.z)}),vec2(${num(SCOW.hw)},${num(SCOW.hd)})))));
   return min(a,mix(.05,1.15,smoothstep(.2,9.,away(p,vec2(37.5,${num(HUB.z)}),vec2(12.5,5.)))));}
 float swell(vec2 p){vec2 q=p+1.7*vec2(vn(p*.13+uTime*.05),vn(p.yx*.15-uTime*.06));
   return .95*wv(q,vec2(.97,-.24),.36,1.05,2.2)+.55*wv(q,vec2(.62,.78),.62,1.35,1.7)+.32*wv(q,vec2(.88,-.47),1.35,2.1,1.5)-.72;}
@@ -66,7 +73,7 @@ ${NOISE}${LIGHT}${TILE}${SKY.replace("uniform float uTime;", "")}${SWELL}
 in vec3 vP;in float vU;uniform sampler2D tGround;uniform float uStroke;uniform vec4 uFoam[${FOAMS}];${breaks ? "uniform vec4 uBreak;" : ""}
 layout(location=0) out vec4 o0;layout(location=1) out vec4 o1;
 const vec2 DRIFT=vec2(-.75,.28);
-void main(){float dist=length(vP-uEye);vec3 V=(vP-uEye)/dist;
+void main(){if(away(vP.xz,${DOCK_AT})<=0.)discard;float dist=length(vP-uEye);vec3 V=(vP-uEye)/dist;
   float slope=sqrt(clamp(abs(V.y),.1,1.));vec2 go=${breaks ? "vec2(uBreak.x*1.1,0.)" : "DRIFT*uTime"};
   ${breaks ? `// On its steep front the strokes hang from the lip.
   bool front=vU<.26&&uBreak.y>.06;vec2 q=front?vec2(vP.z,vP.y*1.3+uTime*.9):vP.xz-go;

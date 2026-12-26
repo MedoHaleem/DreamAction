@@ -1,10 +1,11 @@
 import { meeting } from "../meets/train";
 import { FOES } from "../foes";
-import { isAloft, strike } from "../hits";
+import { type BossOwn, press } from "../boss";
+import { fell, isAloft, strike } from "../hits";
 import {
   alongPath, chance, clamp, flatGap, type Floor, type Foe, headingTo, hurt, isSafe, layZone, type Level, moodOf, type Orders, passes, pathAt, type Pose, smooth, type Spot, STEP, turnTo, type Wall, type WallBox, type World,
 } from "../world";
-import { ARM, bayAt, BENCHES, BOARDS, CARS, CEILING, COAL, DECOYS, FIXED, GOODS, HALF, HATCHES, LANES, LID, ON_PLATFORM, PLATFORM, ROOF, slabOf, SLIDES, VAN_DOOR } from "./train-plan";
+import { ARM, bayAt, BENCHES, BOARDS, CARS, CEILING, COAL, DECOYS, FIXED, GOODS, HALF, HATCHES, LANES, LID, ON_PLATFORM, PIN, PLANK, PLATFORM, ROOF, slabOf, SLIDES, TORN, VAN_DOOR } from "./train-plan";
 
 /**
  * The night train. It stands still, and the world runs past it: the platform slides back, signal arms come from in front,
@@ -12,7 +13,7 @@ import { ARM, bayAt, BENCHES, BOARDS, CARS, CEILING, COAL, DECOYS, FIXED, GOODS,
  */
 
 /** Metres a second, and seconds. */
-const RUN = {
+export const RUN = {
   /** The train at first, how it gathers speed beside the platform, and how fast it is out in the night. */
   first: 1.4, gathers: 0.4, beside: 2.9, away: 3.5, full: 26,
   /** The platform: when its first slab cracks, how fast the end behind him comes nearer, and how long a cracked one holds. */
@@ -23,17 +24,21 @@ const RUN = {
   /** A red light shows its arm so long ahead; seconds between two on the run and in the fight. */
   arms: { ahead: 1.5, run: [1.9, 1.45], fight: 4.6, damage: 14, hits: 30 },
   /** The arms that only the Stoker is tall enough for. */
-  high: { from: 16, every: 15, ahead: 3.4, hits: 45 },
+  high: { from: 11, every: 11, ahead: 3.4, hits: 90, dazes: 2.2 },
   wind: 0.64,
   /** The Conductor is worth a duel on his own train: his health in each beat, and how much of it sends him to another door: after a throw, and on the roofs even before one. */
   duels: { health: { tickets: 330, hatches: 380, curve: 160, uncoupled: 180 } as Readonly<Record<string, number>>, leaves: 45, flees: 110 },
-  sway: { wide: 3, period: 4 },
+  /** The brake van swings out of step with him: `lines` seconds ahead it is in the middle, and he can leap onto it; `lands` seconds ahead it is `left` enough for the whole side of the torn roof. */
+  sway: { wide: 3, period: 4.8, lines: 0.8, middle: 1.35, lands: 0.2, left: 1.2, shows: 1.4 },
   /** Each row starts `lag` seconds after the one before it, as a wave from the door; from swing `points` on the slanted rails lead elsewhere. */
   curve: { first: 1.5, every: 5, warn: 1, slides: 1.1, lag: 0.15, points: 2, damage: 12, hits: 22, drift: 1, shuts: 127 },
   /** The quiet place lasts at least so long. */
   quiet: 6,
-  /** Once the fight is over the rest goes `hurries` times as fast. */
-  boards: { from: 1.8, every: 1.4, holds: 1.1, hurries: 3 },
+  /** Once the pin was held the rest goes `hurries` times as fast. */
+  boards: { from: 1.8, every: 1.35, holds: 1.1, hurries: 3 },
+  /** In his last third the Stoker's fire is too much for the walls of the tender: they crack, and fall outwards. After that a gust comes from one side or the other, seen `warns` seconds before. */
+  opens: { falls: 1.3, gone: 2.9 },
+  gusts: { first: 3, every: 6, warns: 0.9, lasts: 1.6, push: 1.2 },
 } as const;
 
 interface Arm {
@@ -61,6 +66,12 @@ export interface TrainOwn {
   lids: number[];
   /** Whether a leap over the gap would land on the brake van if he ran now: the gold lamp. */
   lined: boolean;
+  /** The same for the second leap, from the van to the whole side of the torn roof. */
+  lands: boolean;
+  /** Seconds since the walls of the tender began to give way, or null while they stand. */
+  opens: number | null;
+  /** A gust over the open tender: the way it blows, and its seconds; it pushes only after its warning. */
+  gust: { way: 1 | -1; t: number } | null;
   /** Slabs of the platform that have cracked, and that are gone: counted from behind him, and `ahead` from its far end. */
   cracked: number;
   gone: number;
@@ -177,7 +188,8 @@ function sweep(w: Train, dt: number): void {
       const [low, high] = arm.high ? ARM.tall : [ROOF + ARM.low, ROOF + ARM.high];
       if (foe.y + tune.tall < low || foe.y > high) continue;
       own(w, "arm hits", { x: foe.x, y: Math.min(high, foe.y + tune.tall * 0.8), z: foe.z }, 1.4);
-      batter(w, foe, arm.high ? RUN.high.hits : RUN.arms.hits, [0, 0, -1]);
+      if (arm.high && FOES[foe.who].boss) press(w, foe as Foe<BossOwn>, RUN.high.hits, RUN.high.dazes);
+      else batter(w, foe, RUN.arms.hits, [0, 0, -1]);
     }
   }
   for (const arm of o.arms) if (arm.z < hero.z - 45) jump(w, arm.mover, { y: AWAY });
@@ -262,9 +274,15 @@ function hatches(w: Train, dt: number): void {
 const swayAt = (t: number): number => RUN.sway.wide * Math.sin((t / RUN.sway.period) * Math.PI * 2);
 function sways(w: Train): void {
   w.movers["brake van"]!.now.x = swayAt(w.dream);
-  const was = w.own.lined;
-  w.own.lined = Math.abs(swayAt(w.dream + 0.8)) < 1.05;
-  if (w.own.lined && !was && w.part === 2 && wasDone(w, "hatches")) own(w, "lined up", { x: 0, y: ROOF, z: CARS.brake[0] });
+  const { lines, middle, lands, left } = RUN.sway;
+  const [lined, landed] = [w.own.lined, w.own.lands];
+  // Only on its way to the right: so there is always time to find his feet on it before it swings to the left.
+  // Not in the first moment: he should have seen it swing once.
+  w.own.lined = (running(w, "gap") ?? 9) > RUN.sway.shows && Math.abs(swayAt(w.dream + lines)) < middle && swayAt(w.dream + lines) < swayAt(w.dream + lines - 0.1);
+  w.own.lands = swayAt(w.dream + lands) > left;
+  if (w.part !== 2 || !wasDone(w, "hatches")) return;
+  if (w.own.lined && !lined && w.hero.z < CARS.brake[0]) own(w, "lined up", { x: 0, y: ROOF, z: CARS.brake[0] });
+  if (w.own.lands && !landed && w.hero.z > CARS.brake[0] - 1) own(w, "lined up", { x: 2, y: ROOF, z: CARS.diningRoof[0] });
 }
 function tunnel(w: Train, dt: number): void {
   const { from, lasts } = RUN.tunnel;
@@ -391,6 +409,47 @@ function fallsAway(w: Train, dt: number): void {
   if (wagon.now.y < -70) jump(w, "goods wagon", { y: AWAY });
 }
 
+/** The pin has to hold for its time, whoever still stands: then the door opens, and what is left of them goes with the wagon. */
+function holdsPin(w: Train, dt: number): void {
+  const t = running(w, "uncoupled");
+  if (t === null) return;
+  PIN.lamps.forEach((lamp, i) => void (passes(t - dt, dt, lamp) && own(w, i < PIN.lamps.length - 1 ? "pin holds" : "pin held", { x: 0, y: 2.7, z: CARS.goods[1] })));
+  if (t < PIN.holds || w.flags.has("pin-held")) return;
+  w.flags.add("pin-held");
+  w.beats.uncoupled!.queue.length = 0;
+  for (const foe of w.foes.filter(({ beat }) => beat === "uncoupled")) fell(w, foe, false, "away");
+}
+
+// ---------- The open tender ----------
+
+function opens(w: Train, dt: number): void {
+  const { own: o, hero } = w;
+  const boss = w.foes.find(({ who }) => who === "stoker") as Foe<BossOwn> | undefined;
+  if (o.opens === null) {
+    if (running(w, "stoker") === null || !boss || boss.own.phase < 2) return;
+    o.opens = 0;
+    own(w, "walls crack", { x: 0, y: 1, z: hero.z }, 1.3);
+    return;
+  }
+  const { falls } = RUN.opens;
+  const { first, every, warns, lasts, push } = RUN.gusts;
+  const was = o.opens;
+  o.opens += dt;
+  if (passes(was, dt, falls)) {
+    for (const id of ["coal left", "coal right", "coal air"]) w.off.add(id);
+    own(w, "walls fall", { x: 0, y: 0, z: hero.z }, 1.6);
+  }
+  if (w.won === null && was > first && passes((was - first) % every, dt, 0.02)) {
+    o.gust = { way: chance(w) < 0.5 ? 1 : -1, t: 0 };
+    own(w, "gust", { x: -o.gust.way * 5, y: 1.5, z: hero.z });
+  }
+  if (!o.gust) return;
+  o.gust.t += dt;
+  // It carries him a step or two, never over the edge: his feet keep to the plates.
+  if (o.gust.t > warns && hero.on && hero.dodging === null && Math.abs(hero.kx) < push) hero.kx = o.gust.way * push;
+  if (o.gust.t > warns + lasts) o.gust = null;
+}
+
 // ---------- What it is made of ----------
 
 const floor = (x: number, z0: number, z1: number, hw: number, more: Partial<Floor> = {}): Floor => ({ shape: "box", x, z: (z0 + z1) / 2, hw, hd: (z1 - z0) / 2, y: 0, ...more }) as Floor;
@@ -421,7 +480,8 @@ const floors: Floor[] = [
   floor(0, ...stairsUp, 1.5, { rise: ROOF, tag: "stairs" }),
   floor(0, ...sleeperBack, HALF, { y: ROOF, tag: "roof" }), floor(0, sleeperBack[1], sleeperFront[0], 1.7, { y: ROOF, tag: "gangway" }), floor(0, ...sleeperFront, HALF, { y: ROOF, tag: "roof" }),
   floor(0, ...brake, 1.7, { y: ROOF, mover: "brake van", tag: "roof" }),
-  floor(0, ...diningRoof, HALF, { y: ROOF, tag: "roof" }), floor(0, ...stairsDown, 1.5, { y: ROOF, rise: -ROOF, tag: "stairs" }),
+  floor((TORN.to + HALF) / 2, diningRoof[0], TORN.end, (HALF - TORN.to) / 2, { y: ROOF, tag: "roof" }), floor(0, TORN.end, diningRoof[1], HALF, { y: ROOF, tag: "roof" }),
+  floor(PLANK.x, PLANK.from, PLANK.to, PLANK.half, { y: ROOF, tag: "plank" }), floor(0, ...stairsDown, 1.5, { y: ROOF, rise: -ROOF, tag: "stairs" }),
   floor(0, ...dining, HALF), floor(0, dining[1], goods[0], DOORWAY, { id: "last gangway", tag: "gangway" }),
   ...Array.from({ length: BOARDS.count }, (_, i) => floor(0, BOARDS.from + BOARDS.long * i, BOARDS.from + BOARDS.long * (i + 1), HALF, { id: `board ${i}`, ...inGoods, tag: "boards" })),
   floor(0, BOARDS.firm, goods[1], HALF, inGoods),
@@ -473,9 +533,9 @@ const walls: Wall[] = [
   wall(GOODS.bale.x, GOODS.bale.z, GOODS.bale.hw, GOODS.bale.hd, GOODS.bale.high, { ...inBay(GOODS.bale.bay), tag: "bale" }),
   ...[-1, 1].map((side) => wall(side * (HALF - 0.24), 166, 0.24, 1.3, 2.75, { low: 2.26, ...inGoods, tag: "rack" })),
   // The tender: coal along both sides, heaps to hide behind, and the back of the engine.
-  ...[-1, 1].map((side) => wall(side * ((COAL.side + 5.1) / 2), (tender[0] + tender[1]) / 2, (5.1 - COAL.side) / 2, 11, COAL.sideHigh, { tag: "coal" })),
+  ...[-1, 1].map((side) => wall(side * ((COAL.side + 5.1) / 2), (tender[0] + tender[1]) / 2, (5.1 - COAL.side) / 2, 11, COAL.sideHigh, { id: side > 0 ? "coal left" : "coal right", tag: "coal" })),
   // Over the coal nothing is drawn: it keeps the camera on his side of it.
-  ...[-1, 1].map((side) => wall(side * 5.2, 178.5, 0.1, 13, 5, { low: COAL.sideHigh, tag: "rack" })),
+  ...[-1, 1].map((side) => wall(side * 5.2, 178.5, 0.1, 13, 5, { low: COAL.sideHigh, id: "coal air", tag: "rack" })),
   ...COAL.heaps.map(([x, z]): Wall => ({ shape: "post", x, z, r: COAL.r, low: 0, high: COAL.high, tag: "coal" })),
   wall(0, tender[1] + 0.1, 5.1, 0.1, 4.2, { tag: "engine" }),
 ];
@@ -512,11 +572,12 @@ export const train: Level<TrainOwn> = {
   off: ["gap", "stairs door", ...HATCHES.map((_, i) => `lid ${i}`)],
   leaps: [
     { id: "van", from: { x: -5, y: 0, z: VAN_DOOR.z }, to: { x: -1.8, y: 0, z: VAN_DOOR.z }, wide: 1.2, high: 0.4 },
-    { id: "gap", from: { x: 0, y: ROOF, z: sleeperFront[1] - 0.6 }, to: { x: 0, y: ROOF, z: brake[0] + 0.8 }, wide: 3.6 },
-    { from: { x: 0, y: ROOF, z: brake[1] - 0.6 }, to: { x: 0, y: ROOF, z: diningRoof[0] + 0.8 }, wide: 5 },
+    { id: "gap", from: { x: 0, y: ROOF, z: sleeperFront[1] - 0.6 }, to: { x: 0, y: ROOF, z: brake[0] + 0.6 }, wide: 3.6, lasts: 0.75 },
+    // Only from where the whole side of the roof lies before him: anywhere else the edge of the van holds him.
+    { from: { x: 2, y: ROOF, z: brake[1] - 0.4 }, to: { x: (TORN.to + HALF) / 2, y: ROOF, z: diningRoof[0] + 0.9 }, wide: 1.4, lasts: 0.75 },
   ],
   gifts: [
-    { what: "star", x: 3, y: 0, z: 35.5 }, { what: "star", x: 2.6, y: ROOF, z: 74 }, { what: "heart", x: -3, y: 0, z: 142.7 }, { what: "heart", x: 3.2, y: 0, z: 152 }, { what: "heart", x: -2.7, y: 0, z: 165.9 },
+    { what: "star", x: 3, y: 0, z: 35.5 }, { what: "star", x: 2.6, y: ROOF, z: 74 }, { what: "star", x: PLANK.x, y: ROOF, z: PLANK.to - 0.6 }, { what: "heart", x: -3, y: 0, z: 142.7 }, { what: "heart", x: 3.2, y: 0, z: 152 }, { what: "heart", x: -2.7, y: 0, z: 165.9 },
   ],
   meeting,
   beats: [
@@ -535,9 +596,9 @@ export const train: Level<TrainOwn> = {
       id: "hatches", part: 2, after: "arms", at: on(sleeperFront[0] + 0.5, ROOF), idea: "Hatch to hatch: the Conductor comes out where he will, and the arms hit him too.", says: "The signals ask nobody for a ticket.",
       comes: [{ who: "conductor", ...HATCHES[2]!, heading: Math.PI, own: { doors: HATCHES, hatch: true } }], then: { adds: ["gap"] },
     },
-    { id: "gap", part: 2, after: "hatches", idea: "The gap: couplings sway, and he leaps when the roofs line up.", says: "Wait for the gold lamp.", until: { reach: on(diningRoof[0] + 0.5, ROOF) } },
+    { id: "gap", part: 2, after: "hatches", idea: "Two gaps out of step: onto the brake van when it swings through the middle, and off it when it swings to the left.", says: "Two leaps. Wait for the gold lamp, both times.", until: { reach: on(diningRoof[0] + 0.5, ROOF) } },
     {
-      id: "curve", part: 3, at: on(119.5, ROOF * 0.73), idea: "The curve: whatever is loose slides across every five seconds, and crushes.", says: "Hold on to something that does not move.",
+      id: "curve", part: 3, at: on(122, ROOF * 0.27), idea: "The curve: whatever is loose slides across every five seconds, and crushes.", says: "Hold on to something that does not move.",
       comes: [
         { who: "trunk", x: 2.4, y: 0, z: 136.3, heading: -2.2, own: { placed: true } }, { who: "trunk", x: -2.4, y: 0, z: 139.6, after: 5, own: { awake: true } },
         { who: "conductor", x: 0, y: 0, z: 142.6, after: 9, left: 1, own: { doors: [{ x: 0, y: 0, z: 126.7 }, { x: 2.4, y: 0, z: 130 }, { x: -2.4, y: 0, z: 136.4 }, { x: 0, y: 0, z: 142.6 }] } },
@@ -546,12 +607,12 @@ export const train: Level<TrainOwn> = {
     },
     { id: "quiet", part: 4, at: on(goods[0] + 0.4), idea: "Quiet: doors open on both sides, the river and the town below.", until: { flag: "seen" } },
     {
-      id: "uncoupled", part: 4, after: "quiet", at: on(160), idea: "The wagon is uncoupled: its floor falls away board by board while he holds the forward door.", says: "Somebody has pulled the pin.",
+      id: "uncoupled", part: 4, after: "quiet", at: on(160), idea: "The wagon is uncoupled: its floor falls away board by board while he holds the forward door.", says: "Hold the front door until its three lamps are lit.",
       comes: [
         { who: "trunk", x: 0, y: 0, z: 152.5, own: { awake: true } }, { who: "teeth", x: -2.6, y: 0, z: 155, after: 2.8 }, { who: "teeth", x: 2.6, y: 0, z: 155.5, after: 3.4 },
         { who: "conductor", x: 0, y: 0, z: 158, after: 8, own: { doors: [{ x: -3, y: 0, z: 159 }, { x: 3, y: 0, z: 160.5 }, { x: 0, y: 0, z: 162 }, { x: 1.8, y: 0, z: 166.6 }, { x: -1.4, y: 0, z: 166.6 }] } }, { who: "trunk", x: -2.4, y: 0, z: 159.4, after: 13, own: { awake: true } },
       ],
-      first: { removes: ["last gangway"] }, then: { removes: ["goods door"] },
+      until: { flag: "pin-held" }, first: { removes: ["last gangway"] }, then: { removes: ["goods door"] },
     },
     { id: "stoker", part: 5, at: on(172.5), idea: "The Stoker, on the tender; signals pass over it that hit only whoever is tall.", says: "Mind your head. He will not.", comes: [{ who: "stoker", x: 0, y: 0, z: 186.5, heading: Math.PI }], first: { removes: ["coupling"] } },
   ],
@@ -564,7 +625,7 @@ export const train: Level<TrainOwn> = {
       }
       if (w.part > 4) for (let i = 0; i < BOARDS.count; i++) w.off.add(`board ${i}`);
       return {
-        speed: later ? RUN.full : RUN.first, rolled: 0, dark: 0, lean: 0, arms: [], next: 0.2, signals: 0, lids: HATCHES.map(() => 0), lined: false,
+        speed: later ? RUN.full : RUN.first, rolled: 0, dark: 0, lean: 0, arms: [], next: 0.2, signals: 0, lids: HATCHES.map(() => 0), lined: false, lands: false, opens: null, gust: null,
         cracked: later ? PLATFORM.count : 0, gone: later ? PLATFORM.count : 0, ahead: { cracked: 0, gone: 0 }, boards: w.part > 4 ? { cracked: BOARDS.count, gone: BOARDS.count, t: 0 } : { cracked: 0, gone: 0, t: 0 }, side: 1, curved: 0, swings: 0, crushed: [], clocks: {},
       };
     },
@@ -580,6 +641,8 @@ export const train: Level<TrainOwn> = {
       sways(w);
       curve(w, dt);
       fallsAway(w, dt);
+      holdsPin(w, dt);
+      opens(w, dt);
       // Up on the roofs the wind stands against whoever goes forward.
       if (w.part === 2 && w.hero.y > ROOF - 0.6 && w.hero.vz > 0.4) w.hero.slowed = Math.min(w.hero.slowed, RUN.wind);
     },
@@ -606,6 +669,8 @@ function pilot(w: Train, draft: Orders): Orders {
       if (free) return go(Math.sign(free.x - hero.x), 0.5);
     }
     if (hero.z > sleeperFront[1] - 2 && hero.z < sleeperFront[1] && hero.on && wasDone(w, "hatches") && !o.lined) return { ...draft, ahead: 0, right: 0, dodge: false };
+    // On the van it waits as well, until the whole side of the roof lies before it.
+    if (hero.z > brake[0] + 0.9 && hero.z < brake[1] && hero.on) return o.lands ? go(0.2 * (w.movers["brake van"]!.now.x - hero.x), 1) : { ...draft, ahead: 0, right: 0, dodge: false };
   }
   const row = w.zones.find(({ kind, z, hd = 0 }) => kind === "slide" && Math.abs(hero.z - z) < hd + 0.45);
   if (row) return go(0, hero.z >= row.z || row.z < SLIDES.rows[1].z - 1 ? 1 : -1);

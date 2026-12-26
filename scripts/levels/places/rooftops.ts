@@ -24,6 +24,7 @@ export const place: Place = {
     paintSky(kit.view);
     layWater(kit.view);
     hangHalos(kit.view, built(level).halos);
-    return createMoves(kit, built(level).perches);
+    const { crown, perches } = built(level);
+    return createMoves(kit, perches, crown);
   },
 };

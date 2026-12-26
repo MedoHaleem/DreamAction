@@ -1,5 +1,5 @@
 import { hex, type Look, type Rgb, Skin, type Vec3 } from "../../../src/ui/campaign/town/mesh";
-import { AISLE, BELT, CLUTTER, COUNTER, DRAWER, drawerTurn, MARIAM, NARROW, narrowEnd, PRESS, ROUND } from "../../../src/levels/places/pharmacy-rules";
+import { AISLE, BELT, CLUTTER, COLD, DESK, DRAWER, drawerTurn, MARIAM, NARROW, narrowEnd, PRESS, ROUND } from "../../../src/levels/places/pharmacy-rules";
 import { glim } from "../mood";
 import { cross } from "./pharmacy-front";
 import { type Fitter, fine, type Frame, frame, type Range, shaded, TINT } from "./pharmacy-kit";
@@ -11,18 +11,18 @@ const TAU = Math.PI * 2;
 const plaster = (at: Fitter, color: string): Look => ({ color: hex(color), skin: Skin.plaster, id: at.mesh.freshId() });
 
 /** A wall across the way, with the opening of a gate in it, seen from both sides. */
-function across(at: Fitter, [z0, z1]: Range, half: number, gate: number, door: number, high: number, near: Look | null, far: Look | null): void {
+function across(at: Fitter, [z0, z1]: Range, half: number, gate: number, door: number, high: number, near: Look | null, far: Look | null, base = 0): void {
   for (const [f, look] of [[frame(0, z0, Math.PI), near], [frame(0, z1, 0), far]] as const) {
     if (!look) continue;
-    at.panel(f, [-half, -gate], [0, high], 0, look);
-    at.panel(f, [gate, half], [0, high], 0, look);
-    at.panel(f, [-gate, gate], [door, high], 0, look);
-    at.border(f, [-gate, gate], [0, door], [0, 0.1], 0.16, fine(TINT.steelDark), false);
+    at.panel(f, [-half, -gate], [base, high], 0, look);
+    at.panel(f, [gate, half], [base, high], 0, look);
+    at.panel(f, [-gate, gate], [base + door, high], 0, look);
+    at.border(f, [-gate, gate], [base, base + door], [0, 0.1], 0.16, fine(TINT.steelDark), false);
   }
   const inner = fine(TINT.steelDark);
   const f = frame(0, z0, 0);
-  for (const s of [-1, 1] as const) at.slab(f, s < 0 ? [-gate - 0.02, -gate] : [gate, gate + 0.02], [0, door], [0, z1 - z0], inner);
-  at.slab(f, [-gate, gate], [door, door + 0.02], [0, z1 - z0], inner);
+  for (const s of [-1, 1] as const) at.slab(f, s < 0 ? [-gate - 0.02, -gate] : [gate, gate + 0.02], [base, base + door], [0, z1 - z0], inner);
+  at.slab(f, [-gate, gate], [base + door, base + door + 0.02], [0, z1 - z0], inner);
   at.shade([-half, -gate], [z0, z1]);
   at.shade([gate, half], [z0, z1]);
 }
@@ -278,13 +278,15 @@ function coldWall(at: Fitter, z: number): void {
 }
 /** What drives the second belt: rollers, motors, cabinets, side lines on which boxes wait. All of it as high as his breast. */
 function machines(at: Fitter, s: -1 | 1): void {
+  // On his left the desk stands where the other side has its tanks.
+  const deep = s > 0 ? DESK.x0 - BELT.b.half : 4.6;
   const { mesh } = at;
   const { z0, z1, half } = BELT.b;
   const f = frame(s * half, (z0 + z1) / 2, -s * HALF);
   const long = (z1 - z0) / 2;
   const inner = -0.02;
-  at.slab(f, [-long, long], [0, 0.98], [-4.6, inner - 0.06], fine(TINT.steelDark), "u");
-  at.slab(f, [-long, long], [0.98, 1.06], [-4.6, inner], fine(TINT.steel));
+  at.slab(f, [-long, long], [0, 0.98], [-deep, inner - 0.06], fine(TINT.steelDark), "u");
+  at.slab(f, [-long, long], [0.98, s > 0 ? 1.18 : 1.06], [-deep, inner], fine(TINT.steel));
   // A front of tin doors with vents, bolts along the seams, stripes where fingers are lost.
   const doors = 8;
   for (let i = 0; i < doors; i++) {
@@ -299,6 +301,7 @@ function machines(at: Fitter, s: -1 | 1): void {
     for (const u of [u0 + 0.05, u1 - 0.05]) for (const y of [0.37, 0.87]) at.slab(f, [u - 0.018, u + 0.018], [y - 0.018, y + 0.018], [inner, inner + 0.018], fine(TINT.steelPale), "k");
   }
   hazard(at, f, [-long, long], [0.09, 0.27], inner);
+  if (s > 0) return;
   // On top: a line of rollers with waiting parcels, lower than the rules' 1.2 m in front and rising towards the wall.
   for (let i = 0; i < 34; i++) mesh.bar(f.at(-long + 0.3 + i * 0.345, 1.1, -2.3), f.at(-long + 0.3 + i * 0.345, 1.1, -1.35), 0.05, fine(TINT.steelPale), 5);
   for (const o of [-2.36, -1.29]) at.slab(f, [-long, long], [1.04, 1.2], [o - 0.03, o + 0.03], fine(TINT.steel));
@@ -370,6 +373,15 @@ function housing(at: Fitter, s: -1 | 1): void {
 
 // ---------- The cold room ----------
 
+/** What the shelves stand on, now that the floor lies a metre lower: white pipes behind a grille, thick with ice. */
+function plinth(at: Fitter, f: Frame, [u0, u1]: Range, high: number): void {
+  at.panel(f, [u0, u1], [0, high], -0.12, fine(TINT.iceDeep));
+  at.slab(f, [u0, u1], [high - 0.12, high], [-0.5, 0.02], fine(TINT.icePale), "k");
+  at.slab(f, [u0, u1], [0, 0.12], [-0.12, 0.02], fine(TINT.iceDark), "k");
+  for (const y of [0.34, 0.58, 0.82]) at.mesh.bar(f.at(u0, y, -0.07), f.at(u1, y, -0.07), 0.06, fine(TINT.ice), 6);
+  for (let u = u0 + 0.2; u < u1; u += 0.62) at.slab(f, [u, u + 0.06], [0.12, high - 0.12], [-0.02, 0.015], fine(TINT.iceDark), "k");
+  icicles(at, f.at(u0 + 0.1, high - 0.12, -0.02), f.at(u1 - 0.1, high - 0.12, -0.02), Math.round((u1 - u0) * 2), 0.4);
+}
 /** A steel drawer front with a frosted label. */
 function coldDrawer(at: Fitter, f: Frame, u: number, y: number, w: number, h: number, name: string | null): void {
   const look = fine(shaded(TINT.ice, 0.62 + at.next() * 0.34));
@@ -391,29 +403,30 @@ function icicles(at: Fitter, a: Vec3, b: Vec3, count: number, long: number): voi
 export function cold(at: Fitter): void {
   const { mesh } = at;
   const ice = (color: string): Look => ({ color: hex(color), skin: Skin.stone, id: mesh.freshId() });
-  // The first room: a wall of drawers on either side, and one of them has a name.
+  const low = COLD.y;
+  // The first room: a wall of drawers on either side, down to where the ramp ends, and one of them has a name.
   across(at, [136.8, 137.4], 4.5, 1.9, 3.6, 5.4, null, ice("#76a6b1"));
   const names = ["سامي", "ليلى", "حسن", "نادية", "عمر", "؟"];
   for (const s of [-1, 1] as const) {
-    const f = frame(s * MARIAM.x, 142.7, -s * HALF);
+    const f = frame(s * MARIAM.x, 142.7, -s * HALF, low);
     const [w, h] = [1.1, 0.5];
-    at.panel(f, [-5.3, 5.3], [0, 5.4], -0.01, fine(TINT.iceDeep));
-    for (let row = 0; row < 9; row++) for (let i = 0; i < 9; i++) {
+    at.panel(f, [-5.3, 5.3], [0, 5.4 - low], -0.01, fine(TINT.iceDeep));
+    for (let row = 0; row < 11; row++) for (let i = 0; i < 9; i++) {
       const [u, y] = [(i - 4) * w - (s > 0 ? 0 : 0), 0.25 + row * h];
       const z = 142.7 + s * u;
       if (s > 0 && Math.abs(z - MARIAM.z) < 0.72 && row === 1) continue;
-      coldDrawer(at, f, u, y, w, h, row === 2 && i % 3 === 1 ? names[(i + (s > 0 ? 3 : 0)) % 6]! : null);
+      coldDrawer(at, f, u, y, w, h, row === 3 && i % 3 === 1 ? names[(i + (s > 0 ? 3 : 0)) % 6]! : null);
     }
     at.slab(f, [-5.3, 5.3], [0, 0.24], [0, 0.06], fine(TINT.iceDark), "k");
-    at.slab(f, [-5.3, 5.3], [4.76, 4.92], [0, 0.18], fine(TINT.icePale), "k");
-    icicles(at, f.at(-5, 4.77, 0.12), f.at(5, 4.77, 0.12), 34, 0.55);
+    at.slab(f, [-5.3, 5.3], [5.76, 5.92], [0, 0.18], fine(TINT.icePale), "k");
+    icicles(at, f.at(-5, 5.77, 0.12), f.at(5, 5.77, 0.12), 34, 0.55);
     at.shade(s < 0 ? [-4.9, -4.5] : [4.5, 4.9], [137.4, 148]);
   }
   // Hers: a frame that somebody has kept clear of frost.
-  const hers = frame(MARIAM.x, MARIAM.z, -HALF);
+  const hers = frame(MARIAM.x, MARIAM.z, -HALF, low);
   at.panel(hers, [-0.68, 0.68], [0.7, 1.26], 0.004, fine(TINT.ink));
   at.sign(hers, 0, 1.36, 0.06, 0.84, 0.3, "مريم", "#f1faf6", "#8a3f2e", 0.75);
-  at.lamps.push(glim(MARIAM.x - 0.7, 1.9, MARIAM.z, "#e8f6ee", 0.4, 3.2));
+  at.lamps.push(glim(MARIAM.x - 0.7, 1.9 + low, MARIAM.z, "#e8f6ee", 0.4, 3.2));
   at.border(hers, [-0.62, 0.62], [0.72, 1.24], [0, 0.075], 0.07, fine(hex("#e6f7f4"), { glow: 0.9 }));
   at.tube(0, 4.6, 140.4, 2.2, { cold: true, power: 0.75, radius: 7.5, across: true, hang: 0.6 });
   at.tube(0, 4.6, 145, 2.2, { cold: true, power: 0.75, radius: 7.5, across: true, hang: 0.6 });
@@ -423,7 +436,7 @@ export function cold(at: Fitter): void {
 
   // The end of it, beside the inner door: pipes with ice on them, and a dial that has frozen fast.
   for (const s of [-1, 1] as const) {
-    const end = frame(s * 3.02, 147.78, Math.PI);
+    const end = frame(s * 3.02, 147.78, Math.PI, low);
     at.slab(end, [-1.4, 1.4], [0, 0.5], [0, 0.07], fine(TINT.iceDark), "k");
     at.slab(end, [-1.4, 1.4], [3.62, 3.76], [0, 0.12], fine(TINT.icePale), "k");
     icicles(at, end.at(-1.35, 3.63, 0.08), end.at(1.35, 3.63, 0.08), 12, 0.6);
@@ -445,8 +458,11 @@ export function cold(at: Fitter): void {
     for (let i = 0; i < 3; i++) at.slab(end, [-0.62, 0.02], [1.18 + i * 0.13, 1.24 + i * 0.13], [0.14, 0.16], fine(TINT.iceDark), "k");
   }
 
+  // Where the floor goes down and comes up again, a strip of worn paint across it.
+  for (const [half, from, to] of [[4.5, ...COLD.down], [8.1, ...COLD.up]] as const) for (const [z, y] of [[from, half < 5 ? 0 : low], [to, half < 5 ? low : 0]] as const) for (let x = -half + 0.2; x < half - 0.3; x += 0.62) mesh.box(x + 0.2, y, z, 0.4, 0.014, 0.12, fine(TINT.icePale));
+
   // The room itself: bottles from floor to ceiling, and nothing else that gives light when the tubes fail.
-  across(at, [147.8, 148.4], 8.1, 1.4, 3.6, 5.8, ice("#76a6b1"), ice("#5a8a96"));
+  across(at, [147.8, 148.4], 8.1, 1.4, 3.6, 5.8, ice("#76a6b1"), ice("#5a8a96"), low);
   across(at, [164.8, 165.4], 8.1, 1.9, 3.6, 5.8, ice("#5a8a96"), ice("#3f6d62"));
   // Between the gate and the narrower way behind it: a jamb on each side, and a lintel.
   const jamb = fine(TINT.steelDark);
@@ -454,7 +470,8 @@ export function cold(at: Fitter): void {
   mesh.box(0, 3.6, 165.38, 4.86, 0.6, 0.3, jamb, "");
   for (const s of [-1, 1] as const) {
     const f = frame(s * 8.62, 156.6, -s * HALF);
-    at.panel(f, [-8.3, 8.3], [0, 5.8], 0, ice("#406d79"));
+    at.panel(f, [-8.3, 8.3], [low, 5.8], 0, ice("#406d79"));
+    plinth(at, frame(s * 8.1, 156.6, -s * HALF, low), [-8.3, 8.3], -low + 0.2);
     for (let i = 0; i < 5; i++) {
       const u = -8.05 + i * 3.24;
       at.shelf(f, { u: [u, u + 2.95], y: [0.22, 4.75], deep: 0.54, pitch: 0.62, bay: 1.5, cold: true, full: 0.8 });
@@ -466,9 +483,10 @@ export function cold(at: Fitter): void {
     at.shade(s < 0 ? [-9, -8.1] : [8.1, 9], [148.4, 165]);
     for (const [z, h] of [[148.4, 0], [164.8, Math.PI]] as const) {
       const g = frame(s * 5.05, z, h);
+      if (h === 0) plinth(at, frame(s * 4.9, z + 0.32, h, low), [-3.2, 3.2], -low + 0.2);
       at.shelf(g, { u: [-2.4, 2.4], y: [0.22, 4.75], deep: 0.02 + 0.3, pitch: 0.62, bay: 1.6, cold: true, full: 0.85 });
     }
-    chest(at, s * 4.5, 156);
+    chest(at, s * 4.5, 156, low);
     // Fans that blow the cold down from the corners; their blades turn.
     const [x, z] = [s * 5.6, 157.5];
     mesh.box(x, 4.62, z, 2.6, 0.75, 1.5, fine(shaded(TINT.ice, 0.8)), "");
@@ -481,7 +499,7 @@ export function cold(at: Fitter): void {
     at.pipe([[s * 7.4, 5.25, 152], [s * 2.2, 5.25, 152], [s * 2.2, 5.25, 161.5], [s * 7.4, 5.25, 161.5]], 0.11, TINT.icePale);
     icicles(at, [s * 2.2, 5.15, 152.2], [s * 2.2, 5.15, 161.3], 16, 0.65);
   }
-  at.sign(frame(0, 147.78, Math.PI), 0, 3.95, 0.02, 2.6, 0.55, "أقل من ٥° · BELOW 5°", "#123a52", "#cfeef4", 0.4);
+  at.sign(frame(0, 147.78, Math.PI), 0, 3.05, 0.02, 2.6, 0.55, "أقل من ٥° · BELOW 5°", "#123a52", "#cfeef4", 0.4);
   at.sign(frame(0, 164.78, Math.PI), 0, 4, 0.02, 2.6, 0.55, "الاسم من فضلك", "#123a52", "#cfeef4", 0.4);
   // Its tubes can fail, so they are drawn elsewhere; their light is laid here.
   for (const { x, z } of COLD_TUBES) at.tube(x, 4.9, z, 2.6, { cold: true, power: 1, radius: 9, across: true, hang: 0.5, lit: false });
@@ -522,19 +540,19 @@ function chestSide(at: Fitter, g: Frame, w: number): void {
   }
 }
 /** A chest that hums, with a lid of ice. */
-function chest(at: Fitter, x: number, z: number): void {
+function chest(at: Fitter, x: number, z: number, low: number): void {
   const { mesh } = at;
   for (const h of [0, HALF, Math.PI, -HALF]) {
     const [w, d] = h === 0 || h === Math.PI ? [0.9, 0.6] : [0.6, 0.9];
-    const g = frame(x + Math.sin(h) * d, z + Math.cos(h) * d, h);
+    const g = frame(x + Math.sin(h) * d, z + Math.cos(h) * d, h, low);
     at.panel(g, [-w, w], [0.08, 0.9], 0, fine(shaded(TINT.icePale, 0.72)));
     at.slab(g, [-w, w], [0, 0.1], [-0.05, 0], fine(TINT.iceDark), "k");
     at.slab(g, [-w - 0.03, w + 0.03], [0.88, 0.97], [-0.06, 0.035], fine(TINT.steelPale), "k");
     chestSide(at, g, w);
   }
   // Under its two lids of glass the last bottles stand in ice, row by row; frost has closed the edges.
-  mesh.box(x, 0.93, z, 1.74, 0.05, 1.14, fine(TINT.iceDeep, { glow: 0.35 }));
-  const top = (u: number, v: number, y: number): Vec3 => [x + u, y, z + v];
+  mesh.box(x, low + 0.93, z, 1.74, 0.05, 1.14, fine(TINT.iceDeep, { glow: 0.35 }));
+  const top = (u: number, v: number, y: number): Vec3 => [x + u, low + y, z + v];
   const up: Vec3 = [0, 1, 0];
   const cap = (u: number, v: number, r: number, y: number, look: Look): void => {
     for (let i = 0; i < 8; i++) {
@@ -561,11 +579,11 @@ function chest(at: Fitter, x: number, z: number): void {
     }
     // Frames of the lids, one a finger higher than the other so that they slide, and a grip on each.
     const y = s < 0 ? 0.985 : 0.998;
-    for (const [w, d, u, v] of [[0.05, 1.18, mid - 0.42, 0], [0.05, 1.18, mid + 0.42, 0], [0.88, 0.05, mid, -0.565], [0.88, 0.05, mid, 0.565]] as const) mesh.box(x + u, y - 0.01, z + v, w, 0.02, d, fine(TINT.steelPale, { id: 224 }), "b");
-    mesh.box(x + s * 0.1, y, z, 0.045, 0.022, 0.34, fine(TINT.iceDark, { id: 225 }), "b");
+    for (const [w, d, u, v] of [[0.05, 1.18, mid - 0.42, 0], [0.05, 1.18, mid + 0.42, 0], [0.88, 0.05, mid, -0.565], [0.88, 0.05, mid, 0.565]] as const) mesh.box(x + u, low + y - 0.01, z + v, w, 0.02, d, fine(TINT.steelPale, { id: 224 }), "b");
+    mesh.box(x + s * 0.1, low + y, z, 0.045, 0.022, 0.34, fine(TINT.iceDark, { id: 225 }), "b");
     for (const [a, wide] of [[-0.14, 0.05], [-0.03, 0.022]] as const) mesh.quad(top(mid + a, 0.3, 0.99), top(mid + a + wide, 0.3, 0.99), top(mid + a + wide + 0.24, -0.34, 0.99), top(mid + a + 0.24, -0.34, 0.99), fine(hex("#cdeef4"), { id: 226, glow: 0.45 }), up);
   }
-  at.lamps.push(glim(x, 1.6, z, "#6fd0f4", 0.35, 4));
+  at.lamps.push(glim(x, 1.6 + low, z, "#6fd0f4", 0.35, 4));
 }
 
 // ---------- The round counter ----------
@@ -636,8 +654,6 @@ export function roundHall(at: Fitter): void {
     const a = ((i + 0.5) / 8) * TAU;
     at.lamps.push(glim(Math.sin(a) * 9.6, 5.2, z + Math.cos(a) * 9.6, i % 2 ? "#a9e2cb" : "#9ad2be", 0.6, 8));
   }
-  // Inside the counter: shelves of small boxes, stairs of nothing, one stool.
-  mesh.lathe(0, 0, z, [[COUNTER.r - 0.32, 0.02], [0, 0.02]], fine(TINT.board), 24);
 }
 /** The turning wall, told from the middle of the hall: a chemist's cabinet, a hundred small drawers to every step. */
 export function drawerWall(at: Fitter): void {

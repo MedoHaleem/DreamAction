@@ -1,4 +1,4 @@
-import { BENCHES, CARS, DECOYS, FIXED, HATCHES, LID, SLIDES, VAN_DOOR } from "../../../src/levels/places/train-plan";
+import { BENCHES, CARS, DECOYS, FIXED, HATCHES, LID, SLIDES, TORN, VAN_DOOR } from "../../../src/levels/places/train-plan";
 import { bicycle } from "./train-hung";
 import { type Glim, glim, type Shade } from "../mood";
 import type { Place } from "../things";
@@ -7,6 +7,7 @@ import {
   bellows, CAR, carpet, ceiling, endWall, gangway, inner, inside, type Opening, outside, painted, parquet, plankFloor, ridge, roofDeck, SALOON, SIDES, spread, stairs, underframe, windowAt,
 } from "./train-cars";
 import { engine, tender } from "./train-engine";
+import { plank, tornRoof } from "./train-open";
 import { bench, hatbox, pendant, rack, sconce, suitcase, trunk, windowTable } from "./train-furniture";
 import { createMoving, LAMPS, LIKE_IT } from "./train-moving";
 import { MOOD } from "./train-night";
@@ -191,7 +192,9 @@ function diningCar(b: Brush): void {
     shelf.slab(0, 1, 0.36, 3.5, 0.06, 0.76, 0.02, INK.woodLight, INK.brass);
     for (let i = 0; i < 9; i++) shelf.lathe(-1.4 + i * 0.35, 1.06, 0.3 + (i % 2) * 0.16, [[0.05, 0], [0.055, 0.2], [0.02, 0.28], [0.022, 0.36], [0, 0.37]], look(["#3f6a5e", "#7a3a52", "#4b5a8c"][i % 3]!, 0, { map: 201 }), 7);
   }
-  roofDeck(b, ...diningRoof, { front: false, pattern: false });
+  tornRoof(b);
+  roofDeck(b, TORN.end, diningRoof[1], { back: false, front: false, pattern: false });
+  plank(b);
   b.box(0, CAR.slope - 0.2, diningRoof[1] - 0.03, CAR.eaves * 2, CAR.roof - CAR.slope + 0.2, 0.08, INK.edge, "st");
   roofDeck(b, z0, z1, { pattern: false });
   ridge(b, z0 + 1, z1 - 1, lit(5));
@@ -254,7 +257,7 @@ export const place: Place = {
       mesh: b.mesh, lamps,
       shades: [
         ...shades(...van, 3.2, { z: VAN_DOOR.z, half: VAN_DOOR.half, low: 0, high: 2.7 }), ...shades(...passengers, 3.2), ...shades(stairsDown[0], dining[0], 3.2), ...shades(...dining, 3.2), ...shades(...goods, 3.2),
-        { x: 0, z: (mail[0] + mail[1]) / 2, hw: 4.2, hd: (mail[1] - mail[0]) / 2, high: 3.2 }, { x: 0, z: (sleeperBack[0] + sleeperBack[1]) / 2, hw: 4.2, hd: 11, high: 3.2 }, { x: 0, z: (sleeperFront[0] + sleeperFront[1]) / 2, hw: 4.2, hd: 10.5, high: 3.2 },
+        { x: 0, z: (mail[0] + mail[1]) / 2, hw: 4.2, hd: (mail[1] - mail[0]) / 2, high: 3.2 }, { x: 0, z: (sleeperBack[0] + sleeperBack[1]) / 2, hw: 4.2, hd: 11, high: 3.2 }, { x: 0, z: (sleeperFront[0] + sleeperFront[1]) / 2, hw: 4.2, hd: (sleeperFront[1] - sleeperFront[0]) / 2, high: 3.2 },
       ],
       bounds: [-14, 14, -24, 222], storeys: { from: -0.35, each: 3.55, count: 2 },
     };

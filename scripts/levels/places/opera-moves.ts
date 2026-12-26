@@ -1,11 +1,13 @@
 import { Matrix4 } from "three";
 import { ballAt, fallOf, type House, sackAt } from "../../../src/levels/places/opera";
-import { CROWN, DEG, FLATS, GATES, HOUSE, HUNG, LIFT, LIFT_GATE, SACKS, THUNDER } from "../../../src/levels/places/opera-plan";
+import { CHAMBER, CROWN, DEG, FLATS, FORESTS, GATES, HOUSE, HUNG, LIFT, LIFT_GATE, SACKS, THUNDER, TROUGHS, VEILS, WEIGHTS } from "../../../src/levels/places/opera-plan";
 import type { Happening, Pose, World, Zone } from "../../../src/levels/world";
 import { hex, PaintMesh, type Rgb, type Vec3 } from "../../../src/ui/campaign/town/mesh";
 import type { Mood } from "../mood";
 import type { Kit, Place, Scene, Thing } from "../things";
+import { mass, stageBoards, troughs, wheel } from "./opera-chamber";
 import { flat, turntable } from "./opera-dance";
+import { bellows, mirror, showTargets } from "./opera-targets";
 import { FACES, shard, shardAt, SHARDS } from "./opera-house";
 import { around, chandelier, fine, frameAt, L, type Look, mask, orb, silk, tint } from "./opera-kit";
 
@@ -90,7 +92,17 @@ export function moves(kit: Kit): ReturnType<NonNullable<Place["create"]>> {
     orb(m, 0, 0, 0, THUNDER.r, L.iron, 14);
     for (const y of [-0.22, 0.22]) m.lathe(0, y, 0, [[0.55, -0.05], [0.62, 0], [0.55, 0.05]], L.steel, 14);
     around(6, (a) => orb(m, sin(a) * 0.55, 0, cos(a) * 0.55, 0.12, L.brass, 5));
-  }, THUNDER.lanes.length));
+  }, THUNDER.lanes.length + 1));
+
+  // The last stage: the lift in its boards and what opens in them, painted forests, the great curtain and two counterweights.
+  const pit = keep(of((mesh) => stageBoards({ mesh }, true)));
+  const [lanes, ring] = [keep(of(troughs)), keep(of(wheel))];
+  const forest = keep(of((m) => flat(m, 0, FORESTS[0]!.hw, FORESTS[0]!.high), FORESTS.length));
+  const veil = keep(of((m) => silk(m, 1, 12, 17, [tint(L.wine, 0.8), tint(L.crimson, 0.72), tint(L.crimson, 1.08)], { stretch: 11.2, swell: 0.2 }), VEILS.length));
+  const masses = keep(of(mass, WEIGHTS.length));
+
+  const pair = (build: (m: PaintMesh, whole: boolean) => void): readonly [Thing, Thing] => [keep(of((m) => build(m, true), 3)), keep(of((m) => build(m, false), 3))];
+  const targets = { glass: pair(mirror), bellows: pair(bellows) };
 
   // What hangs on amber knots, with zero at its foot.
   const candles = [true, false].map((lit) => keep(of((m) => chandelier(m, 0, 0, 0, 0.58, lit), HUNG.length)));
@@ -103,7 +115,7 @@ export function moves(kit: Kit): ReturnType<NonNullable<Place["create"]>> {
   const knots = keep(of((m) => {
     orb(m, 0, 0, 0, 0.2, { color: AMBER, glow: 1.9 }, 9);
     for (const a of [0, 1.05, 2.1]) m.wire(Array.from({ length: 9 }, (_, i): Vec3 => [0.23 * sin((i * PI) / 4) * cos(a), 0.23 * cos((i * PI) / 4), 0.23 * sin((i * PI) / 4) * sin(a)]), 0.045, { color: AMBER, glow: 0.9 });
-  }, HUNG.length));
+  }, HUNG.length + WEIGHTS.length));
   const crown = [true, false].map((lit) => keep(of((m) => chandelier(m, 0, 0, 0, CROWN.scale, lit))));
   const shards = Array.from({ length: SHARDS }, (_, i) => keep(of((m) => shard(m, i))));
   const spots = Array.from({ length: SHARDS }, (_, i) => shardAt(i));
@@ -139,7 +151,12 @@ export function moves(kit: Kit): ReturnType<NonNullable<Place["create"]>> {
 
   function curtains(w: World): void {
     for (const gate of GATES) {
-      const state = w.beats[gate.id.slice(5)]!;
+      let state: { begun: number | null; done: number | null } = w.beats[gate.id.slice(5)]!;
+      // The one before the gap stays until the chandelier has torn it down.
+      if (gate.id === "silk-strings" && state.done !== null) {
+        const { chandelier } = w.own as House;
+        state = { begun: state.begun, done: chandelier === null ? null : w.time - chandelier };
+      }
       if (state.begun === null || (state.done !== null && w.time - state.done >= 0.8)) continue;
       const up = state.done === null ? 1 - smooth(0, 0.45, w.time - state.begun) : smooth(0, 0.8, w.time - state.done);
       // It is flown into a roll above the way.
@@ -157,8 +174,9 @@ export function moves(kit: Kit): ReturnType<NonNullable<Place["create"]>> {
     const floor = mover("revolve");
     put(revolve, floor);
     const canon = w.beats.canon!;
-    if (canon.begun !== null && (canon.done === null || w.time - canon.done < 0.8)) {
-      const up = canon.done === null ? smooth(0, 0.4, w.time - canon.begun) : 1 - smooth(0, 0.8, w.time - canon.done);
+    const { sunk } = own.goals;
+    if (canon.begun !== null && (canon.done === null || w.time - canon.done < 0.8) && (sunk ?? 0) < 0.8) {
+      const up = sunk !== null ? 1 - smooth(0, 0.8, sunk) : canon.done === null ? smooth(0, 0.4, w.time - canon.begun) : 1 - smooth(0, 0.8, w.time - canon.done);
       FLATS.forEach(({ x, z, turn, high }, i) => flats[i]!.put(m1.makeRotationY(floor.turn).setPosition(floor.x, floor.y, floor.z).multiply(m2.makeRotationY(turn).setPosition(x, (up - 1) * (high + 0.2), z))));
     }
     if (w.part < 4) SACKS.forEach(({ x, z, pivot }, i) => {
@@ -176,6 +194,68 @@ export function moves(kit: Kit): ReturnType<NonNullable<Place["create"]>> {
         kit.sound("boss-creak-2", at, 0.45, 0.6);
         kit.shake(0.05);
       }
+    }
+  }
+  /** Whatever belongs to the last fight comes and goes with it: down out of the flies, or up out of the floor. */
+  function finale({ w, dream, mover }: Scene, { finale: own }: House): void {
+    if (w.part < 1) return;
+    put(pit, mover("pit"));
+    if (w.part < 5) return;
+    const { set, curtain, weights } = own;
+    const gone = curtain === null ? 0 : smooth(0, 0.7, curtain);
+    if (set !== null && gone < 1) {
+      const down = smooth(0, 0.7, set) * (1 - gone);
+      FORESTS.forEach(({ x, z, turn }) => {
+        const y = 13 * (1 - down);
+        forest.at(x, y, z, turn);
+        for (const s of [-1.5, 1.5]) quick.beam([x + s * cos(turn), y + 3.9, z - s * sin(turn)], [x + s * cos(turn), 18, z - s * sin(turn)], 0.04, L.rope.color);
+      });
+      WEIGHTS.forEach(({ x, z, up, knot, r }, i) => {
+        const { bolt, fell } = weights[i]!;
+        const lands = fallOf(up);
+        const falls = fell === null ? 0 : min(1, fell / lands) ** 2;
+        const flatter = fell !== null && fell >= lands ? 0.5 : 1;
+        const y = up * (1 - falls) + 8 * (1 - smooth(0.2, 1.2, set)) + 10 * gone;
+        masses.put(m1.makeRotationY(0.1 - 0.2 * i).multiply(m2.makeScale(1, flatter, 1)).setPosition(x, y, z));
+        if (fell === null) quick.beam([x, y + knot, z], [x, 19, z], 0.06, L.rope.color);
+        if (bolt === null) return;
+        knots.at(x, up + knot, z, dream, 1.5 + 0.16 * sin(dream * 5));
+        quick.hoop([x, 0.035, z], r, 0.06, AMBER, 0.6 + 0.3 * sin(dream * 4), 30);
+      });
+    }
+    if (curtain === null) return;
+    const falls = clamp(curtain / 1.1) ** 2;
+    // It slows down for the last hand's breadth, as heavy cloth does.
+    for (const { x, z, hw, turn } of VEILS) veil.put(m1.makeRotationY(turn).multiply(m2.makeScale(hw, 1, 1)).setPosition(x, 13 * (1 - falls), z));
+    if (own.sinks > 0 && !w.flags.has("pit")) {
+      const at = mover("pit");
+      if (sin(dream * 5.3) > 0.6) for (const s of [-1, 1]) quick.beam([at.x + s * 10.95, at.y + 0.1, at.z + 6 * s], [at.x + s * (10.7 - 0.5 * abs(sin(dream * 31))), at.y + 1 + 0.5 * sin(dream * 23), at.z + 6 * s + 0.4 * cos(dream * 37)], 0.03, GOLD, 1.5);
+      if (w.time - rumble > 1.5) {
+        rumble = w.time;
+        kit.sound("boss-creak-2", at, 0.7, 0.5);
+        kit.shake(0.1);
+      }
+    }
+    if (!w.flags.has("pit")) return;
+    // Troughs and ring come up out of the boards.
+    const { done } = w.beats["curtain-drop"]!;
+    const up = -0.05 * (1 - smooth(0, 0.9, done === null ? 0 : w.time - done));
+    lanes.at(CHAMBER.x, CHAMBER.y + up, CHAMBER.z);
+    const at = mover("wheel");
+    ring.at(at.x, at.y + up, at.z, at.turn);
+  }
+  /** An iron ball in the chamber, and before it the warning along its trough. */
+  function rolls(zone: Zone): void {
+    const { from: x0, to: x1, r, warn } = TROUGHS;
+    const way = zone.vx! < 0 ? -1 : 1;
+    const on = zone.t >= zone.warn;
+    if (on) ball.put(m1.makeRotationZ(-(zone.x - (way > 0 ? x0 : x1)) / r).setPosition(zone.x, CHAMBER.y + r, zone.z));
+    const hot = on ? 1.2 : 0.5 + 0.7 * (zone.t / warn);
+    for (const s of [-1, 1]) quick.box([0, CHAMBER.y + 0.07, zone.z + s * (r + 0.14)], [x1 - x0, 0.05, 0.08], EMBER, hot);
+    for (let i = 0; i < 7; i++) {
+      const k = (i / 7 + zone.t * 0.5) % 1;
+      const x = way > 0 ? x0 + (x1 - x0) * k : x1 - (x1 - x0) * k;
+      for (const s of [-1, 1]) quick.beam([x + way * 0.35, CHAMBER.y + 0.07, zone.z], [x, CHAMBER.y + 0.07, zone.z + s * 0.5], 0.07, EMBER, hot * 0.8);
     }
   }
   function thunder(w: World, dream: number): void {
@@ -227,7 +307,15 @@ export function moves(kit: Kit): ReturnType<NonNullable<Place["create"]>> {
     const t = own.chandelier;
     const { x, y, z, lies, falls } = CROWN;
     if (t === null) {
-      crown[0]!.put(m1.makeRotationZ(0.012 * sin(dream * 0.7)).setPosition(x, y, z));
+      // It groans and swings before it comes down.
+      const groans = w.beats.gap!.begun === null ? 0 : min(1, (w.time - w.beats.gap!.begun) / 3);
+      if (groans > 0 && w.time - rumble > 1.3) {
+        rumble = w.time;
+        kit.sound("boss-creak-1", CROWN, 1.1, 0.75);
+        kit.shake(0.08 + 0.1 * groans);
+        kit.burst([x, y + 9, z], 8, L.gilt.color, 2, 0.08, 7);
+      }
+      crown[0]!.put(m1.makeRotationZ(0.012 * sin(dream * 0.7) + 0.09 * groans * sin(dream * 3.1)).setPosition(x, y, z));
       quick.beam([x, y + 9.2, z], [x, y + 20, z], 0.14, L.brass.color);
       spots.forEach(([sx, sy, sz], i) => shards[i]!.at(sx, sy, sz));
       fallen = false;
@@ -269,7 +357,8 @@ export function moves(kit: Kit): ReturnType<NonNullable<Place["create"]>> {
         if (wide > deep) quick.box(at(0, h / 2, s * deep * 0.58), [wide * 1.84, h, 0.06], EMBER, 0.25 + warm * 0.55, [0, turn, 0]);
         else quick.box(at(s * wide * 0.58, h / 2, 0), [0.06, h, deep * 1.84], EMBER, 0.25 + warm * 0.55, [0, turn, 0]);
       }
-    } else if (zone.kind === "breath") {
+    } else if (zone.kind === "thunder") rolls(zone);
+    else if (zone.kind === "breath") {
       const { hw = 9, hd = 1, x, y, z } = zone;
       for (const s of [-1, 1]) quick.box([x, y + 0.05, z + s * hd], [hw * 2, 0.04, 0.07], EMBER, hot);
       if (zone.t < zone.warn) {
@@ -329,7 +418,7 @@ export function moves(kit: Kit): ReturnType<NonNullable<Place["create"]>> {
   }
 
   return {
-    draws: ["ivory", "breath", "knot"],
+    draws: ["ivory", "breath", "knot", "thunder", "glass", "bellows"],
     show(scene) {
       const { w, dt, clock } = scene;
       const own = w.own as House;
@@ -338,6 +427,8 @@ export function moves(kit: Kit): ReturnType<NonNullable<Place["create"]>> {
       curtains(w);
       machines(scene, own);
       hung(scene, own);
+      finale(scene, own);
+      showTargets(scene, own.goals, targets, quick);
       crownFalls(scene, own);
       for (const zone of w.zones) dangers(zone, [scene.eye[0], scene.eye[1], scene.eye[2]]);
       air(scene);
@@ -386,6 +477,42 @@ export function moves(kit: Kit): ReturnType<NonNullable<Place["create"]>> {
         case "chandelier": {
           kit.sound("boss-snap", event, 1.4, 0.6);
           return kit.sound("boss-creak-1", event, 1.2, 0.8);
+        }
+        case "glass-breaks": {
+          kit.sound("mirror-shot", event, 1.3, 0.85);
+          kit.burst(at, 30, L.sky.color, 5, 0.09, 8);
+          return kit.burst(at, 14, L.ivory.color, 4, 0.08, 8);
+        }
+        case "bellows-breaks": {
+          kit.sound("wave", event, 1.1, 1.3);
+          kit.sound("boss-snap", event, 1, 0.8);
+          return dust(L.crimson.color, 24, 4);
+        }
+        case "goal": return kit.sound("clock-bell", event, 1, 1.5);
+        case "call": return kit.sound("clock-tick", event, 1, 1);
+        case "called": {
+          kit.sound("clock-bell", event, 1.2, 1.26);
+          return kit.sound("dodge", { x: 15.3, y: 3, z: 331 }, 1.1, 0.4);
+        }
+        case "scene-set": {
+          kit.sound("boss-creak-1", event, 1, 0.9);
+          return kit.sound("dodge", event, 1.1, 0.5);
+        }
+        case "knot-lit": return kit.sound("sight-in", event, 0.8, 1.4);
+        case "curtain": {
+          kit.sound("dodge", event, 1.4, 0.35);
+          kit.sound("boss-snap", event, 1.2, 0.6);
+          return kit.sound("wave", event, 0.9, 0.5);
+        }
+        case "pit-sinks": {
+          kit.sound("boss-creak-3", event, 1.3, 0.5);
+          return kit.shake(0.45);
+        }
+        case "pit-lands": {
+          kit.sound("pursuer-slam", event, 1.3, 0.5);
+          kit.shake(0.6);
+          for (let i = 0; i < 12; i++) kit.burst([event.x + 10.6 * sin((i * PI) / 6), event.y + 0.2, event.z + 10.6 * cos((i * PI) / 6)], 7, L.sack.color, 3, 0.1, 5);
+          return;
         }
         case "lift": {
           kit.sound("boss-creak-3", event, 1.1, 0.6);

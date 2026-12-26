@@ -4,7 +4,11 @@
  */
 
 /** Share of the stride in which a running foot is on the ground. */
-export const RUN_CONTACT = 0.31;
+export let RUN_CONTACT = 0.31;
+/** For the sprint; see `gait-sprint.ts`. */
+export const setRunContact = (share: number): void => {
+  RUN_CONTACT = share;
+};
 
 /** The foot in the air, from toe-off to landing: the ankle in metres ahead of the hip and above the ground, the shin in degrees forward of straight down. */
 export const RUN_SWING = {

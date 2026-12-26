@@ -120,6 +120,16 @@ export const clockBird = (thrown: boolean): PaintMesh => made((mesh) => {
     solid(mesh, [[s * 0.1, 0.05, -0.1], [s * 0.1, 0.05, 0.08], [s * 0.36, 0.2, -0.02], [s * 0.36, 0.2, -0.12]], [[s * 0.1, 0.09, -0.1], [s * 0.1, 0.09, 0.08], [s * 0.36, 0.23, -0.02], [s * 0.36, 0.23, -0.12]], { ...plume, color: scale(TONE.brass, 1.1) });
   }
 });
+/** The ring around the face of a clock that leads, which looks along z: of amber, or burst and dark once it is silent. */
+export const clockHeart = (r0: number, r1: number, lives: boolean): PaintMesh => made((mesh) => {
+  const plane = planeOf([0, 0, 0], [1, 0, 0], [0, 1, 0]);
+  const look: Look = lives ? { color: hex("#ff9a1c"), glow: 1, id: 95 } : { color: hex("#241a22"), map: FINE_STROKES, id: 96 };
+  for (let i = 0; i < 6; i++) {
+    const from = (i * Math.PI) / 3;
+    if (!lives && i % 3 === 1) continue;
+    hoop(mesh, plane, r0, r1, 0, lives ? 0.06 : 0.03, look, 5, { bevel: 0.015, from: from + 0.06, to: from + Math.PI / 3 - 0.06 });
+  }
+});
 /** The spring it sits on, a metre long along z, to be drawn out. */
 export const spring = (): PaintMesh => made((mesh) => {
   const look: Look = { color: scale(TONE.brass, 0.85), map: FINE_STROKES, id: 91 };

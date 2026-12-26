@@ -3,6 +3,7 @@ import { paceOf, slowOf, SPELLS, UPGRADED_SPELLS } from "../arena/spells";
 import { rollUpgradeChoices, type UpgradeId, UPGRADES } from "../arena/upgrades";
 import { SWITCH, WEAPON_NAMES, type WeaponName, weaponStats } from "../arena/weapons";
 import { cast, moveCards } from "./cards";
+import { isBetween, takeForm, tuneOf } from "./bars";
 import { FOES } from "./foes";
 import { carry, castRay, footing, isSteady, pushOut, walk } from "./ground";
 import { detonateCluster, fell, gain, isAloft, shoot } from "./hits";
@@ -192,7 +193,7 @@ function moveHero(w: World, orders: Orders): void {
   hero.slowed = 1;
   if (!hero.leap) {
     for (const foe of w.foes) {
-      const { tune } = FOES[foe.who];
+      const tune = tuneOf(foe);
       if ((hero.diving && hero.diving.t <= DIVE.slide) || isAloft(foe) || tune.ghost || hero.y > foe.y + tune.tall || foe.y > hero.y + RULES.hero.tall + 0.3) continue;
       const [dx, dz] = [hero.x - foe.x, hero.z - foe.z];
       const gap = Math.hypot(dx, dz);
@@ -315,7 +316,8 @@ export function bring(w: World, one: Arrival, beat: string): Foe {
 }
 
 export function moveFoe(w: World, foe: Foe, dt: number): void {
-  const { tune, think, boss } = FOES[foe.who];
+  const { think, boss } = FOES[foe.who];
+  const tune = tuneOf(foe);
   // A scene that moves the boss has said where he was.
   if (!(boss && w.meet?.plan.place)) foe.was = { x: foe.x, y: foe.y, z: foe.z };
   if (!tune.flies && !tune.rooted) carry(w, foe);
@@ -347,7 +349,7 @@ export function moveFoe(w: World, foe: Foe, dt: number): void {
   foe.way += foe.pace.ahead * dt;
   if (!tune.rooted && !tune.ghost && foe.mood !== "rise") {
     for (const other of w.foes) {
-      const { tune: its, boss: big } = FOES[other.who];
+      const [its, big] = [tuneOf(other), FOES[other.who].boss];
       if (other === foe || other.mood === "rise" || its.ghost || Math.abs(other.y - foe.y) > 1.5) continue;
       const [ox, oz] = [foe.x - other.x, foe.z - other.z];
       const apart = Math.hypot(ox, oz);
@@ -469,6 +471,8 @@ function moveBeats(w: World): void {
       if (!may || (w.pendingChoices !== null && level.meeting?.beat === beat.id)) continue;
       state.begun = w.time;
       change(w, beat.first);
+      const broken = beat.turns && w.foes.find(isBetween);
+      if (broken) takeForm(w, broken, beat.turns!, beat.id);
       const scene = level.meeting?.beat === beat.id;
       w.events.push({ kind: "beat", beat: beat.id, says: scene ? null : (beat.says ?? null) });
       if (scene) startMeeting(w);

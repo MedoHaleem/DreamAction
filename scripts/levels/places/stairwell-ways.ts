@@ -1,4 +1,4 @@
-import { BOARDS, BROKEN, DEG, DIAL, LAST, MEET, NOTCH, postsOf, RAIL, RAILS, S, STAIR, TREADS, TURN, way, WHEELS, WIDE, Y } from "../../../src/levels/places/stairwell-plan";
+import { BOARDS, BROKEN, DEG, DIAL, LAST, LEDGE, MEET, NOTCH, postsOf, RAIL, RAILS, S, STAIR, TREADS, TURN, way, WHEELS, WIDE, Y } from "../../../src/levels/places/stairwell-plan";
 import { FINE_STROKES, type Look, type PaintMesh, random, type Rgb, scale, Skin, type Vec3 } from "../../../src/ui/campaign/town/mesh";
 import { face, type Four, type Frame, frameAt, mixTone, P, type Site, solid, stone, stoneTone, TONE, wedge } from "./stairwell-kit";
 
@@ -309,10 +309,14 @@ export function ways(site: Site): void {
   const sand = mixTone(TONE.step, TONE.warm, 0.35);
   // Attic, broken stair, gallery.
   const attic = { r1: WIDE.r1 + 0.1, y: Y.attic, tone: cold };
-  paved(site, { ...attic, from: 24, to: BROKEN.from, r0: BROKEN.hut, broken: [true, false] });
+  paved(site, { ...attic, from: LEDGE.back, to: LEDGE.from, r0: BROKEN.hut, broken: [true, true] });
+  // Thin, as the blade passes below it, and carried by the beams of the gallery.
+  paved(site, { ...attic, from: LEDGE.from, to: LEDGE.to, r0: LEDGE.r0, thick: 0.3, arms: 0 });
+  paved(site, { ...attic, from: LEDGE.to, to: BROKEN.from, r0: BROKEN.r0, arms: 0 });
   paved(site, { ...attic, from: BROKEN.from, to: BROKEN.to, r0: BROKEN.r0 });
   paved(site, { ...attic, from: BROKEN.to, to: TURN.head, r0: WIDE.r0, broken: [true, false] });
   trail(mesh, 3.4, S.broken - 0.6, Y.attic + 0.004);
+  ruins(site, LEDGE.from - 1.5, LEDGE.from - 12, LEDGE.r0 + 0.1, Y.attic, 3);
   ruins(site, BROKEN.from - 1, BROKEN.to + 1, BROKEN.r0, Y.attic, 9);
   flight(site, { from: TURN.head, to: TURN.lip, high: Y.attic, low: Y.landing, r0: STAIR.r0, r1: STAIR.r1, line: STAIR.mid });
   paved(site, { from: TURN.lip, to: TURN.gap[0], r0: STAIR.r0, r1: STAIR.r1 + 0.1, y: Y.landing, broken: [false, true], line: STAIR.mid, tone: cold });

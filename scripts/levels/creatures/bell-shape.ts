@@ -23,6 +23,8 @@ export const CLAPPER: Vec3 = [0, 2.4, 0];
 export const BALL: Vec3 = [0, 0.784, 0];
 /** Where the yoke rests on its bell, and where its cords hang. */
 export const SADDLE: Vec3 = [0, 3.62, 0];
+/** The middle of its left hanger; the right one stands inside of where the yoke will break. */
+export const HANGER: Vec3 = [0.5, 3.94, 0];
 export const CORD: Vec3 = [1.116, 3.6, 0];
 /** Pieces of the rope on which the ball flies out; each is modelled this long. */
 export const LINKS = 8;
@@ -55,6 +57,8 @@ export const BONES: readonly Bone[] = [
   { name: "bell", parent: "root", at: TIPS },
   { name: "yoke", parent: "bell", at: SADDLE },
   { name: "endR", parent: "yoke", at: [BREAK, 3.9, 0] },
+  { name: "piece-left", parent: "yoke", at: HANGER },
+  { name: "piece-right", parent: "yoke", at: [-HANGER[0], HANGER[1], HANGER[2]] },
   { name: "shard", parent: "bell", at: SHARD },
   { name: "split1", parent: "bell", at: SPLIT.at },
   { name: "split2", parent: "bell", at: SPLIT.at },
@@ -531,6 +535,28 @@ function yoke(): Part[] {
   return [{ bone: "yoke", mesh }, { bone: "endR", mesh: off }];
 }
 
+/** The two hangers in which the yoke is held: an iron clasp over the beam, with a lump of amber in it before and behind. */
+function hangers(): Part[] {
+  return ([1, -1] as const).map((side): Part => {
+    const mesh = new PaintMesh();
+    const iron = facets(C.iron, 43, C.edge, 0.3);
+    const [cx, cy] = [HANGER[0] * side, HANGER[1]];
+    const slab = (y0: number, y1: number, half: number, deep: number, seed: number): void => loft(mesh, [y0, y1].map((y): Vec3[] => [[cx + half, y, deep], [cx + half, y, -deep], [cx - half, y, -deep], [cx - half, y, deep]]), (r, i) => iron(r + seed, i));
+    // The clasp: a foot under the beam, two cheeks, and a head over it with a ring to lift it by.
+    slab(3.66, 3.73, 0.12, 0.25, 1);
+    slab(4.15, 4.23, 0.15, 0.25, 4);
+    slab(4.23, 4.28, 0.08, 0.12, 6);
+    for (const face of [1, -1]) {
+      // Taller than it is wide: two round ones would look like a second pair of eyes.
+      const at = (r: number, out: number): Vec3[] => ([[0, 1], [-0.6, 0.5], [-0.6, -0.5], [0, -1], [0.6, -0.5], [0.6, 0.5]] as const).map(([x, y]): Vec3 => [cx + x * r * face, cy + y * r, out * face]);
+      loft(mesh, [at(0.3, 0.17), at(0.3, 0.24), at(0.25, 0.275), at(0.235, 0.25)], (r, i) => iron(r + 8 + face, i));
+      loft(mesh, [at(0.24, 0.24), at(0.2, 0.31), at(0.1, 0.345)], (r, i) => ({ color: scale(dice(r, i, 44) > 0.45 ? C.core : C.amber, 0.9 + 0.2 * dice(i, r, 45)), glow: 0.8 }));
+      for (const way of [1, -1]) bolt(mesh, [cx + way * 0.2, cy, face * 0.24], [0, 0, face], 0.028, { color: C.edge });
+    }
+    return { bone: side > 0 ? "piece-left" : "piece-right", mesh };
+  });
+}
+
 // ---------- What it has twice ----------
 
 /** Where each toe leaves the foot and where it ends: x, z, x, z. */
@@ -732,7 +758,7 @@ function clapper(): Part[] {
 
 export function bellParts(): Part[] {
   const both = leftParts().flatMap((part) => ["L", "R"].map((side): Part => ({ ...part, bone: named(part.bone, side), mesh: side === "R" ? mirrored(part.mesh) : part.mesh })));
-  return [...bell(), throat(), ...crack(), ...yoke(), ...clapper(), ...both];
+  return [...bell(), throat(), ...crack(), ...yoke(), ...hangers(), ...clapper(), ...both];
 }
 
 /** What has broken off, by itself, about its own middle: the end of the yoke, and the piece of the lip. */
