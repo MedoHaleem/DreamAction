@@ -1,10 +1,11 @@
 import * as THREE from "three";
-import type { V3 } from "../../../src/arena/fight";
+import type { V3 } from "../../../src/arena/banisher";
 import { BOXES as THROWS, BREAKS, COLLAPSE, CRACKS, HAMMER, LABEL, LOW_SHARE, RAIN, RISE, SWAT, swatAngle, swatStep } from "../../../src/levels/foes/wrongname";
 import { hex, PaintMesh, random, type Rgb, type Vec3 } from "../../../src/ui/campaign/town/mesh";
 import type { Foe, World, Zone } from "../../../src/levels/world";
 import { FORM } from "../../../src/levels/bars";
 import { lerp, smooth } from "../../arena/creatures/rig";
+import { createActs, type Cues } from "../cues";
 import type { Effects } from "../things";
 import { stroke } from "./wrongname-acts";
 import { createDoseEffects, DOSE_CUES, DOSE_DRAWS } from "./wrongname-dose-effects";
@@ -23,7 +24,7 @@ interface Mark {
   seed: number;
 }
 /** What is heard while he gathers and while he settles; the blows themselves are answered in `happen`. */
-const CUES: Readonly<Record<string, readonly (readonly [second: number, sound: string, loud: number, pace: number])[]>> = {
+const CUES: Cues = {
   hammer: [[0.3, "boss-creak", 1, 0.62], [HAMMER.hits + 0.25, "stone", 0.7, 0.55], [HAMMER.hits + 1.3, "boss-creak", 0.9, 0.75]],
   swat: [[0.5, "boss-creak", 1, 0.9], [1.5, "boss-creak", 1.1, 1.05], [SWAT.blows[1].to + 0.5, "pursuer-slam", 0.6, 1.3]],
   boxes: [...THROWS.throws.map(({ at, side }) => [at - (side ? 0.4 : 0.62), side ? "boss-snap" : "boss-creak", 1.2, side ? 0.6 : 0.55] as const), [THROWS.throws[2].at + 0.4, "pursuer-slam", 0.7, 1.1]],
@@ -144,7 +145,7 @@ export const effects: Effects = (kit) => {
   const trail = kit.thing(drawnOut(), 3);
   const dose = createDoseEffects(kit);
   const things = [...flying, thrown, crate, ...strokes, ...fires, trail];
-  const heard = new Map<number, { attack: string | null; at: number }>();
+  let acts = createActs(sound, CUES);
   const [place, turn, spot, size] = [new THREE.Matrix4(), new THREE.Quaternion(), new THREE.Vector3(), new THREE.Vector3()];
   let eye: V3 = [0, 99, 0];
   /** What comes down beside the eye would hide him, his foe and every mark on the floor: it shrinks away before it does. */
@@ -354,11 +355,11 @@ export const effects: Effects = (kit) => {
 
   return {
     draws: DRAWS,
-    show({ w, k, dream: now, eye: from }) {
+    show({ w, k, dream: now, dt, eye: from }) {
       eye = from;
       if (w !== world || now < dream) {
         [world, cracks, fallen, rings, flung, soon] = [w, [], [], [], [], []];
-        heard.clear();
+        acts = createActs(sound, CUES);
         dose.clear();
       }
       dream = now;
@@ -370,13 +371,9 @@ export const effects: Effects = (kit) => {
         else strikes(foe, ...at);
         // The scene in which one meets him has dust, blows and sounds of its own.
         const [name, second] = w.meet ? [null, 0] : clockOf(foe);
-        const last = heard.get(foe.id);
-        const since = last?.attack === name && last.at <= second ? last.at : 0;
-        const passed = (when: number): boolean => when > since && when <= second;
-        for (const [when, cue, loud, pace] of (name && CUES[name]) || []) if (passed(when)) sound(cue, foe, loud, pace);
+        const { passes: passed } = acts.hear(foe, name ?? "", second, dt);
         if (name === "rise") arrives(foe, passed);
         if (name === "cracks" && passed(CRACKS.bursts)) loses(foe);
-        heard.set(foe.id, { attack: name, at: second });
         if (name === "breaks") caves(foe, passed);
         if (name === "shows" && passed(0.06)) burst([foe.x, foe.y + 0.8, foe.z], 40, CARD, 7, 0.2);
         if (foe.own?.form === 0 && !foe.own.between) smoulders(foe);

@@ -26,6 +26,8 @@ const shades = (): Shade[] => WALLS.flatMap((wall) => {
 });
 
 export const place: Place = {
+  // The finale's singer is taller than the other giants, and her face has to stay in the picture.
+  giants: { back: 1.5, up: 0.6 },
   mood: {
     air: "#382449", haze: { clear: 18, each: 0.012, most: 0.8 }, below: "#554767", above: "#767dac", moon: "#aba8e4", from: [-0.4, 0.68, -0.55],
     sky: {

@@ -1,5 +1,5 @@
 import { Matrix4, Quaternion, Vector3 } from "three";
-import { DODGE_ENDS, dodgeSpeed, type Hero } from "../../src/arena/fight";
+import { DODGE_ENDS, dodgeSpeed, type Hero } from "../../src/arena/banisher";
 import { BONES, type Bone, JOINT } from "../../src/ui/campaign/town/skeleton";
 import { tipped } from "../../src/ui/campaign/town/steps";
 

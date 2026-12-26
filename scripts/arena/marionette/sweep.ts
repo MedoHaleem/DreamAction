@@ -1,4 +1,4 @@
-import { ATTACKS, sweepAt } from "../../../src/arena/marionette";
+import { ATTACKS, sweepAt } from "../../../src/arena/marionette-acts";
 import { add, type Brush, flung, held, mix, odd, PAINTS, pick, pulse, round, smooth, type Spot, TAU, type V } from "./brush";
 
 /** The sweep: a fan on the floor, exactly what the arm will mow, what its five fingers tear through the air, and what they tear out of the floor. */

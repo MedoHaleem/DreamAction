@@ -1,9 +1,10 @@
 import "../../../src/levels/foes";
-import type { V3 } from "../../../src/arena/fight";
+import type { V3 } from "../../../src/arena/banisher";
 import { bladeAt, BLOWS, reachAt, WINDER, type Winder, winder } from "../../../src/levels/foes/winder";
 import { ahead, type Foe, type World } from "../../../src/levels/world";
 import { hex, type Vec3 } from "../../../src/ui/campaign/town/mesh";
 import { smooth } from "../../arena/creatures/rig";
+import { createActs, type Cue, type Cues, stretchOf } from "../cues";
 import type { Effects } from "../things";
 import { edgeAt, PULLS, STRIDES, whirlAt } from "./winder-acts";
 
@@ -13,10 +14,9 @@ const [EMBER, AMBER, STEEL, BRASS, DUST] = ["#ff4a22", "#ffb02e", "#dfe6ff", "#c
 const { slower: [, SECOND, THIRD], thrust: THRUST, wild: WILD } = WINDER;
 const SLOW: Readonly<Record<string, number>> = { windup: 1, thrust: 1, draw: SECOND, cut: SECOND, coil: THIRD, back: THIRD };
 
-type Cue = readonly [second: number, sound: string, loud: number, pace: number];
 /** The spring under strain: the slower it goes, the deeper. */
 const strains = (slow: number): Cue[] => [[0.03 * slow, "boss-creak", 0.6, 1.6 / slow], [0.38 * slow, "clock-tick", 0.9, 1.5 / slow], [0.47 * slow, "clock-tick", 1, 1.5 / slow], [0.56 * slow, "clock-tick", 1.1, 1.5 / slow]];
-const CUES: Readonly<Record<string, readonly Cue[]>> = {
+const CUES: Cues = {
   rise: [[0.06, "stone", 0.9, 0.7], [0.12, "boss-creak", 0.9, 1.5], [0.4, "boss-creak", 0.8, 1.6], [0.68, "boss-creak", 0.6, 1.6], [0.98, "step", 1.4, 0.7], [1.2, "weapon-switch", 0.8, 1.5], [1.36, "slash", 0.9, 1.35]],
   windup: strains(1), draw: strains(SECOND), coil: strains(THIRD),
   thrust: [[0.03, "slash", 1.4, 1.45], [0.09, "step", 1.3, 0.8]],
@@ -35,26 +35,17 @@ const CUES: Readonly<Record<string, readonly Cue[]>> = {
 /** Seconds between two ticks as he goes after somebody: with a whole spring, after one blow, and after two. */
 const TICKS = [0.25, 0.34, 0.46] as const;
 
-interface Heard { act: string; t: number; feet: number; ticks: number }
 interface Stood { x: number; y: number; z: number; heading: number }
 
 export const effects: Effects = ({ quick, burst, sound, shake }) => {
-  const heard = new Map<number, Heard>();
+  const acts = createActs<{ feet: number; ticks: number }>(sound, CUES);
   /** Where he stood as he struck: from then on his marks do not move with him. */
   const stood = new Map<number, Stood>();
   /** Those who have fallen, for as long as they are heard. */
   const falls: { x: number; y: number; z: number; t: number }[] = [];
 
-  const plays = (act: string, at: { x: number; y: number; z: number }, from: number, now: number): void => {
-    for (const [when, name, loud, pace] of CUES[act] ?? []) if (from < when && now >= when) sound(name, at, loud, pace);
-  };
   const listen = (foe: Foe<Winder>, act: string, t: number | null, dt: number, dream: number): number => {
-    const last = heard.get(foe.id);
-    const same = last?.act === act && (t === null || t >= last.t);
-    const from = same ? last.t : -1e-3;
-    const now = t ?? Math.max(0, from) + dt;
-    plays(act, foe, from, now);
-    const passes = (when: number): boolean => from < when && now >= when;
+    const { now, goes, known, own, passes } = acts.hear(foe, act, t, dt);
     if (act === "rise" && now < 0.95 && Math.random() < 0.55) {
       // What a screw throws out of its hole.
       const a = Math.random() * Math.PI * 2;
@@ -72,11 +63,11 @@ export const effects: Effects = ({ quick, burst, sound, shake }) => {
     if (act === "daze" && passes(0.15)) burst([foe.x, foe.y + 0.05, foe.z], 10, DUST, 2.8, 0.08);
     const feet = act === "walk" ? Math.floor((foe.way / STRIDES.walk) * 2) : act === "trudge" || ((act === "draw" || act === "coil") && foe.pace.ahead > 0.5) ? Math.floor((foe.way / STRIDES.trudge) * 2)
       : act === "sidewalk" ? Math.floor((now * WINDER.aside * 2) / STRIDES.sidewalk) : 0;
-    if (same && feet !== last.feet) sound("step", foe, act === "walk" ? 0.8 : 0.6, (act === "walk" ? 1.15 : 0.9) + 0.12 * (feet % 2));
+    if (goes && feet !== own.feet) sound("step", foe, act === "walk" ? 0.8 : 0.6, (act === "walk" ? 1.15 : 0.9) + 0.12 * (feet % 2));
     // How much spring is left can be heard.
     const ticks = foe.mood === "chase" ? Math.floor(dream / TICKS[Math.min(2, foe.own.done)]!) : -1;
-    if (ticks >= 0 && last && last.ticks !== ticks) sound("clock-tick", foe, 0.35, (ticks % 2 ? 1.25 : 1.4) - 0.2 * Math.min(2, foe.own.done));
-    heard.set(foe.id, { act, t: now, feet, ticks });
+    if (ticks >= 0 && known && own.ticks !== ticks) sound("clock-tick", foe, 0.35, (ticks % 2 ? 1.25 : 1.4) - 0.2 * Math.min(2, foe.own.done));
+    [own.feet, own.ticks] = [feet, ticks];
     return now;
   };
 
@@ -196,15 +187,11 @@ export const effects: Effects = ({ quick, burst, sound, shake }) => {
 
   return {
     show({ w, clock, dream, dt }) {
-      for (const id of heard.keys()) if (!w.foes.some((foe) => foe.id === id)) {
-        heard.delete(id);
-        stood.delete(id);
-      }
+      acts.keep(w.foes, (id) => stood.delete(id));
       for (const fallen of [...falls]) {
-        const from = fallen.t;
-        fallen.t += dt;
-        plays("death", fallen, from, fallen.t);
-        if (from < 1.08 && fallen.t >= 1.08) {
+        const stretch = stretchOf(fallen.t, (fallen.t += dt));
+        acts.play("death", fallen, stretch);
+        if (stretch.passes(1.08)) {
           burst([fallen.x, fallen.y + 0.5, fallen.z], 10, BRASS, 3.6, 0.06);
           burst([fallen.x, fallen.y + 0.05, fallen.z], 10, DUST, 2.8, 0.08);
         }

@@ -1,5 +1,5 @@
 import { RIVER as R } from "../../../src/levels/meets/bridge";
-import type { V3 } from "../../../src/arena/fight";
+import type { V3 } from "../../../src/arena/banisher";
 import { hex, type Rgb } from "../../../src/ui/campaign/town/mesh";
 import { add, along, DUST, LIGHT, odd, type Strokes, TAU, type V } from "../../arena/midnight/scene-strokes";
 import { bedAt } from "./bridge-bed";

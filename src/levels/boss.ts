@@ -1,6 +1,5 @@
 import type { Doing } from "../arena/shape";
-import { barOf, FORM, isBetween, takeForm, tuneOf } from "./bars";
-import { FOES } from "./foes";
+import { barOf, FORM, isBetween, kindOf, planOf, takeForm, tuneOf } from "./bars";
 import { face, gapTo, go, wayTo } from "./minds";
 import { type Blow, chance, type Foe, moodOf, type Spot, strikeUp, turnTo, type World } from "./world";
 
@@ -105,18 +104,18 @@ export function press(w: World, foe: Foe<BossOwn>, points: number, seconds: numb
   daze(w, foe, seconds);
 }
 /** Breaks a piece, whoever did it. */
-export function snap<Own extends BossOwn>(w: World, foe: Foe<Own>, piece: string, plan: BossPlan<Own>, at?: Spot): void {
+export function snap(w: World, foe: Foe<BossOwn>, piece: string, at?: Spot): void {
   if (!hasPiece(foe, piece)) return;
-  const ball = at ?? FOES[foe.who].volumes?.(foe, w).find((one) => one.piece === piece) ?? { x: foe.x, y: foe.y + tuneOf(foe).tall / 2, z: foe.z };
+  const ball = at ?? kindOf(foe).volumes?.(foe, w).find((one) => one.piece === piece) ?? { x: foe.x, y: foe.y + tuneOf(foe).tall / 2, z: foe.z };
   foe.own.pieces[piece] = 0;
   w.events.push({ kind: "piece", who: foe.who, id: foe.id, piece, x: ball.x, y: ball.y, z: ball.z });
-  plan.snaps?.(w, foe, piece);
+  planOf(foe).snaps?.(w, foe, piece);
   daze(w, foe, DAZED.breaks);
 }
 
-/** One step of a boss's mind. */
-export function bossMind<Own extends BossOwn>(w: World, foe: Foe<Own>, dt: number, plan: BossPlan<Own>): void {
-  const tune = tuneOf(foe);
+/** One step of a boss's mind, by the plan of the form it has. */
+export function bossMind(w: World, foe: Foe<BossOwn>, dt: number): void {
+  const [tune, plan] = [tuneOf(foe), planOf(foe)];
   const { own } = foe;
   [foe.vx, foe.vz] = [0, 0];
   if (foe.mood === "rise") {
@@ -174,27 +173,28 @@ export function bossMind<Own extends BossOwn>(w: World, foe: Foe<Own>, dt: numbe
   if (Math.abs(inward) > 0.15 && Math.abs(turnTo(foe.heading, way)) < 1) go(foe, way, inward);
 }
 
-/** What a blow costs it, and whether it falters or loses a piece. */
-export function bossTakes<Own extends BossOwn>(w: World, foe: Foe<Own>, blown: Blow, plan: BossPlan<Own>): number {
+/** What a blow costs it, and whether it falters or loses a piece. `stands`: it cannot falter now, and what its weak spot takes is kept until it can. */
+export function bossTakes(w: World, foe: Foe<BossOwn>, blown: Blow, stands = false): number {
+  const plan = planOf(foe);
   // The body first: a piece that breaks in the same blow must not lay the body bare for it.
-  let cost = blown.points > 0 ? bodyTakes(w, foe, blown, plan) : 0;
+  let cost = blown.points > 0 ? bodyTakes(w, foe, blown, plan.hide, stands ? Infinity : plan.falters) : 0;
   for (const [name, points] of Object.entries(blown.pieces ?? {})) {
     const left = foe.own.pieces[name] ?? 0;
     const taken = Math.min(left, points);
     cost += taken * (plan.pieces?.[name]?.gives ?? 0.5);
     if (taken <= 0) continue;
-    if (taken >= left) snap(w, foe, name, plan);
+    if (taken >= left) snap(w, foe, name);
     else foe.own.pieces[name] = left - taken;
   }
   return cost;
 }
-function bodyTakes<Own extends BossOwn>(w: World, foe: Foe<Own>, { points, weak, by }: Blow, plan: BossPlan<Own>): number {
+function bodyTakes(w: World, foe: Foe<BossOwn>, { points, weak, by }: Blow, hide: number, falters: number): number {
   if (by !== "shot") return points;
   const down = foe.mood === "stagger" && foe.own.dazed === null;
-  if (!weak) return points * (down ? 1 : plan.hide);
+  if (!weak) return points * (down ? 1 : hide);
   if (down) return points * 1.25;
   foe.own.sore += points;
-  if (foe.own.sore >= plan.falters && foe.health > points) {
+  if (foe.own.sore >= falters && foe.health > points) {
     foe.own.sore = 0;
     foe.own.dazed = null;
     strikeUp(w, foe, null);
@@ -213,7 +213,8 @@ export function bossDoing(foe: Foe<BossOwn>): Doing {
   if (foe.mood === "rise" || foe.mood === "stagger") return { act: foe.mood, t: foe.t };
   return { act: Math.hypot(foe.pace.ahead, foe.pace.left) > 0.25 ? "walk" : "idle", t: null };
 }
-export function bossDanger<Own extends BossOwn>(foe: Foe<Own>, plan: BossPlan<Own>): number | null {
-  const attack = foe.attack === null ? undefined : plan.attacks[foe.attack];
+/** Seconds until what it does can first hurt. */
+export function bossDanger(foe: Foe<BossOwn>): number | null {
+  const attack = foe.attack === null ? undefined : planOf(foe).attacks[foe.attack];
   return attack && foe.at < attack.warn ? attack.warn - foe.at : null;
 }

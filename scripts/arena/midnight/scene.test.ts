@@ -1,6 +1,7 @@
 import { type Mesh, Matrix4, Scene, Vector3 } from "three";
 import { describe, expect, it } from "vitest";
-import { POSTS, STEP } from "../../../src/arena/fight";
+import { STEP } from "../../../src/arena/banisher";
+import { POSTS } from "../../../src/arena/place";
 import { MIDNIGHT } from "../../../src/arena/waves";
 import type { CameraShot } from "../../../src/ui/campaign/town/motion";
 import { createRig, pose } from "../../../src/ui/campaign/town/pose";

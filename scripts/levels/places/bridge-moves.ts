@@ -1,5 +1,5 @@
 import * as THREE from "three";
-import type { V3 } from "../../../src/arena/fight";
+import type { V3 } from "../../../src/arena/banisher";
 import { type Eel, lampOf } from "../../../src/levels/foes/lampeel";
 import { DOCK } from "../../../src/levels/places/bridge-dock";
 import { BITE } from "../../../src/levels/places/bridge-river";

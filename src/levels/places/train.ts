@@ -1,7 +1,8 @@
 import { meeting } from "../meets/train";
-import { FOES } from "../foes";
+import { kindOf } from "../bars";
 import { type BossOwn, press } from "../boss";
-import { fell, isAloft, strike } from "../hits";
+import { deal, fell } from "../blows";
+import { isAloft } from "../hits";
 import {
   alongPath, chance, clamp, flatGap, type Floor, type Foe, headingTo, hurt, isSafe, layZone, type Level, moodOf, type Orders, passes, pathAt, type Pose, smooth, type Spot, STEP, turnTo, type Wall, type WallBox, type World,
 } from "../world";
@@ -183,12 +184,12 @@ function sweep(w: Train, dt: number): void {
       own(w, "arm hits", hero);
     }
     for (const foe of [...w.foes]) {
-      const { tune } = FOES[foe.who];
+      const { tune } = kindOf(foe);
       if (isAloft(foe) || foe.mood === "held" || !met(foe, tune.radius * (arm.high ? 0.9 : 0.6))) continue;
       const [low, high] = arm.high ? ARM.tall : [ROOF + ARM.low, ROOF + ARM.high];
       if (foe.y + tune.tall < low || foe.y > high) continue;
       own(w, "arm hits", { x: foe.x, y: Math.min(high, foe.y + tune.tall * 0.8), z: foe.z }, 1.4);
-      if (arm.high && FOES[foe.who].boss) press(w, foe as Foe<BossOwn>, RUN.high.hits, RUN.high.dazes);
+      if (arm.high && kindOf(foe).boss) press(w, foe as Foe<BossOwn>, RUN.high.hits, RUN.high.dazes);
       else batter(w, foe, RUN.arms.hits, [0, 0, -1]);
     }
   }
@@ -197,8 +198,8 @@ function sweep(w: Train, dt: number): void {
 }
 /** What the train itself does to a nightmare. */
 function batter(w: Train, foe: Foe, points: number, way: [number, number, number]): void {
-  const { boss, tune } = FOES[foe.who];
-  strike(w, foe, { points, weak: Boolean(boss), by: boss ? "shot" : "angel" }, way);
+  const { boss, tune } = kindOf(foe);
+  deal(w, foe, boss ? "trap" : "ram", { points, way, push: 1, weak: Boolean(boss) });
   if (!w.foes.includes(foe) || boss || tune.heavy || foe.mood === "stagger") return;
   moodOf(foe, "stagger");
 }
@@ -344,7 +345,7 @@ function curve(w: Train, dt: number): void {
       own(w, "crushed", hero);
     }
     for (const foe of [...w.foes]) {
-      if (now >= 0.92 || o.crushed.includes(foe.id) || isAloft(foe) || foe.mood === "held" || !meets(foe, FOES[foe.who].tune.radius)) continue;
+      if (now >= 0.92 || o.crushed.includes(foe.id) || isAloft(foe) || foe.mood === "held" || !meets(foe, kindOf(foe).tune.radius)) continue;
       o.crushed.push(foe.id);
       own(w, "crushed", foe, 1.3);
       batter(w, foe, hits, [to, 0, 0]);

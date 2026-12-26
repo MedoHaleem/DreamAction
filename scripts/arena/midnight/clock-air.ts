@@ -1,4 +1,4 @@
-import type { V3 } from "../../../src/arena/fight";
+import type { V3 } from "../../../src/arena/banisher";
 import { hex, type Rgb } from "../../../src/ui/campaign/town/mesh";
 import { corner, inWorld } from "./clock-pose";
 import { HEART, leafAngle, leafBone, RINGS, wheelBone, wheelOf, WHEELS } from "./clock-shape";

@@ -1,12 +1,12 @@
 import { Euler, Matrix4, Quaternion, Vector3 } from "three";
-import type { V3 } from "../../../src/arena/fight";
+import type { V3 } from "../../../src/arena/banisher";
 import { CRAB, crab, type CrabOwn } from "../../../src/levels/foes/crab";
 import { castRay, footing } from "../../../src/levels/ground";
 import { ahead, type Foe, smooth, type Spot, type World } from "../../../src/levels/world";
 import { hex, PaintMesh, type Vec3 } from "../../../src/ui/campaign/town/mesh";
 import { facet } from "../../arena/creatures/rig";
+import { createActs, type Cue, type Cues } from "../cues";
 import type { Effects } from "../things";
-import { stage } from "./crab-acts";
 import { lampOf } from "./crab-car";
 import { C } from "./crab-paint";
 
@@ -18,10 +18,9 @@ const SOOT = hex("#2b2745");
 const TAU = Math.PI * 2;
 const { ram, snap, rise, flip } = CRAB;
 
-type Cue = readonly [second: number, sound: string, loud: number, pace: number];
 const STAND_UP: readonly Cue[] = [[0.92, "boss-tangled", 0.6, 1.5], [1.15, "stone", 0.9, 1.3], [1.23, "stone", 0.8, 1.5], [1.3, "stone", 0.9, 1.2], [1.38, "stone", 0.8, 1.4], [1.52, "boss-creak", 1.4, 0.85], [1.95, "teeth-bite", 0.9, 0.7], [2.08, "stone", 0.8, 1.2]];
 /** Heard as its acts reach these seconds. */
-const CUES: Readonly<Record<string, readonly Cue[]>> = {
+const CUES: Cues = {
   rise: [[0.02, "boss-whirl", 0.8, 0.8], [0.42, "pursuer-slam", 1.3, 0.8], [0.43, "boss-snap", 0.9, 1.3], [0.63, "stone", 1, 0.7], ...STAND_UP],
   wake: STAND_UP.map(([second, ...rest]): Cue => [second - rise.wakes, ...rest]),
   windup: [[0.05, "boss-creak", 1.1, 1.4], [0.3, "teeth-chatter", 0.7, 0.75]],
@@ -51,25 +50,20 @@ function hubcap(): PaintMesh {
   return mesh;
 }
 
-interface Heard { act: string; t: number; slid: (Spot & { heading: number }) | null }
 interface Scar { t: number; lasts: number; from: V3; to: V3; wide: number }
 
 export const effects: Effects = ({ thing, quick, burst, sound, shake }) => {
   const caps = thing(hubcap(), 8);
-  const heard = new Map<number, Heard>();
+  const acts = createActs<{ slid: (Spot & { heading: number }) | null }>(sound, CUES);
   let scars: Scar[] = [];
   let rolls: { t: number; x: number; y: number; z: number; way: number }[] = [];
   let clangs = 0;
   const [place, turn, spin, spot, size] = [new Matrix4(), new Euler(), new Quaternion(), new Vector3(), new Vector3(1, 1, 1)];
 
   const listen = (foe: Foe, act: string, t: number | null, dt: number): number => {
-    const last = heard.get(foe.id);
-    const same = last?.act === act && (t === null || t >= last.t - 0.05);
-    const from = same ? last.t : -1e-3;
-    const now = t ?? Math.max(0, from) + dt;
-    for (const [when, name, loud, pace] of CUES[act] ?? []) if (from < when && now >= when) sound(name, foe, loud, pace);
-    if (from < 0.42 && now >= 0.42 && act === "rise") crash(foe, 1);
-    heard.set(foe.id, { act, t: now, slid: same ? last.slid : null });
+    const { now, goes, own, passes } = acts.hear(foe, act, t, dt);
+    if (passes(0.42) && act === "rise") crash(foe, 1);
+    if (!goes) own.slid = null;
     return now;
   };
   /** A car comes down on the ground: dust all round, glass, and cracks in the paving. */
@@ -133,7 +127,7 @@ export const effects: Effects = ({ thing, quick, burst, sound, shake }) => {
 
   /** Where its feet are dragged over the ground, they leave soot. */
   const drag = (foe: Foe, dt: number): void => {
-    const last = heard.get(foe.id)!;
+    const last = acts.ownOf(foe.id);
     const gone = last.slid ? Math.hypot(foe.x - last.slid.x, foe.z - last.slid.z) : 0;
     if (last.slid && gone < 0.3) return;
     if (last.slid) for (const left of [-0.95, -0.72, 0.72, 0.95]) {
@@ -146,10 +140,9 @@ export const effects: Effects = ({ thing, quick, burst, sound, shake }) => {
 
   return {
     show({ w, k, dt }) {
-      [stage.w, stage.k] = [w, k];
       clangs -= dt;
       const mine = w.foes.filter(({ who }) => who === "crab") as Foe<CrabOwn>[];
-      for (const id of heard.keys()) if (!mine.some((foe) => foe.id === id)) heard.delete(id);
+      acts.keep(mine);
       for (const foe of mine) {
         const { act, t } = crab.doing(foe, w);
         const now = listen(foe, act, t, dt);

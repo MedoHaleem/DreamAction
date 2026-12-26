@@ -1,9 +1,10 @@
 import "../../../src/levels/foes";
-import type { V3 } from "../../../src/arena/fight";
+import type { V3 } from "../../../src/arena/banisher";
 import { grabStep, QUEUER, type Queuer, queuer } from "../../../src/levels/foes/queuer";
 import { ahead, type Foe } from "../../../src/levels/world";
 import { hex, type Vec3 } from "../../../src/ui/campaign/town/mesh";
 import { Rig, smooth, strike } from "../../arena/creatures/rig";
+import { createActs, type Cues } from "../cues";
 import type { Effects } from "../things";
 import { creature, TAPS } from "./queuer";
 
@@ -19,8 +20,7 @@ const dice = (a: number, b = 0): number => {
   return v - Math.floor(v);
 };
 
-type Cue = readonly [second: number, sound: string, loud: number, pace: number];
-const CUES: Readonly<Record<string, readonly Cue[]>> = {
+const CUES: Cues = {
   rise: [[0.14, "stone", 0.8, 0.7], [0.27, "boss-snap", 0.8, 1.35], [0.56, "boss-snap", 0.9, 1.15], [0.7, "boss-creak", 0.6, 1.7]],
   windup: [[0.01, "boss-creak", 1.2, 1.15], [0.2, "slash", 0.7, 0.5], [0.4, "boss-snap", 0.8, 0.9]],
   grab: [[0.001, "slash", 1.4, 0.6], [GRAB.hits, "step", 1.4, 0.55]],
@@ -33,28 +33,22 @@ const CUES: Readonly<Record<string, readonly Cue[]>> = {
 /** Seconds of the blow that a stroke behind its hands lasts. */
 const TRAIL = 0.07;
 
-interface Heard { act: string; t: number; runs: boolean }
 
 export const effects: Effects = ({ quick, burst, sound, shake }) => {
   const rig = new Rig(creature.bones);
-  const heard = new Map<number, Heard>();
+  const acts = createActs<{ runs: boolean }>(sound, CUES);
 
   const listen = (foe: Foe<Queuer>, act: string, t: number | null, dt: number, far: number): number => {
-    const last = heard.get(foe.id);
-    const same = last?.act === act && (t === null || t >= last.t - 0.05);
-    const from = same ? last.t : -1e-3;
-    const now = t ?? Math.max(0, from) + dt;
-    for (const [when, name, loud, pace] of CUES[act] ?? []) if (from < when && now >= when) sound(name, foe, loud, pace * (0.96 + 0.08 * dice(foe.id, when * 9)));
+    const { now, own, passes } = acts.hear(foe, act, t, dt, { pace: (when) => 0.96 + 0.08 * dice(foe.id, when * 9) });
     if (act === "idle" && far < 9) {
       // Four fingers on a stiff coat, twice.
       const every = creature.acts.idle!.seconds;
-      const [round, was] = [(now + foe.id * 1.3) % every, (Math.max(0, from) + foe.id * 1.3) % every];
-      for (const when of TAPS) if (was < when && round >= when) sound("clock-tick", foe, 0.22, 1.5 + 0.2 * dice(when));
+      for (const when of TAPS) if (passes(when, every, foe.id * 1.3)) sound("clock-tick", foe, 0.22, 1.5 + 0.2 * dice(when));
     }
     const runs = act === "run" && !foe.own.still;
     // It turns to stone in the middle of a step: only the dust goes on.
-    if (last?.runs && act === "run" && !runs) burst([foe.x, foe.y + 0.06, foe.z], 7, STONE, 1.6, 0.045, 5);
-    heard.set(foe.id, { act, t: now, runs });
+    if (own.runs && act === "run" && !runs) burst([foe.x, foe.y + 0.06, foe.z], 7, STONE, 1.6, 0.045, 5);
+    own.runs = runs;
     return now;
   };
 
@@ -111,7 +105,7 @@ export const effects: Effects = ({ quick, burst, sound, shake }) => {
 
   return {
     show({ w, k, clock, dt }) {
-      for (const id of heard.keys()) if (!w.foes.some((foe) => foe.id === id)) heard.delete(id);
+      acts.keep(w.foes);
       for (const one of w.foes) {
         if (one.who !== "queuer") continue;
         const foe = one as Foe<Queuer>;

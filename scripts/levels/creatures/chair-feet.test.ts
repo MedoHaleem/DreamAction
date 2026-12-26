@@ -8,7 +8,7 @@ import type { Foe } from "../../../src/levels/world";
 import type { Vec3 } from "../../../src/ui/campaign/town/mesh";
 import { Rig, strike } from "../../arena/creatures/rig";
 import { creature } from "./chair";
-import { stage } from "./chair-acts";
+import { tells } from "./chair-acts";
 import { ELBOW, EYES, footOf, LAMP, onLeg, WRIST } from "./chair-shape";
 
 /** Whatever the Empty Chair does, its feet are drawn where the rules have them, its point lands where it was marked, and nothing jumps.
@@ -19,7 +19,6 @@ const SEEN: readonly [bone: string, at: Vec3][] = [["seat", [0, 1.98, 0]], ["bac
 function play(only: string, seconds: number, broken: readonly string[] = []) {
   const w = createWorld(trialOf({ who: "chair", count: 1, only }), { seed: 5 });
   const pilot = createPilot(w, SKILLS.good, 5);
-  stage.w = w;
   const rig = new Rig(creature.bones);
   const worst = { foot: 0, footAt: "", tip: 0, jump: 0, jumpAt: "", stabs: 0, piece: 0, pieceAt: "", lamp: 0, lampAt: "" };
   let last: number[][] | null = null;
@@ -39,7 +38,7 @@ function play(only: string, seconds: number, broken: readonly string[] = []) {
     if (doing.act !== act || (doing.t ?? 9) < t - 0.1) [before, act, since, t] = [act ? { act, t } : null, doing.act, 0, 0];
     else since += 1 / 60;
     t = doing.t ?? t + 1 / 60;
-    strike(creature, rig, { act, t, since, broken, ...(before && { before }), time: w.time, seed: foe.id, way: foe.way, speed: { ahead: foe.vx * Math.sin(foe.heading) + foe.vz * Math.cos(foe.heading), left: foe.vx * Math.cos(foe.heading) - foe.vz * Math.sin(foe.heading) } });
+    strike(creature, rig, { act, t, since, broken, own: tells(foe), ...(before && { before }), time: w.time, seed: foe.id, way: foe.way, speed: { ahead: foe.vx * Math.sin(foe.heading) + foe.vz * Math.cos(foe.heading), left: foe.vx * Math.cos(foe.heading) - foe.vz * Math.sin(foe.heading) } });
     const where = `${act} ${t.toFixed(2)}`;
     for (const leg of LEGS) {
       const foot = foe.own.feet[leg];
@@ -72,7 +71,6 @@ function play(only: string, seconds: number, broken: readonly string[] = []) {
     });
     last = now;
   }
-  stage.w = null;
   return worst;
 }
 

@@ -1,4 +1,5 @@
 import { meeting } from "../meets/street";
+import { kindOf } from "../bars";
 import { FOES } from "../foes";
 import { type ChairOwn, SPILL, splash } from "../foes/chair";
 import type { Blank } from "../foes/blank";
@@ -386,7 +387,7 @@ function tear(w: Street): void {
       down("sheet-pulled", now.side);
       continue;
     }
-    const foe = w.foes.find((one) => one.mood !== "rise" && Math.abs(inFrame(ALLEY, one).forth - forth) < FOES[one.who].tune.radius + 0.25 && Math.abs(inFrame(ALLEY, one).side) < hw);
+    const foe = w.foes.find((one) => one.mood !== "rise" && Math.abs(inFrame(ALLEY, one).forth - forth) < kindOf(one).tune.radius + 0.25 && Math.abs(inFrame(ALLEY, one).side) < hw);
     if (foe) {
       down("sheet-pulled", inFrame(ALLEY, foe).side);
       continue;

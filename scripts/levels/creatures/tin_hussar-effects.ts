@@ -1,10 +1,11 @@
 import "../../../src/levels/foes";
 import { Matrix4, Quaternion, Vector3 } from "three";
-import type { V3 } from "../../../src/arena/fight";
+import type { V3 } from "../../../src/arena/banisher";
 import { HUSSAR, runsOf, tin_hussar, type TinHussar } from "../../../src/levels/foes/tin_hussar";
 import { ahead, type Bolt, flatGap, type Foe, type World } from "../../../src/levels/world";
 import { FINE_STROKES, hex, PaintMesh, type Vec3 } from "../../../src/ui/campaign/town/mesh";
 import { loft, ring, smooth } from "../../arena/creatures/rig";
+import { createActs, type Cue, type Cues, stretchOf } from "../cues";
 import type { Effects } from "../things";
 import { DIES, TEETH } from "./tin_hussar-acts";
 
@@ -13,9 +14,8 @@ import { DIES, TEETH } from "./tin_hussar-acts";
 const [EMBER, AMBER, STEEL, CREAM, WINE, DUST, NIGHT] = ["#ff4a22", "#ffb02e", "#dfe6ff", "#d9cfb4", "#93303c", "#aab2cc", "#7a2a18"].map(hex) as [Vec3, Vec3, Vec3, Vec3, Vec3, Vec3, Vec3];
 const { cork: CORK, charge: CHARGE, whirl: WHIRL, beat: BEAT } = HUSSAR;
 
-type Cue = readonly [second: number, sound: string, loud: number, pace: number];
 const tooth = (at: number, loud = 0.9, pace = 1): Cue => [at, "clock-tick", loud, pace];
-const CUES: Readonly<Record<string, readonly Cue[]>> = {
+const CUES: Cues = {
   rise: [[0.05, "boss-creak", 0.8, 1.6], tooth(0.26, 1, 0.8), tooth(0.47, 1, 0.9), tooth(0.68, 1, 1), [0.9, "stone", 1, 1.2], [1.2, "weapon-switch", 0.7, 1.4], [1.32, "pursuer-step", 0.7, 1.5]],
   wakes: [tooth(0.13, 1.1, 0.7), tooth(0.23, 1.1, 0.8), tooth(0.33, 1.1, 0.9), [0.42, "boss-creak", 0.6, 1.6], [0.7, "stone", 1, 1.3], [0.9, "pursuer-step", 0.8, 1.5]],
   aim: [[0.03, "weapon-switch", 0.8, 1.1], tooth(0.2, 1, 0.9), [0.42, "weapon-switch", 1, 1.4], tooth(0.58, 1.1, 1.2), tooth(0.72, 1.1, 1.4)],
@@ -32,7 +32,6 @@ const CUES: Readonly<Record<string, readonly Cue[]>> = {
   death: [...Array.from({ length: 7 }, (_, i): Cue => tooth(0.03 + 0.045 * i * (1 + i * 0.12), 1, 1.4 - i * 0.1)), [DIES.falls, "boss-creak", 0.7, 1.4], [DIES.lands, "boss-slump", 1.1, 1.3], [DIES.lands + 0.02, "stone", 1.3, 0.9], [DIES.again, "stone", 0.8, 1.3], [DIES.again + 0.12, "stone", 0.4, 1.6]],
 };
 
-interface Heard { act: string; t: number }
 interface Stood { x: number; y: number; z: number; heading: number; long: number }
 
 /** What flies out of his musket: tapered, with a dark head. */
@@ -44,7 +43,7 @@ function corkMesh(): PaintMesh {
 }
 
 export const effects: Effects = ({ thing, quick, burst, sound, shake }) => {
-  const heard = new Map<number, Heard>();
+  const acts = createActs(sound, CUES);
   /** Where he stood as his charge began, and how long his lane is. */
   const stood = new Map<number, Stood>();
   /** The last places of every cork, for its trail. */
@@ -53,17 +52,10 @@ export const effects: Effects = ({ thing, quick, burst, sound, shake }) => {
   const corks = thing(corkMesh(), 10);
   let beats = 0;
 
-  const plays = (act: string, at: { x: number; y: number; z: number }, from: number, now: number): void => {
-    for (const [when, name, loud, pace] of CUES[act] ?? []) if (from < when && now >= when) sound(name, at, loud, pace);
-  };
   const dust = (at: { x: number; y: number; z: number }, count: number, fast = 2.6): void => burst([at.x, at.y + 0.04, at.z], count, DUST, fast, 0.07);
 
   const listen = (foe: Foe<TinHussar>, act: string, t: number | null, dt: number): number => {
-    const last = heard.get(foe.id);
-    const from = last?.act === act && (t === null || t >= last.t) ? last.t : -1e-3;
-    const now = t ?? Math.max(0, from) + dt;
-    plays(act, foe, from, now);
-    const passes = (when: number): boolean => from < when && now >= when;
+    const { now, passes } = acts.hear(foe, act, t, dt);
     if (act === "rise" && now < 0.75 && Math.random() < 0.5) dust(ahead(foe, -0.4 - Math.random() * 0.8, (Math.random() - 0.5) * 0.7), 2);
     if ((act === "rise" && passes(0.9)) || (act === "wakes" && passes(0.7)) || (act === "wind" && passes(1.68))) dust(foe, 10);
     if (act === "shoot" && passes(0)) {
@@ -81,7 +73,6 @@ export const effects: Effects = ({ thing, quick, burst, sound, shake }) => {
       burst([hole.x, hole.y, hole.z], 3, AMBER, 1.6, 0.035);
     }
     if (act === "whirl" && Math.random() < 0.5) burst([foe.x, foe.y + 0.04, foe.z], 1, STEEL, 3, 0.035);
-    heard.set(foe.id, { act, t: now });
     return now;
   };
 
@@ -171,19 +162,15 @@ export const effects: Effects = ({ thing, quick, burst, sound, shake }) => {
   return {
     draws: ["cork", "cork-back"],
     show({ w, k, hero, clock, dream, dt }) {
-      for (const id of heard.keys()) if (!w.foes.some((foe) => foe.id === id)) {
-        heard.delete(id);
-        stood.delete(id);
-      }
+      acts.keep(w.foes, (id) => stood.delete(id));
       for (const id of trails.keys()) if (!w.bolts.some((bolt) => bolt.id === id)) trails.delete(id);
       corks.clear();
       for (const bolt of w.bolts) if (bolt.kind === "cork" || bolt.kind === "cork-back") flies(bolt, k, clock);
       corks.show();
       for (const fallen of [...falls]) {
-        const from = fallen.t;
-        fallen.t += dt;
-        plays("death", fallen, from, fallen.t);
-        for (const [when, count] of [[DIES.lands, 16], [DIES.again, 6]] as const) if (from < when && fallen.t >= when) {
+        const stretch = stretchOf(fallen.t, (fallen.t += dt));
+        acts.play("death", fallen, stretch);
+        for (const [when, count] of [[DIES.lands, 16], [DIES.again, 6]] as const) if (stretch.passes(when)) {
           // Along his whole length, with flakes of his paint.
           for (const far of [0.5, 1.1, 1.7]) {
             const place = ahead(fallen, 0, far, 0.06);

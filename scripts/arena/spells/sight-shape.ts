@@ -1,4 +1,4 @@
-import type { V3 } from "../../../src/arena/fight";
+import type { V3 } from "../../../src/arena/banisher";
 import { random } from "../../../src/ui/campaign/town/mesh";
 import { createClouds } from "./sight-cloud";
 import { type EyePose, mix, smooth, TURN } from "./sight-pose";

@@ -1,5 +1,5 @@
 import { Matrix4, Quaternion, Vector3 } from "three";
-import type { V3 } from "../../../src/arena/fight";
+import type { V3 } from "../../../src/arena/banisher";
 import { bladeBone, BLADES, BODY, BONES, CAP, CORE, HANDS, HEART, HINGE, HUB, leafAngle, leafBone, LONG, type Ring, RINGS, SHORT, STUMPS, stumpBone, wheelBone, wheelOf, WHEELS } from "./clock-shape";
 import { ADRIFT, BURSTS, type ClockScene, driftBy, DROPS, fallenBy, GREAT, heave, held, inhaled, LOOSE, type Machine, mix, odd, shutAt, smooth, TURN, turnOf, TURNS } from "./clock-state";
 

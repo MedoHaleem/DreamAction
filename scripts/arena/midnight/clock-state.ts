@@ -1,4 +1,4 @@
-import type { V3 } from "../../../src/arena/fight";
+import type { V3 } from "../../../src/arena/banisher";
 import { MIDNIGHT } from "../../../src/arena/waves";
 
 /** What the great clock is doing: how its hands stand, how far it is open, how hot and how loud it is. No WebGL here. */

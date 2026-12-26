@@ -1,4 +1,4 @@
-import { ATTACKS, handAt, SLUMP, sweepAt } from "../../../src/arena/marionette";
+import { ATTACKS, handAt, SLUMP, sweepAt } from "../../../src/arena/marionette-acts";
 import type { Cut, Foot, Posture, StringName, Three, Wake } from "./marionette-rig";
 import { type Act, BLEND, lerp, type Moment, smooth, through } from "./rig";
 

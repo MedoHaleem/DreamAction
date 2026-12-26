@@ -1,10 +1,10 @@
-import type { V3 } from "../arena/fight";
-import { SPELLS } from "../arena/spells";
+import type { V3 } from "../arena/banisher";
+import { SPELLS } from "../arena/cards";
 import type { UpgradeId } from "../arena/upgrades";
 import { type WeaponName, weaponStats } from "../arena/weapons";
 import { FOES } from "./foes";
 import { footing } from "./ground";
-import { barOf, isBetween, tuneOf } from "./bars";
+import { barOf, isBetween, kindOf, tuneOf } from "./bars";
 import { isAloft, weakOf } from "./hits";
 import { advance, createWorld } from "./play";
 import { clamp, flatGap, type Foe, headingTo, inZone, isClear, type Level, type Orders, pathAt, type Spot, STAND, STEP, turnTo, type World, type Zone } from "./world";
@@ -76,7 +76,7 @@ const inDanger = (at: Spot, zones: readonly Zone[]): boolean => zones.some((zone
 
 /** Seconds until something of it reaches him, or null. */
 function threat(w: World, foe: Foe): number | null {
-  const { tune, danger, boss } = FOES[foe.who];
+  const { tune, danger, boss } = kindOf(foe);
   if (danger) return danger(foe);
   if (foe.mood !== "windup") return null;
   const gap = flatGap(foe, w.hero);
@@ -86,7 +86,7 @@ function threat(w: World, foe: Foe): number | null {
 
 /** What it shoots at: the weak spot, and now and then, or while that is hidden, the nearest piece that can be broken off. */
 function targetOf(w: World, foe: Foe): V3 {
-  const list = FOES[foe.who].boss ? (FOES[foe.who].volumes?.(foe, w) ?? []) : [];
+  const list = kindOf(foe).boss ? (kindOf(foe).volumes?.(foe, w) ?? []) : [];
   const from: V3 = [w.hero.x, w.hero.y + 1.5, w.hero.z];
   const far = ({ x, y, z }: Spot): number => Math.hypot(x - from[0], y - from[1], z - from[2]);
   const pieces = list.filter((one) => one.piece !== undefined && isClear(w, from, [one.x, one.y, one.z])).sort((a, b) => far(a) - far(b));
@@ -97,8 +97,8 @@ function targetOf(w: World, foe: Foe): V3 {
 
 /** The weapon that somebody with all six would take now. */
 function choice(w: World, foe: Foe, gap: number, crowd: number): WeaponName {
-  const { boss, tune } = FOES[foe.who];
-  const pieces = boss ? (FOES[foe.who].volumes?.(foe, w) ?? []).filter(({ piece }) => piece !== undefined).length : 0;
+  const { boss, tune } = kindOf(foe);
+  const pieces = boss ? (kindOf(foe).volumes?.(foe, w) ?? []).filter(({ piece }) => piece !== undefined).length : 0;
   if (gap > 14) return "telescope";
   if (pieces > 1) return gap < 9 ? "nightlight" : "toy";
   if (gap < 4.5) return "crescent";
@@ -123,7 +123,7 @@ export function steer(w: World, p: Pilot): Orders {
     .filter((foe) => !isAloft(foe) && foe.mood !== "held")
     .map((foe) => ({ foe, at: targetOf(w, foe), gap: flatGap(foe, hero) }))
     .filter(({ at, gap }) => gap < 34 && isClear(w, breast, at))
-    .sort((a, b) => a.gap + (FOES[a.foe.who].boss ? 6 : 0) - b.gap - (FOES[b.foe.who].boss ? 6 : 0));
+    .sort((a, b) => a.gap + (kindOf(a.foe).boss ? 6 : 0) - b.gap - (kindOf(b.foe).boss ? 6 : 0));
   const shot = w.bolts.find((bolt) => bolt.health !== null && flatGap(bolt, hero) < 14);
   const first = seen[0];
   const orders: Orders = { ...STAND, yaw: p.yaw, pitch: p.pitch, eye: [0, 0, 0] };
@@ -148,13 +148,13 @@ export function steer(w: World, p: Pilot): Orders {
 
   // Where to go, as a heading over the ground; null to stand.
   let way: number | null = null;
-  const boss = w.foes.find((foe) => FOES[foe.who].boss);
+  const boss = w.foes.find((foe) => kindOf(foe).boss);
   if (first && first.gap < 26) {
     const to = headingTo(hero, first.foe);
     const near = first.gap - tuneOf(first.foe).radius;
     if (roll(p) < 0.004) p.side = p.side === 1 ? -1 : 1;
     // To a boss it goes close now and then, as people do.
-    const wish = boss && w.time % 15 > 10 ? 5 : FOES[first.foe.who].tune.ranged || boss ? 9 : 5.5;
+    const wish = boss && w.time % 15 > 10 ? 5 : kindOf(first.foe).tune.ranged || boss ? 9 : 5.5;
     way = near < wish - 1.5 ? to + Math.PI + p.side * 0.7 : near > wish + 5 ? to + p.side * 0.5 : to + (p.side * Math.PI) / 2;
     orders.aim = near > 7 && Math.abs(turned) < 0.2;
     p.got = { x: hero.x, z: hero.z, t: w.time };
@@ -202,7 +202,7 @@ export function steer(w: World, p: Pilot): Orders {
     let now = hero.snared > 0.2 && roll(p) < 0.08;
     for (const foe of w.foes) {
       const left = threat(w, foe);
-      if (left !== null && left < skill.quick * 0.6 && left > -0.1 && flatGap(foe, hero) < FOES[foe.who].tune.near + 2 && answer(`${foe.id} ${Math.round(w.time - foe.t)}`)) now = true;
+      if (left !== null && left < skill.quick * 0.6 && left > -0.1 && flatGap(foe, hero) < kindOf(foe).tune.near + 2 && answer(`${foe.id} ${Math.round(w.time - foe.t)}`)) now = true;
     }
     for (const bolt of w.bolts) {
       const gap = Math.hypot(bolt.x - hero.x, bolt.y - hero.y - 1, bolt.z - hero.z);
@@ -292,7 +292,7 @@ export function playThrough(level: Level, { skill = SKILLS.fair, seed = 1, part 
     while (!w.over) {
       advance(w, steer(w, pilot));
       watch?.(w);
-      const big = w.foes.find((foe) => FOES[foe.who].boss && foe.mood !== "rise");
+      const big = w.foes.find((foe) => kindOf(foe).boss && foe.mood !== "rise");
       if (big && risen === null) [risen, report.boss] = [w.time, { marks: [], pieces: [], health: big.health, bars: [] }];
       if (!big) reached = 0;
       if (big && report.boss) {

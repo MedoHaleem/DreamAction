@@ -1,5 +1,5 @@
 import * as THREE from "three";
-import type { Cast } from "../../../src/arena/spells";
+import type { Cast } from "../../../src/arena/cards";
 import type { TownView } from "../../../src/ui/campaign/town/view";
 import { CLOAK_FRAGMENT, CLOAK_VERTEX, cloakGeometry } from "./blanket-cloak";
 import { createBlanketFrame } from "./blanket-frame";

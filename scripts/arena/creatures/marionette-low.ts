@@ -1,4 +1,4 @@
-import { ATTACKS } from "../../../src/arena/marionette";
+import { ATTACKS } from "../../../src/arena/marionette-acts";
 import { between, DEATH, dropped, flying, HANGING, type Keys, mix, MORE, plus, posture, swing, TAUT } from "./marionette-acts";
 import type { Foot, Posture, StringName, Three } from "./marionette-rig";
 import { type Moment, smooth, through } from "./rig";

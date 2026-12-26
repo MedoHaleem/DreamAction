@@ -1,4 +1,4 @@
-import { SPELLS } from "../../../src/arena/spells";
+import { SPELLS } from "../../../src/arena/cards";
 
 /**
  * How the Guardian Angel moves. Everything is in her own metres: 0, 0, 0 is the place on the floor where she lands,

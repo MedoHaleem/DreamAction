@@ -1,7 +1,7 @@
 import type { Lamp, Solid } from "../../src/ui/campaign/town/layout";
 import { FINE_STROKES, hex, type Look, PaintMesh, random, Skin, type Vec3 } from "../../src/ui/campaign/town/mesh";
 import type { Elsewhere } from "../../src/ui/campaign/town/view";
-import { POSTS, TUNE } from "../../src/arena/fight";
+import { FLOOR, POSTS } from "../../src/arena/place";
 
 /** The grey arena: a round stone floor under the painted sky, marked like the face of a clock. */
 
@@ -23,7 +23,7 @@ export function arenaFloor(): Elsewhere {
   const mesh = new PaintMesh();
   const next = random(12);
   const stones = ["#8f93a4", "#9da0ad", "#83889c"].map((color): Look => ({ color: hex(color), skin: Skin.stone, id: mesh.freshId() }));
-  const rings = [0, 1.6, 3.4, 5.4, 7.6, 9.8, 12, TUNE.floor];
+  const rings = [0, 1.6, 3.4, 5.4, 7.6, 9.8, 12, FLOOR];
   for (let ring = 0; ring < rings.length - 1; ring++) {
     const [near, far] = [rings[ring]!, rings[ring + 1]!];
     const count = 12 * (ring < 2 ? 1 : ring < 5 ? 2 : 3);
@@ -46,7 +46,7 @@ export function arenaFloor(): Elsewhere {
   const under: Look = { color: hex("#333a58"), skin: Skin.stone, id: mesh.freshId() };
   for (let i = 0; i < PARTS; i++) {
     const [a, b] = [(i / PARTS) * PI * 2, ((i + 1) / PARTS) * PI * 2];
-    const [near, far, top] = [TUNE.floor - 0.25, TUNE.floor + 0.25, 0.22];
+    const [near, far, top] = [FLOOR - 0.25, FLOOR + 0.25, 0.22];
     slab(mesh, [a, b], [near, far], top, edge);
     const middle = (a + b) / 2;
     mesh.quad(at(b, near, 0), at(a, near, 0), at(a, near, top), at(b, near, top), edge, [-sin(middle), 0, -cos(middle)]);

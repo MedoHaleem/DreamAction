@@ -1,5 +1,7 @@
-import { type Block, POSTS, toDrum } from "../../../src/arena/fight";
-import { ATTACKS, handAt } from "../../../src/arena/marionette";
+import { toDrum } from "../../../src/arena/banisher";
+import type { Block } from "../../../src/arena/fight";
+import { POSTS } from "../../../src/arena/place";
+import { ATTACKS, handAt } from "../../../src/arena/marionette-acts";
 import { WRIST } from "./joints";
 import { add, beside, between, type Brush, held, mix, odd, PAINTS, pick, pulse, round, smooth, type Spot, TAU, type V } from "./brush";
 

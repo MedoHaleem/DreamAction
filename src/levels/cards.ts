@@ -1,9 +1,9 @@
-import { lookOf, type Orders, TUNE, type V3 } from "../arena/fight";
-import { type Spell, SPELLS, UPGRADED_SPELLS } from "../arena/spells";
-import { tuneOf } from "./bars";
-import { FOES } from "./foes";
+import { HERO, lookOf, type Orders, type V3 } from "../arena/banisher";
+import { type Spell, SPELLS, UPGRADED_SPELLS } from "../arena/cards";
+import { kindOf, tuneOf } from "./bars";
+import { deal } from "./blows";
 import { castRay, footing, pushOut, walk } from "./ground";
-import { fell, gain, isAloft } from "./hits";
+import { gain, isAloft } from "./hits";
 import { type AngelUp, type ChainArc, clamp, type CollapseUp, flatGap, type Foe, heal, moodOf, passes, sees, smooth, type Spot, STEP, turnTo, type World } from "./world";
 
 /** The arena's six cards on a ground with heights. Costs and seconds are the arena's. */
@@ -17,9 +17,9 @@ function wanted(w: World, yaw: number, reach: number, wide: number, grasp = fals
   let [best, least]: [Foe | null, number] = [null, wide];
   for (const foe of w.foes) {
     if (foe.mood === "held" || isAloft(foe)) continue;
-    if (grasp && FOES[foe.who].boss && foe.mood !== "stagger") continue; // arms only close around a boss that is down
+    if (grasp && kindOf(foe).boss && foe.mood !== "stagger") continue; // arms only close around a boss that is down
     const far = Math.hypot(foe.x - hero.x, foe.z - hero.z);
-    const seems = Math.abs(turnTo(yaw, Math.atan2(foe.x - hero.x, foe.z - hero.z))) - Math.atan2(FOES[foe.who].tune.radius, far);
+    const seems = Math.abs(turnTo(yaw, Math.atan2(foe.x - hero.x, foe.z - hero.z))) - Math.atan2(kindOf(foe).tune.radius, far);
     if (far > reach || seems >= least || Math.abs(foe.y - hero.y) > 5 || !sees(w, hero, foe)) continue;
     [best, least] = [foe, seems];
   }
@@ -96,7 +96,7 @@ export function cast(w: World, spell: Spell, orders: Orders): boolean {
     if (up) {
       let bestDist: number = UPGRADED_SPELLS.embrace.extraRange;
       for (const cand of w.foes) {
-        if (cand === foe || cand.mood === "held" || isAloft(cand) || FOES[cand.who].boss || Math.abs(cand.y - foe.y) > 5) continue;
+        if (cand === foe || cand.mood === "held" || isAloft(cand) || kindOf(cand).boss || Math.abs(cand.y - foe.y) > 5) continue;
         const dist = flatGap(foe, cand);
         if (dist <= bestDist) {
           bestDist = dist;
@@ -114,7 +114,7 @@ export function cast(w: World, spell: Spell, orders: Orders): boolean {
       upgraded: up,
       ...(extra ? { extraId: extra.id, extra: { x: extra.x, y: extra.y, z: extra.z, who: extra.who } } : { extraId: null, extra: null }),
     };
-    if (!FOES[foe.who].boss) moodOf(foe, "held");
+    if (!kindOf(foe).boss) moodOf(foe, "held");
     Object.assign(foe, { kx: 0, kz: 0, vx: 0, vz: 0, pace: { ahead: 0, left: 0 } });
     if (extra) {
       moodOf(extra, "held");
@@ -149,28 +149,19 @@ export function cast(w: World, spell: Spell, orders: Orders): boolean {
   return true;
 }
 
-function standBurst(w: World, at: Spot & { heading: number }, radius: number, damage: number, push: number): void {
-  w.bolts = w.bolts.filter((bolt) => Math.hypot(bolt.x - at.x, bolt.z - at.z) > radius);
+/** Whom a card reaches from there, how far off each is, and the way to it: `heading` where it stands in the very middle. */
+function* reached(w: World, at: Spot, radius: number, heading: number): Generator<{ foe: Foe; far: number; way: V3 }> {
   for (const foe of [...w.foes]) {
-    const [{ boss, takes }, tune] = [FOES[foe.who], tuneOf(foe)];
     const [dx, dz] = [foe.x - at.x, foe.z - at.z];
     const far = Math.hypot(dx, dz);
-    if (foe.mood === "held" || isAloft(foe) || far > radius + tune.radius || Math.abs(foe.y - at.y) > 4) continue;
-    const points = damage * (boss ? 1.5 : 1);
-    const nx = far > 1e-6 ? dx / far : Math.sin(at.heading);
-    const nz = far > 1e-6 ? dz / far : Math.cos(at.heading);
-    foe.health -= takes ? Math.max(takes(w, foe, { points, weak: false, by: "stand" }, [nx, 0, nz]), boss ? points * 0.5 : 0) : points;
-    if (foe.health <= 0) {
-      fell(w, foe, false, "stand");
-      continue;
-    }
-    if (boss) continue;
-    if (!tune.rooted) {
-      const k = push * (tune.heavy ? 0.35 : 1);
-      [foe.kx, foe.kz] = [nx * k, nz * k];
-    }
-    moodOf(foe, "stagger");
+    if (foe.mood === "held" || isAloft(foe) || far > radius + tuneOf(foe).radius || Math.abs(foe.y - at.y) > 4) continue;
+    yield { foe, far, way: far > 1e-6 ? [dx / far, 0, dz / far] : [Math.sin(heading), 0, Math.cos(heading)] };
   }
+}
+
+function standBurst(w: World, at: Spot & { heading: number }, radius: number, damage: number, push: number): void {
+  w.bolts = w.bolts.filter((bolt) => Math.hypot(bolt.x - at.x, bolt.z - at.z) > radius);
+  for (const { foe, way } of reached(w, at, radius, at.heading)) deal(w, foe, "stand", { points: damage, way, push });
 }
 
 function distToSegment(p: V3, a: V3, b: V3): number {
@@ -187,24 +178,9 @@ function land(w: World, at: AngelUp): void {
   w.events.push({ kind: "land", x: at.x, y: at.y, z: at.z });
   w.bolts = w.bolts.filter((bolt) => Math.hypot(bolt.x - at.x, bolt.z - at.z) > radius);
   const slamHit = new Set<number>();
-  for (const foe of [...w.foes]) {
-    const [{ boss, takes }, tune] = [FOES[foe.who], tuneOf(foe)];
-    const [dx, dz] = [foe.x - at.x, foe.z - at.z];
-    const far = Math.hypot(dx, dz);
-    if (foe.mood === "held" || isAloft(foe) || far > radius + tune.radius || Math.abs(foe.y - at.y) > 4) continue;
+  for (const { foe, far, way } of reached(w, at, radius, 0)) {
     slamHit.add(foe.id);
-    const points = (damage + (edge - damage) * smooth(core, radius, far)) * (boss ? 1.6 : 1);
-    foe.health -= takes ? Math.max(takes(w, foe, { points, weak: false, by: "angel" }, [dx / (far || 1), 0, dz / (far || 1)]), boss ? points * 0.5 : 0) : points;
-    if (foe.health <= 0) {
-      fell(w, foe, false, "angel");
-      continue;
-    }
-    if (boss) continue;
-    if (!tune.rooted) {
-      const k = (push * (tune.heavy ? 0.35 : 1)) / (far || 1);
-      [foe.kx, foe.kz] = [dx * k, dz * k];
-    }
-    moodOf(foe, "stagger");
+    deal(w, foe, "slam", { points: damage + (edge - damage) * smooth(core, radius, far), way, push });
   }
   if (!up) return;
 
@@ -229,8 +205,7 @@ function land(w: World, at: AngelUp): void {
     }
     if (!best) break;
     struck.add(best.id);
-    const [{ boss, takes }, tune] = [FOES[best.who], tuneOf(best)];
-    const targetPos: V3 = [best.x, best.y + tune.tall * 0.55, best.z];
+    const targetPos: V3 = [best.x, best.y + tuneOf(best).tall * 0.55, best.z];
     chains.push({ from: curPos, to: targetPos, hop });
     // Clear enemy bolts near the lightning arc.
     const keptBolts = [];
@@ -242,15 +217,9 @@ function land(w: World, at: AngelUp): void {
       }
     }
     w.bolts = keptBolts;
-    const points = boss ? chainBossDamage : chainDamage;
     const [dx, dz] = [best.x - curSpot.x, best.z - curSpot.z];
     const far = Math.hypot(dx, dz) || 1;
-    best.health -= takes ? Math.max(takes(w, best, { points, weak: false, by: "angel", bypasses: true }, [dx / far, 0, dz / far]), boss ? points * 0.5 : 0) : points;
-    if (best.health <= 0) {
-      fell(w, best, false, "angel");
-    } else if (!boss) {
-      moodOf(best, "stagger");
-    }
+    deal(w, best, "lightning", { points: kindOf(best).boss ? chainBossDamage : chainDamage, way: [dx / far, 0, dz / far] });
     curPos = targetPos;
     curSpot = best;
   }
@@ -263,7 +232,7 @@ function pullCollapse(w: World, collapse: CollapseUp): void {
   const { radius, dps, pullSpeed } = collapse.upgraded ? UPGRADED_SPELLS.collapse : SPELLS.collapse;
   w.bolts = w.bolts.filter((bolt) => Math.hypot(bolt.x - collapse.x, bolt.z - collapse.z) > radius);
   for (const foe of [...w.foes]) {
-    const [{ boss }, tune] = [FOES[foe.who], tuneOf(foe)];
+    const { boss, tune } = kindOf(foe);
     if (foe.mood === "held" || isAloft(foe) || Math.abs(foe.y - collapse.y) > 4) continue;
     const [dx, dz] = [collapse.x - foe.x, collapse.z - foe.z];
     const far = Math.hypot(dx, dz);
@@ -282,7 +251,7 @@ function pullCollapse(w: World, collapse: CollapseUp): void {
       }
       const [hx, hz] = [foe.x - hero.x, foe.z - hero.z];
       const hGap = Math.hypot(hx, hz);
-      const minHero = TUNE.hero.radius + tune.radius;
+      const minHero = HERO.radius + tune.radius;
       if (hGap < minHero && Math.abs(foe.y - hero.y) < 1.8) {
         const k = minHero / (hGap || 1);
         foe.x = hero.x + (hGap ? hx * k : minHero);
@@ -290,38 +259,16 @@ function pullCollapse(w: World, collapse: CollapseUp): void {
         if (!tune.ghost) pushOut(w, foe, tune.radius, tune.tall);
       }
     }
-    foe.health -= dps * STEP;
-    if (foe.health <= 0) {
-      fell(w, foe, false, "collapse");
-      collapse.kills++;
-    }
+    if (deal(w, foe, "pull", { points: dps * STEP }).ended) collapse.kills++;
   }
 }
 
 function collapseShock(w: World, collapse: CollapseUp, radius: number, core: number, damage: number, edge: number, push: number): void {
   w.events.push({ kind: "collapse-burst", x: collapse.x, y: collapse.y, z: collapse.z });
   w.bolts = w.bolts.filter((bolt) => Math.hypot(bolt.x - collapse.x, bolt.z - collapse.z) > radius);
-  for (const foe of [...w.foes]) {
-    const [{ boss, takes }, tune] = [FOES[foe.who], tuneOf(foe)];
-    const [dx, dz] = [foe.x - collapse.x, foe.z - collapse.z];
-    const far = Math.hypot(dx, dz);
-    if (foe.mood === "held" || isAloft(foe) || far > radius + tune.radius || Math.abs(foe.y - collapse.y) > 4) continue;
-    if (boss) collapse.bossHit = true;
-    const points = (damage + (edge - damage) * smooth(core, radius, far)) * (boss ? 1.8 : 1);
-    const nx = far > 1e-6 ? dx / far : Math.sin(collapse.heading);
-    const nz = far > 1e-6 ? dz / far : Math.cos(collapse.heading);
-    foe.health -= takes ? Math.max(takes(w, foe, { points, weak: false, by: "collapse" }, [nx, 0, nz]), boss ? points * 0.5 : 0) : points;
-    if (foe.health <= 0) {
-      fell(w, foe, false, "collapse");
-      collapse.kills++;
-      continue;
-    }
-    if (boss) continue;
-    if (!tune.rooted) {
-      const k = push * (tune.heavy ? 0.35 : 1);
-      [foe.kx, foe.kz] = [nx * k, nz * k];
-    }
-    moodOf(foe, "stagger");
+  for (const { foe, far, way } of reached(w, collapse, radius, collapse.heading)) {
+    if (kindOf(foe).boss) collapse.bossHit = true;
+    if (deal(w, foe, "shock", { points: damage + (edge - damage) * smooth(core, radius, far), way, push }).ended) collapse.kills++;
   }
   const refund = collapse.upgraded ? UPGRADED_SPELLS.collapse.refundOnMultiKill : SPELLS.collapse.refundOnMultiKill;
   const qualifies = collapse.upgraded ? collapse.kills >= 2 || Boolean(collapse.bossHit) : collapse.kills >= 2;
@@ -340,43 +287,12 @@ function blanketPulse(w: World): void {
   const { hero } = w;
   const { radius, pulseDamage, pulsePush } = UPGRADED_SPELLS.blanket;
   w.events.push({ kind: "blanket-pulse", x: hero.x, y: hero.y, z: hero.z, radius });
-  for (const foe of [...w.foes]) {
-    const [{ boss, takes }, tune] = [FOES[foe.who], tuneOf(foe)];
-    const [dx, dz] = [foe.x - hero.x, foe.z - hero.z];
-    const far = Math.hypot(dx, dz);
-    if (foe.mood === "held" || isAloft(foe) || far > radius + tune.radius || Math.abs(foe.y - hero.y) > 4) continue;
-    const nx = far > 1e-6 ? dx / far : Math.sin(hero.yaw);
-    const nz = far > 1e-6 ? dz / far : Math.cos(hero.yaw);
-    foe.health -= takes ? Math.max(takes(w, foe, { points: pulseDamage, weak: false, by: "stand" }, [nx, 0, nz]), boss ? pulseDamage * 0.5 : 0) : pulseDamage;
-    if (foe.health <= 0) {
-      fell(w, foe, false, "stand");
-      continue;
-    }
-    if (boss) continue;
-    if (!tune.rooted) {
-      const k = pulsePush * (tune.heavy ? 0.35 : 1);
-      [foe.kx, foe.kz] = [nx * k, nz * k];
-    }
-    if (!tune.heavy) moodOf(foe, "stagger");
-  }
+  for (const { foe, way } of reached(w, hero, radius, hero.yaw)) deal(w, foe, "pulse", { points: pulseDamage, way, push: pulsePush });
 }
 
 function embraceNova(w: World, at: Spot, excludeId?: number): void {
   const { novaRadius, novaDamage } = UPGRADED_SPELLS.embrace;
-  for (const foe of [...w.foes]) {
-    const [{ boss, takes }, tune] = [FOES[foe.who], tuneOf(foe)];
-    const [dx, dz] = [foe.x - at.x, foe.z - at.z];
-    const far = Math.hypot(dx, dz);
-    if (foe.id === excludeId || foe.mood === "held" || isAloft(foe) || far > novaRadius + tune.radius || Math.abs(foe.y - at.y) > 4) continue;
-    const nx = far > 1e-6 ? dx / far : 0;
-    const nz = far > 1e-6 ? dz / far : 1;
-    foe.health -= takes ? Math.max(takes(w, foe, { points: novaDamage, weak: false, by: "stand" }, [nx, 0, nz]), boss ? novaDamage * 0.5 : 0) : novaDamage;
-    if (foe.health <= 0) {
-      fell(w, foe, false, "embrace");
-      continue;
-    }
-    if (!boss) moodOf(foe, "stagger");
-  }
+  for (const { foe, way } of reached(w, at, novaRadius, 0)) if (foe.id !== excludeId) deal(w, foe, "nova", { points: novaDamage, way });
 }
 
 /** One step of whatever is at work. These run on his own time, also while Lucid Sight holds the rest back. */
@@ -443,17 +359,16 @@ export function moveCards(w: World): void {
   if (!embrace) return;
   const foe = w.foes.find(({ id }) => id === embrace.id);
   const extra = embrace.extraId != null ? w.foes.find(({ id }) => id === embrace.extraId) : undefined;
-  if (foe && FOES[foe.who].boss) [embrace.x, embrace.y, embrace.z] = [foe.x, foe.y, foe.z];
+  if (foe && kindOf(foe).boss) [embrace.x, embrace.y, embrace.z] = [foe.x, foe.y, foe.z];
   if (extra && embrace.extra) [embrace.extra.x, embrace.extra.y, embrace.extra.z] = [extra.x, extra.y, extra.z];
   if (passes(embrace.t, STEP, SPELLS.embrace.closes)) w.events.push({ kind: "closed", x: embrace.x, y: embrace.y, z: embrace.z });
   if (passes(embrace.t, STEP, SPELLS.embrace.bursts)) {
     const up = Boolean(embrace.upgraded);
     if (foe) {
       const bossDmg = up ? BOSS_HUG + UPGRADED_SPELLS.embrace.bossBonus : BOSS_HUG;
-      if (FOES[foe.who].boss && foe.health > bossDmg) foe.health -= bossDmg;
-      else fell(w, foe, false, "embrace");
+      deal(w, foe, "hug", { points: kindOf(foe).boss ? bossDmg : foe.health });
     }
-    if (extra) fell(w, extra, false, "embrace");
+    if (extra) deal(w, extra, "hug", { points: extra.health });
     if (foe || extra) {
       heal(w, up ? UPGRADED_SPELLS.embrace.heals : SPELLS.embrace.heals);
     }

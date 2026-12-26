@@ -4,7 +4,7 @@ import {
   type Arrival, clamp, headingTo, layZone, type Leap, type Level, moodOf, near, type Orders, passes, sees, smooth, STEP, turnTo, type World,
 } from "../world";
 import { barOf } from "../bars";
-import { fell } from "../hits";
+import { fell } from "../blows";
 
 /**
  * The Loose Rooftops. Its own rule is the gap: everything hangs over nothing. Planks give, roofs drift past one another,

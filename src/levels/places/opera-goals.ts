@@ -1,5 +1,5 @@
-import { FOES } from "../foes";
-import { fell } from "../hits";
+import { kindOf } from "../bars";
+import { fell } from "../blows";
 import { clamp, flatGap, headingTo, isClear, type Orders, passes, pathAt, type Spot, STEP, turnTo, type World } from "../world";
 import type { House } from "./opera";
 import { FLATS, HOUSE, HUNG, LIFT, round, S, TARGETS, WHIRL, WINGS } from "./opera-plan";
@@ -124,7 +124,7 @@ function walks(w: Opera, draft: Orders, to: { x: number; z: number }): Orders {
 }
 export function goesFor(w: Opera, draft: Orders): Orders {
   const { hero } = w;
-  const close = w.foes.some((foe) => flatGap(foe, hero) < 3.4 && FOES[foe.who].tune.health > 0);
+  const close = w.foes.some((foe) => flatGap(foe, hero) < 3.4 && kindOf(foe).tune.health > 0);
   const breast: [number, number, number] = [hero.x, hero.y + 1.5, hero.z];
   for (const beat of ["mask", "pipes"] as const) {
     if (!isOn(w, beat) || !w.own.goals.targets[beat]) continue;

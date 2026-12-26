@@ -4,16 +4,16 @@
  * Headings and the yaw run from +z towards +x, as in the town; a positive pitch looks down.
  */
 
-import { type Attack, type Boss, BOSS, createBoss, dragged, isAloft, moveMarionette, moveStrings } from "./marionette";
+import { type Boss, createBoss, dragged, isAloft, moveMarionette, moveStrings } from "./marionette";
+import { addDiveBar, type Bounce, canSprint, DIVE, DIVE_BAR, diveOn, divePaceOf, divePostureHeight, dives, type DiveStep, DODGE, GUN, type Hero, HERO, loads, lookOf, type Mark, muzzleOf, near, type Orders, runs, STEP, stepDiveBar, takes, toDrum, trigger, turnTo, type V3 } from "./banisher";
+import { type Cast, paceOf, slowOf, type Spell, SPELLS } from "./cards";
+import { ATTACKERS, type Kind, KINDS, type Mood, PLAIN, PURSUER, RING } from "./kinds";
+import { type Attack, BOSS } from "./marionette-acts";
+import { FLOOR, POSTS } from "./place";
 import { doingOf, type Row, shapeAt, shapeGliding } from "./shape";
-import { type Cast, cast, type Collapse, type Hug, moveSpells, paceOf, slowOf, type Spell, SPELLS } from "./spells";
-import { SWITCH, WEAPON_NAMES, WEAPONS, type Weapon, type WeaponName } from "./weapons";
+import { cast, type Collapse, type Hug, moveSpells } from "./spells";
+import { WEAPON_NAMES, WEAPONS, type Weapon, type WeaponName } from "./weapons";
 import { createWave, FIRST_HOUR, MIDNIGHT, type Run, RUN, WAVES } from "./waves";
-
-export type { Boss } from "./marionette";
-export type V3 = readonly [number, number, number];
-
-export const STEP = 1 / 60;
 
 /** Chance that is the same again for the same seed. Its state is a number of the fight, so that a copy goes on the same way. */
 function chance(f: Fight): number {
@@ -23,251 +23,17 @@ function chance(f: Fight): number {
   return ((t ^ (t >>> 14)) >>> 0) / 4294967296;
 }
 
-/** How long a dodge moves him, and how fast at each moment of it: off at once, and nearly still when his feet are down. */
-export const DODGE_ENDS = 0.36;
-export function dodgeSpeed(t: number): number {
-  const k = Math.max(0, Math.min(1, (t - DODGE_ENDS / 2) / (DODGE_ENDS / 2)));
-  return 9.45 + (0.6 - 9.45) * k * k * (3 - 2 * k);
-}
-
-/** Max Payne shootdodge timings (seconds), arc (metres), speed (m/s), and bullet-time scale. */
-export const DIVE = {
-  launch: 0.1,
-  air: 0.46,
-  slide: 0.74,
-  prone: 0.9,
-  total: 1.5,
-  safe: 0.52,
-  wait: 0.9,
-  speed: 8.8,
-  height: 0.42,
-  pace: 0.4,
-} as const;
-
-/** Shootdodge bullet-time bar tuning: 2 consecutive slow-mo dives empty the bar; refills slowly over time and on kills. */
-export const DIVE_BAR = {
-  max: 1,
-  cost: 0.5,
-  refillPerSec: 0.045,
-  killGain: 0.22,
-  heavyKillGain: 0.38,
-} as const;
-
-export type DivePhase = "launch" | "air" | "slide" | "prone" | "recover";
-export type DiveStep = "forward" | "back" | "left" | "right";
-
-const smooth01 = (a: number, b: number, v: number): number => {
-  const k = Math.max(0, Math.min(1, (v - a) / (b - a)));
-  return k * k * (3 - 2 * k);
-};
-
-/** Current shootdodge phase at `t` seconds into the dive. */
-export function divePhase(t: number): DivePhase {
-  if (t < DIVE.launch) return "launch";
-  if (t < DIVE.air) return "air";
-  if (t < DIVE.slide) return "slide";
-  if (t < DIVE.prone) return "prone";
-  return "recover";
-}
-
-/** Vertical arc offset (metres above floor) at `t` seconds into the dive: parabolic arc in `launch..air`, 0 on `slide..recover`. */
-export function diveHeight(t: number): number {
-  const takeOff = DIVE.launch * 0.5;
-  if (t <= takeOff || t >= DIVE.air) return 0;
-  const k = (t - takeOff) / (DIVE.air - takeOff);
-  return DIVE.height * 4 * k * (1 - k);
-}
-
-/** Horizontal dive speed (m/s) at `t` seconds: launch burst -> airborne glide -> smooth ground slide to 0 by `DIVE.slide`. */
-export function diveSpeed(t: number): number {
-  if (t < 0 || t >= DIVE.slide) return 0;
-  if (t < DIVE.launch) return DIVE.speed * (0.55 + 0.45 * smooth01(0, DIVE.launch, t));
-  if (t < DIVE.air) return DIVE.speed * (1 - 0.3 * ((t - DIVE.launch) / (DIVE.air - DIVE.launch)));
-  const k = (t - DIVE.air) / (DIVE.slide - DIVE.air);
-  return DIVE.speed * 0.7 * (1 - k) * (1 - k);
-}
-
-/** 0..1 body posture height factor for lowering camera & muzzle (1 = standing, ~0.1 = prone on floor). */
-export function divePostureHeight(diving: DiveState | null | undefined): number {
-  if (!diving) return 1;
-  const { t } = diving;
-  if (t < DIVE.launch) return 1 - 0.28 * smooth01(0, DIVE.launch, t);
-  if (t < DIVE.air) return 0.72 - 0.42 * smooth01(DIVE.launch, DIVE.air, t);
-  if (t < DIVE.slide) return 0.3 - 0.2 * smooth01(DIVE.air, DIVE.slide, t);
-  if (t < DIVE.prone) return 0.1;
-  const uRec = Math.max(0, Math.min(1, (t - DIVE.prone) / (DIVE.total - DIVE.prone)));
-  return 0.1 + 0.22 * smooth01(0, 0.36, uRec) + 0.68 * smooth01(0.3, 0.94, uRec);
-}
-
-/** Bullet-time time-scale for a dive: `DIVE.pace` (0.40) through `launch`/`air`/`slide` when `slowMo` is active, easing smoothly back to 1 during `prone`/`recover`; returns `1` for non-slow-mo dives. */
-export function divePaceOf(diving: DiveState | null | undefined): number {
-  if (!diving || !diving.slowMo) return 1;
-  const { t } = diving;
-  if (t >= DIVE.total) return 1;
-  const enter = smooth01(0, 0.06, t);
-  const leave = 1 - smooth01(DIVE.slide, DIVE.total - 0.12, t);
-  return 1 - (1 - DIVE.pace) * Math.min(enter, leave);
-}
-
-/** Adds bullet-time dive bar charge, clamped to `0..DIVE_BAR.max`. */
-export function addDiveBar(hero: Pick<Hero, "diveBar">, amount: number): void {
-  hero.diveBar = Math.max(0, Math.min(DIVE_BAR.max, hero.diveBar + amount));
-}
-
-/** Progressively drains `DIVE_BAR.cost` across `0..DIVE.slide` of a slow-mo dive, or passively refills when not diving and off cooldown. */
-export function stepDiveBar(hero: Pick<Hero, "diveBar" | "diving" | "dodgeWait">): void {
-  const { diving } = hero;
-  if (diving) {
-    if (!diving.slowMo) return;
-    const progress = Math.min(1, diving.t / DIVE.slide);
-    const targetDrain = DIVE_BAR.cost * progress;
-    const prevDrained = diving.drained ?? 0;
-    const delta = targetDrain - prevDrained;
-    if (delta > 0) {
-      diving.drained = targetDrain;
-      const next = hero.diveBar - delta;
-      hero.diveBar = Math.max(0, progress >= 1 ? Math.round(next * 1e12) / 1e12 : next);
-    }
-    return;
-  }
-  if (hero.dodgeWait === 0 && hero.diveBar < DIVE_BAR.max) {
-    hero.diveBar = Math.min(DIVE_BAR.max, hero.diveBar + DIVE_BAR.refillPerSec * STEP);
-  }
-}
-
-/** World-space unit dive direction and relative step class; neutral input dives forward along `yaw`. */
-export function diveDirection(ahead: number, right: number, yaw: number): { dx: number; dz: number; step: DiveStep } {
-  const [sin, cos] = [Math.sin(yaw), Math.cos(yaw)];
-  const mag = Math.hypot(ahead, right);
-  if (mag < 0.15) return { dx: sin, dz: cos, step: "forward" };
-  const [forth, side] = [ahead / mag, right / mag];
-  const step: DiveStep = Math.abs(side) > Math.abs(forth) ? (side > 0 ? "right" : "left") : forth >= 0 ? "forward" : "back";
-  return { dx: sin * forth - cos * side, dz: cos * forth + sin * side, step };
-}
-
 /** Everything there is to tune, in metres, seconds and points. */
 export const TUNE = {
-  floor: 14,
-  hero: { radius: 0.32, health: 100, run: 4.8, sprint: 6.8, aimed: 2.6, quick: 0.05, sprintQuick: 0.09, safe: 0.6 },
-  dodge: { lasts: DIVE.total, safe: DIVE.safe, wait: DIVE.wait },
-  gun: { ...WEAPONS.lamplighter, range: 60, muzzleReach: 7 },
-  block: {
-    radius: 0.42, weakRadius: 0.25, health: 40, speed: 3.1,
-    rise: 1, near: 2.3, ring: 4.4, windup: 0.6, lunge: 0.26, lungeSpeed: 9.5, reach: 0.95, damage: 12, rest: 0.8, flinch: 0.16, stagger: 0.7, kick: 3.2,
-  },
-  /** How many may attack at the same time; the others circle. */
-  attackers: 2,
+  floor: FLOOR,
+  hero: HERO,
+  dodge: DODGE,
+  gun: GUN,
+  block: PLAIN,
+  attackers: ATTACKERS,
   /** Blocks in the arena at first and at most, and how many have to fall for one more. */
   crowd: { first: 3, most: 7, each: 5, pause: 0.7, clear: 6 },
 } as const;
-
-export type Kind = "block" | "intruder" | "teeth" | "phone" | "pursuer" | "marionette";
-
-/** What one kind can take and do. Lengths in metres, times in seconds. */
-export interface KindTune {
-  radius: number;
-  /** The weak spot's size, and the side it can be hit from: 1 the front, -1 the back, 0 any. Where it is depends on what the creature does. */
-  weakRadius: number;
-  faces: 1 | -1 | 0;
-  health: number;
-  speed: number;
-  rise: number;
-  /** From how near it attacks, and how far it keeps while it waits. */
-  near: number;
-  ring: number;
-  windup: number;
-  lunge: number;
-  lungeSpeed: number;
-  reach: number;
-  damage: number;
-  rest: number;
-  flinch: number;
-  stagger: number;
-  kick: number;
-  /** A leap ends this far from him, middle to middle, so that nobody ends up inside him. */
-  stops: number;
-}
-const { block: plain } = TUNE;
-export const KINDS: Readonly<Record<Kind, KindTune>> = {
-  block: { ...plain, faces: 0, stops: 0 },
-  intruder: { ...plain, radius: 0.32, weakRadius: 0.22, faces: 1, reach: 1.35, stops: 1.25 },
-  // One shot each: they come in packs, and leap from further away than they look.
-  teeth: {
-    ...plain, radius: 0.36, weakRadius: 0.2, faces: 1, health: 10, speed: 3.8, rise: 0.7,
-    near: 3, ring: 4, windup: 0.4, lunge: 0.35, lungeSpeed: 9.5, reach: 0.8, damage: 6, stops: 0,
-  },
-  // Keeps away and sends rings of sound.
-  phone: {
-    ...plain, radius: 0.34, weakRadius: 0.24, faces: 1, health: 30, speed: 2,
-    near: 11, ring: 7, windup: 0.9, lunge: 0.35, lungeSpeed: 0, damage: 10, rest: 2, flinch: 0.2, stagger: 1.2, stops: 0,
-  },
-  pursuer: {
-    ...plain, radius: 0.55, weakRadius: 0.32, faces: -1, health: 200, speed: 2.2, rise: 1.6,
-    near: 8.5, ring: 5, windup: 1, lunge: 1.2, lungeSpeed: 8.5, reach: 1.15, damage: 25, rest: 0.9, flinch: 0.2, stagger: 0.9, kick: 0.6, stops: 0,
-  },
-  // The boss; what it does is in `marionette.ts`.
-  marionette: { ...plain, radius: 0.6, weakRadius: 0.34, faces: 0, health: 1800, speed: 2.4, rise: 3, windup: 0.9, kick: 0, stops: 0 },
-};
-/** The Pursuer's other rules: iron in front, a slam when he is close, and a long kneel after a charge that missed. */
-export const PURSUER = { front: 0.4, close: 3, raise: 0.8, slam: 0.35, hurts: [0.12, 0.2], slamReach: 2.6, slamAhead: 1.3, kneel: 2.5 } as const;
-export const RING = { speed: 9, up: 1.35, radius: 0.55, lasts: 3 } as const;
-
-/** Stone posts to hide behind. */
-export interface Post {
-  x: number;
-  z: number;
-  r: number;
-  h: number;
-}
-export const POSTS: readonly Post[] = [0.5, 1.6, 2.7, 3.6, 4.9].map((turn, i) => {
-  const out = i % 2 ? 9 : 6.4;
-  return { x: Math.sin(turn * 1.2566) * out, z: Math.cos(turn * 1.2566) * out, r: 0.55, h: i % 2 ? 3.2 : 1.15 };
-});
-
-/** Active Max Payne shootdodge state. */
-export interface DiveState {
-  /** Seconds since the dive began (`0..DIVE.total`). */
-  t: number;
-  /** Unit horizontal dive direction. */
-  dx: number;
-  dz: number;
-  /** Initial body orientation class relative to `launchYaw`. */
-  step: DiveStep;
-  /** Hero yaw when the dive launched. */
-  launchYaw: number;
-  /** Vertical arc offset above the ground in metres. */
-  y: number;
-  /** Current phase of the dive. */
-  phase: DivePhase;
-  /** Whether this dive engaged bullet-time slow motion (`diveBar >= DIVE_BAR.cost` at launch). */
-  slowMo?: boolean;
-  /** Portion of `DIVE_BAR.cost` drained so far during this slow-mo dive. */
-  drained?: number;
-}
-
-export interface Orders {
-  /** Relative to the way he looks, each -1..1. */
-  ahead: number;
-  right: number;
-  yaw: number;
-  pitch: number;
-  /** Where the camera stands: shots go to whatever lies under the crosshair. */
-  eye: V3;
-  aim: boolean;
-  fire: boolean;
-  dodge: boolean;
-  reload: boolean;
-  /** Hold Shift to sprint forward. */
-  sprint?: boolean;
-  /** Hook for a diving jump (shootdodge). */
-  dive?: boolean;
-  /** A card he plays. */
-  cast?: Spell | null;
-  /** A weapon he takes in hand. */
-  weapon?: WeaponName | null;
-}
-
-export type Mood = "rise" | "chase" | "windup" | "lunge" | "rest" | "flinch" | "stagger" | "held";
 
 export interface Block {
   id: number;
@@ -307,65 +73,6 @@ export interface Ring {
   was: { x: number; z: number };
   heading: number;
   t: number;
-}
-
-export interface Hero {
-  x: number;
-  z: number;
-  was: { x: number; z: number };
-  vx: number;
-  vz: number;
-  yaw: number;
-  pitch: number;
-  aiming: boolean;
-  /** Whether he is actively sprinting in this step. */
-  sprinting: boolean;
-  /** Active Max Payne shootdodge state, or null. */
-  diving: DiveState | null;
-  /** Bullet-time dive bar (`0..1`): each slow-mo dive costs `0.5`; refills slowly over time and on kills. */
-  diveBar: number;
-  health: number;
-  weapon: WeaponName;
-  /** Shots in the one he holds, and in each as he last put it away. */
-  shots: number;
-  rounds: Record<WeaponName, number>;
-  /** Seconds until he has the other weapon up. */
-  drawing: number;
-  /** Seconds until the next shot. */
-  cool: number;
-  /** Seconds of reloading left, 0 when he is not. */
-  reloading: number;
-  /** Seconds since the dodge began, or null. */
-  dodging: number | null;
-  dodgeWait: number;
-  /** Where this dodge, or the last one, goes: always one of two steps, so that he never turns his back. */
-  step: "back" | "left" | "right";
-  dx: number;
-  dz: number;
-  /** Seconds in which nothing hurts him after a blow. */
-  safe: number;
-  /** Stars to pay cards with. */
-  lucidity: number;
-  /** The card he is playing right now, with his hand up. */
-  casting: { spell: Spell; t: number } | null;
-  /** Seconds for which a noose still drags him, and for which he can play no card. */
-  tangled: number;
-  bound: number;
-}
-
-/** Where one grain of light ended. */
-export interface Mark {
-  to: V3;
-  hit: "block" | "weak" | "stone" | "air";
-  id: number | null;
-}
-
-/** One ricochet reflection segment from a bouncing weapon. */
-export interface Bounce {
-  from: V3;
-  to: V3;
-  hit: Mark["hit"];
-  id: number;
 }
 
 export type Event =
@@ -459,38 +166,6 @@ function summon(f: Fight, at: { x: number; z: number }): void {
   });
   f.boss = createBoss(f.blocks.at(-1)!.id);
   f.events.push({ kind: "rise", x: at.x, z: at.z, heading: Math.PI, who: "marionette", id: f.boss.id, slams: false });
-}
-
-export const lookOf = (yaw: number, pitch: number): V3 => [Math.sin(yaw) * Math.cos(pitch), -Math.sin(pitch), Math.cos(yaw) * Math.cos(pitch)];
-export const turnTo = (from: number, to: number): number => Math.atan2(Math.sin(to - from), Math.cos(to - from));
-export const near = (from: number, to: number, half: number, dt: number = STEP): number => to + (from - to) * 2 ** (-dt / half);
-
-/** Where a shot leaves the revolver. */
-export function muzzleOf({ x, z, yaw, pitch, diving }: Hero): V3 {
-  const [fx, fy, fz] = lookOf(yaw, pitch);
-  const up = 0.48 + 1.02 * divePostureHeight(diving) + (diving?.y ?? 0);
-  return [x + fx * 0.85 - Math.cos(yaw) * 0.12, up + fy * 0.85, z + fz * 0.85 + Math.sin(yaw) * 0.12];
-}
-
-/** Metres along a ray to an upright drum, or infinity; 0 from `within` it. */
-export function toDrum(o: V3, d: V3, x: number, z: number, r: number, low: number, high: number, within = true): number {
-  const [ox, oz] = [o[0] - x, o[2] - z];
-  const a = d[0] * d[0] + d[2] * d[2];
-  const b = ox * d[0] + oz * d[2];
-  const c = ox * ox + oz * oz - r * r;
-  if (within && c < 0 && o[1] >= low && o[1] <= high) return 0;
-  let best = Infinity;
-  const root = b * b - a * c;
-  if (a > 1e-9 && root >= 0) {
-    const t = (-b - Math.sqrt(root)) / a;
-    const y = o[1] + d[1] * t;
-    if (t >= 0 && y >= low && y <= high) best = t;
-  }
-  if (Math.abs(d[1]) > 1e-9) {
-    const t = (high - o[1]) / d[1];
-    if (t >= 0 && t < best && Math.hypot(ox + d[0] * t, oz + d[2] * t) <= r) best = t;
-  }
-  return best;
 }
 
 function toBall(o: V3, d: V3, x: number, y: number, z: number, r: number): number {
@@ -770,33 +445,13 @@ export function settle(at: { x: number; z: number }, r: number): void {
   }
 }
 
-/** Whether the hero can sprint on this step: Shift held, moving forward or forward-diagonally, and not busy or impeded. */
-export function canSprint(hero: Hero, orders: Orders, blocked = false): boolean {
-  if (blocked || !orders.sprint) return false;
-  if (orders.ahead <= 0.1 || orders.ahead < Math.abs(orders.right) * 0.5) return false;
-  if (orders.aim || hero.aiming || orders.fire || hero.cool > 0) return false;
-  if (hero.dodging !== null || hero.diving != null || hero.reloading > 0 || hero.casting !== null || hero.tangled > 0) return false;
-  const gun = WEAPONS[hero.weapon];
-  if (orders.reload && hero.drawing === 0 && hero.shots < gun.shots) return false;
-  if (gun.shots === 1 && hero.shots === 0 && hero.drawing === 0) return false;
-  return true;
-}
-
 function moveHero(f: Fight, orders: Orders): void {
   const { hero } = f;
-  const { hero: own, dodge } = TUNE;
   hero.was = { x: hero.x, z: hero.z };
   hero.yaw = orders.yaw;
   hero.pitch = orders.pitch;
   hero.aiming = orders.aim;
-  const { weapon: next } = orders;
-  if (next && next !== hero.weapon) {
-    hero.rounds[hero.weapon] = hero.shots;
-    [hero.weapon, hero.shots] = [next, hero.rounds[next]];
-    // What he was loading stays unloaded.
-    [hero.reloading, hero.cool, hero.drawing] = [0, 0, SWITCH];
-    f.events.push({ kind: "switch", weapon: next });
-  }
+  if (takes(hero, orders.weapon)) f.events.push({ kind: "switch", weapon: hero.weapon });
   const gun = WEAPONS[hero.weapon];
   hero.drawing = Math.max(0, hero.drawing - STEP);
   hero.cool = Math.max(0, hero.cool - STEP);
@@ -804,28 +459,10 @@ function moveHero(f: Fight, orders: Orders): void {
   hero.dodgeWait = Math.max(0, hero.dodgeWait - STEP);
   hero.tangled = Math.max(0, hero.tangled - STEP);
   hero.bound = Math.max(0, hero.bound - STEP);
-  if (hero.reloading > 0) {
-    hero.reloading = Math.max(0, hero.reloading - STEP * (f.blanket ? SPELLS.blanket.reloadBoost : 1));
-    if (hero.reloading === 0) {
-      hero.shots = gun.shots;
-      f.events.push({ kind: "loaded" });
-    }
-  }
-  const [sin, cos] = [Math.sin(hero.yaw), Math.cos(hero.yaw)];
-  const push = Math.min(1, Math.hypot(orders.ahead, orders.right));
-  const size = Math.hypot(orders.ahead, orders.right) || 1;
-  const [ahead, right] = [orders.ahead / size, orders.right / size];
-  const [wx, wz] = [sin * ahead - cos * right, cos * ahead + sin * right];
-  if ((orders.dodge || orders.dive) && !hero.diving && hero.dodgeWait === 0) {
-    const { dx, dz, step } = diveDirection(orders.ahead, orders.right, hero.yaw);
-    const slowMo = hero.diveBar >= DIVE_BAR.cost - 1e-9;
-    hero.diving = { t: 0, dx, dz, step, launchYaw: hero.yaw, y: 0, phase: "launch", slowMo, drained: 0 };
-    hero.dodging = 0;
-    hero.step = step === "forward" ? "back" : step;
-    [hero.dx, hero.dz] = [dx, dz];
-    hero.reloading = 0;
-    hero.sprinting = false;
-    f.events.push({ kind: "dive", step, x: hero.x, z: hero.z, slowMo });
+  if (loads(hero, gun, f.blanket ? SPELLS.blanket.reloadBoost : 1)) f.events.push({ kind: "loaded" });
+  const dive = dives(hero, orders);
+  if (dive) {
+    f.events.push({ kind: "dive", step: dive.step, x: hero.x, z: hero.z, slowMo: Boolean(dive.slowMo) });
     // A dive tears the noose.
     if (hero.tangled > 0) f.events.push({ kind: "boss", what: "free", blow: false, x: hero.x, z: hero.z });
     hero.tangled = 0;
@@ -833,35 +470,13 @@ function moveHero(f: Fight, orders: Orders): void {
   const pulled = dragged(f);
   hero.sprinting = canSprint(hero, orders, Boolean(pulled));
   if (hero.diving) {
-    const prevPhase = hero.diving.phase;
-    hero.diving.t += STEP;
-    const t = hero.diving.t;
-    hero.diving.phase = divePhase(t);
-    hero.diving.y = diveHeight(t);
-    const speed = diveSpeed(t - STEP / 2);
-    [hero.vx, hero.vz] = [hero.diving.dx * speed, hero.diving.dz * speed];
-    hero.dodging = t;
-    if (prevPhase !== "slide" && hero.diving.phase === "slide") {
-      f.events.push({ kind: "diveLand", x: hero.x, z: hero.z, slowMo: Boolean(hero.diving.slowMo) });
-    }
-    stepDiveBar(hero);
-    if (t >= DIVE.total) {
-      hero.diving = null;
-      hero.dodging = null;
-      hero.dodgeWait = dodge.wait;
-    }
+    const lands = diveOn(hero, hero.diving);
+    if (lands) f.events.push({ kind: "diveLand", x: hero.x, z: hero.z, slowMo: Boolean(lands.slowMo) });
   } else if (pulled) {
     stepDiveBar(hero);
-    hero.vx = near(hero.vx, pulled.vx, own.quick);
-    hero.vz = near(hero.vz, pulled.vz, own.quick);
-  } else {
-    stepDiveBar(hero);
-    const top = hero.aiming ? own.aimed : hero.sprinting ? own.sprint : own.run;
-    const speed = push * top;
-    const quick = hero.sprinting && Math.hypot(hero.vx, hero.vz) < speed ? own.sprintQuick : own.quick;
-    hero.vx = near(hero.vx, wx * speed, quick);
-    hero.vz = near(hero.vz, wz * speed, quick);
-  }
+    hero.vx = near(hero.vx, pulled.vx, HERO.quick);
+    hero.vz = near(hero.vz, pulled.vz, HERO.quick);
+  } else runs(hero, orders);
   hero.x += hero.vx * STEP;
   hero.z += hero.vz * STEP;
   for (const block of f.blocks) {
@@ -869,34 +484,22 @@ function moveHero(f: Fight, orders: Orders): void {
     const [dx, dz] = [hero.x - block.x, hero.z - block.z];
     const gap = Math.hypot(dx, dz);
     // The Phone hangs above his shoulders, but the barrel must not go through it.
-    const least = block.kind === "phone" ? 0.75 : own.radius + KINDS[block.kind].radius;
+    const least = block.kind === "phone" ? 0.75 : HERO.radius + KINDS[block.kind].radius;
     if (gap >= least) continue;
     const k = (least - gap) / (gap || 1);
     hero.x += gap ? dx * k : least;
     hero.z += dz * k;
   }
-  settle(hero, own.radius);
+  settle(hero, HERO.radius);
 
   if (orders.cast) {
     cast(f, orders.cast, orders);
     if (hero.casting) hero.sprinting = false;
   }
 
-  const load = (): void => {
-    hero.reloading = gun.reload;
-    hero.sprinting = false;
-    f.events.push({ kind: "reload" });
-  };
-  if (hero.drawing > 0) return;
-  if (!hero.diving && orders.reload && hero.reloading === 0 && hero.shots < gun.shots) load();
-  // One with a single shot is loaded again as soon as the last one is out.
-  if (!hero.diving && gun.shots === 1 && hero.shots === 0 && hero.reloading === 0 && hero.cool === 0) load();
-  if (!orders.fire || hero.cool > 0 || hero.reloading > 0) return;
-  if (hero.shots === 0) {
-    if (!hero.diving) load();
-    return;
-  }
-  hero.shots--;
+  const pulls = trigger(hero, orders, gun);
+  if (pulls.loads) f.events.push({ kind: "reload" });
+  if (!pulls.fires) return;
   hero.cool = gun.every;
   shoot(f, orders.eye);
   if (hero.shots === 0) f.events.push({ kind: "empty" });

@@ -165,7 +165,7 @@ describe("a hit on the heart", () => {
     while (ends.length < 4 && w.time < 60) {
       w.hero.health = 100;
       const foe = itself(w);
-      if (foe?.mood === "windup" && foe.own.does === "stroke" && foe.t > 0.3 && foe.t < 0.3 + 1.5 / 60) strike(w, foe, { points: 5, weak: true, by: "shot" }, [0, 0, 1]);
+      if (foe?.mood === "windup" && foe.own.does === "stroke" && foe.t > 0.3 && foe.t < 0.3 + 1.5 / 60) strike(w, foe, { points: 5, weak: true }, [0, 0, 1]);
       if (foe) foe.own.waits = 9;
       advance(w, STAND);
       const now = itself(w)?.mood ?? "";
@@ -184,7 +184,7 @@ describe("a hit on the heart", () => {
       if (foe) {
         foe.own.waits = 9;
         foe.health = 100;
-        if (foe.mood === "lunge") strike(w, foe, { points: 1, weak: true, by: "shot" }, [0, 0, 1]);
+        if (foe.mood === "lunge") strike(w, foe, { points: 1, weak: true }, [0, 0, 1]);
       }
       advance(w, STAND);
       attacks += w.events.splice(0).filter(({ kind }) => kind === "attack").length;

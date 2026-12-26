@@ -1,6 +1,6 @@
 import { Matrix4, Vector3 } from "three";
 import { describe, expect, it } from "vitest";
-import { near, STEP, TUNE, type V3 } from "../../src/arena/fight";
+import { HERO, near, STEP, type V3 } from "../../src/arena/banisher";
 import { createRig, type HandPlace, pose } from "../../src/ui/campaign/town/pose";
 import { BONES, type Bone, JOINT } from "../../src/ui/campaign/town/skeleton";
 import { createSprintGait, sprintCarry } from "./sprint";
@@ -89,7 +89,7 @@ function simulate(
   for (let i = 0; i < count; i++) {
     const t = i * STEP;
     const cmd = plan(t);
-    const quick = cmd.sprinting && speed < cmd.targetSpeed ? TUNE.hero.sprintQuick : TUNE.hero.quick;
+    const quick = cmd.sprinting && speed < cmd.targetSpeed ? HERO.sprintQuick : HERO.quick;
     speed = near(speed, cmd.targetSpeed, quick, STEP);
     if (cmd.targetSpeed === 0 && speed < 0.02) speed = 0;
     z += speed * STEP;
@@ -184,7 +184,7 @@ const totalSlide = (frames: Sample[]): number =>
 describe("shooter sprint gait & carry animation", () => {
   it("reuses the campaign run gait: launch push-off, flight phase, hip bounce, planted steps, forward lean and halt braking", () => {
     const frames = simulate("lamplighter", 3.6, (t) =>
-      t < 2.0 ? { sprinting: true, targetSpeed: TUNE.hero.sprint } : { sprinting: false, targetSpeed: 0 },
+      t < 2.0 ? { sprinting: true, targetSpeed: HERO.sprint } : { sprinting: false, targetSpeed: 0 },
     );
     const steady = frames.filter(({ t }) => t >= 0.8 && t < 1.9);
     const stop = frames.filter(({ t }) => t >= 2.0);
@@ -201,7 +201,7 @@ describe("shooter sprint gait & carry animation", () => {
     expect(Math.max(...hipYs) - Math.min(...hipYs)).toBeGreaterThan(0.04);
 
     // Forward sprint lean clearly exceeds upright aiming jog lean.
-    const aimedJog = simulate("lamplighter", 1.5, () => ({ sprinting: false, targetSpeed: TUNE.hero.aimed, aiming: true }));
+    const aimedJog = simulate("lamplighter", 1.5, () => ({ sprinting: false, targetSpeed: HERO.aimed, aiming: true }));
     const sprintLean = steady.reduce((s, f) => s + f.lean, 0) / steady.length;
     const aimLean = aimedJog.slice(30).reduce((s, f) => s + f.lean, 0) / (aimedJog.length - 30);
     expect(sprintLean).toBeGreaterThan(aimLean + 0.06);
@@ -223,21 +223,21 @@ describe("shooter sprint gait & carry animation", () => {
 
   it("transitions smoothly from sprint into aiming, firing, and combat jog without jumps or false halts", () => {
     const toAim = simulate("crescent", 2.0, (t) =>
-      t < 1.0 ? { sprinting: true, targetSpeed: TUNE.hero.sprint } : { sprinting: false, targetSpeed: TUNE.hero.aimed, aiming: true },
+      t < 1.0 ? { sprinting: true, targetSpeed: HERO.sprint } : { sprinting: false, targetSpeed: HERO.aimed, aiming: true },
     );
     expect(maxJump(toAim)).toBeLessThan(0.22);
     expect(toAim.filter(({ t }) => t >= 1.0).some(({ halting }) => halting)).toBe(false);
     expect(toAim.at(-1)!.blend).toBe(0);
 
     const toJog = simulate("telescope", 2.0, (t) =>
-      t < 1.0 ? { sprinting: true, targetSpeed: TUNE.hero.sprint } : { sprinting: false, targetSpeed: TUNE.hero.run },
+      t < 1.0 ? { sprinting: true, targetSpeed: HERO.sprint } : { sprinting: false, targetSpeed: HERO.run },
     );
     expect(maxJump(toJog)).toBeLessThan(0.22);
     expect(toJog.filter(({ t }) => t >= 1.0).some(({ halting }) => halting)).toBe(false);
   });
 
   it.each(["lamplighter", "crescent", "telescope"] as const)("keeps %s cleanly carried with valid arm reach and no torso clipping", (weapon) => {
-    const frames = simulate(weapon, 1.8, () => ({ sprinting: true, targetSpeed: TUNE.hero.sprint }));
+    const frames = simulate(weapon, 1.8, () => ({ sprinting: true, targetSpeed: HERO.sprint }));
     const steady = frames.filter(({ t }) => t >= 0.7);
     const support = SUPPORTS[weapon];
 

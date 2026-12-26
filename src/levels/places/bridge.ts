@@ -1,13 +1,12 @@
 import { meeting } from "../meets/bridge";
-import type { Orders, V3 } from "../../arena/fight";
-import { SPELLS } from "../../arena/spells";
-import { FOES } from "../foes";
+import type { Orders, V3 } from "../../arena/banisher";
+import { SPELLS } from "../../arena/cards";
 import { footing } from "../ground";
 import { isAloft, weakOf } from "../hits";
 import { eyeOf } from "../pilot";
 import { bring } from "../play";
 import { alongPath, type Arrival, clamp, flatGap, type Floor, type FloorBox, type Foe, headingTo, isClear, type Level, near, pathAt, type Spot, STEP, turnTo, type Wall, type World } from "../world";
-import { BROKEN } from "../bars";
+import { BROKEN, kindOf } from "../bars";
 import { BASIN, BEACHED, dockFloors, dockLeaps, dockOwn, dockPath, dockWalls, moveDock, SPINE } from "./bridge-dock";
 import { type BridgeOwn, CABINS, CAR, CARS, FALSE_CAR, FALSE_LAMP, GIRDER, HUB, isOpen, JAM, LAMPS, LEFT, ofBeat, say, SPAN, WATER, WAVES, WINCHES, WRECKAGE } from "./bridge-plan";
 import { isSheltered, lees, moveGap, moveHut, moveSerpent, moveSpan, moveWaves } from "./bridge-river";
@@ -385,7 +384,7 @@ function pilot(w: World<BridgeOwn>, draft: Orders): Orders {
     if (!beast) return walkTo(w, calm, { x: 62.5, z: Z });
     // When rounds do not help for long, it waits with its back to the gate.
     const patient = (w.time - w.beats.hammer!.begun!) % 30 < 18;
-    if (hero.x > (patient ? 60 : 62) && (FOES[beast.who].danger?.(beast) != null || beast.mood === "windup")) return { ...calm, ahead: 0, right: 0 };
+    if (hero.x > (patient ? 60 : 62) && (kindOf(beast).danger?.(beast) != null || beast.mood === "windup")) return { ...calm, ahead: 0, right: 0 };
     // In front of the gate, with the crab on the other side of him and far enough away to charge. When it has come too near he runs a round past it.
     const gap = flatGap(beast, hero);
     if (!patient) own.lures = true;

@@ -1,5 +1,4 @@
-import type { V3 } from "../../src/arena/fight";
-import { TUNE } from "../../src/arena/fight";
+import { HERO, type V3 } from "../../src/arena/banisher";
 import type { WeaponName } from "../../src/arena/weapons";
 import { along, RUN_ARM, RUN_DROP } from "../../src/ui/campaign/town/gait";
 import { type Halt, HALT_FADE, planHalt, strideOf } from "../../src/ui/campaign/town/halt";
@@ -19,8 +18,8 @@ import { strideLength } from "../../src/ui/campaign/town/steps";
 export const SPRINT_SPEED_CAP = 7.0;
 /** Standard combat gait cap when not sprinting. */
 export const COMBAT_SPEED_CAP = 5.2;
-/** Shooter stopping decay constant: `near(v, 0, TUNE.hero.quick)` covers `v * STOP_TIME` metres. */
-const STOP_TIME = TUNE.hero.quick / Math.LN2;
+/** Shooter stopping decay constant: `near(v, 0, HERO.quick)` covers `v * STOP_TIME` metres. */
+const STOP_TIME = HERO.quick / Math.LN2;
 
 export interface SprintInput {
   sprinting: boolean;
@@ -148,7 +147,7 @@ export function createSprintGait(): SprintGait {
 
       let targetSurge = 0;
       if (!halting && !busy) {
-        if (active) targetSurge = Math.min(1, Math.max(0, (TUNE.hero.sprint - speed) / 2.2));
+        if (active) targetSurge = Math.min(1, Math.max(0, (HERO.sprint - speed) / 2.2));
         else if (!aiming && ran > 0.25 && speed < lastSpeed - 0.02) targetSurge = -ran * Math.min(1, (lastSpeed - speed) / (dt * 14));
       }
       surge = ease(surge, targetSurge, 0.06, dt);

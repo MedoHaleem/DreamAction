@@ -1,6 +1,6 @@
 // First of all: whoever takes numbers from his own rules would otherwise open their circle of imports from the wrong end.
 import "../../../src/levels/foes";
-import type { FoeName, NewFoe } from "../../../src/levels/world";
+import type { Foe, FoeName, NewFoe, World } from "../../../src/levels/world";
 import { intruder } from "../../arena/creatures/intruder";
 import { phone } from "../../arena/creatures/phone";
 import { pursuer } from "../../arena/creatures/pursuer";
@@ -35,7 +35,7 @@ import * as metronome from "./metronome";
 import * as organ from "./organ";
 import * as scream from "./scream";
 
-const MADE: Readonly<Record<NewFoe, { creature: Creature; effects?: Effects; loose?: RegExp }>> = {
+const MADE: Readonly<Record<NewFoe, { creature: Creature; effects?: Effects; loose?: RegExp; leaps?: boolean; tells?(foe: Foe, w: World, k: number): unknown }>> = {
   conductor, trunk, blank, hound, queuer, blister, washing, dish, cuckoo, winder, crab, lampeel, tin_hussar,
   stoker, chair, wrongname, cistern, bell, leviathan,
   metronome, horn, harp, drum, masque, organ, scream,
@@ -47,9 +47,13 @@ export const CREATURES: Readonly<Record<FoeName, Creature>> = {
   intruder, teeth, phone, pursuer,
   ...(Object.fromEntries(Object.entries(MADE).map(([name, { creature }]) => [name, creature])) as Record<NewFoe, Creature>),
 };
+/** What a body has to know beside its act, `k` of the way from the last step to this one; for those whose own rules move their feet. */
+export const tellsOf = (foe: Foe, w: World, k: number): unknown => (MADE as Partial<typeof MADE>)[foe.who as NewFoe]?.tells?.(foe, w, k);
 /** What they throw and leave, for those that need more than a body. */
 export const EFFECTS: Readonly<Partial<Record<FoeName, Effects>>> = Object.fromEntries(Object.entries(MADE).flatMap(([name, { effects }]) => (effects ? [[name, effects]] : [])));
 /** Heavy ones whose effects sound every foot as it lands, so that the page adds no step of its own. */
 export const SOUNDS_STEPS: ReadonlySet<FoeName> = new Set<FoeName>(["dish", "stoker"]);
+/** Bosses that leap high and come down on him, so that the camera makes room above him. */
+export const LEAPERS: ReadonlySet<string> = new Set(Object.entries(MADE).flatMap(([name, { leaps }]) => (leaps ? [name] : [])));
 /** By the names of their bones, what a shot does not meet as a body: arms, cloth and cords. */
 export const LOOSE: Readonly<Partial<Record<FoeName, RegExp>>> = Object.fromEntries(Object.entries(MADE).flatMap(([name, { loose }]) => (loose ? [[name, loose]] : [])));

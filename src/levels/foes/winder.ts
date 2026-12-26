@@ -1,4 +1,4 @@
-import { strike } from "../hits";
+import { deal } from "../blows";
 import { face, gapTo, go, mayAttack, nearerThan, wayTo } from "../minds";
 import {
   ahead, blow, chance, type Foe, type FoeKind, flatGap, headingTo, hurt, moodOf, passes, PLAIN, sees, smooth, tell, turnTo, type World,
@@ -142,7 +142,7 @@ function whirls(w: World, foe: Foe<Winder>, dt: number): void {
     if (other === foe || own.mown.includes(other.id) || other.mood === "rise" || flatGap(foe, other) > wild.reach || Math.abs(other.y - foe.y) > 1.4) continue;
     own.mown.push(other.id);
     const way = headingTo(foe, other);
-    strike(w, other, { points: wild.others, weak: false, by: "shot" }, [Math.sin(way), 0, Math.cos(way)]);
+    deal(w, other, "trap", { points: wild.others, way: [Math.sin(way), 0, Math.cos(way)], push: 1 });
   }
 }
 

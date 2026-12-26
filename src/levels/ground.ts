@@ -1,4 +1,4 @@
-import type { V3 } from "../arena/fight";
+import type { V3 } from "../arena/banisher";
 
 /**
  * What a level is made of underfoot and around: floors with heights, which may lie one above the other, walls, and

@@ -140,3 +140,5 @@ export const creature: Creature = {
 };
 /** What a shot does not meet as a body: strings, cloth, and the bar, whose spools are met on their own. */
 export const loose = /^(cross|string|skirt|scarf|bar|piece|lash)/;
+/** It comes down on him from above. */
+export const leaps = true;

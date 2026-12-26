@@ -280,8 +280,8 @@ export const wrongname: FoeKind = {
   tune: { ...PLAIN, radius: 1.3, weakRadius: 0.44, faces: 1, health: 1300, speed: 1.7, tall: 4.6, heavy: true, rise: RISE.seconds, stagger: 3, near: 9, reach: 3.4, damage: 20 },
   shapes,
   boss: {
-    title: "The Wrong Name", marks: [0.5], ends: 4.6,
-    bars: [{ title: "The Wrong Name", health: 1300, marks: [0.5] }, { title: "The Unclaimed Dose", health: DOSE.health, marks: [0.5], tune: DOSE, secret: true }],
+    title: "The Wrong Name", marks: [0.5], ends: 4.6, plan,
+    bars: [{ title: "The Wrong Name", health: 1300, marks: [0.5] }, { title: "The Unclaimed Dose", health: DOSE.health, marks: [0.5], tune: DOSE, plan: dosePlan, secret: true }],
     turned: (_, foe: Foe<Own>) => void Object.assign(foe.own, { goal: null, cracks: null, clock: 1.2, flicks: 0, due: false, legs: [], cut: 0 }),
   },
   starts: (_, foe, own) => void (foe.own = { ...bossOwn(own), goal: null, stands: 0, cracks: null, clock: 0, flicks: 0, due: false, legs: [], cut: 0 } satisfies Own),
@@ -300,21 +300,21 @@ export const wrongname: FoeKind = {
         return face(foe, headingTo(foe, w.hero), dt, 0.04);
       }
     }
-    bossMind(w, foe, dt, plan);
+    bossMind(w, foe, dt);
     if (foe.attack === null) [foe.vx, foe.vz] = [foe.vx * HASTE[own.phase]!, foe.vz * HASTE[own.phase]!];
     if (isIdle(foe)) own.stands = (own.stands + dt) % IDLE.seconds;
     else if (looks(own.stands) > 0) own.stands = IDLE.looks[3];
   },
   takes(w, foe: Foe<Own>, blown) {
-    if (foe.own.form === 1) return bossTakes(w, foe, blown, dosePlan);
+    if (foe.own.form === 1) return bossTakes(w, foe, blown);
     // A heap cannot stagger, nor can it while it breaks: what the bottle takes then is kept until it stands.
     const lies = foe.attack === "collapse" && foe.at > COLLAPSE.falls && foe.at < COLLAPSE.stands;
     const was = foe.mood;
-    const points = bossTakes(w, foe, blown, lies || foe.own.cracks !== null ? { ...plan, falters: Infinity } : plan);
+    const points = bossTakes(w, foe, blown, lies || foe.own.cracks !== null);
     if (foe.mood === "stagger" && was !== "stagger") lapse(w, foe);
     return points;
   },
   doing,
-  danger: (foe: Foe<Own>) => bossDanger(foe, foe.own.form === 1 ? dosePlan : plan),
+  danger: (foe: Foe<Own>) => bossDanger(foe),
   volumes,
 };

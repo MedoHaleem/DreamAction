@@ -3,7 +3,7 @@ import { crawlers, lyingOf } from "../../../src/levels/foes/leviathan-beached";
 import { bodyOf, type Crawl, crawlAt, crawlBetween, type CrawlName, CRAWLS, CRAWL_WHEN, deepAt, isCrawl, LANTERN, LANTERNS, type Lying, thinAt, wayBehind } from "../../../src/levels/foes/leviathan-crawl";
 import { ACTS, aimOf, BARE, sagOf, type Spine, spineOf, type Stance, stanceAt, type Vec, wayOf, WHEN, wornOf } from "../../../src/levels/foes/leviathan";
 import { PaintMesh, type Vec3 } from "../../../src/ui/campaign/town/mesh";
-import { paceOf } from "../../../src/arena/spells";
+import { paceOf } from "../../../src/arena/cards";
 import { STEP, type World } from "../../../src/levels/world";
 import { type Bone, type Creature, lerp, type Moment, type Part, type Rig, smooth } from "../../arena/creatures/rig";
 import { fin, girth, type Lay, layNeck, LINE, NECK, plate, row, tube } from "./leviathan-body";

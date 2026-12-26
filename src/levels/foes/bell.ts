@@ -368,7 +368,7 @@ function breaking(w: World, foe: Bell, dt: number): void {
 
 /** Seconds until the next thing it has let go of, or is about to, reaches him. */
 function due(w: World, foe: Bell): number | null {
-  const first = bossDanger(foe, plan);
+  const first = bossDanger(foe);
   const gap = gapTo(w, foe);
   const rings = w.zones.filter(({ kind, by }) => kind === "bell-ring" && by === foe.id).map(({ r = 0 }) => (gap - r - 0.2) / TOLL.fast).filter((s) => s > -0.05);
   if (rings.length) return Math.min(...rings);
@@ -418,7 +418,7 @@ function volumes(foe: Foe, w: World): Volume[] {
 export const bell: FoeKind = {
   tune: { ...PLAIN, radius: 1.3, weakRadius: 0.5, faces: 1, health: 2900, speed: 1.6, rise: 3.4, near: 11.5, stagger: 2.6, reach: 2.3, damage: 14, tall: 4.2, heavy: true },
   shapes,
-  boss: { title: "The Toll", marks: [0.66, 0.33], ends: 4.9 },
+  boss: { title: "The Toll", marks: [0.66, 0.33], ends: 4.9, plan },
   // From its level: `home`, the middle of the dial.
   starts: (_, foe, own) => void (foe.own = { ...bossOwn(own, BELL_PIECES), runs: 0, since: 0, home: (own?.home as Spot | undefined) ?? { x: foe.x, y: foe.y, z: foe.z }, must: null, owes: 0, due: null, spot: null, laid: [], turns: 1, gap: 0, seen: {}, breaks: null, arm: 0, whirl: null, steady: false } satisfies BellOwn),
   think(w, foe, dt) {
@@ -450,7 +450,7 @@ export const bell: FoeKind = {
     const [before, heading] = [foe.attack, foe.heading];
     const way = !now && foe.attack === null && foe.mood === "chase" && (own.wait <= dt * 2 || (own.must === null && isEager(foe as Bell))) ? errand(w, foe as Bell) : null;
     if (way !== null) own.wait = dt * 2.5;
-    bossMind(w, foe, dt, plan);
+    bossMind(w, foe, dt);
     if (way !== null && foe.attack === null) {
       own.runs += dt;
       foe.heading = heading;
@@ -478,7 +478,7 @@ export const bell: FoeKind = {
       return cost;
     }
     // While it struggles to get its lip out of the floor, its crack is stretched wide open.
-    const cost = bossTakes(w, foe as Bell, it.weak && foe.attack === "drop" && foe.at > DROP.lands + 0.6 && foe.at < 4.7 ? { ...it, points: it.points * 1.5 } : it, plan);
+    const cost = bossTakes(w, foe as Bell, it.weak && foe.attack === "drop" && foe.at > DROP.lands + 0.6 && foe.at < 4.7 ? { ...it, points: it.points * 1.5 } : it);
     if (foe.mood === "stagger") own.steady = true;
     else if (own.steady) own.sore = 0;
     if (own.whirl?.t === 0 && own.dazed !== null) own.dazed = DAZED.breaks + WHIRL.takes;

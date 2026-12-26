@@ -68,8 +68,7 @@ ${lines.join("")}};
 
 describe.skipIf(writes)("the numbers the rules know", () => {
   it.each(NAMES)("are where the %s's body and weak spot are drawn, in every act", (who) => {
-    const { shapes, volumes } = FOES[who];
-    if (volumes) return; // it says itself where it can be met
+    const { shapes } = FOES[who];
     expect(Object.keys(shapes).sort()).toEqual(Object.keys(measured.get(who)!).sort());
     for (const [act, { seconds, rows }] of Object.entries(measured.get(who)!)) {
       expect(shapes[act]!.seconds, act).toBe(seconds);

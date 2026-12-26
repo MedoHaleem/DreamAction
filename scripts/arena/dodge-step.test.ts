@@ -1,6 +1,6 @@
 import { Matrix4, Vector3 } from "three";
 import { describe, expect, it } from "vitest";
-import { DODGE_ENDS, dodgeSpeed } from "../../src/arena/fight";
+import { DODGE_ENDS, dodgeSpeed } from "../../src/arena/banisher";
 import { createRig, pose, strideLength } from "../../src/ui/campaign/town/pose";
 import { BONES, JOINT } from "../../src/ui/campaign/town/skeleton";
 import { createDodgeStep, STEPS, stillToGo, type Way } from "./dodge-step";
@@ -32,7 +32,7 @@ function dodge(way: Way, speed: number, stride: number, after = 0) {
     at.x += dx * v * DT;
     at.z += dz * v * DT;
     u = (u + (after * DT) / strideLength(after || 1)) % 1;
-    stand(t <= DODGE_ENDS ? speed * 2 ** (-t / 0.035) : after); // as `gunman.ts` lets his legs come to a stand
+    stand(t <= DODGE_ENDS ? speed * 2 ** (-t / 0.035) : after); // as `bearing.ts` lets his legs come to a stand
     step.apply(rig.bones, rig.legs, { ...at, yaw: 0 }, DT);
     note(t);
   }

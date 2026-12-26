@@ -1,4 +1,4 @@
-import { ATTACKS } from "../../../src/arena/marionette";
+import { ATTACKS } from "../../../src/arena/marionette-acts";
 import { marionette } from "../creatures/marionette";
 import { onSide, PALM } from "../creatures/marionette-shape";
 import { Rig, strike } from "../creatures/rig";

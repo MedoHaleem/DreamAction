@@ -1,5 +1,5 @@
 import * as THREE from "three";
-import type { V3 } from "../../../src/arena/fight";
+import type { V3 } from "../../../src/arena/banisher";
 import { blend, hex, PaintMesh, type Look, type Rgb, scale, type Vec3 } from "../../../src/ui/campaign/town/mesh";
 import { createHerd } from "../../arena/creatures/herd";
 import { type Bone, type Creature, facet, type Moment, type Part } from "../../arena/creatures/rig";

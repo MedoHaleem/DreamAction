@@ -6,7 +6,7 @@ import { createFooting, feetOf } from "./footing";
 
 const DT = 1 / 60;
 
-/** Poses him by hand as `gunman.ts` does, and tells where his feet were drawn. */
+/** Poses him by hand as `bearing.ts` does, and tells where his feet were drawn. */
 function stage() {
   const [rig, footing] = [createRig(), createFooting()];
   let [hips, stride] = [0, 0];

@@ -1,5 +1,5 @@
 import * as THREE from "three";
-import { TUNE } from "../../../src/arena/fight";
+import { FLOOR } from "../../../src/arena/place";
 import type { TownView } from "../../../src/ui/campaign/town/view";
 import { held, mix } from "./brush";
 import type { Shine } from "./lights";
@@ -9,7 +9,7 @@ import type { Shine } from "./lights";
  * copy of the arena's own, darker under its storm, with the light of its strings painted into it. When the Guardian Angel
  * puts up a map of hers, this one steps back until she has gone.
  */
-const EDGE = TUNE.floor + 0.8;
+const EDGE = FLOOR + 0.8;
 const { toHalfFloat, fromHalfFloat } = THREE.DataUtils;
 
 export interface Glow {

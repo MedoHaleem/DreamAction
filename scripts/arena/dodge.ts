@@ -1,4 +1,4 @@
-import type { V3 } from "../../src/arena/fight";
+import type { V3 } from "../../src/arena/banisher";
 import type { HandPlace } from "../../src/ui/campaign/town/pose";
 import { BONES, type Bone, JOINT } from "../../src/ui/campaign/town/skeleton";
 

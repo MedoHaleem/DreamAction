@@ -1,5 +1,5 @@
 import * as THREE from "three";
-import { POSTS } from "../../../src/arena/fight";
+import { POSTS } from "../../../src/arena/place";
 import type { TownView } from "../../../src/ui/campaign/town/view";
 import { held, LASTS, mix, odd, PULLS, pulseAt, RADIUS, SHOCK_REACHED, shockAt, smooth } from "./collapse-pose";
 

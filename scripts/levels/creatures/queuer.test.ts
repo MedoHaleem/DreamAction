@@ -205,7 +205,7 @@ describe("the Queuer's rules", () => {
   it("staggers once, however often it is hit meanwhile", () => {
     const { w, foe, go } = scene(8);
     Object.assign(foe, { health: 1000 });
-    const hit = (): void => void strikeWith(w, foe, { points: 20, weak: true, by: "shot" }, [0, 0, 1]);
+    const hit = (): void => void strikeWith(w, foe, { points: 20, weak: true }, [0, 0, 1]);
     // The first hit only wakes the statue, and nothing stops it until it raises its hands.
     hit();
     go(0.5);

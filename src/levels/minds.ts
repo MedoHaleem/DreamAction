@@ -1,6 +1,5 @@
-import { KINDS, TUNE } from "../arena/fight";
-import { tuneOf } from "./bars";
-import { FOES } from "./foes";
+import { ATTACKERS, KINDS } from "../arena/kinds";
+import { kindOf, tuneOf } from "./bars";
 import { castRay } from "./ground";
 import { alongPath, chance, flatGap, type Foe, headingTo, hurt, moodOf, near, pathAt, sees, STEP, tell, turnTo, type World } from "./world";
 
@@ -10,17 +9,17 @@ export const gapTo = (w: World, foe: Foe): number => flatGap(foe, w.hero) || 1e-
 
 /** At most two attack up close and one from afar, and while a boss is there, one of each. Bosses always may. */
 export function mayAttack(w: World, foe: Foe): boolean {
-  const own = FOES[foe.who];
+  const own = kindOf(foe);
   if (own.boss) return true;
   const far = Boolean(own.tune.ranged);
-  const attacking = w.foes.filter((other) => other !== foe && !FOES[other.who].boss && Boolean(FOES[other.who].tune.ranged) === far && (other.mood === "windup" || other.mood === "lunge")).length;
-  return attacking < (far || w.foes.some((other) => FOES[other.who].boss) ? 1 : TUNE.attackers);
+  const attacking = w.foes.filter((other) => other !== foe && !kindOf(other).boss && Boolean(kindOf(other).tune.ranged) === far && (other.mood === "windup" || other.mood === "lunge")).length;
+  return attacking < (far || w.foes.some((other) => kindOf(other).boss) ? 1 : ATTACKERS);
 }
 
 /** How many others that fight up close stand nearer to him. */
 export const nearerThan = (w: World, foe: Foe): number => {
   const gap = gapTo(w, foe);
-  return w.foes.filter((other) => other !== foe && other.mood !== "rise" && !FOES[other.who].tune.ranged && gapTo(w, other) < gap).length;
+  return w.foes.filter((other) => other !== foe && other.mood !== "rise" && !kindOf(other).tune.ranged && gapTo(w, other) < gap).length;
 };
 
 /** Turns it towards a heading, by a share that belongs to 1/60 s. */
@@ -31,7 +30,7 @@ const FEELS = { up: 0.4, ahead: 1.1, turns: [0.5, 1, 1.5, 2] } as const;
 
 /** The heading that leads to him: straight, or around walls along the level's path, and around whatever low stands before its feet. */
 export function wayTo(w: World, foe: Foe): number {
-  const { tune, boss } = FOES[foe.who];
+  const { tune, boss } = kindOf(foe);
   const way = seenWay(w, foe);
   if (boss || tune.flies || gapTo(w, foe) < tune.radius + 1.4) return way;
   const range = tune.radius + FEELS.ahead;
@@ -73,7 +72,7 @@ export interface Plain {
  * A new nightmare begins from it for what it has in common with these, and does what is its own itself.
  */
 export function plainMind(w: World, foe: Foe, dt: number, { strikes, ready }: Plain = {}): void {
-  const { tune: own } = FOES[foe.who];
+  const { tune: own } = kindOf(foe);
   const { hero } = w;
   const gap = gapTo(w, foe);
   const to = headingTo(foe, hero);
@@ -92,7 +91,7 @@ export function plainMind(w: World, foe: Foe, dt: number, { strikes, ready }: Pl
         tell(w, "windup", foe);
         break;
       }
-      const wait = Boolean(own.ranged) || !free || nearerThan(w, foe) >= TUNE.attackers;
+      const wait = Boolean(own.ranged) || !free || nearerThan(w, foe) >= ATTACKERS;
       if (!wait || foe.lost > 0 || Math.abs(turnTo(way, to)) > 0.3) {
         go(foe, way, 1);
         break;

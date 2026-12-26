@@ -1,5 +1,5 @@
 import * as THREE from "three";
-import type { V3 } from "../../src/arena/fight";
+import type { V3 } from "../../src/arena/banisher";
 import type { Wall } from "../../src/levels/ground";
 import type { Happening, Level, Pose, World } from "../../src/levels/world";
 import { PaintMesh, type Rgb } from "../../src/ui/campaign/town/mesh";
@@ -147,6 +147,8 @@ export interface Place {
   mood: Mood;
   /** What the rules let him pass but the camera must keep out of. */
   keeps?: readonly Wall[];
+  /** Metres by which the camera steps back and rises before a giant here, more than before any other. */
+  giants?: { back: number; up: number };
   /** All that stands still, in the level's own metres. `Skin.water` is not drawn. Light keeps to the bounds of x and z. */
   build(level: Level): {
     mesh: PaintMesh;

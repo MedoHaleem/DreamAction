@@ -550,7 +550,7 @@ const worth = (foe: Cistern, weak: boolean): number => (isOpen(foe) && weak ? 1.
 export const cistern: FoeKind = {
   tune: { ...PLAIN, near: 8, radius: 1.5, weakRadius: 0.55, faces: 1, health: 2750, speed: 1.9, rise: 4.2, stagger: 2.6, tall: 5.2, heavy: true, kick: 0 },
   shapes, volumes: (foe, w) => volumes(foe as Cistern, w),
-  boss: { title: "The Cistern", marks: [0.66, 0.33], ends: 4.2 },
+  boss: { title: "The Cistern", marks: [0.66, 0.33], ends: 4.2, plan: PLAN },
   starts(_, foe, more) {
     const mine: CisternOwn = {
       ...bossOwn(more, CLASPS), feet: STANCE.map((where): Foot => ({ ...at(foe, where), was: at(foe, where), turn: foe.heading, step: null, taken: false })), water: { fore: 0, left: 0, vFore: 0, vLeft: 0 },
@@ -568,7 +568,7 @@ export const cistern: FoeKind = {
     const usual = Math.min(spins ? 3.2 : foe.attack === "stomp" ? TURNS_STOMPING : TURNS * haste, Math.abs((foe as Cistern).own.turning) + 5 * dt);
     // In a trial of one attack, too, it aims before it begins.
     if (foe.own.only && (foe.own.only === "stomp" ? isBehind(w, foe) : !ROUND.includes(foe.own.only) && !faces(w, foe))) foe.own.wait = Math.max(foe.own.wait, 0.1);
-    bossMind(w, foe, dt, PLAN);
+    bossMind(w, foe, dt);
     breaking(w, foe, dt);
     // Feet that still stand far behind hold it back, until they have caught up.
     const held = foe.attack === "squat" && foe.at >= CISTERN.squat.marks ? 0 : 0.92 * smooth(0.9, 1.6, Math.max(...(foe as Cistern).own.feet.map((foot, i) => (foot.taken || foot.step ? 0 : flat(foot, at(foe, STANCE[i]!))))));
@@ -596,7 +596,7 @@ export const cistern: FoeKind = {
     // It tears open as the clasp flies off, not from one picture to the next.
     foe.own.wide = near(foe.own.wide, Object.keys(CLASPS).length - piecesLeft(foe), 0.06, dt);
   },
-  takes: (w, foe, hit) => bossTakes(w, foe, { ...hit, points: hit.points * worth(foe as Cistern, hit.weak) }, PLAN),
+  takes: (w, foe, hit) => bossTakes(w, foe, { ...hit, points: hit.points * worth(foe as Cistern, hit.weak) }),
   doing: (foe) => ((foe as Cistern).own.breaks !== null && foe.attack === null && foe.mood === "chase" ? { act: "breaks", t: (foe as Cistern).own.breaks } : bossDoing(foe)),
-  danger: (foe) => sooner(bossDanger(foe, PLAN), (foe as Cistern).own.due),
+  danger: (foe) => sooner(bossDanger(foe), (foe as Cistern).own.due),
 };

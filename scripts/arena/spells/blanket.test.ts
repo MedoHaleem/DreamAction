@@ -1,7 +1,7 @@
 import type * as THREE from "three";
 import { describe, expect, it } from "vitest";
-import type { V3 } from "../../../src/arena/fight";
-import type { Cast } from "../../../src/arena/spells";
+import type { V3 } from "../../../src/arena/banisher";
+import type { Cast } from "../../../src/arena/cards";
 import type { TownView } from "../../../src/ui/campaign/town/view";
 import { BLANKET_SPEC, createBlanket } from "./blanket";
 import { aimClearance, activeAt, breatheAt, enterAt, envelopeAt, leaveAt, radiusAt, warmthAt } from "./blanket-pose";

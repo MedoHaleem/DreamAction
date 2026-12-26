@@ -1,4 +1,4 @@
-import { POSTS } from "../../../src/arena/fight";
+import { POSTS } from "../../../src/arena/place";
 import { MIDNIGHT } from "../../../src/arena/waves";
 import { type CameraShot, turnTo } from "../../../src/ui/campaign/town/motion";
 import { GREAT } from "./clock";

@@ -1,5 +1,5 @@
-import { POSTS, type Post } from "../../../src/arena/fight";
-import { ATTACKS, BOSS, SLUMP } from "../../../src/arena/marionette";
+import { type Post, POSTS } from "../../../src/arena/place";
+import { ATTACKS, BOSS, SLUMP } from "../../../src/arena/marionette-acts";
 import { arc, type Brush, held, knot, mix, odd, PAINTS, pick, pulse, round, smooth, type Spot, TAU, type V } from "./brush";
 
 /** The whirl: wind that winds itself up around it, as wide as it hurts; and its strings about a post when it runs into one. */

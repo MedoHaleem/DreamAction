@@ -1,5 +1,5 @@
 import { Vector3 } from "three";
-import type { V3 } from "../../../src/arena/fight";
+import type { V3 } from "../../../src/arena/banisher";
 import { lerp, smooth } from "../creatures/rig";
 import { ARM, BONES, FINGERS, JOINTS, THUMB, thumbAt, TURNS } from "./embrace-pose";
 

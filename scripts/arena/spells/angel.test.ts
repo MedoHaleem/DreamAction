@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { SPELLS } from "../../../src/arena/spells";
+import { SPELLS } from "../../../src/arena/cards";
 import { figure, GOES } from "./angel-figure";
 import { air, crackAt, shaftAt } from "./angel-air";
 import { glowAt } from "./angel-glow";

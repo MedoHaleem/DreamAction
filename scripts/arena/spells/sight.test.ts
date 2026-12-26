@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
-import { type Cast, SPELLS } from "../../../src/arena/spells";
-import type { V3 } from "../../../src/arena/fight";
+import { type Cast, SPELLS } from "../../../src/arena/cards";
+import type { V3 } from "../../../src/arena/banisher";
 import { AIR_MOST, createAir } from "./sight-air";
 import { hourTurn, numeral } from "./sight-dial";
 import { blinkAt, eyePose, HANG, hourAt, KEYS, lidsAt, passes, returns, waveIn, waveOut, wavesAt, worldAt } from "./sight-pose";

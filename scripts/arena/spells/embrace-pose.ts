@@ -1,6 +1,6 @@
 import { Matrix4, Quaternion, Vector3 } from "three";
-import type { V3 } from "../../../src/arena/fight";
-import { SPELLS } from "../../../src/arena/spells";
+import type { V3 } from "../../../src/arena/banisher";
+import { SPELLS } from "../../../src/arena/cards";
 import { type Bone, lerp, Rig, smooth } from "../creatures/rig";
 
 /**

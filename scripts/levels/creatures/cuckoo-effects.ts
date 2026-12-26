@@ -1,19 +1,19 @@
 import * as THREE from "three";
 import "../../../src/levels/foes";
-import type { V3 } from "../../../src/arena/fight";
+import type { V3 } from "../../../src/arena/banisher";
 import { cuckoo, CUCKOO, type CuckooOwn } from "../../../src/levels/foes/cuckoo";
 import { ahead, chance, floorAt, type Foe, smooth, type Spot, type World } from "../../../src/levels/world";
 import { type Creature, Rig, strike } from "../../arena/creatures/rig";
+import { createActs, type Cues } from "../cues";
 import type { Effects } from "../things";
 import { C, eyeOf, type Piece, PIECES } from "./cuckoo-shape";
 
 /** Two calls, a whistle, a knock. What is broken off it is clockwork, and rolls away. */
 
-type Cue = readonly [second: number, sound: string, loud: number, pace: number];
 const BELL = "clock-bell";
 /** Its call falls by a minor third, as cuckoos call. */
 const [HIGH, LOW] = [1.56, 1.3];
-const CUES: Readonly<Record<string, readonly Cue[]>> = {
+const CUES: Cues = {
   rise: [[0.1, "boss-snap", 0.6, 1.6], [0.16, "slash", 0.6, 1.7], [0.2, BELL, 0.7, HIGH], [0.44, "slash", 0.6, 1.4]],
   windup: [[CUCKOO.calls[0], BELL, 1.2, HIGH], [0.06, "boss-creak", 0.5, 2.2], [0.17, "step", 0.7, 1.6], [CUCKOO.calls[1], BELL, 1.2, LOW], [0.37, "boss-creak", 0.5, 2], [0.49, "windup", 1, 1.35]],
   dive: [[0.01, "slash", 1.2, 0.75], [0.05, "pursuer-charge", 0.45, 1.6]],
@@ -53,7 +53,7 @@ export const effectsOf = (creature: Creature): Effects => ({ thing, quick, burst
   const things = Object.fromEntries(kinds.map((kind) => [kind, thing(PIECES[kind], MOST[kind])])) as Record<Piece, ReturnType<typeof thing>>;
   let bits: Bit[] = [];
   let holes: Hole[] = [];
-  const heard = new Map<number, { act: string; t: number; wing: number }>();
+  const acts = createActs<{ wing: number }>(sound, CUES);
   const trails = new Map<number, V3[]>();
   const spinning = new Set<number>();
   const place = new THREE.Matrix4();
@@ -80,14 +80,11 @@ export const effectsOf = (creature: Creature): Effects => ({ thing, quick, burst
   };
 
   const listen = (foe: Foe, act: string, t: number | null, dt: number, dream: number): number => {
-    const last = heard.get(foe.id);
-    const from = last?.act === act ? last.t : -1e-3;
-    const now = t ?? Math.max(0, from) + dt;
-    for (const [when, name, loud, pace] of CUES[act] ?? []) if (from < when && now >= when) sound(name, foe, loud, pace);
+    const { now, known, own } = acts.hear(foe, act, t, dt);
     // One beat of its wings in three is heard, on the tick.
     const wing = Math.floor(dream);
-    if (last && wing !== last.wing && (act === "fly" || act === "idle")) sound("clock-tick", foe, 0.45, 1.6);
-    heard.set(foe.id, { act, t: now, wing });
+    if (known && wing !== own.wing && (act === "fly" || act === "idle")) sound("clock-tick", foe, 0.45, 1.6);
+    own.wing = wing;
     return now;
   };
 
@@ -122,11 +119,10 @@ export const effectsOf = (creature: Creature): Effects => ({ thing, quick, burst
   return {
     show({ w, k, dream, dt, hero, eye }) {
       const mine = w.foes.filter(({ who }) => who === "cuckoo") as Foe<CuckooOwn>[];
-      for (const id of heard.keys()) if (!mine.some((foe) => foe.id === id)) {
-        heard.delete(id);
+      acts.keep(mine, (id) => {
         trails.delete(id);
         spinning.delete(id);
-      }
+      });
       for (const foe of mine) {
         const { act, t } = cuckoo.doing(foe, w);
         const now = listen(foe, act, t, dt, dream);

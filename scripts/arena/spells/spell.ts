@@ -1,5 +1,5 @@
-import type { V3 } from "../../../src/arena/fight";
-import type { Cast } from "../../../src/arena/spells";
+import type { V3 } from "../../../src/arena/banisher";
+import type { Cast } from "../../../src/arena/cards";
 
 /** What a spell may know when it is drawn. */
 export interface SpellScene {
@@ -30,7 +30,7 @@ export interface SpellScene {
   pulseAt?: number;
 }
 
-/** Draws one spell from the seconds since it was played. All that happens is in `src/arena/spells.ts`; here it is only seen. */
+/** Draws one spell from the seconds since it was played. All that happens is in the rules (`src/arena/spells.ts`, `src/levels/cards.ts`); here it is only seen. */
 export interface SpellView {
   /** Called for every picture; `cast` is null while it is not at work. */
   show(cast: Cast | null, scene: SpellScene): void;

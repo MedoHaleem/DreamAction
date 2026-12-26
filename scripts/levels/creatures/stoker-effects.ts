@@ -1,5 +1,5 @@
 import * as THREE from "three";
-import type { V3 } from "../../../src/arena/fight";
+import type { V3 } from "../../../src/arena/banisher";
 import { hasPiece } from "../../../src/levels/boss";
 import { doorAt, draftOf, flameOf, REACH, rushedBy, type StokerOwn, sweepAt, TIMES, twistAt, type Valve, VALVES } from "../../../src/levels/foes/stoker";
 import { footing } from "../../../src/levels/ground";
@@ -9,7 +9,7 @@ import { blend, hex, PaintMesh, type Rgb, scale, type Vec3 } from "../../../src/
 import { createHerd } from "../../arena/creatures/herd";
 import { lerp, loft, type Moment, Rig, smooth } from "../../arena/creatures/rig";
 import type { Effects, Kit, Thing } from "../things";
-import { ACTS, BLOWS, knocksAt, LIT, pose, stage, STAMPS, WALK, wornAt } from "./stoker-acts";
+import { ACTS, BLOWS, knocksAt, LIT, pose, STAMPS, WALK, wornAt } from "./stoker-acts";
 import { BONES, COALS, J } from "./stoker-body";
 import { iron, lump, plain } from "./stoker-forge";
 
@@ -119,9 +119,9 @@ interface Scar { x: number; y: number; z: number; born: number; r: number; seed:
 /** Where the plough went, from one place to another; and where the fire touched the floor. */
 interface Furrow { foe: number; from: V3; to: V3; heading: number; born: number; seed: number; }
 interface Scorch { at: V3; turn: number; born: number }
-interface Dying { id: number; x: number; y: number; z: number; heading: number; born: number; t: number }
+interface Dying { id: number; phase: number; x: number; y: number; z: number; heading: number; born: number; t: number }
 /** What it was at in the last picture, so that a sound comes once. */
-interface Last { act: string; t: number; steps: number; idle: number }
+interface Last { act: string; t: number; phase: number; steps: number; idle: number }
 
 export const effects: Effects = (kit) => {
   const { quick } = kit;
@@ -137,6 +137,8 @@ export const effects: Effects = (kit) => {
   let furrows: Furrow[] = [];
   let scorched: Scorch[] = [];
   let dying: Dying[] = [];
+  /** The world whose floors its fire lies on. */
+  let stands: World | null = null;
   /** Valves shot off: their pipes blow off steam for as long as its doors stand open. */
   let vents: { foe: number; side: 1 | -1; born: number }[] = [];
   const before = new Map<number, Last>();
@@ -154,7 +156,7 @@ export const effects: Effects = (kit) => {
   // ---------- Marks on the floor ----------
 
   /** Marks lie only where there is a floor: beyond the sides of a narrow place nothing burns in the air. */
-  const holds = (x: number, y: number, z: number): boolean => stage.w === null || footing(stage.w, { x, y, z }, 0.6) !== null;
+  const holds = (x: number, y: number, z: number): boolean => stands === null || footing(stands, { x, y, z }, 0.6) !== null;
   const hoop = (at: V3, r: number, wide: number, color: Rgb, glow: number, count: number, from = 0, to = Math.PI * 2): void => {
     const each = (to - from) / count;
     for (let i = 0; i < count; i++) {
@@ -232,9 +234,9 @@ export const effects: Effects = (kit) => {
   // ---------- The body ----------
 
   /** Where the parts of it that smoke, burn and cut are now. */
-  const placesOf = (foe: Pick<Foe, "x" | "y" | "z" | "heading">, act: string, t: number, dream: number, id: number, moved: Pick<Foe, "way" | "pace">): Record<"chimney" | "mouth" | "valveL" | "valveR" | "edge" | "fist" | "load" | "crack", V3> & { box: V3[] } => {
+  const placesOf = (foe: Pick<Foe, "x" | "y" | "z" | "heading">, act: string, t: number, dream: number, id: number, phase: number, moved: Pick<Foe, "way" | "pace">): Record<"chimney" | "mouth" | "valveL" | "valveR" | "edge" | "fist" | "load" | "crack", V3> & { box: V3[] } => {
     rig.reset();
-    pose(rig, act, t, { act, t, time: dream, seed: id, way: moved.way, speed: moved.pace });
+    pose(rig, act, t, { act, t, time: dream, seed: id, phase, way: moved.way, speed: moved.pace });
     const world = (bone: string, at: Vec3): V3 => {
       const [x, y, z] = rig.point(bone, at);
       const p = ahead(foe, z, x, y);
@@ -262,14 +264,14 @@ export const effects: Effects = (kit) => {
     const from = old?.act === act && old.t <= t ? old.t : 0;
     /** Whether this picture is the first one after a second of the act. */
     const now = (second: number): boolean => at !== undefined && from < second && t >= second;
-    const p = placesOf(foe, act, t, dream, foe.id, foe);
+    const p = placesOf(foe, act, t, dream, foe.id, foe.own.phase, foe);
     const kind = act.replace(/-.*/, "");
     const floor = foe.y + 0.03;
     const onFloor = (angle: number, r: number): V3 => [foe.x + Math.sin(foe.heading + angle) * r, floor, foe.z + Math.cos(foe.heading + angle) * r];
 
     // Smoke, thicker when the fire is up.
     const cold = act === "rise" && t < LIT;
-    const worn = wornAt(act, t, { act, t, time: dream, seed: foe.id, way: foe.way, speed: foe.pace });
+    const worn = wornAt(act, t, foe.own);
     const busy = (1 + 0.5 * worn) * (kind === "blaze" || kind === "steam" || kind === "rush" || act === "stagger" || kind === "boils" ? 2.2 : 1);
     if (!cold && Math.random() < dt * 6 * busy) puff(p.chimney, [spread(0.25), 1.2 + Math.random() * 0.6 * busy, spread(0.25)], { lasts: 1.5, size: 0.13, grows: 0.36, smoke: true });
     if (!cold && Math.random() < dt * 3 * busy) kit.burst(p.chimney, 1, HOT, 1.4, 0.05, 1);
@@ -587,7 +589,7 @@ export const effects: Effects = (kit) => {
     }
     // The door bangs whenever it falls shut.
     if (old?.act === act && at !== undefined && kind !== "idle" && act !== "rise" && doorAt(act, from) > 0.3 && doorAt(act, t) <= 0.3 && t > 2) sound("stone", foe, 1.2, 0.7);
-    before.set(foe.id, { act, t, steps, idle });
+    before.set(foe.id, { act, t, phase: foe.own.phase, steps, idle });
   };
 
   /** Fire on its way: tongues that race along it. Two metres from the door it is as wide as it hurts. */
@@ -639,7 +641,7 @@ export const effects: Effects = (kit) => {
     show({ w, k, clock, dream, dt }) {
       for (const thing of all) thing.clear();
       second = dream;
-      stage.w = w;
+      stands = w;
       for (const zone of w.zones) {
         if (zone.kind === "stoker-fist") round(zone, clock);
         else if (zone.kind === "stoker-ring") wave(zone, clock);
@@ -659,7 +661,7 @@ export const effects: Effects = (kit) => {
       for (const one of dying) {
         const was = one.t;
         one.t = dream - one.born;
-        const p = placesOf(one, "death", Math.min(one.t, ACTS.death!.seconds - 0.01), dream, one.id, { way: 0, pace: { ahead: 0, left: 0 } });
+        const p = placesOf(one, "death", Math.min(one.t, ACTS.death!.seconds - 0.01), dream, one.id, one.phase, { way: 0, pace: { ahead: 0, left: 0 } });
         const now = (second: number): boolean => was < second && one.t >= second;
         const thud = (forth: number, left: number, loud: number, pace: number): void => {
           const at = ahead(one, forth, left);
@@ -775,7 +777,7 @@ export const effects: Effects = (kit) => {
         return false;
       }
       if (event.kind === "fall" && event.who === "stoker") {
-        dying.push({ id: event.id, x: event.x, y: event.y, z: event.z, heading: event.heading, born: second, t: 0 });
+        dying.push({ id: event.id, phase: before.get(event.id)?.phase ?? 0, x: event.x, y: event.y, z: event.z, heading: event.heading, born: second, t: 0 });
         before.delete(event.id);
         // The page has to answer too: it is the one that lets the body fall.
         return false;

@@ -1,19 +1,19 @@
 import * as THREE from "three";
 import "../../../src/levels/foes";
-import type { V3 } from "../../../src/arena/fight";
+import type { V3 } from "../../../src/arena/banisher";
 import { HOUND, hound } from "../../../src/levels/foes/hound";
 import { ahead, type Foe, smooth } from "../../../src/levels/world";
 import { type Creature, Rig, strike } from "../../arena/creatures/rig";
+import { createActs, type Cues } from "../cues";
 import type { Effects } from "../things";
 import { GALLOP } from "./hound-rig";
 import { eyeOf, INK, theScratch, theSmudge } from "./hound-shape";
 
 /** The Hound is drawn with charcoal, and rubs off: its circle stays on the floor for a while, and so does the place where it slid. */
 
-type Cue = readonly [second: number, sound: string, loud: number, pace: number];
 const GROWLS = "teeth-chatter";
 const BITES = "teeth-bite";
-const CUES: Readonly<Record<string, readonly Cue[]>> = {
+const CUES: Cues = {
   rise: [[0.02, "slash", 0.5, 1.7], [0.13, "slash", 0.45, 2], [0.23, "slash", 0.5, 1.5], [0.33, "slash", 0.45, 1.9], [0.44, "boss-creak", 0.8, 1.7], [0.63, "step", 1, 1.1], [0.66, "step", 1, 1.3], [0.8, GROWLS, 0.7, 1.3]],
   // Behind him, it can only be heard: the growl swells until it leaps.
   windup: [[0.02, "step", 1.2, 0.9], [0.05, GROWLS, 1.2, 0.6], [0.2, "windup", 1.2, 0.75], [0.34, GROWLS, 1.5, 0.5]],
@@ -47,18 +47,12 @@ const MOST = 220;
 /** The flare beside an eye, from the inside out: metres from, to, and thick. */
 const FLARE = [[0, 0.05, 0.036], [0.045, 0.1, 0.028], [0.095, 0.16, 0.02], [0.155, 0.23, 0.013], [0.225, 0.32, 0.007]] as const;
 
-interface Heard {
-  act: string;
-  t: number;
-  beat: number;
-  /** Metres it has slid since the last mark. */
-  slid: number;
-}
 
 export const effectsOf = (creature: Creature): Effects => ({ thing, quick, burst, sound, shake }) => {
   const rig = new Rig(creature.bones);
   const [smudge, scratch] = [thing(theSmudge(), MOST), thing(theScratch(), MOST)];
-  const heard = new Map<number, Heard>();
+  /** `slid`: metres since the last mark. */
+  const acts = createActs<{ beat: number; slid: number }>(sound, CUES);
   /** Where its eyes were in the last pictures, for the streaks behind them. */
   const trails = new Map<number, V3[]>();
   let rubs: Rub[] = [];
@@ -72,14 +66,10 @@ export const effectsOf = (creature: Creature): Effects => ({ thing, quick, burst
   };
 
   const listen = (foe: Foe, act: string, t: number | null, dt: number, dream: number): number => {
-    const last = heard.get(foe.id);
-    const same = last?.act === act;
-    const from = same ? last.t : -1e-3;
-    const now = t ?? Math.max(0, from) + dt;
-    for (const [when, name, loud, pace] of CUES[act] ?? []) if (from < when && now >= when) sound(name, foe, loud, pace);
+    const { now, known, own } = acts.hear(foe, act, t, dt);
     const stride = foe.way / GALLOP.stride + foe.id * 0.37;
     const beat = Math.floor(stride) * BEATS.length + BEATS.filter(([at]) => stride - Math.floor(stride) >= at).length;
-    if (act.startsWith("run") && last && beat !== last.beat) {
+    if (act.startsWith("run") && known && beat !== own.beat) {
       const which = (beat - 1 + BEATS.length) % BEATS.length;
       const [, loud, pace] = BEATS[which]!;
       sound("step", foe, loud, pace);
@@ -89,7 +79,7 @@ export const effectsOf = (creature: Creature): Effects => ({ thing, quick, burst
     }
     let slid = 0;
     if (act === "sprawl" && now < HOUND.skids) {
-      slid = (last?.slid ?? 0) + Math.hypot(foe.vx, foe.vz) * dt;
+      slid = (own.slid ?? 0) + Math.hypot(foe.vx, foe.vz) * dt;
       if (slid > 0.16) {
         slid = 0;
         // Its paws scratch four lines beside each other, thinner as it comes to rest.
@@ -102,7 +92,7 @@ export const effectsOf = (creature: Creature): Effects => ({ thing, quick, burst
         burst([foe.x, foe.y + 0.06, foe.z], 1, INK.smudge, 1.8, 0.06, 4);
       }
     }
-    heard.set(foe.id, { act, t: now, beat, slid });
+    [own.beat, own.slid] = [beat, slid];
     return now;
   };
 
@@ -126,10 +116,7 @@ export const effectsOf = (creature: Creature): Effects => ({ thing, quick, burst
   return {
     show({ w, k, dream, dt }) {
       const mine = w.foes.filter(({ who }) => who === "hound");
-      for (const id of heard.keys()) if (!mine.some((foe) => foe.id === id)) {
-        heard.delete(id);
-        trails.delete(id);
-      }
+      acts.keep(mine, (id) => trails.delete(id));
       smudge.clear();
       scratch.clear();
       // A new dream has another clock.

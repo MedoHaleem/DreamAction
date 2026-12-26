@@ -1,4 +1,4 @@
-import { type Spell, SPELL_NAMES, UPGRADED_SPELLS } from "./spells";
+import { type Spell, SPELL_NAMES, UPGRADED_SPELLS } from "./cards";
 import { UPGRADED_WEAPONS, WEAPON_NAMES, type WeaponName, weaponStats } from "./weapons";
 
 /**

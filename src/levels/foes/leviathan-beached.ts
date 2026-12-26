@@ -1,5 +1,5 @@
 import type { Doing } from "../../arena/shape";
-import { type Attack, bossMind, bossTakes, type BossPlan, daze } from "../boss";
+import { type Attack, bossDanger, bossMind, bossTakes, type BossPlan, daze } from "../boss";
 import { FORM } from "../bars";
 import { footing, isThere } from "../ground";
 import { face, gapTo } from "../minds";
@@ -81,7 +81,7 @@ export function crawlVolumes(foe: Leviathan): Volume[] {
 
 export function crawlTakes(w: World, foe: Leviathan, hit: Blow): number {
   const dull = hit.weak && hit.by === "shot" && crawlOf(foe).weak < BARE;
-  return bossTakes(w, foe, dull ? { ...hit, points: hit.points * LAMPS } : hit, beached);
+  return bossTakes(w, foe, dull ? { ...hit, points: hit.points * LAMPS } : hit);
 }
 
 // ---------- Where it lies ----------
@@ -373,7 +373,7 @@ export function crawl(w: World, foe: Leviathan, dt: number): void {
   remember(foe);
   own.calm += dt;
   const before = foe.heading;
-  bossMind(w, foe, dt, beached);
+  bossMind(w, foe, dt);
   settles(foe);
   if (foe.attack === "thrash") own.swing = crawlOf(foe).swing;
   const free = foe.mood === "chase" && foe.attack === null && own.shows <= 0;
@@ -392,6 +392,5 @@ export function crawl(w: World, foe: Leviathan, dt: number): void {
 export function crawlDanger(foe: Leviathan): number | null {
   const { attack, at } = foe;
   if (attack === "thrash") return at < CRAWL_WHEN.thrash.goes ? CRAWL_WHEN.thrash.goes - at : at > CRAWL_WHEN.thrash.turns && at < CRAWL_WHEN.thrash.whips ? CRAWL_WHEN.thrash.whips - at : null;
-  const plan = attack === null ? undefined : beached.attacks[attack];
-  return plan && at < plan.warn ? plan.warn - at : null;
+  return bossDanger(foe);
 }

@@ -1,4 +1,4 @@
-import type { V3 } from "../../../src/arena/fight";
+import type { V3 } from "../../../src/arena/banisher";
 import type { SpellScene } from "./spell";
 
 /**

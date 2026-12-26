@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { ATTACKS, handAt, SLUMP, sweepAt } from "../../../src/arena/marionette";
+import { ATTACKS, handAt, SLUMP, sweepAt } from "../../../src/arena/marionette-acts";
 import type { Vec3 } from "../../../src/ui/campaign/town/mesh";
 import { leftPalm, marionette } from "./marionette";
 import { cutAt, STANDS, STRIDE } from "./marionette-acts";

@@ -1,7 +1,10 @@
 import { describe, expect, it } from "vitest";
-import { advance, type Block, createBossFight, createFight, type Fight, type Kind, KINDS, lookOf, type Orders, POSTS, PURSUER, STEP, TUNE } from "./fight";
+import { HERO, lookOf, type Orders, STEP } from "./banisher";
+import { paceOf, slowOf, type Spell, SPELLS } from "./cards";
+import { type Kind, KINDS, PURSUER } from "./kinds";
+import { FLOOR, POSTS } from "./place";
+import { advance, type Block, createBossFight, createFight, type Fight, TUNE } from "./fight";
 import { attack, bossOf } from "./marionette";
-import { paceOf, slowOf, SPELLS, type Spell } from "./spells";
 import { WEAPONS } from "./weapons";
 
 const orders = (f: Fight, own: Partial<Orders> = {}): Orders => {
@@ -90,7 +93,7 @@ describe("Lucid Sight", () => {
     place(f, "pursuer", 0, 1.6, { mood: "windup", slams: true });
     play(f, "sight");
     run(f, 3, { ahead: -1 });
-    expect(f.hero.health).toBe(TUNE.hero.health);
+    expect(f.hero.health).toBe(HERO.health);
   });
 });
 
@@ -123,7 +126,7 @@ describe("the Guardian Angel", () => {
         const f = quiet();
         Object.assign(f.hero, { x: 9, z: 6 });
         play(f, "angel", { yaw, pitch });
-        expect(Math.hypot(f.angel!.x, f.angel!.z)).toBeLessThanOrEqual(TUNE.floor - 1.49);
+        expect(Math.hypot(f.angel!.x, f.angel!.z)).toBeLessThanOrEqual(FLOOR - 1.49);
         expect(Math.hypot(f.angel!.x - f.hero.x, f.angel!.z - f.hero.z)).toBeLessThanOrEqual(SPELLS.angel.far + 0.01);
       }
     }
@@ -189,7 +192,7 @@ describe("what the review found", () => {
       const f = quiet();
       const block = place(f, "intruder", 0, gap, { mood: "windup", rests: TUNE.block.rest });
       run(f, KINDS.intruder.windup + KINDS.intruder.lunge + 0.1);
-      expect(f.hero.health, `from ${gap}`).toBe(TUNE.hero.health - KINDS.intruder.damage);
+      expect(f.hero.health, `from ${gap}`).toBe(HERO.health - KINDS.intruder.damage);
       expect(Math.hypot(block.x - f.hero.x, block.z - f.hero.z)).toBeGreaterThan(1.2);
     }
   });
@@ -202,7 +205,7 @@ describe("what the review found", () => {
         while (block.mood === "windup") run(f, STEP);
         run(f, STEP, { right, dodge: true });
         run(f, 0.4);
-        expect(f.hero.health, `${right} from ${gap}`).toBe(TUNE.hero.health);
+        expect(f.hero.health, `${right} from ${gap}`).toBe(HERO.health);
       }
     }
   });
@@ -215,7 +218,7 @@ describe("what the review found", () => {
     Object.assign(f.hero, { x: sx * (out - 0.9), z: sz * (out - 0.9) });
     place(f, "pursuer", sx * (out + 1.12), sz * (out + 1.12), { mood: "windup", slams: true, t: PURSUER.raise - 0.1, heading: Math.atan2(-sx, -sz) });
     run(f, 0.6);
-    expect(f.hero.health).toBe(TUNE.hero.health);
+    expect(f.hero.health).toBe(HERO.health);
   });
 });
 
@@ -290,7 +293,7 @@ describe("Weighted Blanket", () => {
     play(f, "blanket");
     f.rings.push({ x: 0, z: 0.2, was: { x: 0, z: 0.2 }, heading: Math.PI, t: 0 });
     run(f, 0.1);
-    expect(f.hero.health).toBe(TUNE.hero.health - KINDS.phone.damage * SPELLS.blanket.armor);
+    expect(f.hero.health).toBe(HERO.health - KINDS.phone.damage * SPELLS.blanket.armor);
 
     // 2) Slows nightmares inside radius, not outside, and multiplies with paceOf.
     const a = quiet();

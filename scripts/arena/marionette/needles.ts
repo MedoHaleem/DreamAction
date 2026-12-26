@@ -1,5 +1,5 @@
-import { TUNE } from "../../../src/arena/fight";
-import { ATTACKS, type Lane } from "../../../src/arena/marionette";
+import { FLOOR } from "../../../src/arena/place";
+import { ATTACKS, type Lane } from "../../../src/arena/marionette-acts";
 import { beside, type Brush, flung, held, mix, odd, PAINTS, pick, pulse, smooth, type Spot, type V } from "./brush";
 
 /** The rows of strings: a seam across the whole floor, needles that gather over it, and the stab. */
@@ -8,7 +8,7 @@ const { falls: FALLS, stays: STAYS, wide: WIDE } = ATTACKS.strings;
 const { white, hot, ember, red, crimson, blood, wine, plum, silver, ash, bark } = PAINTS;
 
 /** The floor inside its raised edge. */
-const EDGE = TUNE.floor - 0.3;
+const EDGE = FLOOR - 0.3;
 /** Where the line runs onto the floor and off it again, in metres along its own way. */
 export function acrossFloor({ x, z, heading }: Lane): [number, number] {
   const [sin, cos] = [Math.sin(heading), Math.cos(heading)];

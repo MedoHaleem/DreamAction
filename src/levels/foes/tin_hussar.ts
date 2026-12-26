@@ -1,5 +1,5 @@
 import { castRay, facing } from "../ground";
-import { strike } from "../hits";
+import { deal } from "../blows";
 import { gapTo, go, mayAttack, nearerThan, wayTo } from "../minds";
 import {
   ahead, aimAt, blow, chance, clamp, type Foe, type FoeKind, flatGap, headingTo, hurt, leadOn, moodOf, PLAIN, roomTo, sees, smooth, tell, throwBolt, turnTo, type World,
@@ -185,7 +185,7 @@ function whirls(w: World, foe: Hussar, dt: number): void {
     own.mown.push(other.id);
     const way = headingTo(foe, other);
     w.events.push({ kind: "own", what: "hussar mows", x: other.x, y: other.y + 1, z: other.z });
-    strike(w, other, { points: whirl.others, weak: false, by: "shot", bypasses: true }, [Math.sin(way), 0, Math.cos(way)]);
+    deal(w, other, "trap", { points: whirl.others, way: [Math.sin(way), 0, Math.cos(way)], push: 1, bypasses: true });
   }
 }
 /** Towards the nearest of the others, if there is one near; or away from whoever hit him. */

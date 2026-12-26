@@ -1,18 +1,18 @@
 import * as THREE from "three";
-import type { V3 } from "../../../src/arena/fight";
+import type { V3 } from "../../../src/arena/banisher";
 import { WASHING, washing } from "../../../src/levels/foes/washing";
 import { footing } from "../../../src/levels/ground";
 import { ahead, type Foe, smooth } from "../../../src/levels/world";
 import { FINE_STROKES, hex, PaintMesh, type Vec3 } from "../../../src/ui/campaign/town/mesh";
 import { type Creature, facet, Rig, strike } from "../../arena/creatures/rig";
+import { createActs, type Cues } from "../cues";
 import type { Effects } from "../things";
 import { armName, armWay, INK, SLEEVE } from "./washing-shape";
 
 /** Nobody took Washing in, and it is still wet: it drips, slaps like wet cloth, and its pegs rattle over the rope. */
 
-type Cue = readonly [second: number, sound: string, loud: number, pace: number];
 const [RUSTLE, SLAP, WOOD] = ["dodge", "boss-snap", "weapon-switch"];
-const CUES: Readonly<Record<string, readonly Cue[]>> = {
+const CUES: Cues = {
   rise: [[0.13, WOOD, 0.9, 1.5], [0.36, RUSTLE, 1.1, 0.8], [0.5, SLAP, 0.55, 1.5]],
   wake: [[0.02, "boss-creak", 0.8, 1.9], [0.28, RUSTLE, 0.8, 0.7], [0.5, WOOD, 1, 1.4], [0.56, WOOD, 1, 1.7], [0.64, SLAP, 0.7, 1.2]],
   // Drawn in, and then open with one clap: the clap is the warning.
@@ -51,19 +51,13 @@ interface Drop {
   born: number;
 }
 const [MOST, DRIES] = [90, 3.2];
-interface Heard {
-  act: string;
-  t: number;
-  /** Metres since its pegs last clicked over the rope, and seconds since it last dripped. */
-  went: number;
-  dry: number;
-}
 const LAST = SLEEVE.length - 1;
 
 export const effectsOf = (creature: Creature): Effects => ({ thing, quick, burst, sound, shake }) => {
   const rig = new Rig(creature.bones);
   const patch = thing(thePatch(), MOST);
-  const heard = new Map<number, Heard>();
+  /** Metres since its pegs last clicked over the rope, and seconds since it last dripped. */
+  const acts = createActs<{ went: number; dry: number }>(sound, CUES);
   const trails = new Map<number, V3[]>();
   let drops: Drop[] = [];
   const place = new THREE.Matrix4();
@@ -82,10 +76,7 @@ export const effectsOf = (creature: Creature): Effects => ({ thing, quick, burst
   return {
     show({ w, k, dream, dt }) {
       const mine = w.foes.filter(({ who }) => who === "washing");
-      for (const id of heard.keys()) if (!mine.some((foe) => foe.id === id)) {
-        heard.delete(id);
-        trails.delete(id);
-      }
+      acts.keep(mine, (id) => trails.delete(id));
       drops = drops.filter(({ born }) => dream >= born && dream - born < DRIES);
       patch.clear();
       for (const { x, y, z, size: wide, born } of drops) {
@@ -96,15 +87,10 @@ export const effectsOf = (creature: Creature): Effects => ({ thing, quick, burst
       patch.show();
       for (const foe of mine) {
         const { act, t } = washing.doing(foe, w);
-        const last = heard.get(foe.id);
-        const same = last?.act === act;
-        // After a flinch it goes on with what it was at, and is not heard from the beginning.
-        const from = same ? last.t : t !== null && t > 0.1 ? t - dt : -1e-3;
-        const now = t ?? (same ? last.t : 0) + dt;
-        for (const [when, name, loud, pace] of CUES[act.replace(" right", "")] ?? []) if (from < when && now >= when) sound(name, foe, loud, pace);
+        const { now, own: one } = acts.hear(foe, act, t, dt, { as: act.replace(" right", "") });
         const speed = Math.hypot(foe.vx, foe.vz);
-        const one: Heard = { act, t: now, went: (last?.went ?? 0) + speed * dt, dry: (last?.dry ?? 0) + dt };
-        heard.set(foe.id, one);
+        one.went = (one.went ?? 0) + speed * dt;
+        one.dry = (one.dry ?? 0) + dt;
         if (act === "slide" && speed > 1 && one.went > 0.42) {
           one.went = 0;
           // The faster, the higher and louder: he hears how near it is before he looks.

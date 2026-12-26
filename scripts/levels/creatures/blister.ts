@@ -2,11 +2,10 @@ import { Euler, Quaternion } from "three";
 // All rules first: they know one another in a circle, which only opens from this end.
 import "../../../src/levels/foes";
 import { BLISTER, blister, type BlisterOwn, type Body, bodyOf, type Bends, type Piece, REACHES, spineOf, STANCE, TAIL } from "../../../src/levels/foes/blister";
-import { type Foe, STEP, type World } from "../../../src/levels/world";
+import { type Foe, type World } from "../../../src/levels/world";
 import type { Vec3 } from "../../../src/ui/campaign/town/mesh";
 import { type Act, type Creature, type Glow, lerp, type Moment, type Rig, smooth, through } from "../../arena/creatures/rig";
-import { stage } from "./blister-effects";
-import { BONES, blisterParts, CURLS, HIGH, HIP, KNEE, middleOf, NEEDLES, onLeg, PACKS, POINT, SIDES, STUB, TIP } from "./blister-shape";
+import { BONES, blisterParts, CURLS, HIGH, HIP, KNEE, middleOf, NEEDLES, onLeg, PACKS, POINT, SIDES, STUB } from "./blister-shape";
 
 /**
  * The Blister: a train of five blister packs on ten syringes, with a medicine bottle for a head. Where its spine goes is
@@ -38,34 +37,19 @@ const ACTS: Readonly<Record<string, Act>> = {
 
 // ---------- What it knows of its place ----------
 
-interface Known extends Bends {
+/** What it tells of itself in a fight. */
+interface Told extends Bends {
   /** Its feet in its own metres; those in the air have a height. */
   feet: readonly Vec3[];
 }
-const known = new Map<number, Known>();
-
-function live(moment: Moment): Known {
-  const { seed, time } = moment;
-  const { w } = stage;
-  const foe = w?.foes.find(({ id, who }) => id === seed && who === "blister") as Foe<BlisterOwn> | undefined;
-  if (w && foe) {
-    const { packs, yaws, gaze, gap, feet } = foe.own;
-    const k = between(w, time);
-    const [x, z] = [lerp(foe.was.x, foe.x, k), lerp(foe.was.z, foe.z, k)];
-    const [sin, cos] = [Math.sin(foe.heading), Math.cos(foe.heading)];
-    const now: Known = { packs, yaws: [...yaws], gaze, gap, side: foe.side, feet: feet.map((at): Vec3 => [(at.x - x) * cos - (at.z - z) * sin, at.up, (at.x - x) * sin + (at.z - z) * cos]) };
-    known.set(seed, now);
-    return now;
-  }
-  return known.get(seed) ?? alone(moment);
-}
-/** How far this picture lies between two steps of the rules: they stand still while it goes on, and its feet must not shiver. */
-function between(w: World, time: number): number {
-  const steps = Math.round((w.dream - stage.dream) / (STEP * stage.pace));
-  return clamp(stage.k + (time - stage.time) / (STEP * stage.pace) - steps, 0, 1);
+export function tells(foe: Foe, _w: World, k: number): Told {
+  const { packs, yaws, gaze, gap, feet } = foe.own as BlisterOwn;
+  const [x, z] = [lerp(foe.was.x, foe.x, k), lerp(foe.was.z, foe.z, k)];
+  const [sin, cos] = [Math.sin(foe.heading), Math.cos(foe.heading)];
+  return { packs, yaws: [...yaws], gaze, gap, side: foe.side, feet: feet.map((at): Vec3 => [(at.x - x) * cos - (at.z - z) * sin, at.up, (at.x - x) * sin + (at.z - z) * cos]) };
 }
 /** Without a world, as in the workshop: it winds along a straight line. */
-function alone({ act, way, speed, phase = 0 }: Moment): Known {
+function alone({ act, way, speed, phase = 0 }: Moment): Told {
   const goes = act === "crawl" || act === "run";
   const yaws = [1, 2, 3, 4].map((i) => (goes ? 0.42 * (Math.sin(way * 2.3 - i * 0.65) - Math.sin(way * 2.3)) : 0));
   const stride = 0.42 + 0.1 * speed.ahead;
@@ -119,7 +103,7 @@ const outwards = (from: Vec3, [x, y, z]: Vec3, way: number): Vec3 => {
 };
 const turned = ({ yaw, pitch }: Piece, roll = 0): Quaternion => new Quaternion().setFromEuler(new Euler(pitch, yaw, roll, "YXZ"));
 
-function build(rig: Rig, body: Body, { rod, straight }: { rod: number; straight: number }, { feet, gap }: Known, more: More, time: number): void {
+function build(rig: Rig, body: Body, { rod, straight }: { rod: number; straight: number }, { feet, gap }: Told, more: More, time: number): void {
   const { packs, head, tail } = body;
   const set = (bone: string, q: Quaternion): void => void rig.turns[rig.at(bone)]!.copy(q);
   const [first] = packs as [Piece];
@@ -271,10 +255,9 @@ export const creature: Creature = {
   parts: blisterParts,
   acts: ACTS,
   pose(rig, act, t, moment) {
-    const now = live(moment);
+    const now = (moment.own as Told | undefined) ?? alone(moment);
     const spine = spineOf(act, ACTS[act]?.loops ? null : t);
     build(rig, bodyOf(spine, now), spine, now, moreOf(act, t, moment), moment.time);
-    stage.points.set(moment.seed, rig.point("needleD", TIP));
   },
   glow(act, t, { time, seed }): Glow {
     const ember = 0.95 + 0.1 * Math.sin(time * 5.3 + seed * 2);

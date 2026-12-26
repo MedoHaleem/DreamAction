@@ -1,4 +1,4 @@
-import type { V3 } from "../../../src/arena/fight";
+import type { V3 } from "../../../src/arena/banisher";
 import { lerp, smooth } from "../creatures/rig";
 import { type Body, chance, END, LEAVES, poolAt, sizeFor, starWay, wayHome } from "./embrace-pose";
 

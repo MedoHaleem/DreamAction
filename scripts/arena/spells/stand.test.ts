@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import type { V3 } from "../../../src/arena/fight";
+import type { V3 } from "../../../src/arena/banisher";
 import type { TownView } from "../../../src/ui/campaign/town/view";
 import { createStand } from "./stand";
 import {

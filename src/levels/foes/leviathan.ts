@@ -437,12 +437,12 @@ const TUNE = { ...PLAIN, radius: 1, weakRadius: 0.44, faces: 1 as const, health:
 const MARKS = [0.5] as const;
 const BARS: readonly Bar[] = [
   { title: "The Leviathan", health: TUNE.health, marks: MARKS },
-  { title: "The Beached Leviathan", health: 900, marks: [0.5], secret: true, tune: { ...TUNE, health: 900, speed: 4.1, tall: 3.6, rooted: false } },
+  { title: "The Beached Leviathan", health: 900, marks: [0.5], secret: true, plan: beached, tune: { ...TUNE, health: 900, speed: 4.1, tall: 3.6, rooted: false } },
 ];
 export const leviathan: FoeKind = {
   tune: TUNE,
   shapes,
-  boss: { title: BARS[0]!.title, marks: MARKS, ends: 5.6, bars: BARS, turned: (_, foe: Leviathan) => beaches(foe) },
+  boss: { title: BARS[0]!.title, marks: MARKS, ends: 5.6, plan, bars: BARS, turned: (_, foe: Leviathan) => beaches(foe) },
   starts(w, foe: Leviathan, given) {
     const { spots, water, grips, basin } = given;
     const here = { x: foe.x, y: foe.y, z: foe.z };
@@ -480,7 +480,7 @@ export const leviathan: FoeKind = {
       strikeUp(w, foe, "arrive");
     }
     const { attack } = foe;
-    bossMind(w, foe, dt, plan);
+    bossMind(w, foe, dt);
     if (attack !== null && foe.attack === null && foe.mood === "chase" && COUNTS.has(attack)) [own.stays, own.had[attack]] = [own.stays + 1, (own.had[attack] ?? 0) + 1];
   },
   doing: (foe: Leviathan) => doing(foe),
@@ -491,7 +491,7 @@ export const leviathan: FoeKind = {
     // Below the water no torn coil brings it up: it goes on to where it was going.
     const { attack, at } = foe;
     const below = (attack === "dive" && at > 0.4) || (attack === "surface" && at < 0.9);
-    const points = bossTakes(w, foe, hit, plan);
+    const points = bossTakes(w, foe, hit);
     if (below && foe.mood === "stagger") {
       [foe.attack, foe.at, foe.own.dazed] = [attack, at, null];
       moodOf(foe, "chase");
@@ -499,5 +499,5 @@ export const leviathan: FoeKind = {
     return atMark(foe, points);
   },
   volumes: (foe: Leviathan) => volumes(foe),
-  danger: (foe: Leviathan) => (isCrawling(foe) ? crawlDanger(foe) : ["dive", "surface", "arrive", "rage"].includes(foe.attack ?? "") ? null : bossDanger(foe, plan)),
+  danger: (foe: Leviathan) => (isCrawling(foe) ? crawlDanger(foe) : ["dive", "surface", "arrive", "rage"].includes(foe.attack ?? "") ? null : bossDanger(foe)),
 };

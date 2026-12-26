@@ -1,5 +1,7 @@
-import { type Attack, ATTACKS, BOSS, handAt, type Lane, SLUMP, type Snare, sweepAt } from "../../arena/marionette";
-import { KINDS, toDrum, TUNE } from "../../arena/fight";
+import { type Attack, ATTACKS, BOSS, handAt, type Lane, SLUMP, type Snare, sweepAt } from "../../arena/marionette-acts";
+import { HERO, toDrum } from "../../arena/banisher";
+import { KINDS } from "../../arena/kinds";
+import { FLOOR } from "../../arena/place";
 import type { Doing } from "../../arena/shape";
 import { type BossOwn, bossDanger, bossDoing, bossMind, bossOwn, type BossPlan, bossTakes, daze, hasPiece, piecesLeft } from "../boss";
 import { isThere, walk } from "../ground";
@@ -114,7 +116,7 @@ function drop(w: World, foe: Puppet, at: number, dt: number, damage: number): vo
     if (at < DROP_AIMS) {
       own.target = { x: hero.x, z: hero.z };
       // Never beyond the rim of the arena, whose middle is the middle of the world.
-      const [far, most] = [Math.hypot(hero.x, hero.z), TUNE.floor - 1.2];
+      const [far, most] = [Math.hypot(hero.x, hero.z), FLOOR - 1.2];
       if (far > most) own.target = { x: (hero.x / far) * most, z: (hero.z / far) * most };
     }
     face(foe, headingTo(foe, hero), dt);
@@ -125,7 +127,7 @@ function drop(w: World, foe: Puppet, at: number, dt: number, damage: number): vo
   [foe.x, foe.z] = [own.target.x, own.target.z];
   blow(w, foe);
   tellBoss(w, "drop", foe);
-  if (Math.hypot(hero.x - foe.x, hero.z - foe.z) < radius + TUNE.hero.radius * 0.5) hurt(w, damage, foe, 7);
+  if (Math.hypot(hero.x - foe.x, hero.z - foe.z) < radius + HERO.radius * 0.5) hurt(w, damage, foe, 7);
 }
 
 /** Three rows of strings, one after another: the first lies where he goes. */
@@ -149,7 +151,7 @@ function rush(w: World, foe: Puppet, at: number, dt: number, own: { from: number
   foe.heading += Math.max(-own.turns * dt, Math.min(own.turns * dt, turn));
   const fast = own.speed * Math.min(1, (at - own.from) / 0.3, (own.to - at) / 0.25 + 0.2);
   [foe.vx, foe.vz] = [Math.sin(foe.heading) * fast, Math.cos(foe.heading) * fast];
-  if (!foe.struck && gapTo(w, foe) < own.reach + TUNE.hero.radius && hurt(w, own.damage, foe, 6)) foe.struck = true;
+  if (!foe.struck && gapTo(w, foe) < own.reach + HERO.radius && hurt(w, own.damage, foe, 6)) foe.struck = true;
   return postsIn(w, foe.y).some(({ x, z, r }) => Math.hypot(foe.x + foe.vx * dt - x, foe.z + foe.vz * dt - z) < r + KINDS.marionette.radius + 0.1);
 }
 
@@ -172,7 +174,7 @@ export const plan: BossPlan<MarionetteOwn> = {
         }
         const [a, b] = [sweepAt(Math.max(own.blow[0], at - dt)), sweepAt(Math.min(own.blow[1], at))];
         const rel = turnTo(foe.heading, headingTo(foe, w.hero));
-        if (!foe.struck && at >= own.blow[0] && a !== null && b !== null && gapTo(w, foe) < own.reach + TUNE.hero.radius && rel < a + 0.14 && rel > b - 0.14 && hurt(w, own.damage, foe, 6)) foe.struck = true;
+        if (!foe.struck && at >= own.blow[0] && a !== null && b !== null && gapTo(w, foe) < own.reach + HERO.radius && rel < a + 0.14 && rel > b - 0.14 && hurt(w, own.damage, foe, 6)) foe.struck = true;
         // Nothing holds that leg any more: it goes down on the arm it has just swung.
         if (at >= own.blow[1] + 0.3 && !(hasPiece(foe, "legL") && hasPiece(foe, "legR"))) down(w, foe, "slip", TUNING.slips);
       },
@@ -195,7 +197,7 @@ export const plan: BossPlan<MarionetteOwn> = {
         }
         if (passes(at - dt, dt, own.back[0])) foe.struck = false;
         const far = handAt(at, foe.own.reach);
-        if (far !== null && !foe.struck && Math.hypot(foe.x + s * far - w.hero.x, foe.z + c * far - w.hero.z) < own.radius + TUNE.hero.radius && hurt(w, own.damage, foe, 5)) foe.struck = true;
+        if (far !== null && !foe.struck && Math.hypot(foe.x + s * far - w.hero.x, foe.z + c * far - w.hero.z) < own.radius + HERO.radius && hurt(w, own.damage, foe, 5)) foe.struck = true;
       },
     },
     strings: { seconds: ATTACKS.strings.seconds, warn: ATTACKS.strings.marks[0] + ATTACKS.strings.falls, may: stands, step: rows },
@@ -301,13 +303,13 @@ function moveStrings(w: World, foe: Puppet, dt: number): void {
     }
     const [dx, dz] = [foe.x - hero.x, foe.z - hero.z];
     const gap = Math.hypot(dx, dz) || 1;
-    if (gap > 2) walk(w, hero, (dx / gap) * own.drags, (dz / gap) * own.drags, TUNE.hero.radius, HERO_TALL, dt);
+    if (gap > 2) walk(w, hero, (dx / gap) * own.drags, (dz / gap) * own.drags, HERO.radius, HERO_TALL, dt);
     return;
   }
   snare.far += own.speed * dt;
   snare.x += Math.sin(snare.heading) * own.speed * dt;
   snare.z += Math.cos(snare.heading) * own.speed * dt;
-  if (Math.hypot(snare.x - hero.x, snare.z - hero.z) < own.radius + TUNE.hero.radius && !isSafe(hero)) {
+  if (Math.hypot(snare.x - hero.x, snare.z - hero.z) < own.radius + HERO.radius && !isSafe(hero)) {
     hurt(w, SNARE.damage, snare, 0);
     [hero.tangled, hero.bound, snare.caught] = [own.pulls, own.binds, true];
     // Torn loose with one dodge, he gets time for the next.
@@ -361,7 +363,7 @@ const isUp = (foe: Puppet): boolean => (foe.attack === "drop" || foe.attack === 
 export const marionette: FoeKind = {
   tune: { ...KINDS.marionette, health: TUNING.health, stagger: TUNING.stagger, tall: 4, heavy: true },
   shapes,
-  boss: { title: "The Marionette", marks: BOSS.phases, ends: BOSS.ends },
+  boss: { title: "The Marionette", marks: BOSS.phases, ends: BOSS.ends, plan },
   starts(_, foe, given) {
     const own = bossOwn(given, plan.pieces);
     // For trials of what it only does at the end.
@@ -369,11 +371,11 @@ export const marionette: FoeKind = {
     foe.own = { ...own, target: { x: foe.x, z: foe.z }, reach: ATTACKS.hand.reach, left: true, lanes: [], snare: null, crawls: crawling, down: "slump", ...(crawling && { phase: 2 }) } satisfies MarionetteOwn;
   },
   aloft: isUp,
-  danger: (foe) => bossDanger(foe, plan),
+  danger: (foe) => bossDanger(foe),
   volumes,
   takes(w, foe: Puppet, blown) {
     if (foe.mood === "rise" || isUp(foe)) return 0;
-    const cost = bossTakes(w, foe, blown, plan);
+    const cost = bossTakes(w, foe, blown);
     // Cards still knock a puppet off its strings.
     if (blown.by !== "shot" && !blown.bypasses) down(w, foe, "slump", TUNING.knocks);
     return cost;
@@ -385,7 +387,7 @@ export const marionette: FoeKind = {
       [foe.vx, foe.vz, foe.t] = [0, 0, 0];
       return;
     }
-    bossMind(w, foe, dt, plan);
+    bossMind(w, foe, dt);
     if (foe.attack !== null || foe.mood !== "chase") return;
     // It never stands still before him: it is led around him, and on all fours it hurries.
     const [gap, share] = [gapTo(w, foe), foe.own.crawls ? TUNING.scuttles : 1];

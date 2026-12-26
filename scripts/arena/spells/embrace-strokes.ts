@@ -1,6 +1,6 @@
 import { Vector3 } from "three";
-import type { V3 } from "../../../src/arena/fight";
-import { SPELLS } from "../../../src/arena/spells";
+import type { V3 } from "../../../src/arena/banisher";
+import { SPELLS } from "../../../src/arena/cards";
 import { lerp, Rig, smooth } from "../creatures/rig";
 import { drawKeeper, MOST_KEEPER } from "./embrace-keeper";
 import { ARRIVES, type Body, BONES, chance, chestOf, END, lifts, drawn, poseArm, sizeFor, starWay, type Stroke } from "./embrace-pose";

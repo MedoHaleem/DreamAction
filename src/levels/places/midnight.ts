@@ -1,9 +1,9 @@
-import { SPELLS } from "../../arena/spells";
+import { SPELLS } from "../../arena/cards";
 import { FIRST_HOUR, MIDNIGHT } from "../../arena/waves";
 import { WEAPONS } from "../../arena/weapons";
-import { FOES } from "../foes";
+import { kindOf } from "../bars";
 import { castRay, footing } from "../ground";
-import { fell } from "../hits";
+import { deal, fell } from "../blows";
 import { eyeOf } from "../pilot";
 import { bring } from "../play";
 import { type Arrival, clamp, flatGap, headingTo, hurt, inZone, isClear, layZone, type Level, moodOf, near, type Orders, passes, pathAt, type Spot, STEP, turnTo, type World } from "../world";
@@ -111,14 +111,11 @@ const SEES = [{ x: -35, z: -84.4 }, { x: -33.4, z: -74.4 }, { x: -36.6, z: -73.6
 function strikeFoes(w: Midnight, meets: (foe: World["foes"][number]) => boolean, points: number, push: { x: number; z: number }, what: string, each = 0.9): boolean {
   let any = false;
   for (const foe of [...w.foes]) {
-    if (FOES[foe.who].boss || foe.mood === "rise" || foe.mood === "held" || !meets(foe) || w.dream - (w.own.knocked.get(foe.id) ?? -9) < each) continue;
+    if (kindOf(foe).boss || foe.mood === "rise" || foe.mood === "held" || !meets(foe) || w.dream - (w.own.knocked.get(foe.id) ?? -9) < each) continue;
     w.own.knocked.set(foe.id, w.dream);
     any = true;
-    foe.health -= points;
-    [foe.kx, foe.kz] = [push.x, push.z];
     say(w, what, { x: foe.x, y: foe.y + 1, z: foe.z });
-    if (foe.health <= 0) fell(w, foe, false, "away");
-    else moodOf(foe, "stagger");
+    deal(w, foe, "mass", { points, way: [push.x, 0, push.z], push: Math.hypot(push.x, push.z) });
   }
   return any;
 }
@@ -138,7 +135,7 @@ function stepPendulums(w: Midnight): void {
       [hero.kx, hero.kz] = [push.x, push.z];
       say(w, "pendulum-hit", { ...bob, y: hero.y + 1 });
     }
-    if (strikeFoes(w, (foe) => !FOES[foe.who].tune.flies && meets(foe, 0.45), 18, push, "pendulum-hit", 0.7) && isOn(w, "b-lured")) spring(w, { ...bob, y: plan.y + 1 });
+    if (strikeFoes(w, (foe) => !kindOf(foe).tune.flies && meets(foe, 0.45), 18, push, "pendulum-hit", 0.7) && isOn(w, "b-lured")) spring(w, { ...bob, y: plan.y + 1 });
   }
 }
 /** A blow of a pendulum runs on to the gate and springs a latch. */
@@ -203,8 +200,8 @@ function stepLimelight(w: Midnight): void {
     if (!beats.some((beat) => isOn(w, beat))) return;
     const at = limelightAt(i, w.dream);
     for (const foe of w.foes) {
-      if (FOES[foe.who].boss) continue;
-      const lit = flatGap(foe, at) < r + FOES[foe.who].tune.radius * 0.5;
+      if (kindOf(foe).boss) continue;
+      const lit = flatGap(foe, at) < r + kindOf(foe).tune.radius * 0.5;
       if (lit && foe.guard === undefined) say(w, "limelit", foe);
       if (lit) foe.guard = LIT;
       else delete foe.guard;
@@ -302,7 +299,7 @@ function stepCarousel(w: Midnight, dt: number): void {
       [hero.kx, hero.kz] = [push.x, push.z];
       say(w, "horse-hit", { ...horse, y: hero.y + 1 });
     }
-    strikeFoes(w, (foe) => !FOES[foe.who].tune.flies && flatGap(foe, horse) < HORSES.reach + 0.4, HORSES.foes, push, "horse-hit");
+    strikeFoes(w, (foe) => !kindOf(foe).tune.flies && flatGap(foe, horse) < HORSES.reach + 0.4, HORSES.foes, push, "horse-hit");
   }
 }
 

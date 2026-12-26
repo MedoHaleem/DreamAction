@@ -1,11 +1,11 @@
-import { TUNE } from "../../arena/fight";
-import { barOf, isBetween } from "../bars";
+import { HERO } from "../../arena/banisher";
+import { barOf, isBetween, kindOf } from "../bars";
 import { press } from "../boss";
 import { FOES } from "../foes";
 import { BREAKS } from "../foes/wrongname";
 import { lightOf } from "../foes/wrongname-dose";
 import { type Pose, type Spot, walk } from "../ground";
-import { fell } from "../hits";
+import { fell } from "../blows";
 import { eyeOf } from "../pilot";
 import { bring, RULES } from "../play";
 import { chance, clamp, flatGap, type Foe, headingTo, hurt, inZone, layZone, moodOf, type Orders, passes, sees, shove, smooth, turnTo, type World } from "../world";
@@ -573,12 +573,12 @@ function moveUnder(w: Pharmacy, dt: number): void {
       // Its own mind goes on thinking of him; this is what its legs do.
       foe.t = 0;
       foe.heading += turnTo(foe.heading, (side * Math.PI) / 2) * 0.2;
-      walk(w, foe, side * 4.6, 0, FOES[foe.who].tune.radius, AISLE.gap - 0.1, dt);
+      walk(w, foe, side * 4.6, 0, kindOf(foe).tune.radius, AISLE.gap - 0.1, dt);
     }
     return;
   }
   foe.guard = GUARDS[BEAT.under]!;
-  const sore = under.out > UNDER.rests && foe.health < FOES[foe.who].tune.health * UNDER.tough * UNDER.sore ** (under.dives + 1);
+  const sore = under.out > UNDER.rests && foe.health < kindOf(foe).tune.health * UNDER.tough * UNDER.sore ** (under.dives + 1);
   if ((under.out < UNDER.out && !sore) || under.dives >= UNDER.dives || foe.mood !== "chase") return;
   under.dives++;
   under.diving = 0;
@@ -701,9 +701,9 @@ function moveBelts(w: Pharmacy, dt: number): void {
     else if (tag === "cellar belt left") walk(w, body, 0, CELLAR.belts.speed, r, tall, dt);
     else if (tag === "cellar belt right") walk(w, body, 0, -CELLAR.belts.speed, r, tall, dt);
   };
-  if (!w.hero.leap) ride(w.hero, TUNE.hero.radius, RULES.hero.tall);
+  if (!w.hero.leap) ride(w.hero, HERO.radius, RULES.hero.tall);
   for (const foe of w.foes) {
-    const { radius, tall, flies } = FOES[foe.who].tune;
+    const { radius, tall, flies } = kindOf(foe).tune;
     if (!flies) ride(foe, radius, tall);
   }
 }
@@ -735,7 +735,7 @@ function movePress(w: Pharmacy, dt: number): void {
   const stamp = { id: -1, kind: "", by: -1, ...middle, hw: PRESS.half, hd: PRESS.hd, warn: 0, lasts: 0, damage: 0, every: null, t: 0, hit: null };
   if (inZone(stamp, hero, 0.1)) hurt(w, PRESS.damage, middle, 6);
   for (const foe of [...w.foes]) {
-    if (FOES[foe.who].boss || !inZone(stamp, foe, 0.1)) continue;
+    if (kindOf(foe).boss || !inZone(stamp, foe, 0.1)) continue;
     says(w, "press flattens", foe, 1.4);
     fell(w, foe, true, "shot");
     if (foe.beat === BEAT.press) own.stamped++;

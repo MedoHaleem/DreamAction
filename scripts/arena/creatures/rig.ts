@@ -61,6 +61,11 @@ export interface Moment {
   phase?: number;
   /** Pieces that have broken off it: the bones called `piece-<name>`, or `piece-<name>-…`, are not drawn any more. */
   broken?: readonly string[];
+  /**
+   * What only its own kind knows of it: where its feet stand, how it is bent. The kind says it itself, of one in a fight (`tellsOf`
+   * in the levels), and only its own body reads it. Left out, as in the workshop, it moves as it does alone.
+   */
+  own?: unknown;
   /** Multiplier for weapon fire bloom, 1 when left out. */
   flash?: number;
 }

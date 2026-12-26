@@ -1,7 +1,8 @@
 import { Matrix4 } from "three";
 import { describe, expect, it } from "vitest";
-import { KINDS, type V3 } from "../../../src/arena/fight";
-import { SPELLS } from "../../../src/arena/spells";
+import type { V3 } from "../../../src/arena/banisher";
+import { KINDS } from "../../../src/arena/kinds";
+import { SPELLS } from "../../../src/arena/cards";
 import type { TownView } from "../../../src/ui/campaign/town/view";
 import { CREATURES } from "../creatures";
 import { Rig } from "../creatures/rig";

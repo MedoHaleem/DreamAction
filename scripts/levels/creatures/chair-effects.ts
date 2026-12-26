@@ -1,12 +1,12 @@
 import { Euler, Matrix4, Quaternion, Vector3 } from "three";
-import type { V3 } from "../../../src/arena/fight";
+import type { V3 } from "../../../src/arena/banisher";
 import { BREAKS, CANE, CHAIRS, type ChairOwn, HOME, LEGS, PAINTED, SCRAPE, SIT, SLEEVES, SPILL } from "../../../src/levels/foes/chair";
 import { footing } from "../../../src/levels/ground";
 import { ahead, type Bolt, type Foe, type World, type Zone } from "../../../src/levels/world";
 import { hex, norm, PaintMesh, scale as shade, type Vec3 } from "../../../src/ui/campaign/town/mesh";
 import { facet, lerp, loft, Rig, smooth } from "../../arena/creatures/rig";
 import type { Effects } from "../things";
-import { pose, stage, UNFOLDS } from "./chair-acts";
+import { pose, tells, UNFOLDS } from "./chair-acts";
 import { MORE_BONES } from "./chair-more";
 import { bentwood, BONES, C, tube, WRIST } from "./chair-shape";
 
@@ -293,7 +293,7 @@ export const effects: Effects = (kit) => {
     const runs = smooth(0.5, 0.8, foe.at) * smooth(SPILL.at + 0.25, SPILL.at + 0.05, foe.at) + 0.5 * smooth(2.6, 2.7, foe.at) * smooth(3.5, 3.2, foe.at);
     if (runs < 0.05) return;
     arms.reset();
-    pose(arms, "spill", foe.at, { act: "spill", t: foe.at, time: clock, seed: foe.id, way: 0, speed: { ahead: 0, left: 0 } });
+    pose(arms, "spill", foe.at, { act: "spill", t: foe.at, time: clock, seed: foe.id, way: 0, speed: { ahead: 0, left: 0 }, own: tells(foe) });
     for (const [side, bone] of [[1, "cuffL"], [-1, "cuffR"]] as const) {
       if (foe.at > 2.6 && side < 0) continue; // the other hangs down, empty
       const cuff = arms.point(bone, [WRIST[0] * side, WRIST[1] - 0.42, WRIST[2]]);
@@ -376,7 +376,6 @@ export const effects: Effects = (kit) => {
   return {
     draws: ["chair-splinter", "chair-stab", "chair-sit", "chair-dust", "chair-clap", "chair-ram", "chair-stamp", "chair-snap", "chair-spill"],
     show({ w, k, eye }) {
-      stage.w = w;
       const dt = Math.max(0, w.time - (clock || w.time));
       clock = w.time;
       for (const one of later) if ((one.t -= dt) <= 0) one.run();

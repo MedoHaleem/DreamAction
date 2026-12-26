@@ -1,5 +1,5 @@
 import * as THREE from "three";
-import { POSTS } from "../../../src/arena/fight";
+import { POSTS } from "../../../src/arena/place";
 import type { TownView } from "../../../src/ui/campaign/town/view";
 import { REACHED, shockAt } from "./angel-light";
 import { bodyAt, FALLS, held, LANDS, LASTS, LEAPS, mix, RADIUS, smooth } from "./angel-pose";

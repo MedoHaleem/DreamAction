@@ -1,5 +1,5 @@
 import * as THREE from "three";
-import type { V3 } from "../../../src/arena/fight";
+import type { V3 } from "../../../src/arena/banisher";
 import { doingOf } from "../../../src/levels/meet";
 import { ballAt, type BellOwn, DROP, hoursAt, leansAt, POUND, strokesIn, SWEEP, sweepAt, THROW, TOLL, TWELVE, WHIRL } from "../../../src/levels/foes/bell";
 import { ahead, type Foe, type Spot, type Zone } from "../../../src/levels/world";

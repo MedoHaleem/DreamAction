@@ -1,18 +1,7 @@
 import { Matrix4, Vector3 } from "three";
 import { describe, expect, it } from "vitest";
-import {
-  createFight,
-  DIVE,
-  diveDirection,
-  diveHeight,
-  divePhase,
-  diveSpeed,
-  type DivePhase,
-  type DiveStep,
-  lookOf,
-  STEP,
-  type V3,
-} from "../../src/arena/fight";
+import { DIVE, diveDirection, diveHeight, divePhase, type DivePhase, diveSpeed, type DiveStep, lookOf, STEP, type V3 } from "../../src/arena/banisher";
+import { createFight } from "../../src/arena/fight";
 import { PERSON_VERTEX } from "../../src/ui/campaign/town/people-shaders";
 import { createRig, type HandPlace, pose } from "../../src/ui/campaign/town/pose";
 import { BONES, type Bone, JOINT } from "../../src/ui/campaign/town/skeleton";
@@ -177,7 +166,7 @@ function simulateDive(
       ? { t, dx: dir.dx, dz: dir.dz, step: dir.step, launchYaw: startYaw, y: diveHeight(t), phase: divePhase(t) }
       : null;
 
-    // Underlying upright pose (just like `gunman.ts`).
+    // Underlying upright pose (just like `bearing.ts`).
     pose(
       rig,
       { x: hero.x, y: 0, z: hero.z, heading: hero.yaw, scale: 1 },

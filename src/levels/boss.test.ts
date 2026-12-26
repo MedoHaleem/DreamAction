@@ -2,7 +2,8 @@ import { describe, expect, test } from "vitest";
 import { type BossOwn, bossDoing, bossMind, bossOwn, type BossPlan, bossTakes, DAZED, hasPiece, press, snap } from "./boss";
 import { barOf, BROKEN, FORM, isBetween, tuneOf } from "./bars";
 import { FOES } from "./foes";
-import { fell, isAloft, shoot, strike } from "./hits";
+import { fell } from "./blows";
+import { isAloft, shoot, strike } from "./hits";
 import { advance, bring, createWorld } from "./play";
 import { trialOf } from "./trial";
 import { ahead, type Foe, type FoeKind, layZone, type Level, moodOf, STAND, strikeUp, type Volume, type World } from "./world";
@@ -21,21 +22,22 @@ function fight(pieces: Volume[] = []): { w: World; foe: Foe<BossOwn>; done: () =
   foe.own = { ...foe.own, ...bossOwn({}, plan.pieces) };
   moodOf(foe, "chase");
   const kind = FOES.stoker as { -readonly [K in keyof FoeKind]: FoeKind[K] };
-  const { takes, volumes } = kind;
-  kind.takes = (world, one, blow) => bossTakes(world, one, blow, plan);
+  const { takes, volumes, boss } = kind;
+  kind.boss = { ...boss!, plan };
+  kind.takes = (world, one, blow) => bossTakes(world, one, blow);
   kind.volumes = (one) => [{ ...ahead(one, 0, 0, 1.5), r: 0.8 }, ...pieces.filter(({ piece }) => hasPiece(one, piece!))];
-  return { w, foe, done: () => void Object.assign(kind, { takes, volumes }) };
+  return { w, foe, done: () => void Object.assign(kind, { takes, volumes, boss }) };
 }
 const shot = (points: number, pieces?: Record<string, number>) => ({ points, weak: false, by: "shot" as const, ...(pieces && { pieces }) });
 
 describe("pieces of a boss", () => {
   test("half of what a piece takes goes through, and what is too much for it is lost", () => {
     const { w, foe, done } = fight();
-    expect(bossTakes(w, foe, shot(0, { left: 60 }), plan)).toBe(30);
+    expect(bossTakes(w, foe, shot(0, { left: 60 }))).toBe(30);
     expect(foe.own.pieces.left).toBe(40);
-    expect(bossTakes(w, foe, shot(0, { left: 1000 }), plan)).toBe(20);
-    expect(bossTakes(w, foe, shot(0, { left: 1000 }), plan)).toBe(0);
-    expect(bossTakes(w, foe, shot(0, { right: 40 }), plan)).toBe(10);
+    expect(bossTakes(w, foe, shot(0, { left: 1000 }))).toBe(20);
+    expect(bossTakes(w, foe, shot(0, { left: 1000 }))).toBe(0);
+    expect(bossTakes(w, foe, shot(0, { right: 40 }))).toBe(10);
     done();
   });
   test("as one breaks it is dazed for a moment, keeps its armour, and says so", () => {
@@ -43,14 +45,14 @@ describe("pieces of a boss", () => {
     foe.attack = "hit";
     layZone(w, foe, foe, { kind: "x", r: 3, warn: 1, lasts: 1, damage: 9 });
     w.events.length = 0;
-    snap(w, foe, "left", plan);
+    snap(w, foe, "left");
     expect([foe.mood, foe.attack, foe.own.dazed, w.zones.length]).toEqual(["stagger", null, DAZED.breaks, 0]);
     expect(w.events.filter(({ kind }) => kind === "piece")).toHaveLength(1);
-    expect(bossTakes(w, foe, shot(10), plan)).toBeCloseTo(4);
+    expect(bossTakes(w, foe, shot(10))).toBeCloseTo(4);
     foe.t = DAZED.breaks / 2;
     expect(bossDoing(foe)).toEqual({ act: "stagger", t: FOES.stoker.tune.stagger / 2 });
     foe.t = DAZED.breaks;
-    bossMind(w, foe, 0.02, plan);
+    bossMind(w, foe, 0.02);
     expect([foe.mood, foe.own.dazed]).toEqual(["chase", null]);
     done();
   });
@@ -58,16 +60,16 @@ describe("pieces of a boss", () => {
     const { w, foe, done } = fight();
     foe.own.sore = 150;
     foe.health = FOES.stoker.tune.health * 0.6;
-    bossMind(w, foe, 0.02, plan);
+    bossMind(w, foe, 0.02);
     expect([foe.own.phase, foe.own.sore]).toEqual([1, 150]);
-    bossTakes(w, foe, { points: 60, weak: true, by: "shot" }, plan);
+    bossTakes(w, foe, { points: 60, weak: true, by: "shot" });
     expect([foe.mood, foe.own.dazed]).toEqual(["stagger", null]);
     foe.health = FOES.stoker.tune.health * 0.3;
     foe.t = 1;
-    bossMind(w, foe, 0.02, plan);
+    bossMind(w, foe, 0.02);
     expect(foe.own.phase).toBe(1);
     foe.t = 9;
-    bossMind(w, foe, 0.02, plan);
+    bossMind(w, foe, 0.02);
     expect(foe.own.phase).toBe(2);
     done();
   });
@@ -100,8 +102,8 @@ describe("a boss with two bars", () => {
   function twice(run: (w: World, foe: Foe<BossOwn>) => void, turns = false): void {
     const kind = FOES.stoker as { -readonly [K in keyof FoeKind]: FoeKind[K] };
     const { boss, think, tune } = kind;
-    kind.boss = { ...boss!, bars: [{ title: "One", health: tune.health, marks: boss!.marks }, { title: "Two", health: 700, marks: [0.5], tune: { ...tune, speed: 9 } }], turned: (_, foe) => void (foe.own.pieces = { tail: 50 }) };
-    kind.think = (w, foe, dt) => bossMind(w, foe, dt, plan);
+    kind.boss = { ...boss!, plan, bars: [{ title: "One", health: tune.health, marks: boss!.marks }, { title: "Two", health: 700, marks: [0.5], tune: { ...tune, speed: 9 } }], turned: (_, foe) => void (foe.own.pieces = { tail: 50 }) };
+    kind.think = (w, foe, dt) => bossMind(w, foe, dt);
     const base = trialOf({ who: "stoker" });
     const w = createWorld({
       ...base,
@@ -125,7 +127,7 @@ describe("a boss with two bars", () => {
     twice((w, foe) => {
       [w.sight, w.hero.lucidity] = [{ x: 0, y: 0, z: 0, t: 1, lasts: 6 } as World["sight"], 1];
       layZone(w, foe, foe, { kind: "x", r: 3, warn: 1, lasts: 1, damage: 9 });
-      strike(w, foe, { points: 99_999, weak: true, by: "shot" }, [0, 0, 1]);
+      strike(w, foe, { points: 99_999, weak: true }, [0, 0, 1]);
       expect([w.foes.length, foe.health, isBetween(foe), isAloft(foe), w.zones.length, w.hero.lucidity, w.felled]).toEqual([1, 1, true, true, 0, 2, 0]);
       expect(bossDoing(foe).act).toBe("breaks");
       press(w, foe, 100);
@@ -136,7 +138,7 @@ describe("a boss with two bars", () => {
   test("turns by itself where no beat of the level tells it to, and falls with its last bar", () => {
     twice((w, foe) => {
       foe.own.sore = 90;
-      strike(w, foe, { points: 99_999, weak: false, by: "shot" }, [0, 0, 1]);
+      strike(w, foe, { points: 99_999, weak: false }, [0, 0, 1]);
       wait(w, FORM.alone + 0.1);
       expect([barOf(foe).title, foe.health, tuneOf(foe).speed, foe.own.sore, foe.own.pieces]).toEqual(["Two", 700, 9, 0, { tail: 50 }]);
       expect(bossDoing(foe).act).toBe("shows");
@@ -144,9 +146,9 @@ describe("a boss with two bars", () => {
       expect(foe.own.shows).toBeLessThanOrEqual(0);
       foe.health = 300;
       strikeUp(w, foe, null);
-      bossMind(w, foe, 0.01, plan);
+      bossMind(w, foe, 0.01);
       expect(foe.own.phase).toBe(1);
-      strike(w, foe, { points: 99_999, weak: false, by: "shot" }, [0, 0, 1]);
+      strike(w, foe, { points: 99_999, weak: false }, [0, 0, 1]);
       expect(w.foes).toHaveLength(0);
     });
   });
@@ -154,12 +156,12 @@ describe("a boss with two bars", () => {
     twice((w, foe) => {
       wait(w, 0.1);
       expect(w.beats.one!.done).toBeNull();
-      strike(w, foe, { points: 99_999, weak: false, by: "shot" }, [0, 0, 1]);
+      strike(w, foe, { points: 99_999, weak: false }, [0, 0, 1]);
       wait(w, 0.5);
       expect([w.beats.one!.done === null, w.beats.way!.done, isBetween(foe)]).toEqual([false, null, true]);
       wait(w, 0.8);
       expect([isBetween(foe), foe.beat, foe.x, foe.z, w.beats.two!.done]).toEqual([false, "two", 3, 2, null]);
-      strike(w, foe, { points: 99_999, weak: false, by: "shot" }, [0, 0, 1]);
+      strike(w, foe, { points: 99_999, weak: false }, [0, 0, 1]);
       wait(w, 0.1);
       expect([w.beats.two!.done === null, w.won === null]).toEqual([false, false]);
     }, true);

@@ -1,5 +1,5 @@
-import type { V3 } from "../../../src/arena/fight";
-import type { Cast } from "../../../src/arena/spells";
+import type { V3 } from "../../../src/arena/banisher";
+import type { Cast } from "../../../src/arena/cards";
 import { random } from "../../../src/ui/campaign/town/mesh";
 import { createDial } from "./sight-dial";
 import { flight, keysFor, mix, palmPoint, pathAt, passes, returns, smooth, TURN, waveOut, wavesAt, worldAt } from "./sight-pose";

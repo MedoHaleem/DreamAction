@@ -1,4 +1,4 @@
-import type { Kind } from "./fight";
+import type { Kind } from "./kinds";
 
 /** The run: four waves of nightmares from eight o'clock on, an hour each, and at midnight the Marionette. */
 

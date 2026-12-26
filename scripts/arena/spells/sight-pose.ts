@@ -1,5 +1,5 @@
-import type { V3 } from "../../../src/arena/fight";
-import { type Cast, paceOf, SPELLS } from "../../../src/arena/spells";
+import type { V3 } from "../../../src/arena/banisher";
+import { type Cast, paceOf, SPELLS } from "../../../src/arena/cards";
 
 /** Where the eye of Lucid Sight is and how it looks at any second. Nothing here draws. */
 

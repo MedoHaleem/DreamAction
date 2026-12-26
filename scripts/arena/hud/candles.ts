@@ -1,4 +1,4 @@
-import type { Spell } from "../../../src/arena/spells";
+import type { Spell } from "../../../src/arena/cards";
 import { type Air, any, type ArtName, createAir, createPrints, createSheet, flame, type Gallery, halo, type Pen, restless, ring, smoke, sparks, TAU } from "./glass";
 import sizes from "./art/art.json";
 import { burn, createWicks } from "./wicks";

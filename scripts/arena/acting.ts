@@ -1,5 +1,4 @@
-import type { Hero, V3 } from "../../src/arena/fight";
-import { TUNE } from "../../src/arena/fight";
+import { type Hero, HERO, type V3 } from "../../src/arena/banisher";
 import type { WeaponName } from "../../src/arena/weapons";
 import { ease, turnTo } from "../../src/ui/campaign/town/motion";
 import type { Body, HandPlace } from "../../src/ui/campaign/town/pose";
@@ -100,7 +99,7 @@ export function createActor(): Actor {
   const lag = { yaw: new Spring(3.4, 0.5), pitch: new Spring(3.6, 0.55), chest: new Spring(2.4, 0.6) };
   const sink = new Spring(2.6, 0.45);
   let [calm, quiet, sight, effort, breath, weight, wounded] = [0, 0, 0, 0, 0, 1, 0];
-  let [lastYaw, lastPitch, lastKick, lastLeft, health]: [number | null, number, number, number, number] = [null, 0, 0, 0, TUNE.hero.health];
+  let [lastYaw, lastPitch, lastKick, lastLeft, health]: [number | null, number, number, number, number] = [null, 0, 0, 0, HERO.health];
   let fell: number | null = null;
   let grimace = 0;
   let told: { x: number; z: number } | null = null;
@@ -162,7 +161,7 @@ export function createActor(): Actor {
       sight = ease(sight, hero.aiming && hero.reloading <= 0 && sprint < 0.3 ? 1 : 0, 0.055, dt);
       const works = clamp(sprint * 0.9 + (hero.diving ? 0.8 : 0) + (speed > 3 ? 0.35 : 0), 0, 1);
       effort = ease(effort, works, works > effort ? 1.6 : 2.6, dt);
-      wounded = ease(wounded, smoothstep(0.42, 0.15, hero.health / TUNE.hero.health), 0.4, dt);
+      wounded = ease(wounded, smoothstep(0.42, 0.15, hero.health / HERO.health), 0.4, dt);
       const pants = Math.max(effort, wounded * 0.7);
       breath += dt * mix(1.5, 4.6, pants);
       // In is quicker than out.

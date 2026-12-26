@@ -1,4 +1,4 @@
-import { KINDS, PURSUER, RING } from "../../arena/fight";
+import { KINDS, PURSUER, RING } from "../../arena/kinds";
 import { SHAPES } from "../../arena/shapes";
 import { plainMind } from "../minds";
 import { ahead, aimAt, blow, type Foe, type FoeKind, flatGap, headingTo, hurt, moodOf, tell, throwBolt } from "../world";

@@ -1,11 +1,12 @@
 import "../../../src/levels/foes";
 import * as THREE from "three";
-import type { V3 } from "../../../src/arena/fight";
+import type { V3 } from "../../../src/arena/banisher";
 import { actOf, BEAM, type Dish, EYE, lensOf, onBody, onHead, PLATE, type Stance, STANCES, WATCH } from "../../../src/levels/foes/dish";
 import { castRay, footing } from "../../../src/levels/ground";
 import { ahead, type Foe, flatGap, type Spot, type World } from "../../../src/levels/world";
 import { hex, PaintMesh, scale, type Vec3 } from "../../../src/ui/campaign/town/mesh";
 import { smooth } from "../../arena/creatures/rig";
+import { createActs, type Cues } from "../cues";
 import type { Effects } from "../things";
 
 /** The red light that the Dishwatcher looks with, the beam it shoots, its smoke and sparks, and all that is heard of it. */
@@ -14,8 +15,7 @@ const [EMBER, HOT, WHITE, DUST, SMOKE, AMBER] = ["#ff4a22", "#ff4f28", "#ffd2b0"
 const share = (x: number): number => x - Math.floor(x);
 const dice = (a: number, b = 0): number => share(Math.sin(a * 127.1 + b * 311.7) * 43758.5453);
 
-type Cue = readonly [second: number, sound: string, loud: number, pace: number];
-const CUES: Readonly<Record<string, readonly Cue[]>> = {
+const CUES: Cues = {
   rise: [[0.02, "boss-creak", 1.1, 0.8], [0.42, "stone", 0.9, 0.7], [0.7, "pursuer-step", 1.1, 1.3], [0.86, "pursuer-step", 1.1, 1.45], [1.02, "pursuer-step", 1.2, 1.2], [1.08, "boss-creak", 1, 1.3], [1.32, "clock-tick", 1.2, 0.8], [1.4, "clock-tick", 1, 1.1]],
   // Quicker and higher, until it is sure of him.
   windup: [[0.01, "sight-in", 0.9, 1.5], [0.03, "clock-tick", 1.1, 0.9], [0.22, "clock-tick", 1.1, 1.05], [0.37, "clock-tick", 1.2, 1.2], [0.49, "clock-tick", 1.3, 1.35], [0.59, "clock-tick", 1.4, 1.5], [0.67, "clock-tick", 1.5, 1.6], [0.74, "clock-tick", 1.6, 1.6]],
@@ -38,7 +38,6 @@ function strokeMesh(hot: boolean): PaintMesh {
   return mesh;
 }
 
-interface Heard { act: string; t: number; lands: number[]; turns: number }
 interface Scorch extends Spot { t: number; turn: number; size: number }
 interface Dying extends Spot { t: number }
 
@@ -46,27 +45,23 @@ export const effects: Effects = ({ thing, quick, burst, sound, shake }) => {
   const [dim, bright] = [thing(strokeMesh(false), 640), thing(strokeMesh(true), 420)];
   const place = new THREE.Matrix4();
   const [across, out, up, size] = [new THREE.Vector3(), new THREE.Vector3(), new THREE.Vector3(), new THREE.Vector3()];
-  const heard = new Map<number, Heard>();
+  const acts = createActs<{ lands: readonly number[]; turns: number }>(sound, CUES);
   const cooked = new Map<number, number>();
   const scorches: Scorch[] = [];
   const dying: Dying[] = [];
 
   const listen = (foe: Foe<Dish>, act: string, t: number | null, dt: number): number => {
-    const last = heard.get(foe.id);
-    const same = last?.act === act;
-    const from = same ? last.t : -1e-3;
-    const now = t ?? Math.max(0, from) + dt;
-    for (const [when, name, loud, pace] of CUES[act] ?? []) if (from < when && now >= when) sound(name, foe, loud, pace);
+    const { now, known, own, passes } = acts.hear(foe, act, t, dt);
     const { legs } = foe.own.body;
     legs.forEach((leg, i) => {
-      if (!last || leg.lands <= last.lands[i]!) return;
+      if (!known || leg.lands <= own.lands![i]!) return;
       const stamps = act === "windup" || act === "stagger" || act === "flinch";
       sound("pursuer-step", leg, stamps ? 0.9 : 0.42, stamps ? 1.35 + 0.12 * i : 1.5 + 0.1 * i);
       burst([leg.x, leg.y + 0.04, leg.z], stamps ? 6 : 3, DUST, stamps ? 2.2 : 1.1, 0.06, 5);
       if (stamps) shake(0.16);
     });
     if (act === "rise") [0.7, 0.86, 1.02].forEach((when, i) => {
-      if (from >= when || now < when) return;
+      if (!passes(when)) return;
       const foot = [[0, 0.75], [0.75, -0.75], [-0.75, -0.75]][i]!;
       const at = ahead(foe, foot[1]!, foot[0]!, 0.05);
       burst([at.x, at.y, at.z], 8, DUST, 2.6, 0.08, 5);
@@ -74,11 +69,11 @@ export const effects: Effects = ({ thing, quick, burst, sound, shake }) => {
     });
     // Its motor clicks over at either end of its way.
     const turns = Math.floor((foe.own.sweep / WATCH.round) * 2);
-    if (last && last.turns !== turns && (act === "idle" || act === "walk")) {
+    if (known && own.turns !== turns && (act === "idle" || act === "walk")) {
       sound("weapon-switch", foe, 0.5, 0.6);
       sound("boss-creak", foe, 0.3, 1.9);
     }
-    heard.set(foe.id, { act, t: now, lands: legs.map(({ lands }) => lands), turns });
+    [own.lands, own.turns] = [legs.map(({ lands }) => lands), turns];
     return now;
   };
 
@@ -228,7 +223,7 @@ export const effects: Effects = ({ thing, quick, burst, sound, shake }) => {
       dim.clear();
       bright.clear();
       const here = w.foes.filter(({ who }) => who === "dish") as Foe<Dish>[];
-      for (const id of heard.keys()) if (!here.some((foe) => foe.id === id)) heard.delete(id);
+      acts.keep(here);
       for (const foe of here) {
         const act = actOf(foe);
         const t = listen(foe, act, act === "puzzled" ? foe.own.lost : act === "idle" || act === "walk" ? null : foe.t, dt);

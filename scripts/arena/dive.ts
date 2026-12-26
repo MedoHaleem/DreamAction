@@ -1,5 +1,5 @@
 import { Matrix4, Quaternion, Vector3 } from "three";
-import { DIVE, type DivePhase, type DiveState, type DiveStep, type Hero, lookOf, type V3 } from "../../src/arena/fight";
+import { DIVE, type DivePhase, type DiveState, type DiveStep, type Hero, lookOf, type V3 } from "../../src/arena/banisher";
 import { turnTo } from "../../src/ui/campaign/town/motion";
 import { BONES, type Bone, JOINT } from "../../src/ui/campaign/town/skeleton";
 import { ANKLE, tipped } from "../../src/ui/campaign/town/steps";

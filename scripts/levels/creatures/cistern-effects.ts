@@ -1,6 +1,6 @@
 import * as THREE from "three";
-import type { V3 } from "../../../src/arena/fight";
-import { paceOf } from "../../../src/arena/spells";
+import type { V3 } from "../../../src/arena/banisher";
+import { paceOf } from "../../../src/arena/cards";
 import { CISTERN, type CisternOwn, jetAngle, jetLine, jetLong, jetOf, slopeOf, whipLag, whirlAt } from "../../../src/levels/foes/cistern";
 import { doingOf } from "../../../src/levels/meet";
 import { ahead, type Foe, type World, type Zone } from "../../../src/levels/world";

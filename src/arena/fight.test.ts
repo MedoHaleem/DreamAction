@@ -1,7 +1,10 @@
 import { describe, expect, it } from "vitest";
-import { advance, type Block, createFight, crowdOf, DIVE, DIVE_BAR, divePaceOf, type DiveState, isSafe, type Fight, lookOf, muzzleOf, type Orders, KINDS, POSTS, PURSUER, STEP, TUNE, type V3, shapeOf } from "./fight";
+import { DIVE, DIVE_BAR, divePaceOf, type DiveState, HERO, lookOf, muzzleOf, type Orders, STEP, type V3 } from "./banisher";
+import { paceOf } from "./cards";
+import { ATTACKERS, KINDS, PURSUER } from "./kinds";
+import { FLOOR, POSTS } from "./place";
+import { advance, type Block, createFight, crowdOf, type Fight, isSafe, shapeOf, TUNE } from "./fight";
 import { shapeAt } from "./shape";
-import { paceOf } from "./spells";
 
 /** The camera behind his right shoulder, as the page places it. */
 const eyeOf = (f: Fight, yaw: number, pitch: number): V3 => {
@@ -86,7 +89,7 @@ describe("the revolver", () => {
 
   it("pushes a block away even when it touches him", () => {
     const f = quiet();
-    const block = place(f, 0, TUNE.block.radius + TUNE.hero.radius + 0.02);
+    const block = place(f, 0, TUNE.block.radius + HERO.radius + 0.02);
     advance(f, orders(f, { ...at(f, [0, 1.1, 0.8]), fire: true }));
     expect(shots(f)).toEqual(["block"]);
     expect(block.kz).toBeGreaterThan(0);
@@ -208,14 +211,14 @@ describe("the shootdodge dive", () => {
     const still = quiet();
     place(still, 0, 1.6, { mood: "windup", t: 0 });
     run(still, 1.2);
-    expect(still.hero.health).toBe(TUNE.hero.health - TUNE.block.damage);
+    expect(still.hero.health).toBe(HERO.health - TUNE.block.damage);
 
     const quick = quiet();
     const block = place(quick, 0, 1.6, { mood: "windup", t: 0 });
     while (block.mood === "windup") run(quick, STEP);
     advance(quick, orders(quick, { right: 1, dodge: true }));
     run(quick, 0.6);
-    expect(quick.hero.health).toBe(TUNE.hero.health);
+    expect(quick.hero.health).toBe(HERO.health);
   });
 
   it("drains 0.5 per slow-mo dive so 2 consecutive slow-mo dives empty the bar, and a 3rd dives & shoots without slow-mo", () => {
@@ -329,22 +332,22 @@ describe("the sprint", () => {
     const sprint = quiet();
     run(sprint, 1, { ahead: 1, sprint: true });
     expect(sprint.hero.sprinting).toBe(true);
-    expect(Math.hypot(sprint.hero.vx, sprint.hero.vz)).toBeGreaterThan(TUNE.hero.run + 1.5);
-    expect(Math.hypot(sprint.hero.vx, sprint.hero.vz)).toBeCloseTo(TUNE.hero.sprint, 1);
+    expect(Math.hypot(sprint.hero.vx, sprint.hero.vz)).toBeGreaterThan(HERO.run + 1.5);
+    expect(Math.hypot(sprint.hero.vx, sprint.hero.vz)).toBeCloseTo(HERO.sprint, 1);
     expect(sprint.hero.z).toBeGreaterThan(jog.hero.z + 1.3);
 
     // Forward-diagonal works.
     const diag = quiet();
     run(diag, 0.8, { ahead: 1, right: 1, sprint: true });
     expect(diag.hero.sprinting).toBe(true);
-    expect(Math.hypot(diag.hero.vx, diag.hero.vz)).toBeGreaterThan(TUNE.hero.run + 1.5);
+    expect(Math.hypot(diag.hero.vx, diag.hero.vz)).toBeGreaterThan(HERO.run + 1.5);
 
     // Backward, pure strafe, and standing still never sprint.
     for (const dir of [{ ahead: -1 }, { ahead: -1, right: 1 }, { right: 1 }, { right: -1 }, {}]) {
       const f = quiet();
       run(f, 0.5, { ...dir, sprint: true });
       expect(f.hero.sprinting, JSON.stringify(dir)).toBe(false);
-      expect(Math.hypot(f.hero.vx, f.hero.vz)).toBeLessThanOrEqual(TUNE.hero.run + 0.05);
+      expect(Math.hypot(f.hero.vx, f.hero.vz)).toBeLessThanOrEqual(HERO.run + 0.05);
     }
   });
 
@@ -357,7 +360,7 @@ describe("the sprint", () => {
     expect(aim.hero.sprinting).toBe(false);
     expect(aim.hero.aiming).toBe(true);
     run(aim, 0.4, { ahead: 1, sprint: true, aim: true });
-    expect(Math.hypot(aim.hero.vx, aim.hero.vz)).toBeCloseTo(TUNE.hero.aimed, 1);
+    expect(Math.hypot(aim.hero.vx, aim.hero.vz)).toBeCloseTo(HERO.aimed, 1);
 
     // Firing cancels sprint immediately, still fires, stays out during cooldown, then resumes.
     const fire = quiet();
@@ -435,7 +438,7 @@ describe("the blocks", () => {
       run(f, STEP);
       most = Math.max(most, f.blocks.filter(({ mood }) => mood === "windup" || mood === "lunge").length);
     }
-    expect(most).toBe(TUNE.attackers);
+    expect(most).toBe(ATTACKERS);
   });
 
   it("breaks off an attack when its weak spot is hit, but not for a shot at the body", () => {
@@ -470,7 +473,7 @@ describe("the fight", () => {
       f.hero.health = 100;
       run(f, STEP, { ahead: Math.sin(i / 90), right: Math.cos(i / 70), yaw: i / 200, dodge: i % 80 === 0 });
       for (const { x, z } of [f.hero, ...f.blocks]) {
-        expect(Math.hypot(x, z)).toBeLessThan(TUNE.floor);
+        expect(Math.hypot(x, z)).toBeLessThan(FLOOR);
         for (const post of POSTS) expect(Math.hypot(x - post.x, z - post.z)).toBeGreaterThan(post.r + 0.3);
       }
     }
@@ -574,10 +577,10 @@ describe("the nightmares", () => {
       }
       f.blocks.forEach(({ kind }) => seen.add(kind));
       const busy = f.blocks.filter(({ mood }) => mood === "windup" || mood === "lunge");
-      expect(busy.filter(({ kind }) => kind !== "phone").length).toBeLessThanOrEqual(TUNE.attackers);
+      expect(busy.filter(({ kind }) => kind !== "phone").length).toBeLessThanOrEqual(ATTACKERS);
       expect(busy.filter(({ kind }) => kind === "phone").length).toBeLessThanOrEqual(1);
       expect(f.blocks.filter(({ kind }) => kind === "pursuer").length).toBeLessThanOrEqual(1);
-      for (const { x, z } of f.blocks) expect(Math.hypot(x, z)).toBeLessThan(TUNE.floor);
+      for (const { x, z } of f.blocks) expect(Math.hypot(x, z)).toBeLessThan(FLOOR);
     }
     expect([...seen].sort()).toEqual(["intruder", "phone", "pursuer", "teeth"]);
   });

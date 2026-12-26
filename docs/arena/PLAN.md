@@ -152,7 +152,7 @@ Walking, running, stopping and the camera exist. New: aiming with the upper body
 | Monsters' shots | Travel, 9 m/s | You can see and dodge them |
 | Hits on monsters | Spheres and capsules. The arena is a circle and a few posts, so no new library. | A collision library only pays off with detailed scenery |
 | Feel | Flinch, stagger and fall of each monster first; flashes, sound and shake after | Naughty Dog's weapon designer says feel is almost entirely hit reactions [3] |
-| Bullet time | Only the nightmares' steps get shorter (`paceOf` in `src/arena/spells.ts`); music and their sounds drag along | He, his weapon and the cards keep their own time |
+| Bullet time | Only the nightmares' steps get shorter (`paceOf` in `src/arena/cards.ts`); music and their sounds drag along | He, his weapon and the cards keep their own time |
 | Legs of the Teeth | Feet planted ahead of the body, two-part legs solved directly, flat ground so no rays | The method is proven, also in three.js [4] |
 
 ### What the current renderer cannot do yet

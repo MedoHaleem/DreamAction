@@ -1,6 +1,10 @@
 import { describe, expect, it } from "vitest";
-import { advance, type Block, createBossFight, type Fight, KINDS, type Orders, POSTS, STEP, TUNE } from "../../../src/arena/fight";
-import { attack, type Attack, ATTACK_NAMES, ATTACKS, BOSS, handAt, slump } from "../../../src/arena/marionette";
+import { HERO, type Orders, STEP } from "../../../src/arena/banisher";
+import { advance, type Block, createBossFight, type Fight } from "../../../src/arena/fight";
+import { KINDS } from "../../../src/arena/kinds";
+import { FLOOR, POSTS } from "../../../src/arena/place";
+import { attack, slump } from "../../../src/arena/marionette";
+import { type Attack, ATTACK_NAMES, ATTACKS, BOSS, handAt } from "../../../src/arena/marionette-acts";
 import { marionette } from "../creatures/marionette";
 import { Rig, strike } from "../creatures/rig";
 import { Brush, MATTER, SIZE, type Spot, STRING, type Strokes, type V, WOOD } from "./brush";
@@ -127,7 +131,7 @@ describe("the Marionette's warnings and blows", () => {
     expect(pointAt(falls + stays)).toBeGreaterThan(12);
     const lane = { x: 3, z: -5, heading: 0.7, t: 0, struck: false };
     const [from, until] = acrossFloor(lane);
-    for (const end of [from, until]) expect(Math.hypot(lane.x + Math.sin(0.7) * end, lane.z + Math.cos(0.7) * end)).toBeCloseTo(TUNE.floor - 0.3, 5);
+    for (const end of [from, until]) expect(Math.hypot(lane.x + Math.sin(0.7) * end, lane.z + Math.cos(0.7) * end)).toBeCloseTo(FLOOR - 0.3, 5);
     for (const t of moments(0.35, falls + stays)) {
       const list = marks((brush) => needles(brush, { ...lane, t }, [30, 2, 30], 0));
       for (const { points } of list) for (const p of points) if (p[1] < 1) expect(Math.abs(own(lane, p).left)).toBeLessThan(wide + 0.05);

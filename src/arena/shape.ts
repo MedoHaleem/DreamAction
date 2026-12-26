@@ -1,5 +1,6 @@
-import type { Block, Kind } from "./fight";
-import { slumpAt } from "./marionette";
+import type { Block } from "./fight";
+import type { Kind } from "./kinds";
+import { slumpAt } from "./marionette-acts";
 import { SHAPES } from "./shapes";
 
 /** What a nightmare is doing, and where that puts the parts of it that a shot can meet. */

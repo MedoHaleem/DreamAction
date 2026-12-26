@@ -112,7 +112,6 @@ for (const [name, attack] of phrases) {
 const recital: BossPlan<Voice> = {
   attacks, keeps: 8, pause: [0.9, 0.72], turns: 0.085, falters: 550, hide: 0.52, breaks: finale.breaks!,
 };
-const planOf = (foe: Foe<Voice>): BossPlan<Voice> => (foe.own.form ? finale : recital);
 
 const tune: FoeTune = {
   ...PLAIN, radius: 1.58, weakRadius: 0.36, faces: 1, health: 1750, speed: 2.3, rise: RISE,
@@ -122,10 +121,10 @@ const tune: FoeTune = {
 export const scream: FoeKind = {
   tune, shapes,
   boss: {
-    title: "Silent Scream", marks: [0.5], ends: DEATH,
+    title: "Silent Scream", marks: [0.5], ends: DEATH, plan: recital,
     bars: [
       { title: "Silent Scream", health: tune.health, marks: [0.5] },
-      { title: "Silent Scream — Final Cadenza", health: 2100, marks: [0.66, 0.33], tune: { ...tune, health: 2100, speed: 3.1 }, secret: true },
+      { title: "Silent Scream — Final Cadenza", health: 2100, marks: [0.66, 0.33], tune: { ...tune, health: 2100, speed: 3.1 }, plan: finale, secret: true },
     ],
     turned: (_, foe) => void Object.assign(foe.own, { heard: {}, due: null, calls: false, flare: null }),
   },
@@ -135,10 +134,9 @@ export const scream: FoeKind = {
     // On trial with a phrase of her last form she loses the first one at once.
     if (own.only !== null && own.only in CADENZA && !own.form && !isBetween(foe) && foe.mood !== "rise") breakBar(w, foe);
     if (attack && !own.form && (attack !== "aria" || foe.at < 0.38 || foe.at > 2)) face(foe, headingTo(foe, w.hero), dt, 0.065);
-    const plan = planOf(foe);
-    bossMind(w, foe, dt, plan);
+    bossMind(w, foe, dt);
     if (!attack && foe.attack) own.heard[foe.attack] = (own.heard[foe.attack] ?? 0) + 1;
-    own.due = foe.attack === "glass" || foe.attack === "peal" ? null : bossDanger(foe, plan);
+    own.due = foe.attack === "glass" || foe.attack === "peal" ? null : bossDanger(foe);
     for (const zone of w.zones) {
       if (zone.by !== foe.id) continue;
       if (zone.kind === "scream-hush") {
@@ -157,7 +155,7 @@ export const scream: FoeKind = {
     if (hit.weak) w.hero.bound = 0;
     const down = foe.mood === "stagger";
     const flare = hit.weak && flares(foe);
-    const damage = bossTakes(w, foe, hit, planOf(foe)) * (flare ? 1.5 : 1);
+    const damage = bossTakes(w, foe, hit) * (flare ? 1.5 : 1);
     if (flare) quieten(w, foe);
     if (!down && foe.mood === "stagger") silence(w, foe);
     return damage;

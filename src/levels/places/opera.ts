@@ -1,9 +1,9 @@
-import { BROKEN } from "../bars";
+import { BROKEN, kindOf } from "../bars";
 import { type BossOwn, press } from "../boss";
 import { FOES } from "../foes";
-import { fell } from "../hits";
+import { deal } from "../blows";
 import { meeting } from "../meets/opera";
-import { type Arrival, type Beat, clamp, type FoeName, flatGap, type Gift, hurt, inZone, layZone, type Level, moodOf, passes, smooth, type Spot, type World } from "../world";
+import { type Arrival, type Beat, clamp, type FoeName, flatGap, type Gift, hurt, inZone, layZone, type Level, passes, smooth, type Spot, type World } from "../world";
 import {
   CHAMBER, CROWN, DANCE, DEG, FLATS, FLOORS, FORESTS, GATES, HOUSE, HUNG, LEAPS, LIFT, LIFT_GATE, MOUTHS, MOVERS, OFF, PATH, PIT, round, S, SACKS, STAGE, TERRACES, THUNDER, TROUGHS, VEILS, WALLS, WEIGHTS, WHEEL,
 } from "./opera-plan";
@@ -149,9 +149,8 @@ function strikeFoes(w: Opera, dt: number): void {
   for (const zone of w.zones) {
     if ((zone.kind !== "ivory" && zone.kind !== "breath") || !passes(zone.t, dt, zone.warn)) continue;
     for (const foe of [...w.foes]) {
-      if ((zone.kind === "ivory" && FOES[foe.who].tune.flies) || foe.mood === "rise" || foe.mood === "held" || !inZone({ ...zone, tall: 3 }, foe)) continue;
-      foe.health -= zone.kind === "ivory" ? KEY.points : BREATH.points;
-      if (foe.health <= 0) fell(w, foe, false, "away");
+      if ((zone.kind === "ivory" && kindOf(foe).tune.flies) || foe.mood === "rise" || foe.mood === "held" || !inZone({ ...zone, tall: 3 }, foe)) continue;
+      deal(w, foe, "scald", { points: zone.kind === "ivory" ? KEY.points : BREATH.points });
     }
   }
 }
@@ -207,18 +206,15 @@ function strikeAll(w: Opera, at: Spot, r: number, damage: number, points: number
     say(w, "mass-hit", at);
   }
   for (const foe of [...w.foes]) {
-    const { tune } = FOES[foe.who];
+    const { tune } = kindOf(foe);
     if (foe.mood === "rise" || foe.mood === "held" || Math.hypot(foe.x - at.x, foe.z - at.z) > r + tune.radius || at.y - r > foe.y + tune.tall || at.y + r < foe.y) continue;
     if (w.dream - (own.struck.get(foe.id) ?? -9) < 1) continue;
     own.struck.set(foe.id, w.dream);
     // Nothing stops a drum that has begun to roll, except something that rolls faster.
     const over = bowls && foe.who === "drum";
     if (over) own.goals.bowled++;
-    foe.health -= over ? tune.health : points;
-    [foe.kx, foe.kz] = [push.x, push.z];
     say(w, "mass-hit", { x: foe.x, y: foe.y + 1, z: foe.z });
-    if (foe.health <= 0) fell(w, foe, false, "away");
-    else moodOf(foe, "stagger");
+    deal(w, foe, "mass", { points: over ? tune.health : points, way: [push.x, 0, push.z], push: Math.hypot(push.x, push.z) });
   }
 }
 export function sackAt(i: number, dream: number): Spot & { angle: number } {
@@ -272,10 +268,8 @@ function hang(w: Opera, dt: number): void {
       if (!passes(before, dt, fallOf(thing.up))) return;
       say(w, "crash", { x: thing.x, y: thing.y, z: thing.z });
       for (const foe of [...w.foes]) {
-        if (flatGap(foe, thing) > thing.r + FOES[foe.who].tune.radius || Math.abs(foe.y - thing.y) > 2.5 || foe.mood === "rise" || foe.mood === "held") continue;
-        foe.health -= thing.points;
-        if (foe.health <= 0) fell(w, foe, false, "away");
-        else moodOf(foe, "stagger");
+        if (flatGap(foe, thing) > thing.r + kindOf(foe).tune.radius || Math.abs(foe.y - thing.y) > 2.5 || foe.mood === "rise" || foe.mood === "held") continue;
+        deal(w, foe, "mass", { points: thing.points });
       }
     }
   });

@@ -1,4 +1,4 @@
-import { ATTACKS, handAt, type Lane, sweepAt } from "../../../src/arena/marionette";
+import { ATTACKS, handAt, type Lane, sweepAt } from "../../../src/arena/marionette-acts";
 import { beside, held, mix, pulse, round, smooth, type Spot } from "./brush";
 import { acrossFloor } from "./needles";
 

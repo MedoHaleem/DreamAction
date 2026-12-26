@@ -1,4 +1,4 @@
-import { ATTACKS } from "../../../src/arena/marionette";
+import { ATTACKS } from "../../../src/arena/marionette-acts";
 import { add, arc, type Brush, flung, held, odd, PAINTS, pick, pulse, round, smooth, type Spot, TAU, type V } from "./brush";
 
 /** The drop: a ring that follows him, a second ring that closes in on it, a shadow that grows, the blow, and the strings it shakes out of the sky. */

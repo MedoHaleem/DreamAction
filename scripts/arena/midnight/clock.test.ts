@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import type { V3 } from "../../../src/arena/fight";
+import type { V3 } from "../../../src/arena/banisher";
 import { createWave, FIRST_HOUR, hourOf, MIDNIGHT, WAVES } from "../../../src/arena/waves";
 import { TRIANGLES } from "./clock";
 import { MOST, paintAir, SIZE, Strokes, WAVES as RINGS_OF_LIGHT, wavesOf } from "./clock-air";

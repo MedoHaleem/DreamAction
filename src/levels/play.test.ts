@@ -1,6 +1,6 @@
 import { describe, expect, test } from "vitest";
-import { DIVE, DIVE_BAR, divePaceOf, type DiveState, TUNE } from "../arena/fight";
-import { paceOf, SPELLS } from "../arena/spells";
+import { DIVE, DIVE_BAR, divePaceOf, type DiveState, HERO } from "../arena/banisher";
+import { paceOf, SPELLS } from "../arena/cards";
 import { SWITCH, WEAPON_NAMES, WEAPONS } from "../arena/weapons";
 import { footing, type Ground, pushOut, walk, type Walker } from "./ground";
 import { LEVELS } from "./index";
@@ -81,7 +81,7 @@ describe("the banisher on the way", () => {
     const sprint = createWorld(plain());
     run(sprint, { ahead: 1, sprint: true }, 1);
     expect(sprint.hero.sprinting).toBe(true);
-    expect(Math.hypot(sprint.hero.vx, sprint.hero.vz)).toBeCloseTo(TUNE.hero.sprint, 1);
+    expect(Math.hypot(sprint.hero.vx, sprint.hero.vz)).toBeCloseTo(HERO.sprint, 1);
     expect(sprint.hero.z).toBeGreaterThan(jog.hero.z + 1.3);
 
     // Backward or pure strafe does not sprint.

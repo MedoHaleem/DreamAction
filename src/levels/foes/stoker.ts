@@ -357,22 +357,22 @@ function volumes(foe: Foe, w: World): Volume[] {
 export const stoker: FoeKind = {
   tune: { ...PLAIN, radius: 1.05, weakRadius: 0.5, faces: 1, health: 2150, speed: 2.1, rise: TIMES.rise, stagger: TIMES.stagger, tall: 3.4, near: 8, heavy: true },
   shapes,
-  boss: { title: "The Stoker", marks: [0.68, 0.4], ends: 5.4 },
+  boss: { title: "The Stoker", marks: [0.68, 0.4], ends: 5.4, plan },
   starts: (_, foe, own) => void (foe.own = { ...bossOwn(own, PIECES), side: 1, draws: false } satisfies StokerOwn),
   think(w, foe, dt) {
-    bossMind(w, foe, dt, plan);
+    bossMind(w, foe, dt);
     if (foe.attack !== null || foe.mood !== "chase") return;
     const haste = HASTE[Math.min(2, (foe as Foe<StokerOwn>).own.phase)]!;
     [foe.vx, foe.vz] = [foe.vx * haste, foe.vz * haste];
   },
   takes(w, foe, points) {
     const was = foe.mood;
-    const cost = bossTakes(w, foe, points, plan);
+    const cost = bossTakes(w, foe, points);
     // What it had only begun, or still held open, ends as it falters; a wave or a coal on its way goes on.
     if (foe.mood === "stagger" && was !== "stagger") w.zones = w.zones.filter(({ by, kind }) => by !== foe.id || kind === "stoker-ring" || kind === "stoker-ember");
     return cost;
   },
   doing,
   volumes,
-  danger: (foe) => bossDanger(foe, plan),
+  danger: (foe) => bossDanger(foe),
 };

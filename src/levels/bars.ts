@@ -1,7 +1,8 @@
-import { UPGRADED_SPELLS, SPELLS } from "../arena/spells";
+import { SPELLS, UPGRADED_SPELLS } from "../arena/cards";
+import type { BossPlan } from "./boss";
 import { FOES } from "./foes";
 import { footing } from "./ground";
-import { type Bar, type Foe, type FoeTune, moodOf, type Spot, strikeUp, type World } from "./world";
+import { type Bar, type Foe, type FoeKind, type FoeTune, moodOf, type Spot, strikeUp, type World } from "./world";
 
 /**
  * Bosses with more than one bar of health. As a bar is empty the boss does not fall: it breaks, nothing can hurt it or him,
@@ -30,6 +31,17 @@ export function barOf(foe: Foe): Bar {
 }
 /** Its numbers in the form it has now. */
 export const tuneOf = (foe: Foe): FoeTune => FOES[foe.who].boss?.bars?.[formOf(foe)]?.tune ?? FOES[foe.who].tune;
+/** All there is to know of a nightmare as it is now. `FOES` knows only what its kind arrives as: ask it where there is a name and nobody yet. */
+export function kindOf(foe: Foe): FoeKind {
+  const kind = FOES[foe.who];
+  const tune = tuneOf(foe);
+  return tune === kind.tune ? kind : { ...kind, tune };
+}
+/** What a boss does in the form it has now. */
+export function planOf(foe: Foe): BossPlan {
+  const { boss } = FOES[foe.who];
+  return boss?.bars?.[formOf(foe)]?.plan ?? boss!.plan;
+}
 
 const isSpared = (cast: { t: number; lasts?: number | undefined } | null, lasts: number): boolean => cast !== null && 1 - cast.t / (cast.lasts ?? lasts) > FORM.spared;
 

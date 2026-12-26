@@ -1,4 +1,4 @@
-import { afterEach, expect, it } from "vitest";
+import { expect, it } from "vitest";
 import "../../../src/levels/foes";
 import { CAR_BALLS, clawAt, CRAB, crab, type CrabOwn, DOWN, FACE, GUARD, guards } from "../../../src/levels/foes/crab";
 import { strike as hit } from "../../../src/levels/hits";
@@ -10,7 +10,7 @@ import { type Foe, headingTo, moodOf, sees, STAND, turnTo, type World } from "..
 import type { Vec3 } from "../../../src/ui/campaign/town/mesh";
 import { cornersOf, Rig, strike } from "../../arena/creatures/rig";
 import { creature } from "./crab";
-import { stage } from "./crab-acts";
+import { tells } from "./crab-acts";
 import { LEGS, onArm, onLeg } from "./crab-shape";
 
 /** The Crab is where its rules say, keeps to the floor, keeps its feet where they stand, and does what its paragraph in the blueprint promises. */
@@ -24,7 +24,6 @@ const pose = (act: string, t: number, way = 0): ReturnType<typeof cornersOf> => 
 };
 const middle = (points: readonly Vec3[]): Vec3 => [0, 1, 2].map((i) => (Math.min(...points.map((p) => p[i]!)) + Math.max(...points.map((p) => p[i]!))) / 2) as unknown as Vec3;
 const LIES = ["rise", "wake", "death"];
-afterEach(() => void (stage.w = null));
 
 /** A bare floor with one crab, he at a place; `own` as an arrival would say it. */
 function duel(own: Record<string, unknown> = {}, seed = 3, walls: World["level"]["walls"] = []): { w: World; foe: Crab } {
@@ -115,7 +114,6 @@ it("does not jump: neither within an act nor from one into the next, and its fee
   for (const seed of [2, 5]) {
     const w = createWorld(trialOf({ who: "crab", count: 1 }), { seed });
     const pilot = createPilot(w, SKILLS.good, seed);
-    stage.w = w;
     let last: Vec3[] | null = null;
     const swung = new Set<string>(LEGS);
     let [act, since, t] = ["", 9, 0];
@@ -132,7 +130,7 @@ it("does not jump: neither within an act nor from one into the next, and its fee
       else since += 1 / 60;
       done.add(act);
       t = doing.t ?? t + 1 / 60;
-      strike(creature, rig, { act, t, since, ...(before && { before }), time: w.time, seed: foe.id, way: foe.way, speed: foe.pace });
+      strike(creature, rig, { act, t, since, ...(before && { before }), time: w.time, seed: foe.id, way: foe.way, speed: foe.pace, own: tells(foe, w, 1) });
       const [s, c] = [Math.sin(foe.heading), Math.cos(foe.heading)];
       const now = seen.map(([bone, at]): Vec3 => {
         const [x, y, z] = rig.point(bone, at);
@@ -195,7 +193,7 @@ it("strikes with its claw where it hurts, and nowhere else", () => {
 
 it("holds its claws before the soft place while it waits, and opens them to strike", () => {
   const { w, foe } = facing(6, { waits: 99 });
-  const shot = (points: number, weak: boolean): number => hit(w, foe, { points, weak, by: "shot" }, [0, 0, 1]);
+  const shot = (points: number, weak: boolean): number => hit(w, foe, { points, weak }, [0, 0, 1]);
   const bare = (): boolean => crab.volumes!(foe, w).some(({ weak }) => weak);
   expect(bare()).toBe(false);
   // The small claw does not cover all of its left side.
@@ -305,7 +303,7 @@ it("is thrown on its back by a wall, lies there for three seconds with its belly
     expect(crab.doing(foe, w).act).toBe("flip");
   }
   const was = foe.health;
-  hit(w, foe, { points: 20, weak: true, by: "shot" } as never, [0, 0, 1]);
+  hit(w, foe, { points: 20, weak: true } as never, [0, 0, 1]);
   expect(foe.health).toBe(was - 20);
   go(w, 6, () => foe.own.down === null);
   expect(Math.abs(w.time - from + 1 - DOWN)).toBeLessThan(0.05);

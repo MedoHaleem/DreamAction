@@ -28,7 +28,7 @@ const wait = (w: World, until: () => boolean, most = 12): number => {
 };
 const shot = (w: World, foe: Foe, points: number, weak: boolean, from: "front" | "back"): number => {
   const way = foe.heading + (from === "front" ? Math.PI : 0);
-  return hit(w, foe, { points, weak, by: "shot" }, [Math.sin(way), 0, Math.cos(way)]);
+  return hit(w, foe, { points, weak }, [Math.sin(way), 0, Math.cos(way)]);
 };
 const own = (w: World, what: string): boolean => w.events.some((event) => event.kind === "own" && event.what === `hussar ${what}`);
 const isIn = (foe: Foe<TinHussar>, phase: TinHussar["phase"]): boolean => foe.mood === "rest" && foe.own.phase === phase;

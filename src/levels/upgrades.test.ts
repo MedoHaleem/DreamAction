@@ -1,7 +1,7 @@
 import { existsSync } from "node:fs";
 import { resolve } from "node:path";
 import { describe, expect, test } from "vitest";
-import { paceOf, slowOf, SPELLS, UPGRADED_SPELLS } from "../arena/spells";
+import { paceOf, slowOf, SPELLS, UPGRADED_SPELLS } from "../arena/cards";
 import { rollUpgradeChoices, UPGRADE_IDS, type UpgradeId, UPGRADES, WEAPON_UPGRADE_TUNE } from "../arena/upgrades";
 import { SWITCH, WEAPON_NAMES, WEAPONS, weaponStats } from "../arena/weapons";
 import { BOSS_HUG } from "./cards";

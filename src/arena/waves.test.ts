@@ -1,7 +1,8 @@
 import { describe, expect, it } from "vitest";
-import { advance, createRun, fell, type Fight, KINDS, type Orders, skipMidnight, STEP } from "./fight";
-import { BOSS } from "./marionette";
-import { ATTACK_NAMES } from "./marionette";
+import { type Orders, STEP } from "./banisher";
+import { KINDS } from "./kinds";
+import { ATTACK_NAMES, BOSS } from "./marionette-acts";
+import { advance, createRun, fell, type Fight, skipMidnight } from "./fight";
 import { FIRST_HOUR, hourOf, MIDNIGHT, RUN, WAVES } from "./waves";
 
 const still: Orders = { ahead: 0, right: 0, yaw: 0, pitch: 0, eye: [0, 1.6, -3], aim: false, fire: false, dodge: false, reload: false };

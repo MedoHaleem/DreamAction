@@ -30,3 +30,5 @@ export const creature: Creature = {
 };
 /** What a shot does not meet as a body. */
 export const loose = /piece|seal|gap|arm|stub|fore|fist|grip|cord|tassel|ball|hot|line|clapper/;
+/** It comes down on him from above. */
+export const leaps = true;

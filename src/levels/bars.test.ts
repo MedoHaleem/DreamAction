@@ -1,0 +1,57 @@
+import { describe, expect, it } from "vitest";
+import { barOf, breakBar, kindOf, planOf, takeForm, tuneOf } from "./bars";
+import { bossDanger } from "./boss";
+import { FOES } from "./foes";
+import { bring, createWorld } from "./play";
+import { trialOf } from "./trial";
+import { type Foe, type FoeName, type Level, strikeUp, type World } from "./world";
+
+/** Whoever asks about a boss hears about the form it has now, and every form of every boss is whole. */
+
+const BOSSES = (Object.keys(FOES) as FoeName[]).filter((who) => FOES[who].boss);
+/** What a boss shows and does not hurt anybody with: it breaks at a mark, or changes its place. */
+const HARMLESS: ReadonlySet<string> = new Set(["stoker boils", "chair breaks", "leviathan arrive", "leviathan rage", "leviathan dive", "leviathan surface"]);
+/** A boss in its `form`-th form, having lost the bars before. */
+function inForm(who: FoeName, form: number): { w: World; foe: Foe } {
+  const level: Level = { ...trialOf({ who }), beats: [{ id: "none", part: 0, at: 99, idea: "" }] };
+  const w = createWorld(level);
+  const foe = bring(w, { who, x: 0, z: 0, heading: Math.PI }, "none");
+  for (let i = 0; i < form; i++) {
+    expect(breakBar(w, foe)).toBe(true);
+    takeForm(w, foe, foe, "none");
+  }
+  return { w, foe };
+}
+const forms = BOSSES.flatMap((who) => (FOES[who].boss!.bars ?? [null]).map((_, form) => [who, form] as const));
+
+describe.each(forms)("the %s in form %i", (who, form) => {
+  it("is asked about as it is now", () => {
+    const { foe } = inForm(who, form);
+    const { boss, tune } = FOES[who];
+    const bar = boss!.bars?.[form];
+    expect(tuneOf(foe)).toBe(bar?.tune ?? tune);
+    expect(kindOf(foe).tune).toBe(tuneOf(foe));
+    expect(kindOf(foe).volumes).toBe(FOES[who].volumes);
+    expect(planOf(foe)).toBe(bar?.plan ?? boss!.plan);
+    expect([foe.health, barOf(foe).health]).toEqual([tuneOf(foe).health, tuneOf(foe).health]);
+  });
+
+  it("warns him of all that it does for long enough to answer", () => {
+    const { foe } = inForm(who, form);
+    const attacks = Object.entries(planOf(foe).attacks);
+    expect(attacks.length).toBeGreaterThan(0);
+    for (const [name, { warn, seconds }] of attacks) {
+      if (HARMLESS.has(`${who} ${name}`)) expect(warn, name).toBe(0);
+      else expect(warn, `${name} warns`).toBeGreaterThanOrEqual(0.7);
+      expect(seconds, `${name} lasts`).toBeGreaterThanOrEqual(warn);
+    }
+  });
+
+  it("tells when each of its attacks will hurt", () => {
+    const { w, foe } = inForm(who, form);
+    for (const name of Object.keys(planOf(foe).attacks)) {
+      strikeUp(w, foe, name);
+      expect(bossDanger(foe), name).toBe(planOf(foe).attacks[name]!.warn || null);
+    }
+  });
+});

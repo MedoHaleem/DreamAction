@@ -1,11 +1,12 @@
 import * as THREE from "three";
 import "../../../src/levels/foes";
-import type { V3 } from "../../../src/arena/fight";
+import type { V3 } from "../../../src/arena/banisher";
 import { footing } from "../../../src/levels/ground";
 import { ACTS, doing, type Eel, LAMPEEL, lampOf, WHEN } from "../../../src/levels/foes/lampeel";
 import { clamp, type Foe, smooth, type Spot, type World } from "../../../src/levels/world";
 import { hex, type Look, PaintMesh, random, type Rgb, type Vec3 } from "../../../src/ui/campaign/town/mesh";
 import { facet } from "../../arena/creatures/rig";
+import { createActs, type Cues } from "../cues";
 import type { Effects } from "../things";
 import { away } from "./lampeel-shape";
 
@@ -21,9 +22,8 @@ const C = {
   foam: hex("#dcefe6"), spray: hex("#9fcac3"), slime: hex("#3f6d4c"), glass: hex("#c9502e"), iron: hex("#3b2d2b"), smoke: hex("#39424e"),
 } as const;
 
-type Cue = readonly [second: number, sound: string, loud: number, pace: number];
 const [SPIT1, SPIT2, SPIT3] = WHEN.spits;
-const CUES: Readonly<Record<string, readonly Cue[]>> = {
+const CUES: Cues = {
   rise: [[0.02, "boss-creak", 0.9, 1.4], [0.16, "stone", 1.3, 0.7], [0.2, "boss-snap", 1, 0.9], [0.3, "wave", 0.7, 1.6], [WHEN.rise.stands, "boss-creak", 0.5, 2.2], [WHEN.rise.tips + 0.04, "slash", 0.7, 0.8], [WHEN.rise.roars - 0.1, "teeth-chatter", 1.2, 0.45], [WHEN.rise.roars, "boss-hand", 0.8, 1.3]],
   // Three lumps go up its throat: three swallows, each higher.
   windup: [[0.04, "teeth-chatter", 0.8, 0.6], [0.16, "boss-slump", 0.6, 1.6], [0.3, "boss-slump", 0.7, 1.9], [0.44, "boss-slump", 0.8, 2.3], [0.46, "windup", 1.1, 1]],
@@ -129,7 +129,6 @@ function theEmber(): PaintMesh {
   return mesh;
 }
 
-interface Heard { act: string; t: number }
 /** A hole that is left behind and closes. */
 interface Scar extends Spot { heading: number; wet: boolean; left: number }
 const CLOSES = 1.6;
@@ -138,7 +137,7 @@ const DEEP = 0.62;
 
 export const effectsOf: () => Effects = () => ({ thing, quick, burst, sound, shake }) => {
   const [hole, foam, pool, ember] = [thing(theHole(), 14), thing(theFoam(), 14), thing(thePool(), 6), thing(theEmber(), 20)];
-  const heard = new Map<number, Heard>();
+  const acts = createActs(sound, CUES);
   const trails = new Map<number, V3[]>();
   /** The hole of each that is up. */
   const opened = new Map<number, Scar>();
@@ -152,17 +151,14 @@ export const effectsOf: () => Effects = () => ({ thing, quick, burst, sound, sha
     if (k <= 0.02) return;
     (wet ? foam : hole).put(place.compose(where.set(x, y, z), spin.setFromEuler(turn.set(0, heading, 0)), size.set(k, Math.max(0.05, high), k)));
   };
-  const listen = (foe: Eel, act: string, t: number): void => {
-    const last = heard.get(foe.id);
-    const from = last?.act === act && t >= last.t ? last.t : -1e-3;
-    for (const [when, name, loud, pace] of CUES[act] ?? []) if (from < when && t >= when) sound(name, foe, loud, pace);
-    if (act === "rise" && from < 0.2 && t >= 0.2) breaksUp(foe);
-    if (act === "hammer" && from < WHEN.hammer.frees && t >= WHEN.hammer.frees) burst(over(lampOf(foe), 0.1), 7, C.plate, 2.6, 0.06, 6);
-    if (act === "spit") for (const when of WHEN.spits) if (from < when && t >= when) {
+  const listen = (foe: Eel, act: string, t: number, dt: number): void => {
+    const { passes } = acts.hear(foe, act, t, dt);
+    if (act === "rise" && passes(0.2)) breaksUp(foe);
+    if (act === "hammer" && passes(WHEN.hammer.frees)) burst(over(lampOf(foe), 0.1), 7, C.plate, 2.6, 0.06, 6);
+    if (act === "spit") for (const when of WHEN.spits) if (passes(when)) {
       const { x, y, z } = lampOf(foe);
       burst([x + Math.sin(foe.heading) * 0.2, y, z + Math.cos(foe.heading) * 0.2], 5, C.ember, 2.4, 0.045, 4);
     }
-    heard.set(foe.id, { act, t });
   };
   /** The lamp flares: its light stands out between the bars of the lantern, longer with every lump that arrives. */
   const flares = (foe: Eel, much: number, clock: number): void => {
@@ -263,13 +259,12 @@ export const effectsOf: () => Effects = () => ({ thing, quick, burst, sound, sha
         // Whoever fell leaves an open hole behind.
         scars.push({ ...open, left: CLOSES + ACTS.death.seconds });
         opened.delete(id);
-        heard.delete(id);
       }
       scars = scars.filter((one) => (one.left -= dt) > 0 && Math.hypot(one.x - w.hero.x, one.z - w.hero.z) < 60);
       for (const one of scars) putHole(one, smooth(0, CLOSES * 0.8, one.left), smooth(0, CLOSES, one.left));
       for (const foe of mine) {
         const { act, t } = doing(foe);
-        listen(foe, act, t);
+        listen(foe, act, t, dt);
         if (act === "under") {
           const open = opened.get(foe.id);
           if (open) scars.push({ ...open, left: CLOSES });

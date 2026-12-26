@@ -1,5 +1,6 @@
 import { describe, expect, it } from "vitest";
-import { createFight, type Hero } from "../../src/arena/fight";
+import type { Hero } from "../../src/arena/banisher";
+import { createFight } from "../../src/arena/fight";
 import { WEAPONS, type WeaponName } from "../../src/arena/weapons";
 import { createActor, type Acting } from "./acting";
 import { reloading } from "./handling";

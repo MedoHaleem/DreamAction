@@ -3,16 +3,17 @@
  * `STEP`, so that a whole level can be played by a machine (`pilot.ts`). Headings run from +z towards +x; a positive
  * pitch looks down; the hero's y is the floor he stands on. Weapons and cards are the arena's own.
  */
-import type { Bounce, DiveStep, Hero, KindTune, Mark, Mood, Orders as ArenaOrders, V3 } from "../arena/fight";
-import { KINDS, STEP, TUNE } from "../arena/fight";
+import type { BossPlan } from "./boss";
+import { type Bounce, type DiveStep, DODGE, type Hero, HERO, type Mark, type Orders as ArenaOrders, STEP, type V3 } from "../arena/banisher";
+import { type Cast, type Spell, SPELLS, UPGRADED_SPELLS } from "../arena/cards";
+import { KINDS, type KindTune, type Mood } from "../arena/kinds";
 import type { Doing, Shape } from "../arena/shape";
-import { type Cast, type Spell, SPELLS, UPGRADED_SPELLS } from "../arena/spells";
 import type { UpgradeId } from "../arena/upgrades";
 import type { WeaponName } from "../arena/weapons";
 import type { Meeting, MeetState } from "./meet";
 import { castRay, type Floor, footing, type Ground, isClear, type Pose, type Spot, type Walker, type Wall } from "./ground";
 
-export { addDiveBar, DIVE, DIVE_BAR, diveDirection, diveHeight, divePaceOf, divePhase, divePostureHeight, diveSpeed, STEP, stepDiveBar } from "../arena/fight";
+export { addDiveBar, DIVE, DIVE_BAR, diveDirection, diveHeight, divePaceOf, divePhase, divePostureHeight, diveSpeed, STEP, stepDiveBar } from "../arena/banisher";
 export { isClear } from "./ground";
 export interface Orders extends ArenaOrders {
   /** Select a pending upgrade card offered on a section transition. */
@@ -20,7 +21,7 @@ export interface Orders extends ArenaOrders {
 }
 /** Nothing pressed. */
 export const STAND: Orders = { ahead: 0, right: 0, yaw: 0, pitch: 0, aim: false, fire: false, reload: false, dodge: false, sprint: false, weapon: null, cast: null, eye: [0, 1.6, -3] };
-export type { DivePhase, DiveState, DiveStep, V3 } from "../arena/fight";
+export type { DivePhase, DiveState, DiveStep, V3 } from "../arena/banisher";
 export type { Floor, FloorBox, FloorRing, Pose, Spot, Wall, WallBox, WallPost } from "./ground";
 
 // ---------- A level, as its blueprint tells it ----------
@@ -200,6 +201,8 @@ export interface FoeKind {
     marks: readonly number[];
     /** Seconds from its fall until the level is won. */
     ends: number;
+    /** Its attacks, and how it chooses among them. */
+    plan: BossPlan<any>;
     /** When it has more than one bar of health, one after another, each in a form of its own. The first says what `marks` and `tune.health` say. */
     bars?: readonly Bar[];
     /** As it takes its next form: `own.form` says which, and `own.pieces` is empty. */
@@ -212,8 +215,9 @@ export interface Bar {
   title: string;
   health: number;
   marks: readonly number[];
-  /** Its numbers in this form; those of its kind when left out. */
+  /** Its numbers and its attacks in this form; those of its kind when left out. */
   tune?: FoeTune;
+  plan?: BossPlan<any>;
   /** Nobody is told of it before it is there. */
   secret?: boolean;
 }
@@ -510,10 +514,10 @@ export const flatGap = (a: { x: number; z: number }, b: { x: number; z: number }
 export const headingTo = (a: { x: number; z: number }, b: { x: number; z: number }): number => Math.atan2(b.x - a.x, b.z - a.z);
 
 /** Hurt by nothing: while he dodges or leaps, and for a moment after a blow. */
-export const isSafe = ({ dodging, safe, leap }: Banisher): boolean => safe > 0 || leap !== null || (dodging !== null && dodging <= TUNE.dodge.safe);
+export const isSafe = ({ dodging, safe, leap }: Banisher): boolean => safe > 0 || leap !== null || (dodging !== null && dodging <= DODGE.safe);
 
 /** Hurts him, unless he is safe. The answer says whether it did. `safe` is how long nothing else hurts him then: less for what burns on. */
-export function hurt(w: World, damage: number, from: { x: number; y?: number; z: number }, push = 0, safe: number = TUNE.hero.safe): boolean {
+export function hurt(w: World, damage: number, from: { x: number; y?: number; z: number }, push = 0, safe: number = HERO.safe): boolean {
   const { hero } = w;
   if (isSafe(hero) || w.over || w.won !== null) return false;
   const armor = w.blanket ? (w.blanket.upgraded ? UPGRADED_SPELLS.blanket.armor : SPELLS.blanket.armor) : 1;
@@ -532,7 +536,7 @@ export function shove(w: World, from: { x: number; z: number }, speed: number): 
   [hero.kx, hero.kz] = [Math.sin(way) * speed, Math.cos(way) * speed];
 }
 export function heal(w: World, points: number): void {
-  w.hero.health = Math.min(TUNE.hero.health, w.hero.health + points);
+  w.hero.health = Math.min(HERO.health, w.hero.health + points);
 }
 
 export function moodOf(foe: Foe, mood: Mood): void {

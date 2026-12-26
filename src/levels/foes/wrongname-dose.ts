@@ -236,6 +236,6 @@ export function doseMind(w: World, foe: Dose, dt: number): void {
   const runs = isDark(foe) && foe.attack === null && foe.mood === "chase";
   // Nothing begins in the dark that he could not see coming.
   if (runs) own.wait = Math.max(own.wait, 0.25);
-  bossMind(w, foe, dt, dosePlan);
+  bossMind(w, foe, dt);
   if (runs && foe.attack === null) run(foe, FLICK.sprints, dt);
 }

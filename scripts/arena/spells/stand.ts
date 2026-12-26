@@ -1,6 +1,6 @@
 import * as THREE from "three";
-import type { V3 } from "../../../src/arena/fight";
-import type { Cast } from "../../../src/arena/spells";
+import type { V3 } from "../../../src/arena/banisher";
+import type { Cast } from "../../../src/arena/cards";
 import type { TownView } from "../../../src/ui/campaign/town/view";
 import { smooth } from "../creatures/rig";
 import { createStandPulse } from "./stand-glow";

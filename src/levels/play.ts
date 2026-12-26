@@ -1,12 +1,13 @@
-import { canSprint, DIVE, DIVE_BAR, diveDirection, diveHeight, divePaceOf, divePhase, diveSpeed, STEP, stepDiveBar, TUNE } from "../arena/fight";
-import { paceOf, slowOf, SPELLS, UPGRADED_SPELLS } from "../arena/spells";
+import { canSprint, DIVE, DIVE_BAR, diveOn, divePaceOf, dives, HERO, loads, runs, STEP, stepDiveBar, takes, trigger } from "../arena/banisher";
+import { paceOf, slowOf, SPELLS, UPGRADED_SPELLS } from "../arena/cards";
 import { rollUpgradeChoices, type UpgradeId, UPGRADES } from "../arena/upgrades";
-import { SWITCH, WEAPON_NAMES, type WeaponName, weaponStats } from "../arena/weapons";
+import { WEAPON_NAMES, type WeaponName, weaponStats } from "../arena/weapons";
 import { cast, moveCards } from "./cards";
-import { isBetween, takeForm, tuneOf } from "./bars";
+import { isBetween, kindOf, takeForm, tuneOf } from "./bars";
 import { FOES } from "./foes";
 import { carry, castRay, footing, isSteady, pushOut, walk } from "./ground";
-import { detonateCluster, fell, gain, isAloft, shoot } from "./hits";
+import { fell } from "./blows";
+import { detonateCluster, gain, isAloft, shoot } from "./hits";
 import { isMeeting, ordersIn, startMeeting, stepMeeting } from "./meet";
 import {
   alongPath, type Arrival, type Banisher, type Beat, type Bolt, chance, type Change, clamp, type Cluster, flatGap, floorAt, type Foe, headingTo, heal, hurt, inZone, isSafe, type Level, moodOf, near, type Orders,
@@ -58,7 +59,7 @@ export function createWorld<Own>(level: Level<Own>, { seed = 1, part: from = 0, 
     upgrades: owned, pendingChoices: null, ...(skipUpgradeOffer ? { skipUpgradeOffer: true } : {}), sanctuary: null, clusters: [],
     meet: null, met, own: undefined as Own,
     hero: {
-      x: at.x, y: at.y, z: at.z, was: { x: at.x, y: at.y, z: at.z }, vx: 0, vz: 0, vy: 0, on: null, yaw: at.heading, pitch: 0, aiming: false, sprinting: false, diving: null, diveBar: DIVE_BAR.max, health: TUNE.hero.health,
+      x: at.x, y: at.y, z: at.z, was: { x: at.x, y: at.y, z: at.z }, vx: 0, vz: 0, vy: 0, on: null, yaw: at.heading, pitch: 0, aiming: false, sprinting: false, diving: null, diveBar: DIVE_BAR.max, health: HERO.health,
       weapon: "lamplighter", shots: rounds.lamplighter, rounds, drawing: 0,
       cool: 0, reloading: 0, dodging: null, dodgeWait: 0, step: "back", dx: 0, dz: 0, safe: 0, lucidity: part === 0 ? 1 : 2, casting: null, tangled: 0, bound: 0,
       leap: null, steady: { x: at.x, y: at.y, z: at.z, yaw: at.heading }, aired: 0, fellFrom: at.y, kx: 0, kz: 0, slowed: 1, snared: 0,
@@ -113,45 +114,20 @@ export function chooseUpgrade(w: World, id: UpgradeId): boolean {
 
 function moveHero(w: World, orders: Orders): void {
   const { hero } = w;
-  const { hero: own, dodge } = TUNE;
   hero.was = { x: hero.x, y: hero.y, z: hero.z };
   carry(w, hero);
   hero.yaw = orders.yaw;
   hero.pitch = orders.pitch;
   hero.aiming = orders.aim && !hero.leap;
-  const { weapon: next } = orders;
-  if (next && next !== hero.weapon) {
-    hero.rounds[hero.weapon] = hero.shots;
-    [hero.weapon, hero.shots] = [next, hero.rounds[next]];
-    // What he was loading stays unloaded.
-    [hero.reloading, hero.cool, hero.drawing] = [0, 0, SWITCH];
-    w.events.push({ kind: "switch", weapon: next });
-  }
+  if (takes(hero, orders.weapon)) w.events.push({ kind: "switch", weapon: hero.weapon });
   const gun = weaponStats(hero.weapon, w.upgrades.has(hero.weapon));
   for (const clock of ["drawing", "cool", "safe", "dodgeWait", "tangled", "bound", "snared"] as const) hero[clock] = Math.max(0, hero[clock] - STEP);
-  if (hero.reloading > 0) {
-    const blanketBoost = w.blanket ? (w.blanket.upgraded ? UPGRADED_SPELLS.blanket.reloadBoost : SPELLS.blanket.reloadBoost) : 1;
-    const sightBoost = w.sight?.upgraded ? UPGRADED_SPELLS.sight.reloadBoost : 1;
-    hero.reloading = Math.max(0, hero.reloading - STEP * blanketBoost * sightBoost);
-    if (hero.reloading === 0) {
-      hero.shots = gun.shots;
-      w.events.push({ kind: "loaded" });
-    }
-  }
-  const [sin, cos] = [Math.sin(hero.yaw), Math.cos(hero.yaw)];
-  const size = Math.hypot(orders.ahead, orders.right);
-  const [forth, right] = size > 1e-6 ? [orders.ahead / size, orders.right / size] : [0, 0];
-  const [wx, wz] = [sin * forth - cos * right, cos * forth + sin * right];
-  if ((orders.dodge || orders.dive) && !hero.diving && hero.dodgeWait === 0 && !hero.leap && hero.on) {
-    const { dx, dz, step } = diveDirection(orders.ahead, orders.right, hero.yaw);
-    const slowMo = hero.diveBar >= DIVE_BAR.cost - 1e-9;
-    hero.diving = { t: 0, dx, dz, step, launchYaw: hero.yaw, y: 0, phase: "launch", slowMo, drained: 0 };
-    hero.dodging = 0;
-    hero.step = step === "forward" ? "back" : step;
-    [hero.dx, hero.dz] = [dx, dz];
-    hero.reloading = 0;
-    hero.sprinting = false;
-    w.events.push({ kind: "dive", step, x: hero.x, y: hero.y, z: hero.z, slowMo });
+  const blanketBoost = w.blanket ? (w.blanket.upgraded ? UPGRADED_SPELLS : SPELLS).blanket.reloadBoost : 1;
+  const sightBoost = w.sight?.upgraded ? UPGRADED_SPELLS.sight.reloadBoost : 1;
+  if (loads(hero, gun, blanketBoost * sightBoost)) w.events.push({ kind: "loaded" });
+  const dive = !hero.leap && hero.on ? dives(hero, orders) : null;
+  if (dive) {
+    w.events.push({ kind: "dive", step: dive.step, x: hero.x, y: hero.y, z: hero.z, slowMo: Boolean(dive.slowMo) });
     if (hero.snared > 0) w.events.push({ kind: "freed" });
     hero.snared = 0;
   }
@@ -161,30 +137,12 @@ function moveHero(w: World, orders: Orders): void {
     stepDiveBar(hero);
   } else {
     if (hero.diving) {
-      const prevPhase = hero.diving.phase;
-      hero.diving.t += STEP;
-      const t = hero.diving.t;
-      hero.diving.phase = divePhase(t);
-      hero.diving.y = hero.on ? diveHeight(t) : 0;
-      const speed = diveSpeed(t - STEP / 2);
-      [hero.vx, hero.vz] = [hero.diving.dx * speed, hero.diving.dz * speed];
-      hero.dodging = t;
-      if (prevPhase !== "slide" && hero.diving.phase === "slide" && hero.on) {
-        w.events.push({ kind: "diveLand", x: hero.x, y: hero.y, z: hero.z, slowMo: Boolean(hero.diving.slowMo) });
-      }
-      stepDiveBar(hero);
-      if (t >= DIVE.total) [hero.diving, hero.dodging, hero.dodgeWait] = [null, null, dodge.wait];
-    } else {
-      stepDiveBar(hero);
-      const top = hero.aiming ? own.aimed : hero.sprinting ? own.sprint : own.run;
-      const speed = hero.snared > 0 ? 0 : Math.min(1, size) * top * hero.slowed;
-      const quick = !hero.on ? 0.25 : hero.sprinting && Math.hypot(hero.vx, hero.vz) < speed ? own.sprintQuick : own.quick; // in the air there is little to push against
-      hero.vx = near(hero.vx, wx * speed, quick);
-      hero.vz = near(hero.vz, wz * speed, quick);
-    }
+      const lands = diveOn(hero, hero.diving, hero.on !== null);
+      if (lands) w.events.push({ kind: "diveLand", x: hero.x, y: hero.y, z: hero.z, slowMo: Boolean(lands.slowMo) });
+    } else runs(hero, orders, hero.snared > 0 ? 0 : hero.slowed, !hero.on);
     const aired = hero.on === null;
     const [y, vy] = [hero.y, hero.vy];
-    walk(w, hero, hero.vx + hero.kx, hero.vz + hero.kz, own.radius, RULES.hero.tall, STEP, true);
+    walk(w, hero, hero.vx + hero.kx, hero.vz + hero.kz, HERO.radius, RULES.hero.tall, STEP, true);
     [hero.kx, hero.kz] = [near(hero.kx, 0, 0.09), near(hero.kz, 0, 0.09)];
     fallOn(w, aired, y, vy);
     takeOff(w);
@@ -197,11 +155,11 @@ function moveHero(w: World, orders: Orders): void {
       if ((hero.diving && hero.diving.t <= DIVE.slide) || isAloft(foe) || tune.ghost || hero.y > foe.y + tune.tall || foe.y > hero.y + RULES.hero.tall + 0.3) continue;
       const [dx, dz] = [hero.x - foe.x, hero.z - foe.z];
       const gap = Math.hypot(dx, dz);
-      const least = own.radius + tune.radius;
+      const least = HERO.radius + tune.radius;
       if (gap >= least) continue;
       // Not over an edge: he gives way only where there is ground.
       const k = (least - gap) / (gap || 1);
-      walk(w, hero, ((gap ? dx * k : least) / STEP) * 0.5, ((dz * k) / STEP) * 0.5, own.radius, RULES.hero.tall, STEP);
+      walk(w, hero, ((gap ? dx * k : least) / STEP) * 0.5, ((dz * k) / STEP) * 0.5, HERO.radius, RULES.hero.tall, STEP);
     }
   }
 
@@ -209,21 +167,9 @@ function moveHero(w: World, orders: Orders): void {
     cast(w, orders.cast, orders);
     if (hero.casting) hero.sprinting = false;
   }
-  const load = (): void => {
-    hero.reloading = gun.reload;
-    hero.sprinting = false;
-    w.events.push({ kind: "reload" });
-  };
-  if (hero.drawing > 0) return;
-  if (!hero.diving && orders.reload && hero.reloading === 0 && hero.shots < gun.shots) load();
-  // One with a single shot is loaded again as soon as the last one is out.
-  if (!hero.diving && gun.shots === 1 && hero.shots === 0 && hero.reloading === 0 && hero.cool === 0) load();
-  if (!orders.fire || hero.cool > 0 || hero.reloading > 0) return;
-  if (hero.shots === 0) {
-    if (!hero.diving) load();
-    return;
-  }
-  hero.shots--;
+  const pulls = trigger(hero, orders, gun);
+  if (pulls.loads) w.events.push({ kind: "reload" });
+  if (!pulls.fires) return;
   const inSanctuary =
     w.sanctuary !== null &&
     Math.hypot(hero.x - w.sanctuary.x, hero.z - w.sanctuary.z) <= w.sanctuary.radius &&
@@ -316,8 +262,7 @@ export function bring(w: World, one: Arrival, beat: string): Foe {
 }
 
 export function moveFoe(w: World, foe: Foe, dt: number): void {
-  const { think, boss } = FOES[foe.who];
-  const tune = tuneOf(foe);
+  const { think, boss, tune } = kindOf(foe);
   // A scene that moves the boss has said where he was.
   if (!(boss && w.meet?.plan.place)) foe.was = { x: foe.x, y: foe.y, z: foe.z };
   if (!tune.flies && !tune.rooted) carry(w, foe);
@@ -349,7 +294,7 @@ export function moveFoe(w: World, foe: Foe, dt: number): void {
   foe.way += foe.pace.ahead * dt;
   if (!tune.rooted && !tune.ghost && foe.mood !== "rise") {
     for (const other of w.foes) {
-      const [its, big] = [tuneOf(other), FOES[other.who].boss];
+      const [its, big] = [tuneOf(other), kindOf(other).boss];
       if (other === foe || other.mood === "rise" || its.ghost || Math.abs(other.y - foe.y) > 1.5) continue;
       const [ox, oz] = [foe.x - other.x, foe.z - other.z];
       const apart = Math.hypot(ox, oz);
@@ -494,7 +439,7 @@ function moveBeats(w: World): void {
   }
   for (const [index, gift] of (level.gifts ?? []).entries()) {
     if (w.taken.has(index) || Math.hypot(gift.x - hero.x, gift.y - hero.y, gift.z - hero.z) > RULES.gifts.reach) continue;
-    if (gift.what === "heart" ? hero.health >= TUNE.hero.health : hero.lucidity >= SPELLS.stars) continue;
+    if (gift.what === "heart" ? hero.health >= HERO.health : hero.lucidity >= SPELLS.stars) continue;
     w.taken.add(index);
     if (gift.what === "heart") heal(w, RULES.gifts.heart);
     else gain(w, RULES.gifts.star);

@@ -1,10 +1,11 @@
 import "../../../src/levels/foes";
 import * as THREE from "three";
-import type { V3 } from "../../../src/arena/fight";
+import type { V3 } from "../../../src/arena/banisher";
 import { CONDUCTOR, type Conductor, conductor, fanOf } from "../../../src/levels/foes/conductor";
 import { ahead, type Foe, type World } from "../../../src/levels/world";
 import { hex, PaintMesh, scale, type Vec3 } from "../../../src/ui/campaign/town/mesh";
 import { loft, smooth } from "../../arena/creatures/rig";
+import { createActs, type Cue, type Cues } from "../cues";
 import type { Effects } from "../things";
 import { darkness } from "./conductor-body";
 
@@ -15,10 +16,9 @@ const [EMBER, HOT, AMBER, PAPER, INK, DARK, EDGE, STAR, DUST] = ["#ff4a22", "#ff
 const share = (x: number): number => x - Math.floor(x);
 const dice = (a: number, b = 0): number => share(Math.sin(a * 127.1 + b * 311.7) * 43758.5453);
 
-type Cue = readonly [second: number, sound: string, loud: number, pace: number];
 const riffle = (from: number): Cue[] => [0, 1, 2, 3].map((i) => [from + i * 0.045, "clock-tick", 0.8, 1.5 + i * 0.16]);
 const TIRED: readonly Cue[] = [[0.01, "clock-bell", 1.1, 0.7], [0.43, "clock-tick", 1, 0.7], [0.87, "clock-tick", 0.9, 0.6], [1.22, "boss-creak", 0.8, 1.5]];
-const CUES: Readonly<Record<string, readonly Cue[]>> = {
+const CUES: Cues = {
   rise: [[0.01, "sight-out", 0.8, 0.6], [0.54, "step", 1, 0.8], [0.74, "step", 1.1, 0.9], [0.86, "weapon-switch", 0.9, 1.4], [0.93, "step", 1.2, 1.1]],
   emerge: [[0.01, "sight-out", 0.8, 0.6], [0.2, "slash", 0.5, 0.6], [0.66, "pursuer-step", 1.3, 1.15], [0.76, "weapon-switch", 0.9, 1.4]],
   windup: [[0.02, "boss-creak", 0.7, 1.7], ...riffle(0.38), [0.62, "weapon-switch", 1.4, 1.3]],
@@ -62,37 +62,30 @@ function darkMesh(): PaintMesh {
   return mesh;
 }
 
-interface Heard { act: string; t: number; feet: number; ticks: number }
 
 export const effects: Effects = (kit) => {
   const { quick, burst, sound, shake } = kit;
   const [tickets, darks] = [kit.thing(ticketMesh(), 24), kit.thing(darkMesh(), 6)];
   const [place, turn, spin, size, pos] = [new THREE.Matrix4(), new THREE.Euler(0, 0, 0, "YXZ"), new THREE.Quaternion(), new THREE.Vector3(), new THREE.Vector3()];
-  const heard = new Map<number, Heard>();
+  const acts = createActs<{ feet: number; ticks: number }>(sound, CUES);
 
   const listen = (foe: Foe, act: string, t: number | null, dt: number, dream: number): number => {
-    const last = heard.get(foe.id);
-    const same = last?.act === act;
-    const from = same ? last.t : -1e-3;
-    const now = t ?? Math.max(0, from) + dt;
-    // After a punch that hit he begins in the middle of his pulling.
-    const since = !same && now > 0.1 ? now - dt : from;
-    for (const [when, name, loud, pace] of CUES[act] ?? []) if (since < when && now >= when) sound(name, foe, loud, pace);
-    if (act === "punch" && since < 0.2 && now >= 0.2 && !foe.struck) {
+    const { now, goes, known, own, passes } = acts.hear(foe, act, t, dt);
+    if (act === "punch" && passes(0.2) && !foe.struck) {
       const hole = ahead(foe, 1.31, 0.18, 0.05);
       burst([hole.x, hole.y, hole.z], 12, DUST, 3.4, 0.08);
       sound("stone", hole, 1.2, 0.8);
     }
-    if (act === "pull" && since < 0.6 && now >= 0.6 && !foe.struck) {
+    if (act === "pull" && passes(0.6) && !foe.struck) {
       const hole = ahead(foe, 1.28, 0.18, 0.05);
       burst([hole.x, hole.y, hole.z], 7, DUST, 2.4, 0.07);
     }
     const feet = act === "walk" ? Math.floor((foe.way / STRIDE) * 2) : act === "sidewalk" ? Math.floor((now * 2.2) / ASIDE) : 0;
-    if (same && feet !== last.feet) sound("step", foe, act === "walk" ? 0.9 : 0.55, 0.85 + 0.1 * (feet % 2));
+    if (goes && feet !== own.feet) sound("step", foe, act === "walk" ? 0.9 : 0.55, 0.85 + 0.1 * (feet % 2));
     // His watch is heard as long as it goes.
     const ticks = act.endsWith("stopped") ? -1 : Math.floor(dream * 2);
-    if (ticks >= 0 && last && last.ticks !== ticks) sound("clock-tick", foe, 0.3, ticks % 2 ? 1 : 1.12);
-    heard.set(foe.id, { act, t: now, feet, ticks });
+    if (ticks >= 0 && known && own.ticks !== ticks) sound("clock-tick", foe, 0.3, ticks % 2 ? 1 : 1.12);
+    [own.feet, own.ticks] = [feet, ticks];
     return now;
   };
 
@@ -167,10 +160,7 @@ export const effects: Effects = (kit) => {
     show({ w, k, eye, clock, dream, dt }) {
       tickets.clear();
       darks.clear();
-      for (const id of heard.keys()) if (!w.foes.some((foe) => foe.id === id)) {
-        heard.delete(id);
-        stood.delete(id);
-      }
+      acts.keep(w.foes, (id) => stood.delete(id));
       for (const bolt of w.bolts) {
         if (bolt.kind !== "ticket") continue;
         const at: V3 = [bolt.was.x + (bolt.x - bolt.was.x) * k, bolt.was.y + (bolt.y - bolt.was.y) * k, bolt.was.z + (bolt.z - bolt.was.z) * k];

@@ -1,5 +1,5 @@
 import * as THREE from "three";
-import { ATTACKS } from "../../../src/arena/marionette";
+import { ATTACKS } from "../../../src/arena/marionette-acts";
 import { FIRST_HOUR } from "../../../src/arena/waves";
 import { FOES } from "../../../src/levels/foes";
 import { drawnAs, type MarionetteOwn, slackAs } from "../../../src/levels/foes/marionette";

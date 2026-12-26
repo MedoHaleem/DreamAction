@@ -1,4 +1,4 @@
-import type { Kind } from "./fight";
+import type { Kind } from "./kinds";
 import type { Shape } from "./shape";
 
 /** Measured on the models by `scripts/arena/shapes.test.ts`, which also writes this file. Not to be edited by hand. */

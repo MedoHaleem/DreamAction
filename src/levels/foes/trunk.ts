@@ -1,4 +1,4 @@
-import type { Mood } from "../../arena/fight";
+import type { Mood } from "../../arena/kinds";
 import { gapTo, face, mayAttack, nearerThan, wayTo } from "../minds";
 import { ahead, chance, clamp, type Foe, type FoeKind, headingTo, hurt, isSafe, moodOf, PLAIN, sees, smooth, tell, turnTo, type Volume, type World } from "../world";
 import { shapes } from "./trunk-shapes";

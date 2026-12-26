@@ -1,4 +1,5 @@
-import { lookOf, TUNE } from "../../arena/fight";
+import { lookOf } from "../../arena/banisher";
+import { ATTACKERS } from "../../arena/kinds";
 import { face, gapTo, go, mayAttack, nearerThan, wayTo } from "../minds";
 import { type Foe, type FoeKind, headingTo, hurt, moodOf, near, passes, PLAIN, sees, smooth, tell, turnTo, type World } from "../world";
 import { shapes } from "./queuer-shapes";
@@ -148,7 +149,7 @@ export const queuer: FoeKind = {
         }
         const way = wayTo(w, foe);
         // Somebody else is at him: it stands right behind them, or behind him.
-        const waits = (!free || nearerThan(w, foe) >= TUNE.attackers) && gap < 2.1;
+        const waits = (!free || nearerThan(w, foe) >= ATTACKERS) && gap < 2.1;
         if ((waits || gap < QUEUER.halts) && foe.lost === 0) {
           own.still = true;
           own.pace = 0;

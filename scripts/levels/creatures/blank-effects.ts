@@ -1,10 +1,11 @@
 import "../../../src/levels/foes";
 import * as THREE from "three";
-import type { V3 } from "../../../src/arena/fight";
+import type { V3 } from "../../../src/arena/banisher";
 import { BLANK, type Blank, blank, strokeRun } from "../../../src/levels/foes/blank";
 import { ahead, type Bolt, type Foe, floorAt, type World, type Zone } from "../../../src/levels/world";
 import { blend, cross, hex, type Look, norm, PaintMesh, scale, type Vec3 } from "../../../src/ui/campaign/town/mesh";
 import { loft, Rig, smooth, strike } from "../../arena/creatures/rig";
+import { createActs, type Cues } from "../cues";
 import type { Effects } from "../things";
 import { creature, STRIDE } from "./blank";
 import { EDGE, TIP } from "./blank-shape";
@@ -23,8 +24,7 @@ const LANES = 8;
 /** The strands of a trail: which corner of the brush they follow, and how wide. */
 const [THIN, BROAD] = [[[0, 0.02], [1, 0.035], [2, 0.02]], [[0, 0.055], [1, 0.1], [2, 0.055]]] as const;
 
-type Cue = readonly [second: number, sound: string, loud: number, pace: number];
-const CUES: Readonly<Record<string, readonly Cue[]>> = {
+const CUES: Cues = {
   rise: [[0.01, "sight-in", 0.8, 0.75], [0.36, "slash", 0.8, 0.55], [0.64, "boss-snap", 0.9, 0.8], [0.7, "sight-out", 0.6, 1.2], [1.06, "slash", 1.1, 0.7]],
   windup: [[0.02, "boss-creak", 0.9, 1.55], [0.3, "slash", 0.6, 0.55], [0.55, "boss-creak", 0.8, 1.9]],
   stroke: [[0.001, "slash", 1.6, 0.72], [STROKE.hits, "step", 1.4, 0.5]],
@@ -106,7 +106,6 @@ function lumpMesh(): PaintMesh {
 /** Seconds until a lump falls to a floor at that height, from how it flies now. */
 const fallsIn = ({ y, vy, weight }: Bolt, floor: number): number => (vy + Math.sqrt(Math.max(0, vy * vy + 2 * weight * (y - floor)))) / weight;
 
-interface Heard { act: string; t: number; feet: number }
 interface Drop { x: number; y: number; z: number; vy: number; floor: number; t: number }
 
 export const effects: Effects = (kit) => {
@@ -115,24 +114,18 @@ export const effects: Effects = (kit) => {
   const [splashes, lumps] = [kit.thing(splashMesh(), 14), kit.thing(lumpMesh(), 24)];
   const [place, turn, spin, size, pos] = [new THREE.Matrix4(), new THREE.Euler(0, 0, 0, "YXZ"), new THREE.Quaternion(), new THREE.Vector3(), new THREE.Vector3()];
   const rig = new Rig(creature.bones);
-  const heard = new Map<number, Heard>();
+  const acts = createActs<{ feet: number }>(sound, CUES);
   const drops: Drop[] = [];
 
   const put = (thing: { put(at: THREE.Matrix4): void }, at: Vec3 | V3, [x, y, z]: V3, [w, h, d]: V3): void => thing.put(place.compose(pos.set(at[0], at[1], at[2]), spin.setFromEuler(turn.set(x, y, z)), size.set(w, h, d)));
 
   const listen = (foe: Foe, act: string, t: number | null, dt: number): number => {
-    const last = heard.get(foe.id);
-    const same = last?.act === act && (t === null || t >= last.t - 0.05);
-    const from = same ? last.t : -1e-3;
-    const now = t ?? Math.max(0, from) + dt;
-    const since = !same && now > 0.1 ? now - dt : from;
-    for (const [when, name, loud, pace] of CUES[act] ?? []) if (since < when && now >= when) sound(name, foe, loud, pace * (0.96 + 0.08 * dice(foe.id, Math.floor(now * 9))));
+    const { now, goes, own, passes } = acts.hear(foe, act, t, dt, { pace: (_, at) => 0.96 + 0.08 * dice(foe.id, Math.floor(at * 9)) });
     // Its own arm, twice.
-    const [round, was] = [now % 4.4, since % 4.4];
-    if (act === "idle") for (const when of [1.75, 2.8]) if (was < when && round >= when) sound("slash", foe, 0.35, 0.5);
+    if (act === "idle") for (const when of [1.75, 2.8]) if (passes(when, 4.4)) sound("slash", foe, 0.35, 0.5);
     const feet = act === "walk" ? Math.floor((foe.way / STRIDE) * 2 + foe.id * 0.74) : 0;
-    if (same && feet !== last.feet) sound("step", foe, 0.55, 1.35 + 0.15 * (Math.abs(feet) % 2));
-    heard.set(foe.id, { act, t: now, feet });
+    if (goes && feet !== own.feet) sound("step", foe, 0.55, 1.35 + 0.15 * (Math.abs(feet) % 2));
+    own.feet = feet;
     return now;
   };
   /** A point of its brush at a second of an act, in the world. */
@@ -281,9 +274,7 @@ export const effects: Effects = (kit) => {
     draws: ["blank-patch", "blank-paint"],
     show({ w, k, clock, dt }) {
       for (const thing of [...lanes, splashes, lumps]) thing.clear();
-      for (const id of heard.keys()) if (!w.foes.some((foe) => foe.id === id)) {
-        heard.delete(id);
-      }
+      acts.keep(w.foes);
       for (const zone of w.zones) if (zone.kind === "blank-patch") patch(zone);
       for (const bolt of w.bolts) if (bolt.kind === "blank-paint") flying(w, bolt, k);
       for (const one of w.foes) {

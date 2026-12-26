@@ -1,26 +1,23 @@
 import * as THREE from "three";
-import type { V3 } from "../../../src/arena/fight";
-import { paceOf } from "../../../src/arena/spells";
+import type { V3 } from "../../../src/arena/banisher";
 import { along, BLISTER, type BlisterOwn, blister, bodyNow } from "../../../src/levels/foes/blister";
 import { ahead, type Foe, smooth, type World, type Zone } from "../../../src/levels/world";
 import { hex, PaintMesh } from "../../../src/ui/campaign/town/mesh";
-import { loft, type Part, ring } from "../../arena/creatures/rig";
+import { loft, type Part, Rig, ring, strike } from "../../arena/creatures/rig";
+import { createActs, type Cues } from "../cues";
 import { createThing, type Effects } from "../things";
-import { C, dome, HIGH, pack } from "./blister-shape";
+import { creature, tells } from "./blister";
+import { C, dome, HIGH, pack, TIP } from "./blister-shape";
 
 /** What the Blister spits, loses and leaves in him, and how it sounds: needles on tiles, pills in foil, and glass. */
-
-/** The world it is in, and which moment of it the last picture showed: its body looks up there how it is bent, and says where the point of its needle is, in its own metres. */
-export const stage: { w: World | null; k: number; time: number; dream: number; pace: number; readonly points: Map<number, V3> } = { w: null, k: 0, time: 0, dream: 0, pace: 1, points: new Map() };
 
 const EMBER = hex("#ff4a22");
 const DARK = hex("#7a2a18");
 const POWDER = hex("#e6d3c6");
 
-type Cue = readonly [second: number, sound: string, loud: number, pace: number];
 const RATTLES = "teeth-chatter";
 
-const CUES: Readonly<Record<string, readonly Cue[]>> = {
+const CUES: Cues = {
   idle: [[1.9, "clock-tick", 0.6, 1.5], [2.07, "clock-tick", 0.6, 1.4], [2.24, "clock-tick", 0.6, 1.5], [2.58, "clock-tick", 0.8, 1.2]],
   rise: [[0.02, "stone", 0.7, 0.6], [0.2, "boss-creak", 0.7, 1.6], [0.45, "boss-creak", 0.6, 1.9], [0.92, RATTLES, 1.2, 1.5]],
   windup: [[0.04, "boss-creak", 0.8, 1.5], [0.42, "empty", 1.2, 0.7], [0.5, "windup", 1.2, 1.2], [0.52, RATTLES, 1, 1.2], [0.64, "reload", 0.8, 1.5]],
@@ -82,11 +79,6 @@ interface Puff {
   at: V3;
   t: number;
 }
-interface Heard {
-  act: string;
-  t: number;
-  tread: number;
-}
 
 export const effects: Effects = ({ view, quick, burst, sound, shake }) => {
   const pills = createThing(view, together(thePill()), 24);
@@ -94,23 +86,24 @@ export const effects: Effects = ({ view, quick, burst, sound, shake }) => {
   const domes = createThing(view, lostDome(), 48);
   const clouds = createThing(view, lump(), 72);
   const things = [pills, packs, domes, clouds];
-  const heard = new Map<number, Heard>();
+  const acts = createActs<{ tread: number }>(sound, CUES);
   /** Where the points of their needles were in the last pictures. */
   const trails = new Map<number, V3[]>();
   let pieces: Piece[] = [];
   let puffs: Puff[] = [];
+  /** Itself as it is drawn, to know where the point of its needle is. */
+  const rig = new Rig(creature.bones);
+  let shown: { w: World; dream: number } | null = null;
   const [place, turn, spin, where, size] = [new THREE.Matrix4(), new THREE.Euler(), new THREE.Quaternion(), new THREE.Vector3(), new THREE.Vector3()];
   const any = (much: number): number => (Math.random() * 2 - 1) * much;
 
   const listen = (foe: Foe<BlisterOwn>, act: string, t: number | null, dt: number, dream: number): void => {
-    const last = heard.get(foe.id);
-    const from = last?.act === act ? last.t : -1e-3;
-    const now = t ?? (act === "idle" ? (dream + foe.id * 0.37 * 4.4) % 4.4 : Math.max(0, from) + dt);
-    for (const [when, name, loud, pace] of CUES[act] ?? []) if (from < when && now >= when && now - when < 0.2) sound(name, foe, loud, pace);
+    // It idles by the clock of its body, so that its pills rattle as it is seen to shake.
+    const { from, now, known, own } = acts.hear(foe, act, t ?? (act === "idle" ? (dream + foe.id * 0.37 * 4.4) % 4.4 : null), dt);
     const tread = Math.floor(foe.own.gait * 2);
-    if (last && tread !== last.tread && foe.mood === "chase") sound("clock-tick", foe, 0.4, 1.35 + (tread % 5) * 0.06);
-    if (act === "run" && last && Math.floor(now / 0.3) !== Math.floor(from / 0.3)) sound(RATTLES, foe, 0.7, 1.5);
-    heard.set(foe.id, { act, t: now, tread });
+    if (known && tread !== own.tread && foe.mood === "chase") sound("clock-tick", foe, 0.4, 1.35 + (tread % 5) * 0.06);
+    if (act === "run" && known && Math.floor(now / 0.3) !== Math.floor(from / 0.3)) sound(RATTLES, foe, 0.7, 1.5);
+    own.tread = tread;
   };
 
   const throwPieces = (at: V3, floor: number, count: number, whole: boolean, away: number): void => {
@@ -207,22 +200,20 @@ export const effects: Effects = ({ view, quick, burst, sound, shake }) => {
     draws: ["pill"],
     show({ w, k, dream, dt, hero }) {
       // Not every step is drawn, nor every picture a step.
-      const gone = stage.w === w ? Math.min(1, Math.max(0, dream - stage.time)) : dt;
-      Object.assign(stage, { w, k, time: dream, dream: w.dream, pace: paceOf(w) });
+      const gone = shown?.w === w ? Math.min(1, Math.max(0, dream - shown.dream)) : dt;
+      shown = { w, dream };
       for (const thing of things) thing.clear();
       const mine = w.foes.filter(({ who }) => who === "blister") as Foe<BlisterOwn>[];
-      for (const id of heard.keys()) if (!mine.some((foe) => foe.id === id)) {
-        heard.delete(id);
-        trails.delete(id);
-        stage.points.delete(id);
-      }
+      acts.keep(mine, (id) => trails.delete(id));
       for (const foe of mine) {
         const { act, t } = blister.doing(foe, w);
         listen(foe, act, t, dt, dream);
         const strikes = act === "sting" && t !== null && t < 0.24;
         const waits = act === "arch" && t !== null && t > 0.4;
         if (strikes || waits) {
-          const [left, up, forth] = stage.points.get(foe.id) ?? bodyNow(foe, w).tip;
+          // It strikes out of its arch, and is drawn leading over from there.
+          strike(creature, rig, { act, t, ...(strikes && { before: { act: "arch", t: BLISTER.sting.warns } }), time: dream, seed: foe.id, way: foe.way, speed: foe.pace, own: tells(foe, w, k) });
+          const [left, up, forth] = rig.point("needleD", TIP);
           const { x, y, z } = ahead({ heading: foe.heading, x: foe.was.x + (foe.x - foe.was.x) * k, y: foe.y, z: foe.was.z + (foe.z - foe.was.z) * k }, forth, left, up);
           if (waits) {
             // A drop hangs on its point, and glints.

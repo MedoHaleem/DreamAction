@@ -177,14 +177,14 @@ it("does not fall before its first dive: the first hit rouses it, and the next o
     const w = trial();
     const foe = cuckoosOf(w)[0]!;
     go(w, 6, () => foe.mood === "chase");
-    strike(w, foe, { points, weak, by: "shot" }, [0, 0, 1]);
+    strike(w, foe, { points, weak }, [0, 0, 1]);
     expect(foe.health).toBe(points === 90 ? 1 : weak ? 10 : 1);
     const [left, since] = [foe.health, w.dream];
     // Whatever he does, it calls and comes.
     const comes = (): boolean => foe.mood === "lunge";
     while (!comes() && w.dream < since + 5) {
       go(w, 0.24, comes);
-      if (!comes()) strike(w, foe, { points, weak, by: "shot" }, [0, 0, 1]);
+      if (!comes()) strike(w, foe, { points, weak }, [0, 0, 1]);
     }
     expect(foe.mood, `${points} ${weak}`).toBe("lunge");
     expect(w.dream - since).toBeLessThan(3.2);
@@ -197,7 +197,7 @@ it("falls to one shot in the gear while it circles after its first dive, and to 
     const { w, foe } = diving(true);
     go(w, 6, () => foe.mood === "chase");
     let shots = 0;
-    for (; w.foes.includes(foe) && shots < 9; shots++) strike(w, foe, { points, weak, by: "shot" }, [0, 0, 1]);
+    for (; w.foes.includes(foe) && shots < 9; shots++) strike(w, foe, { points, weak }, [0, 0, 1]);
     expect(shots).toBe(needed);
   }
 });

@@ -1,6 +1,6 @@
 import { castRay, into, isThere, outOf } from "../ground";
-import { fell } from "../hits";
-import { FOES } from "../foes";
+import { fell } from "../blows";
+import { kindOf } from "../bars";
 import { FALLEN, shovesHim, WHEN } from "../foes/leviathan";
 import { clamp, hurt, isSafe, layZone, near, passes, type Pose, smooth, type Spot, type Wall, type WallBox, type World } from "../world";
 import { type BridgeOwn, CARS, HUB, isOpen, LAMPS, say, SPAN, WATER, WAVES } from "./bridge-plan";
@@ -68,7 +68,7 @@ export function moveWaves(w: World<BridgeOwn>, dt: number): void {
         own.carried = WAVES.carries;
         say(w, "wave-hit", hero);
       }
-      for (const foe of w.foes) if (!FOES[foe.who].tune.rooted && !FOES[foe.who].tune.heavy && foe.mood !== "rise" && meets(foe)) own.swept.set(foe.id, WAVES.carries);
+      for (const foe of w.foes) if (!kindOf(foe).tune.rooted && !kindOf(foe).tune.heavy && foe.mood !== "rise" && meets(foe)) own.swept.set(foe.id, WAVES.carries);
       if (wave.t >= WAVES.crosses) Object.assign(wave, { phase: "calm", t: 0, struck: wave.struck + 1 });
     }
   }

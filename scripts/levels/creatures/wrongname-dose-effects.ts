@@ -1,5 +1,5 @@
 import * as THREE from "three";
-import type { V3 } from "../../../src/arena/fight";
+import type { V3 } from "../../../src/arena/banisher";
 import { AMPOULES, DISPENSE, isDark, OVERDOSE, SHEARS, type WrongOwn } from "../../../src/levels/foes/wrongname-dose";
 import { hex, PaintMesh, type Vec3 } from "../../../src/ui/campaign/town/mesh";
 import type { Foe, Happening, World, Zone } from "../../../src/levels/world";

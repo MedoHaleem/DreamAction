@@ -1,5 +1,5 @@
-import type { V3 } from "../../../src/arena/fight";
-import { SPELLS } from "../../../src/arena/spells";
+import type { V3 } from "../../../src/arena/banisher";
+import { SPELLS } from "../../../src/arena/cards";
 import { lerp, smooth } from "../creatures/rig";
 import { type Body, chance, chestOf, drawn, END, flow, sizeFor, type Stroke } from "./embrace-pose";
 

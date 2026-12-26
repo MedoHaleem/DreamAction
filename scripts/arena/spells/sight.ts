@@ -1,4 +1,4 @@
-import { paceOf, SPELLS } from "../../../src/arena/spells";
+import { paceOf, SPELLS } from "../../../src/arena/cards";
 import type { TownView } from "../../../src/ui/campaign/town/view";
 import { AIR_MOST, createAir } from "./sight-air";
 import { createBall } from "./sight-ball";

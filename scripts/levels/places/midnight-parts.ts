@@ -528,7 +528,7 @@ export function buildMidnightScene(): BuiltMidnight {
     const deep = -1.4 - next() * 1.6;
     mesh.quad(ringAt(a, far, deep), ringAt(b, far, deep), ringAt(b, far, atEntry ? 0 : top), ringAt(a, far, atEntry ? 0 : top), under, [sin(middle), 0, cos(middle)]);
   }
-  // Five carved stone cover pillars (`POSTS` in `src/arena/fight.ts`): plinth, fluted shaft, crimson ribbon, gilded
+  // Five carved stone cover pillars (`POSTS` in `src/arena/place.ts`): plinth, fluted shaft, crimson ribbon, gilded
   // diamond plaque facing the dial, and a flared capital with square abacus.
   const pillarStone: Look = { color: hex("#7883a2"), skin: Skin.stone, id: mesh.freshId(), map: FINE_STROKES };
   const pillarTop: Look = { color: hex("#9ca6c4"), skin: Skin.stone, id: mesh.freshId(), map: FINE_STROKES };

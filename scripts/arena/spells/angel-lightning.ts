@@ -1,5 +1,5 @@
 import * as THREE from "three";
-import type { V3 } from "../../../src/arena/fight";
+import type { V3 } from "../../../src/arena/banisher";
 import { LIGHT, NOISE } from "../../../src/ui/campaign/town/shaders";
 import type { TownView } from "../../../src/ui/campaign/town/view";
 import { held, LANDS, LASTS, odd, smooth } from "./angel-pose";

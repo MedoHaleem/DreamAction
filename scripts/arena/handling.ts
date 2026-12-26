@@ -1,4 +1,4 @@
-import type { V3 } from "../../src/arena/fight";
+import type { V3 } from "../../src/arena/banisher";
 import type { WeaponName } from "../../src/arena/weapons";
 import type { HandPlace } from "../../src/ui/campaign/town/pose";
 import { crossed, smoothstep, unit } from "../../src/ui/campaign/town/sdf";

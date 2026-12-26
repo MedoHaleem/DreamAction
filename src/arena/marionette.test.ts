@@ -1,7 +1,11 @@
 import { describe, expect, it } from "vitest";
-import { advance, type Block, createBossFight, type Fight, KINDS, lookOf, type Orders, POSTS, STEP, TUNE } from "./fight";
-import { type Attack, attack, ATTACK_NAMES, ATTACKS, BOSS, bossOf, handAt, isAloft, slumpAt, SLUMP } from "./marionette";
-import { SPELLS } from "./spells";
+import { lookOf, type Orders, STEP } from "./banisher";
+import { advance, type Block, createBossFight, type Fight } from "./fight";
+import { KINDS } from "./kinds";
+import { FLOOR, POSTS } from "./place";
+import { attack, bossOf, isAloft } from "./marionette";
+import { type Attack, ATTACK_NAMES, ATTACKS, BOSS, handAt, SLUMP, slumpAt } from "./marionette-acts";
+import { SPELLS } from "./cards";
 
 const orders = (f: Fight, own: Partial<Orders> = {}): Orders => {
   const block = bossOf(f);
@@ -143,8 +147,8 @@ describe("the fight with it", () => {
       const before = block.attack;
       run(f, STEP, { right: Math.sin(i / 200), ahead: Math.cos(i / 130), dodge: i % 90 === 0 });
       if (block.attack && block.attack !== before) seen.push(block.attack);
-      expect(Math.hypot(block.x, block.z)).toBeLessThan(TUNE.floor);
-      expect(Math.hypot(f.hero.x, f.hero.z)).toBeLessThan(TUNE.floor);
+      expect(Math.hypot(block.x, block.z)).toBeLessThan(FLOOR);
+      expect(Math.hypot(f.hero.x, f.hero.z)).toBeLessThan(FLOOR);
     }
     expect(new Set(seen).size).toBe(6);
     seen.forEach((name, i) => expect(name).not.toBe(seen[i - 1]));

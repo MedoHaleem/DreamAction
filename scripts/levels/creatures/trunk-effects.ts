@@ -1,8 +1,9 @@
 import "../../../src/levels/foes";
-import type { V3 } from "../../../src/arena/fight";
+import type { V3 } from "../../../src/arena/banisher";
 import { CASE, PEEK, stanceOf, TRUNK, trunk } from "../../../src/levels/foes/trunk";
 import { ahead, type Foe } from "../../../src/levels/world";
 import { hex } from "../../../src/ui/campaign/town/mesh";
+import { createActs, type Cues } from "../cues";
 import type { Effects } from "../things";
 import { STRIDE } from "./trunk-form";
 
@@ -12,9 +13,8 @@ const [EMBER, DUST, BRASS] = [hex("#ff4a22"), hex("#aab2cc"), hex("#b3945a")];
 const COAT = [hex("#1f4a94"), hex("#2a5cad"), hex("#183a78")] as const;
 const share = (x: number): number => x - Math.floor(x);
 
-type Cue = readonly [second: number, sound: string, loud: number, pace: number];
 const CLAPS = "teeth-bite";
-const CUES: Readonly<Record<string, readonly Cue[]>> = {
+const CUES: Cues = {
   hide: [[PEEK.from, "boss-creak", 0.45, 1.6], [PEEK.to - 0.02, "weapon-switch", 0.5, 0.8]],
   rise: [[0.16, "boss-creak", 0.8, 1.4], [0.72, "pursuer-step", 1.3, 1], [0.74, CLAPS, 0.9, 0.65], [0.92, "step", 0.8, 0.8]],
   wake: [[0.03, "boss-creak", 1.4, 1.35], [0.4, "step", 1.3, 1.1], [0.45, "step", 1.2, 0.95], [0.49, "step", 1.2, 1.2], [0.54, "step", 1.2, 1], [0.55, "boss-creak", 1, 0.9], [0.89, CLAPS, 1.1, 0.75]],
@@ -35,42 +35,31 @@ function onCase(foe: Foe, act: string, t: number, x: number, y: number, z: numbe
   return [at.x, at.y, at.z];
 }
 
-interface Heard {
-  act: string;
-  t: number;
-  bounds: number;
-  taps: number;
-}
 
 export const effects: Effects = ({ quick, burst, sound, shake }) => {
-  const heard = new Map<number, Heard>();
+  const acts = createActs<{ bounds: number; taps: number }>(sound, CUES);
   const mine = (w: { foes: readonly Foe[] }): readonly Foe[] => w.foes.filter(({ who }) => who === "trunk");
   const dust = (at: { x: number; y: number; z: number }, count: number, fast: number): void => {
     for (const [x, z] of [[0.45, 0.3], [-0.45, 0.3], [0.45, -0.3], [-0.45, -0.3]] as const) burst([at.x + x, at.y + 0.06, at.z + z], count, DUST, fast, 0.1, 5);
   };
 
   const listen = (foe: Foe, act: string, t: number | null, dt: number): number => {
-    const last = heard.get(foe.id);
-    const same = last?.act === act;
-    const from = same ? last.t : -1e-3;
-    const now = t ?? Math.max(0, from) + dt;
     // What waits goes round and round.
-    const [a, b] = act === "hide" ? [share(from / PEEK.round) * PEEK.round, share(now / PEEK.round) * PEEK.round] : [from, now];
-    for (const [when, name, loud, pace] of CUES[act] ?? []) if (a < when && b >= when) sound(name, foe, loud, pace);
-    if (act === "rise" && a < 0.735 && b >= 0.735) {
+    const { now, goes, own, passes } = acts.hear(foe, act, t, dt, act === "hide" ? { round: PEEK.round } : {});
+    if (act === "rise" && passes(0.735)) {
       dust(foe, 5, 2.6);
       shake(0.35);
     }
     const bounds = Math.floor((foe.way / STRIDE + foe.id * 0.37) * 2);
-    if (act === "scuttle" && same && bounds !== last.bounds) {
+    if (act === "scuttle" && goes && bounds !== own.bounds) {
       sound("step", foe, 1.1, 0.85 + 0.3 * (bounds % 2 ? 1 : 0));
       burst([foe.x, foe.y + 0.05, foe.z], 2, DUST, 1.2, 0.06, 4);
     }
     // Its fingers on the floor, each time one of them falls.
     const round = share(now / 2.4 + foe.id * 0.37);
     const taps = act === "idle" && round > 0.4 && round < 0.86 ? Math.floor((round - 0.38) / 0.04) : -1;
-    if (taps >= 0 && taps !== last?.taps && taps % 4 !== 3) sound("step", foe, 0.35, 1.5);
-    heard.set(foe.id, { act, t: now, bounds, taps });
+    if (taps >= 0 && taps !== own.taps && taps % 4 !== 3) sound("step", foe, 0.35, 1.5);
+    [own.bounds, own.taps] = [bounds, taps];
     return now;
   };
 
@@ -96,7 +85,7 @@ export const effects: Effects = ({ quick, burst, sound, shake }) => {
   return {
     show({ w, k, hero, dream, dt }) {
       const here = mine(w);
-      for (const id of heard.keys()) if (!here.some((foe) => foe.id === id)) heard.delete(id);
+      acts.keep(here);
       for (const foe of here) {
         const { act, t } = trunk.doing(foe, w);
         const now = listen(foe, act, t, dt);

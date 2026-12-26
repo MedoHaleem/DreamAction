@@ -1,8 +1,8 @@
 import type { Doing } from "../arena/shape";
 import { weaponStats } from "../arena/weapons";
-import { FOES } from "./foes";
+import { kindOf } from "./bars";
 import { footing } from "./ground";
-import { fell } from "./hits";
+import { fell } from "./blows";
 import { bring, moveFoe } from "./play";
 import { type Foe, moodOf, type Spot, STAND, STEP, type Orders, type World } from "./world";
 
@@ -50,8 +50,8 @@ const BREATH = 1.4;
 
 export const isMeeting = (w: World, beat: string): boolean => w.meet?.plan.beat === beat;
 /** What anybody does now, for the picture: in its scene the boss does what the scene says. */
-export const doingOf = (foe: Foe, w: World): Doing => (FOES[foe.who].boss && w.meet?.plan.doing?.(w.meet.t, w)) || FOES[foe.who].doing(foe, w);
-export const bossOf = (w: World): Foe | undefined => w.foes.find(({ who }) => FOES[who].boss);
+export const doingOf = (foe: Foe, w: World): Doing => (kindOf(foe).boss && w.meet?.plan.doing?.(w.meet.t, w)) || kindOf(foe).doing(foe, w);
+export const bossOf = (w: World): Foe | undefined => w.foes.find((foe) => kindOf(foe).boss);
 
 export function startMeeting(w: World): void {
   const plan = w.level.meeting!;
@@ -59,7 +59,7 @@ export function startMeeting(w: World): void {
   w.meet.told = (plan.cues ?? []).filter(({ at }) => at < w.meet!.t).length;
   // Whatever was still going on is over.
   [w.bolts, w.zones] = [[], []];
-  for (const foe of [...w.foes]) if (!FOES[foe.who].boss) fell(w, foe, false, "away");
+  for (const foe of [...w.foes]) if (!kindOf(foe).boss) fell(w, foe, false, "away");
   if (w.sight) w.events.push({ kind: "sight-ends" });
   if (w.blanket) w.events.push({ kind: "blanket-ends" });
   [w.sight, w.embrace, w.angel, w.stand, w.blanket, w.collapse] = [null, null, null, null, null, null];

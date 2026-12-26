@@ -1,7 +1,11 @@
 import { describe, expect, it } from "vitest";
-import { advance, type Block, createBossFight, createFight, type Fight, type Kind, KINDS, lookOf, type Orders, POSTS, STEP } from "./fight";
-import { BOSS, bossOf } from "./marionette";
-import { SPELLS } from "./spells";
+import { lookOf, type Orders, STEP } from "./banisher";
+import { advance, type Block, createBossFight, createFight, type Fight } from "./fight";
+import { type Kind, KINDS } from "./kinds";
+import { POSTS } from "./place";
+import { bossOf } from "./marionette";
+import { BOSS } from "./marionette-acts";
+import { SPELLS } from "./cards";
 import { SWITCH, WEAPON_NAMES, WEAPONS } from "./weapons";
 
 const orders = (f: Fight, own: Partial<Orders> = {}): Orders => {

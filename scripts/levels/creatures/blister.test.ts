@@ -7,8 +7,7 @@ import { advance, createWorld } from "../../../src/levels/play";
 import { trialOf } from "../../../src/levels/trial";
 import { type Foe, headingTo, STEP, type World } from "../../../src/levels/world";
 import { BLEND, cornersOf, type Moment, Rig, strike } from "../../arena/creatures/rig";
-import { creature } from "./blister";
-import { stage } from "./blister-effects";
+import { creature, tells } from "./blister";
 import { onLeg, PACKS, POINT, SIDES } from "./blister-shape";
 
 /** The shapes test skips a nightmare that says itself where it can be met: this looks whether it says the truth, and whether its needles hold the floor. */
@@ -21,7 +20,6 @@ const GAITS: Readonly<Record<string, number>> = { crawl: blister.tune.speed, run
 
 it("keeps above the floor in every act, however long it is", () => {
   const low: string[] = [];
-  stage.w = null;
   for (const [act, { seconds }] of Object.entries(creature.acts)) for (const phase of [0, 1, 2]) {
     const worst = new Map<string, [number, number]>();
     for (let i = 0; i <= 30; i++) {
@@ -83,8 +81,7 @@ it("can be met where it is drawn, and stands on needles that do not slide, in a 
     if (now.act !== act) [before, act, since] = [act ? { act, t: was ? since : 0 } : undefined, now.act, 0];
     else since += STEP;
     seen.add(act);
-    Object.assign(stage, { w, k: 1, time: w.dream, dream: w.dream, pace: 1 });
-    strike(creature, rig, { act, t: now.t ?? w.dream, time: w.dream, seed: foe.id, way: foe.way, speed: foe.pace, since, ...(before ? { before } : {}) });
+    strike(creature, rig, { act, t: now.t ?? w.dream, time: w.dream, seed: foe.id, way: foe.way, speed: foe.pace, own: tells(foe, w, 1), since, ...(before ? { before } : {}) });
     const [sin, cos] = [Math.sin(foe.heading), Math.cos(foe.heading)];
     const inWorld = ([x, y, z]: readonly number[]): number[] => [foe.x + x! * cos + z! * sin, foe.y + y!, foe.z - x! * sin + z! * cos];
     if (since > BLEND) {
@@ -174,7 +171,6 @@ it("loses a pack with a shot, gets faster, and with only three left flees four m
 
 it("fits under shelves with 0.9 m of room", () => {
   expect(blister.tune.tall).toBeLessThanOrEqual(0.8);
-  stage.w = null;
   for (const act of ["crawl", "run", "rise"]) for (let i = 0; i <= 20; i++) {
     const t = (i / 20) * creature.acts[act]!.seconds;
     // It only gets up on its feet when it is out.

@@ -1,6 +1,5 @@
 import "../../../src/levels/foes"; // first, because the kinds and what they share need one another
-import { AJAR, doorAt, HANGS, REACH, rushedBy, type StokerOwn, STRIDE, sweepAt, TIMES, twistAt } from "../../../src/levels/foes/stoker";
-import type { World } from "../../../src/levels/world";
+import { AJAR, doorAt, HANGS, REACH, rushedBy, STRIDE, sweepAt, TIMES, twistAt } from "../../../src/levels/foes/stoker";
 import { type Act, type Glow, lerp, type Moment, type Rig, smooth, through } from "../../arena/creatures/rig";
 import { BLADE } from "./stoker-body";
 import { between, type Extra, type Keys, mixed, type Posture, posture, take, type Three } from "./stoker-rig";
@@ -9,14 +8,8 @@ import { between, type Extra, type Keys, mixed, type Posture, posture, take, typ
 
 const TAU = Math.PI * 2;
 
-/** The world it stands in, as `stoker-effects.ts` hands it over with every picture; null in the workshop. */
-export const stage: { w: World | null } = { w: null };
-const known = new Map<number, number>();
 /** How far it has broken down: one for each mark on its bar. Something breaks at a moment of `boils`, and not before. */
-export function wornAt(act: string, t: number, { seed, phase: shown }: Moment): number {
-  const foe = stage.w?.foes.find(({ id, who }) => id === seed && who === "stoker");
-  if (foe) known.set(seed, Math.min(2, (foe.own as StokerOwn).phase));
-  const phase = shown ?? (stage.w ? known.get(seed) : undefined) ?? (act === "boils" ? 1 : 0);
+export function wornAt(act: string, t: number, { phase = act === "boils" ? 1 : 0 }: Pick<Moment, "phase">): number {
   const { bursts } = TIMES.boils;
   return act === "rise" ? 0 : act === "boils" ? Math.max(0, phase - 1 + smooth(bursts, bursts + 0.1, t)) : phase;
 }

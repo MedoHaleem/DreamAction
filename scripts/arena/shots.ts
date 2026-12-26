@@ -1,5 +1,5 @@
 import * as THREE from "three";
-import type { Bounce, Mark, V3 } from "../../src/arena/fight";
+import type { Bounce, Mark, V3 } from "../../src/arena/banisher";
 import type { WeaponName } from "../../src/arena/weapons";
 import { hex, type Rgb } from "../../src/ui/campaign/town/mesh";
 import type { Boxes } from "./boxes";

@@ -1,10 +1,11 @@
-import type { Orders } from "../../arena/fight";
+import type { Orders } from "../../arena/banisher";
 import { type BossOwn, press } from "../boss";
-import { FOES } from "../foes";
+import { kindOf } from "../bars";
 import { type BellOwn, blowsLeft } from "../foes/bell";
 import type { Winder } from "../foes/winder";
 import { into } from "../ground";
-import { fell, isAloft, strike } from "../hits";
+import { deal, fell } from "../blows";
+import { isAloft } from "../hits";
 import { type Bolt, clamp, type Foe, headingTo, hurt, inZone, passes, pathAt, type Pose, smooth, type Spot, turnTo, type World, type Zone } from "../world";
 import { at, BOARDS, CHAINS, CLOCKS, DEG, HANDS, HINGE, HOUSE, LAST, MASTERS, MEET, off, PENDULUM, PERCHES, PLATE, RIDE, S, STAIR, TREADS, TURN, WHEELS, WINDOW, Y } from "./stairwell-plan";
 
@@ -290,11 +291,11 @@ function swings(w: World<Tower>, tower: Tower): void {
     } else hurt(w, BLADE.damage, blade, 6);
   }
   for (const foe of [...w.foes]) {
-    const { tune } = FOES[foe.who];
+    const { tune } = kindOf(foe);
     if (foe.mood === "rise" || (tower.hands.hit.get(foe.id) ?? -9) > tower.t - 1.5 || !meets(foe, tune.radius, tune.tall)) continue;
     tower.hands.hit.set(foe.id, tower.t);
     own(w, "blade", blade);
-    strike(w, foe, { points: BLADE.foes, weak: false, by: "shot" }, [Math.sin(blade.turn) * Math.sign(tower.swing - was), 0, Math.cos(blade.turn) * Math.sign(tower.swing - was)]);
+    deal(w, foe, "trap", { points: BLADE.foes, way: [Math.sin(blade.turn) * Math.sign(tower.swing - was), 0, Math.cos(blade.turn) * Math.sign(tower.swing - was)], push: 1 });
   }
 }
 
@@ -566,11 +567,11 @@ function hands(w: World<Tower>, tower: Tower, dt: number): void {
     const behind = (body: Spot): Spot => ({ x: body.x - Math.cos(pose.turn) * way, y: body.y + 0.4, z: body.z + Math.sin(pose.turn) * way });
     if (meets(hero, 0.24) && hurt(w, tick > 0 ? ESCAPE.damage : HAND.damage, behind(hero), HAND.push)) own(w, "hand-hit", hero);
     for (const foe of [...w.foes]) {
-      const { tune, boss } = FOES[foe.who];
+      const { tune, boss } = kindOf(foe);
       if (isAloft(foe) || (own_.hit.get(foe.id) ?? -9) > tower.t - 2 || !meets(foe, tune.radius)) continue;
       own_.hit.set(foe.id, tower.t);
       own(w, boss ? "bell-struck" : "hand-hit", foe);
-      if (!boss) strike(w, foe, { points: HAND.foes, weak: false, by: "shot" }, [Math.cos(pose.turn) * way, 0, -Math.sin(pose.turn) * way]);
+      if (!boss) deal(w, foe, "trap", { points: HAND.foes, way: [Math.cos(pose.turn) * way, 0, -Math.sin(pose.turn) * way], push: 1 });
       // What breaks at a mark, or rings twelve, stands too firmly to reel.
       else if (foe === bell && (bell.own.breaks !== null || bell.attack === "twelve")) bell.health = Math.max(1, bell.health - ESCAPE.presses);
       else press(w, foe as Foe<BossOwn>, ESCAPE.presses, ESCAPE.dazes);

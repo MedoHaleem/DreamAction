@@ -1,5 +1,6 @@
-import { type Block, KINDS, shapeOf } from "../../../src/arena/fight";
-import { SLUMP, slumpAt } from "../../../src/arena/marionette";
+import { type Block, shapeOf } from "../../../src/arena/fight";
+import { KINDS } from "../../../src/arena/kinds";
+import { SLUMP, slumpAt } from "../../../src/arena/marionette-acts";
 import { arc, type Brush, held, mix, odd, PAINTS, pick, round, smooth, type Spot, TAU, type V } from "./brush";
 
 /** What is around it when it does not attack: its coming, its slump, and strings that snap. */

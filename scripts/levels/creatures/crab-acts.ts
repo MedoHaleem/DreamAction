@@ -200,31 +200,29 @@ function arriving(t: number): Stance {
 
 // ---------- Where its feet are ----------
 
-/** The world it walks in and how far the picture lies after its last step, as `crab-effects.ts` hands them over; null in the workshop. */
-export const stage: { w: World | null; k: number } = { w: null, k: 1 };
 interface Stand { x: number; up: number; z: number }
 type Feet = Record<Leg, Stand>;
-const known = new Map<number, Feet>();
 const firstThree = (leg: Leg): boolean => leg === "FL" || leg === "MR" || leg === "BL";
 const feetBy = (of: (leg: Leg) => Stand): Feet => Object.fromEntries(LEGS.map((leg) => [leg, of(leg)])) as Feet;
 const AT_HOME: Feet = feetBy((leg) => ({ x: HOME[leg][0], up: 0, z: HOME[leg][1] }));
 
-function standing({ seed, act, t, speed }: Moment): Feet {
-  const foe = stage.w?.foes.find(({ id, who }) => id === seed && who === "crab");
-  if (foe) {
-    const { feet } = foe.own as CrabOwn;
-    const [s, c] = [Math.sin(foe.heading), Math.cos(foe.heading)];
-    // It is drawn between two steps, and its feet have to stand still for all that.
-    const [x, z] = [lerp(foe.was.x, foe.x, stage.k), lerp(foe.was.z, foe.z, stage.k)];
-    const now = feetBy((leg) => {
+/** What it tells of itself in a fight. `dark`: its soft place has had enough. */
+interface Told { feet: Feet; dark: boolean }
+export function tells(foe: Foe, _w: World, k: number): Told {
+  const { feet } = foe.own as CrabOwn;
+  const [s, c] = [Math.sin(foe.heading), Math.cos(foe.heading)];
+  // It is drawn between two steps, and its feet have to stand still for all that.
+  const [x, z] = [lerp(foe.was.x, foe.x, k), lerp(foe.was.z, foe.z, k)];
+  return {
+    dark: spent(foe as Foe<CrabOwn>),
+    feet: feetBy((leg) => {
       const [dx, dz] = [feet[leg].x - x, feet[leg].z - z];
       return { x: dx * c - dz * s, up: feet[leg].up, z: dx * s + dz * c };
-    });
-    known.set(seed, now);
-    return now;
-  }
-  const last = known.get(seed);
-  if (last && stage.w) return last;
+    }),
+  };
+}
+function standing({ act, t, speed, own }: Moment): Feet {
+  if (own) return (own as Told).feet;
   if (act !== "sidle") return AT_HOME;
   // Alone in the workshop it walks to its left.
   const [round, fast] = [0.34, speed.left || crab.tune.speed];
@@ -515,8 +513,7 @@ function curlUp(rig: Rig, t: number, was: number, seed: number): void {
 /** Once its soft place has had enough, it goes dark until the claws open again. */
 export function glow(act: string, t: number, moment: Moment): Glow {
   const shines = shine(act, t, moment);
-  const foe = stage.w?.foes.find(({ id, who }) => id === moment.seed && who === "crab");
-  return foe && spent(foe as Foe<CrabOwn>) ? { ...shines, weak: 0.34 } : shines;
+  return act !== "death" && (moment.own as Told | undefined)?.dark ? { ...shines, weak: 0.34 } : shines;
 }
 function shine(act: string, t: number, moment: Moment): Glow {
   const { time, seed } = moment;

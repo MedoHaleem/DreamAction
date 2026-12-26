@@ -1,5 +1,5 @@
-import { KINDS } from "../../../src/arena/fight";
-import { type Attack, ATTACKS, BOSS, type Lane, slumpAt } from "../../../src/arena/marionette";
+import { KINDS } from "../../../src/arena/kinds";
+import { type Attack, ATTACKS, BOSS, type Lane, slumpAt } from "../../../src/arena/marionette-acts";
 import { beside, type Brush, held, smooth, type Spot, type V } from "./brush";
 import { drop } from "./drop";
 import { attackShines, laneShine, nooseShine, riseShine, type Shine, slackShine } from "./lights";

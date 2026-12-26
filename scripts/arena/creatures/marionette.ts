@@ -1,5 +1,5 @@
 import type { Vec3 } from "../../../src/ui/campaign/town/mesh";
-import { ATTACKS } from "../../../src/arena/marionette";
+import { ATTACKS } from "../../../src/arena/marionette-acts";
 import { ACTS, cutAt, goneAt, postureAt, wakeAt } from "./marionette-acts";
 import { take } from "./marionette-rig";
 import { BONES, marionetteParts, PALM } from "./marionette-shape";

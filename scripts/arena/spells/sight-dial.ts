@@ -1,6 +1,6 @@
-import type { V3 } from "../../../src/arena/fight";
-import type { Cast } from "../../../src/arena/spells";
-import { TUNE } from "../../../src/arena/fight";
+import type { V3 } from "../../../src/arena/banisher";
+import type { Cast } from "../../../src/arena/cards";
+import { FLOOR } from "../../../src/arena/place";
 import { random } from "../../../src/ui/campaign/town/mesh";
 import { hourAt, keysFor, passes, smooth, TURN, wavesAt, worldAt } from "./sight-pose";
 import { AMBER, GOLD, mixed, PALE, type Rgb, SPINE, type Strokes } from "./sight-shape";
@@ -14,7 +14,7 @@ const { cos, floor, hypot, max, min, PI, round, sin } = Math;
 /** The joints between the rings of stones that carry the numerals and the minutes; see `floor.ts`. */
 const [INNER, OUTER] = [5.4, 7.6];
 const HAND = 9.4;
-const EDGE = TUNE.floor - 0.6;
+const EDGE = FLOOR - 0.6;
 /** Spent hours stay as burnt marks. */
 const SPENT: Rgb = [0.15, 0.06, 0.36];
 /** Ripples: teal and violet light on their crests, and a shadow behind them. */

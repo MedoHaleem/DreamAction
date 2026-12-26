@@ -379,7 +379,7 @@ const calmed = (w: World, foe: Chair): void => void (w.zones = w.zones.filter(({
 export const chair: FoeKind = {
   tune: { ...PLAIN, radius: 1.2, weakRadius: 0.36, faces: 0, health: HEALTH, speed: 2.7, tall: 4, near: 7, rise: 3.2, stagger: 2.8, heavy: true },
   shapes,
-  boss: { title: "The Empty Chair", marks: MARKS, ends: 4.5 },
+  boss: { title: "The Empty Chair", marks: MARKS, ends: 4.5, plan },
   starts(_, foe: Chair, own) {
     const feet = Object.fromEntries(LEGS.map((leg) => {
       const { x, z } = homeOf(foe, leg);
@@ -397,7 +397,7 @@ export const chair: FoeKind = {
       calmed(w, foe);
     }
     if (foe.attack === null) recall(w, foe);
-    bossMind(w, foe, dt, plan);
+    bossMind(w, foe, dt);
     if (foe.attack !== null && foe.attack !== had && foe.attack !== BREAKS.act) {
       own.done = [foe.attack, ...own.done.filter((name) => name !== foe.attack)];
       if (own.learnt === foe.attack) own.learnt = null;
@@ -418,7 +418,7 @@ export const chair: FoeKind = {
     // One blow never carries it over two marks, and only over one of them if it has faltered.
     const least = (MARKS[own.phase + (foe.mood === "stagger" ? 1 : 0)] ?? 0) * HEALTH;
     const stood = foe.mood !== "stagger";
-    const points = lit(own, bossTakes(w, foe, shaded ? { ...hit, points: hit.points * SHADE[lost(foe)]! } : hit, plan));
+    const points = lit(own, bossTakes(w, foe, shaded ? { ...hit, points: hit.points * SHADE[lost(foe)]! } : hit));
     if (stood && foe.mood === "stagger" && own.dazed === null) own.spent = 0;
     if (foe.mood === "stagger" || foe.health <= points) calmed(w, foe);
     return least > 0 ? Math.min(points, Math.max(0, foe.health - least)) : points;
@@ -439,7 +439,7 @@ export const chair: FoeKind = {
     return list;
   },
   doing: bossDoing,
-  danger: (foe: Chair) => bossDanger(foe, plan),
+  danger: (foe: Chair) => bossDanger(foe),
   aloft: isUp,
 };
 /** What of a blow its lamp still lets through. */

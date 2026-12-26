@@ -1,4 +1,4 @@
-import { POSTS, TUNE } from "../../arena/fight";
+import { FLOOR, POSTS } from "../../arena/place";
 import { MIDNIGHT } from "../../arena/waves";
 import type { FloorBox, FloorRing, Pose, Spot, WallBox, WallPost } from "../ground";
 import type { Floor, Gift, Leap, Wall } from "../world";
@@ -11,7 +11,7 @@ import type { Floor, Gift, Leap, Wall } from "../world";
  * that stands still may rise within four metres of x = 0. In comments z grows to the north and x to the west.
  */
 
-export const ARENA_RADIUS = TUNE.floor;
+export const ARENA_RADIUS = FLOOR;
 export const ARENA_POSTS = POSTS;
 export const GATE_Z = -13.8;
 export const DEG = Math.PI / 180;
@@ -240,7 +240,7 @@ export const WALLS: readonly Wall[] = [
   ...[-45, -13, 13, 45, 88].map((deg): Wall => ({ ...post(Math.sin(deg * DEG) * 4.05, Math.cos(deg * DEG) * 4.05, 0.45, 0, 1.4), mover: "hand", see: true })),
   // The first domino is solid for as long as it stands; the others stand over the void.
   { id: STONE, shape: "box", x: DOMINOES[0]!.x - Math.sin(DOMINOES[0]!.turn) * (DOMINO.long / 2 - 0.1), z: DOMINOES[0]!.z - Math.cos(DOMINOES[0]!.turn) * (DOMINO.long / 2 - 0.1), hw: DOMINO.hw, hd: DOMINO.thick / 2, turn: DOMINOES[0]!.turn, low: Y.quay - 0.3, high: Y.quay + DOMINO.long },
-  // The five pillars of the arena (`POSTS` in `src/arena/fight.ts`).
+  // The five pillars of the arena (`POSTS` in `src/arena/place.ts`).
   ...POSTS.map(({ x, z, r, h }) => post(x, z, r, 0, h)),
   { id: CURTAIN.id, shape: "box", x: CURTAIN.x, z: CURTAIN.z, hw: CURTAIN.hw, hd: 0.25, low: 0, high: CURTAIN.high },
   // One sees and shoots through the bars.

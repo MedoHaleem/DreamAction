@@ -1,5 +1,5 @@
 import { Euler, Matrix4, Quaternion, Vector3 } from "three";
-import type { V3 } from "../../../src/arena/fight";
+import type { V3 } from "../../../src/arena/banisher";
 import { FALLEN, isCrawling, type Leviathan, sideOf, spineOf, stanceAt, STREAM, streamOf, WHEN, wornOf } from "../../../src/levels/foes/leviathan";
 import { hasPiece } from "../../../src/levels/boss";
 import { ahead, type Bolt, type Spot, type World, type Zone } from "../../../src/levels/world";

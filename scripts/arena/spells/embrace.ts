@@ -1,6 +1,6 @@
 import * as THREE from "three";
-import type { V3 } from "../../../src/arena/fight";
-import type { Cast } from "../../../src/arena/spells";
+import type { V3 } from "../../../src/arena/banisher";
+import type { Cast } from "../../../src/arena/cards";
 import type { TownView } from "../../../src/ui/campaign/town/view";
 import { Rig } from "../creatures/rig";
 import { ARM_FRAGMENT, ARM_LINE, ARM_VERTEX, POOL_FRAGMENT, POOL_VERTEX, SPARK_FRAGMENT, SPARK_VERTEX, STAR_FRAGMENT, STAR_VERTEX, STROKE_FRAGMENT, STROKE_VERTEX } from "./embrace-shaders";

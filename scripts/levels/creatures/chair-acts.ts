@@ -1,5 +1,5 @@
 import { Matrix4, Quaternion, Vector3 } from "three";
-import type { World } from "../../../src/levels/world";
+import type { Foe } from "../../../src/levels/world";
 import { BREAKS, CANE, CHAIRS, type ChairOwn, HOME, LEAN, leanAt, LIGHT, OPENS, ownPlace, PIECES, SCRAPE, SIT, SLEEVES, SPILL, STAB } from "../../../src/levels/foes/chair";
 import { faltering, type Foot, mix, sitting, stabbing, along, stamping, type Stand, standing, type Way, WAYS } from "../../../src/levels/foes/chair-steps";
 import type { Vec3 } from "../../../src/ui/campaign/town/mesh";
@@ -49,29 +49,24 @@ function between(keys: Keys, t: number, blows: readonly number[] = []): Posture 
 
 // ---------- Where the feet are ----------
 
-/** The world it stands in, as `chair-effects.ts` hands it over with every picture; null in the workshop. */
-export const stage: { w: World | null } = { w: null };
 type Feet = Record<Leg, Stand>;
-interface Known { feet: Feet; stabs: readonly Vec3[]; side: 1 | -1; phase: number; painted: number }
-const known = new Map<number, Known>();
+/** What it tells of itself in a fight. `dark`: how far shots have put its light out, 0 to 1. */
+interface Told { feet: Feet; stabs: readonly Vec3[]; side: 1 | -1; phase: number; painted: number; dark: number }
+export function tells(foe: Foe): Told {
+  const { feet, stabs, side, phase, painted, spent } = foe.own as ChairOwn;
+  return {
+    feet: Object.fromEntries(LEG_NAMES.map((leg) => {
+      const [x, z] = ownPlace(foe, feet[leg]);
+      return [leg, { x, up: feet[leg].up, z }];
+    })) as Feet,
+    stabs: stabs.map((at): Vec3 => { const [x, z] = ownPlace(foe, at); return [x, at.y - foe.y, z]; }),
+    side, phase, painted, dark: smooth(LIGHT.points * 0.75, LIGHT.points, spent),
+  };
+}
 
 const STRIDE = 2.1;
-function live({ seed, way, speed, act, phase: shown = act === BREAKS.act ? 1 : 0 }: Moment): Known {
-  const foe = stage.w?.foes.find(({ id, who }) => id === seed && who === "chair");
-  if (foe) {
-    const { feet, stabs, side, phase, painted } = foe.own as ChairOwn;
-    const now: Known = {
-      feet: Object.fromEntries(LEG_NAMES.map((leg) => {
-        const [x, z] = ownPlace(foe, feet[leg]);
-        return [leg, { x, up: feet[leg].up, z }];
-      })) as Feet,
-      stabs: stabs.map((at): Vec3 => { const [x, z] = ownPlace(foe, at); return [x, at.y - foe.y, z]; }), side, phase, painted,
-    };
-    known.set(seed, now);
-    return now;
-  }
-  const last = known.get(seed);
-  if (last && stage.w) return last;
+/** Without a fight, as in the workshop: its feet stand under it, or walk. */
+function alone({ way, speed, act, phase: shown = act === BREAKS.act ? 1 : 0 }: Moment): Told {
   const fast = Math.min(1, Math.hypot(speed.ahead, speed.left) / 0.6);
   const feet = Object.fromEntries(LEG_NAMES.map((leg): [Leg, Stand] => {
     const [x, z] = HOME[leg];
@@ -82,7 +77,7 @@ function live({ seed, way, speed, act, phase: shown = act === BREAKS.act ? 1 : 0
     const forth = phase < 0.6 ? STRIDE * (0.3 - phase) : STRIDE * lerp(-0.3, 0.3, swing);
     return [leg, { x, up: phase < 0.6 ? 0 : Math.sin(((phase - 0.6) / 0.4) * Math.PI) * 0.36 * fast, z: z + forth * fast }];
   })) as Feet;
-  return { feet, stabs: [], side: 1, phase: shown, painted: 0 };
+  return { feet, stabs: [], side: 1, phase: shown, painted: 0, dark: 0 };
 }
 
 // ---------- From a posture to the bones ----------
@@ -588,7 +583,7 @@ function showWear(rig: Rig, worn: number, t: number, act: string, { time }: Mome
 }
 
 export const pose: Creature["pose"] = (rig, act, t, moment) => {
-  const { feet, stabs, side, phase, painted } = live(moment);
+  const { feet, stabs, side, phase, painted } = (moment.own as Told | undefined) ?? alone(moment);
   const lost = (moment.broken ?? []).filter((name): name is keyof typeof PIECES => name in PIECES);
   const leans = (lost.length === 0 ? 0 : 1 + LEAN.more * (lost.length - 1)) * leanAt(act, t);
   const hung = (p: Posture, k: number): Posture => lost.reduce((sum, name) => plus(sum, HANGS[name], k), p);
@@ -667,7 +662,7 @@ export const pose: Creature["pose"] = (rig, act, t, moment) => {
 
 export function glow(act: string, t: number, moment: Moment): Glow {
   const { time } = moment;
-  const worn = wornAt(act, t, known.get(moment.seed)?.phase ?? moment.phase ?? (act === BREAKS.act ? 1 : 0));
+  const worn = wornAt(act, t, (moment.own as Told | undefined)?.phase ?? moment.phase ?? (act === BREAKS.act ? 1 : 0));
   const beat = Math.sin(time * 5) * 0.05 + Math.sin(time * 13.7) * 0.03;
   const open = (from: number, to: number): number => smooth(from - 0.2, from + 0.1, t) * smooth(to + 0.2, to - 0.1, t);
   // An open lamp beats rather than being brighter: much more light than this would turn its amber into lemon.
@@ -686,8 +681,7 @@ export function glow(act: string, t: number, moment: Moment): Glow {
   if (act === BREAKS.act) [weak, threat] = [bare(opens), threat + 0.8 * smooth(0.1, BREAKS.at, t) * smooth(BREAKS.seconds, BREAKS.at + 0.6, t)];
   if (act === "stagger") [weak, threat] = [bare(open(0.4, 2.3)), lerp(1, 0.25, smooth(0.1, 0.4, t)) * (Math.sin(t * 23) > -0.4 ? 1 : 0.4)];
   // Shots have put its light out until it stirs again.
-  const foe = stage.w?.foes.find(({ id, who }) => id === moment.seed && who === "chair");
-  if (foe && act !== "rise") weak *= lerp(1, 0.18, smooth(LIGHT.points * 0.75, LIGHT.points, (foe.own as ChairOwn).spent));
+  if (moment.own && act !== "rise" && act !== "death") weak *= lerp(1, 0.18, (moment.own as Told).dark);
   // From mark to mark its eyes burn brighter; at the end the lamp has a loose wire, and drops out for a moment.
   threat *= 1 + worn * 0.16;
   if (worn > 1 && act !== "death") weak *= Math.sin(time * 2.3) + Math.sin(time * 5.9) > 1.72 ? 0.6 : 1 + Math.max(0, worn - 1) * 0.08;

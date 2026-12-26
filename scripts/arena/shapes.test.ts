@@ -1,7 +1,7 @@
 import { writeFileSync } from "node:fs";
 import { fileURLToPath } from "node:url";
 import { describe, expect, it } from "vitest";
-import { KINDS, type Kind } from "../../src/arena/fight";
+import { type Kind, KINDS } from "../../src/arena/kinds";
 import type { Row, Shape } from "../../src/arena/shape";
 import { SHAPES } from "../../src/arena/shapes";
 import { CREATURES } from "./creatures";

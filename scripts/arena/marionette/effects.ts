@@ -1,5 +1,7 @@
 import * as THREE from "three";
-import type { Block, Boss, V3 } from "../../../src/arena/fight";
+import type { V3 } from "../../../src/arena/banisher";
+import type { Block } from "../../../src/arena/fight";
+import type { Boss } from "../../../src/arena/marionette";
 import type { TownView } from "../../../src/ui/campaign/town/view";
 import { Brush, SIZE, type Strokes } from "./brush";
 import { createGlow } from "./glow";
