@@ -1,0 +1,21 @@
+{
+  "size": { "wide": 405, "high": 200, "deep": 323 },
+  "parts": {
+    "two lower courses of 16 cobbles": { "side": [-116, 116], "up": [0, 62.5], "front": [-116, 116], "each high": 31, "colour": "slate #4a4c45, moss #5b672f, dark mortar", "on": "ground" },
+    "top course of 16 loose stones": { "side": [-120, 120], "up": [62.5, 93], "front": [-120, 120], "inner radius": 88, "colour": "slate, pale worn edges #989485", "on": "lower courses" },
+    "shaft": { "radius": 89, "up": [20, 69], "colour": "damp slate to pitch-dark", "on": "collar" },
+    "six dragging ropes": { "pair": true, "angles from the front": [36, 86, 140], "thick": 9, "colour": "wet rope, #2c2015 to #7e694e", "on": "rim, over it and down to the floor, ends about 200 from the middle" },
+    "two striking ropes, seven links": { "thick": 9, "colour": "the same, wetter and darker", "on": "coiled in the shaft, their ends hang over the front of the rim; stretched they reach 365" },
+    "arm of three wound ropes with a slack loop": { "wrist": [10, 190, -21], "colour": "rope, warm where the lantern lights it, #6d4e2e to #a6794b", "on": "shaft, its back right" },
+    "fist of rope": { "up": [176, 200], "colour": "rope", "on": "arm, round the handle of the lantern" },
+    "miner's lantern": { "side": [-22, 22], "up": [98, 186], "colour": "iron #342720, #61493b, worn #a38975", "on": "fist, handle at 0, 184, 0" },
+    "lantern glass with crossed wires": { "side": [-14.5, 14.5], "up": [118, 149], "colour": "amber, brown towards its edges", "on": "lantern" }
+  },
+  "settled": [
+    "The painting is seen from above in perspective, not flat: no outline to compare. Measures are taken from the collar as 240 cm wide and 93 cm high, everything else in proportion to it.",
+    "The painted lantern hangs beside the collar; it hangs over the middle of the shaft (x = 0), as the rules hit it there, and the arm bends to it from behind.",
+    "Five painted ropes, some of them only stumps, became six in pairs, so that it can be dragged from all sides.",
+    "Two more ropes lie coiled in the shaft: the blow reaches 360 cm, which none of the painted ones could.",
+    "Broken, the lantern drops only into the mouth of the shaft: its glass stays in sight above the rim, because it is the weak spot."
+  ]
+}

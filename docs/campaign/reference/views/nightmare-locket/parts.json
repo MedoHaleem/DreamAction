@@ -1,0 +1,145 @@
+{
+  "size": {
+    "wide": 233,
+    "high": 220,
+    "deep": 205
+  },
+  "parts": {
+    "oval brass case with groove, shield, scrolls and rivets": {
+      "side": [
+        -45,
+        45
+      ],
+      "up": [
+        56,
+        186
+      ],
+      "front": [
+        -19,
+        10
+      ],
+      "colour": "old brass in five values, painted warmer than the views because the night cools it; verdigris and wax on the shield",
+      "on": "braids"
+    },
+    "ribbed crown and bow": {
+      "side": [
+        -15,
+        15
+      ],
+      "up": [
+        183,
+        220
+      ],
+      "front": [
+        -8,
+        8
+      ],
+      "colour": "old brass",
+      "on": "case, the bow swings"
+    },
+    "push that springs the lid": {
+      "side": [
+        -48,
+        -44
+      ],
+      "up": [
+        111,
+        123
+      ],
+      "front": [
+        -3,
+        9
+      ],
+      "colour": "old brass",
+      "on": "case, across from the hinge"
+    },
+    "portrait, a net of 832 facets": {
+      "side": [
+        -31,
+        31
+      ],
+      "up": [
+        70,
+        156
+      ],
+      "front": [
+        5,
+        15
+      ],
+      "colour": "measured from front.jpg",
+      "on": "case; her head is a bone of its own"
+    },
+    "cameo in a bezel with pearls and scrolls": {
+      "side": [
+        -11,
+        11
+      ],
+      "up": [
+        148,
+        184
+      ],
+      "front": [
+        5,
+        16
+      ],
+      "colour": "amber, brass",
+      "on": "case, over the portrait"
+    },
+    "lid with blind cracked glass": {
+      "side": [
+        44,
+        92
+      ],
+      "up": [
+        57,
+        185
+      ],
+      "front": [
+        8,
+        94
+      ],
+      "colour": "old brass, taupe greys",
+      "on": "hinge at its left side, open 116 degrees"
+    },
+    "five braids that stand": {
+      "side": [
+        -105,
+        126
+      ],
+      "up": [
+        0,
+        106
+      ],
+      "front": [
+        -111,
+        90
+      ],
+      "colour": "four black browns, a dark thread",
+      "on": "underside and back of the case; lobes every 9.8 cm, 16 cm broad at the root, 11 at the thread; loose ends 20 to 33 cm"
+    },
+    "hind braid of its right, raised": {
+      "side": [
+        -107,
+        -30
+      ],
+      "up": [
+        66,
+        131
+      ],
+      "front": [
+        -46,
+        -6
+      ],
+      "colour": "as the others",
+      "on": "back of the case"
+    }
+  },
+  "settled": [
+    "Mirrored: the rules let the lid cover its left side, which is +x and right in a front view; the painting and the sheet have it on the other side. Compare with the front view turned over.",
+    "Six braids, as in the description: the painting shows seven. The hind one of its right is raised in the air while it stands still, as on the user's sheet, and walks with the others.",
+    "All other braids stand on the floor; the front view draws the far ones 25 to 35 cm higher (perspective), which is why the comparison finds their feet missing there and extra below.",
+    "The side view shows the lid parallel to the case and a second cameo on it, and repeats the braids of the front view; the front view stands: one cameo on the case, three rows of braids 60 cm ahead to 80 cm behind.",
+    "The front pair itself rears and lashes, stretched to 4.7 m and 5.0 with its ends; there are no braids of their own for the blow any more.",
+    "In flat neutral light brass and paper are more orange than painted; in the levels' blue light they measure within ten levels of the sheet in the middle values."
+  ]
+}

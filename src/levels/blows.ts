@@ -60,6 +60,8 @@ export const BLOWS = {
   trap: { as: "shot", guarded: true, push: "kick", reels: "shot", fells: "shot" },
   /** The same, for whom its own rules shall see something bigger than a shot. */
   ram: { as: "angel", guarded: true, push: "kick", reels: "shot", fells: "shot" },
+  /** What bursts out of a Night Terror as its weak spot breaks, or what it drags others into. */
+  rupture: { as: "shot", bypasses: true, push: "speed", heavy: 0.35, reels: "open", fells: "shot" },
   /** Something heavy on its way through a room: it throws everything, and nobody felled what it fells. */
   mass: { push: "throws", reels: "always", fells: "away" },
   /** What only hurts whoever stands in it. */

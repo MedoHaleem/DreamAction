@@ -74,7 +74,7 @@ export async function openWorkshop(root: HTMLElement): Promise<void> {
   choose();
 
   /** Whether an act carries it over the floor, by its name. */
-  const moves = (name: string): boolean => /walk|trudge|glide|drift|scuttle|charge|run|crawl|gallop|roll|stalk/.test(name);
+  const moves = (name: string): boolean => /walk|trudge|glide|drift|scuttle|charge|run|crawl|gallop|roll|rock|stalk|slide|skitter/.test(name);
   const momentOf = (who: string, name: string, t: number, seed: number, gone: number, last?: Moment["before"]): Moment => ({
     act: name, t, time: t + seed * 1.7 + clock, seed, way: gone, speed: { ahead: moves(name) ? PACE[who]! * (name === "charge" ? 3 : 1) : 0, left: 0 }, ...(last && { before: last }),
   });

@@ -157,14 +157,14 @@ export const bridge: Level<BridgeOwn> = {
     },
     {
       id: "turns", part: 3, at: s(0, 110.5), idea: "The middle span swings round with him on it, and he has to hold out until its far end meets the other bank.", says: "The river turns the bridge. Hold out until it lands.",
-      comes: [{ who: "crab", x: 0, z: 121, after: 0.8 }, { who: "intruder", x: -5, z: 118, after: 7 }, { who: "intruder", x: 5, z: 114, after: Infinity }],
+      comes: [{ who: "crab", x: 0, z: 121, after: 0.8 }, { who: "wheezer", x: -5, z: 118, after: 7 }, { who: "intruder", x: 5, z: 114, after: Infinity }],
       until: { flag: "span-met" }, first: { adds: ["span-near"] }, then: { removes: ["span-far"] },
     },
     { id: "quiet", part: 3, after: "turns", at: s(12.5, Z), idea: "The keeper's hut: a dry place, a lantern, rain on tin.", says: "He left the lantern on for somebody.", until: { reach: s(20.6, Z) } },
     {
       id: "under-water", part: 4, at: s(26, Z, SUNK), idea: "The deck lies half a metre deep: he is slower there, the wrecks are dry, and Eels come only out of the water.", says: "The water slows you. The wrecks are dry.",
       comes: [
-        eel([[35.4, Z - 2.8], [35, Z + 3.2], [40.9, Z - 2.6]], SUNK, { after: 0.4 }), { who: "teeth", x: 35.4, z: Z + 1.4, after: 2.2 }, { who: "teeth", x: 41, z: Z + 1.5, after: 5 },
+        eel([[35.4, Z - 2.8], [35, Z + 3.2], [40.9, Z - 2.6]], SUNK, { after: 0.4 }), { who: "wellwalker", x: 41, z: Z + 1, y: SUNK, after: 2.5 },
         eel([[42.6, Z + 3], [46.9, Z + 2.2], [40.6, Z - 1.9]], SUNK, { after: 7 }),
       ],
     },

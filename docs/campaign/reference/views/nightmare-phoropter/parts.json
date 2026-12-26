@@ -1,0 +1,232 @@
+{
+  "size": {
+    "wide": 152,
+    "high": 210,
+    "deep": 88
+  },
+  "parts": {
+    "turned brass foot of the head": {
+      "side": [
+        -17,
+        17
+      ],
+      "up": [
+        69,
+        112
+      ],
+      "front": [
+        -17,
+        18
+      ],
+      "colour": "brass",
+      "on": "struts"
+    },
+    "black gear box with a scale, a needle, screws and two rods": {
+      "side": [
+        -42,
+        42
+      ],
+      "up": [
+        162,
+        189
+      ],
+      "front": [
+        -8,
+        9
+      ],
+      "colour": "black enamel, steel, dial white",
+      "on": "post behind the wings"
+    },
+    "tapered bracket and post": {
+      "side": [
+        -8,
+        8
+      ],
+      "up": [
+        109,
+        188
+      ],
+      "front": [
+        -16,
+        14
+      ],
+      "colour": "black enamel, steel",
+      "on": "foot of the head, gear box"
+    },
+    "crank arm with two knurled knobs": {
+      "side": [
+        -6,
+        33
+      ],
+      "up": [
+        187,
+        210
+      ],
+      "front": [
+        -5,
+        5
+      ],
+      "colour": "black enamel, steel",
+      "on": "gear box; it turns with the wheels"
+    },
+    "cast wings": {
+      "pair": true,
+      "side": [
+        4,
+        45
+      ],
+      "up": [
+        92,
+        170
+      ],
+      "front": [
+        -13,
+        7
+      ],
+      "colour": "black enamel, steel edge",
+      "on": "gear box"
+    },
+    "great dials with a cut F and a catch at the rim": {
+      "pair": true,
+      "side": [
+        15,
+        63
+      ],
+      "up": [
+        104,
+        151
+      ],
+      "front": [
+        -14,
+        3
+      ],
+      "colour": "steel, black enamel",
+      "on": "wings; the rim drives the upper knob, 7 to 3"
+    },
+    "carriers with three lens tubes each": {
+      "pair": true,
+      "side": [
+        4,
+        44
+      ],
+      "up": [
+        116,
+        157
+      ],
+      "front": [
+        8,
+        21
+      ],
+      "colour": "steel, bright ribbed rings on black discs, dark glass; ember behind the dark glasses only as it aims",
+      "on": "wings, turning on an axle whose gear meets that of the dial behind; the one with the amber only rocks"
+    },
+    "lower knobs": {
+      "pair": true,
+      "side": [
+        17,
+        37
+      ],
+      "up": [
+        95,
+        115
+      ],
+      "front": [
+        7,
+        18
+      ],
+      "colour": "steel",
+      "on": "wings"
+    },
+    "upper knobs": {
+      "pair": true,
+      "side": [
+        38,
+        59
+      ],
+      "up": [
+        150,
+        170
+      ],
+      "front": [
+        -3,
+        10
+      ],
+      "colour": "steel",
+      "on": "wings"
+    },
+    "amber prism": {
+      "side": [
+        -19,
+        -7
+      ],
+      "up": [
+        124,
+        136
+      ],
+      "front": [
+        15,
+        18
+      ],
+      "colour": "amber, darker at its rim",
+      "on": "sunk in the inner lens of its right wing; in the game the head hangs 15 cm to its left, which brings this lens to side 0"
+    },
+    "struts": {
+      "pair": true,
+      "side": [
+        11,
+        30
+      ],
+      "up": [
+        55,
+        83
+      ],
+      "front": [
+        -17,
+        17
+      ],
+      "colour": "brass",
+      "on": "foot of the head"
+    },
+    "calliper legs of double bars, two before and two behind": {
+      "pair": true,
+      "side": [
+        22,
+        74
+      ],
+      "up": [
+        39,
+        89
+      ],
+      "front": [
+        -41,
+        41
+      ],
+      "colour": "brass, drums with a slotted screw at every joint",
+      "on": "struts"
+    },
+    "points": {
+      "pair": true,
+      "side": [
+        53,
+        76
+      ],
+      "up": [
+        0,
+        47
+      ],
+      "front": [
+        -44,
+        44
+      ],
+      "colour": "brass",
+      "on": "legs, ground"
+    }
+  },
+  "settled": [
+    "The amber glows in one lens, as on the sheet: the inner one of the wing at the left as we look at it. The rules take the weak spot at side 0, so the whole head hangs 15 cm to its left of the foot (on the sheet it stands beside its foot too, by some 12 cm). The flat views show the model before it is posed, with the head in the middle.",
+    "The side view turns only one wing. The thickness of a wing (21 cm before the middle, 14 behind) is taken from there; the side has not been compared as an outline.",
+    "The hind points end 7 cm higher in the front view, which is drawn a little from above. All four stand on the ground.",
+    "Behind, the painting repeats the lenses of the front. Here are gear wheels that turn each other and two eyepieces, against the backs of the wings, which are closed. The amber that the painting repeats behind is left out: the weak spot faces him.",
+    "The brass is a little cooler than painted: under the blue night light the painted brown turned orange, too close to amber and ember."
+  ]
+}

@@ -1,0 +1,23 @@
+{
+  "thing": "a crawling human effigy made of melted cream-white candle wax: it kneels on two thick melting legs and leans on two long wax arms with big spread fingers flat on the ground; the head is one melted stump of a candle without a face, only one dark open mouth hollow under dripping wax, with a short black wick on top; long wax drips hang from the head, arms and chest; the chest is open and shows exactly five pairs of dark ribs, and one candle flame deep inside glows amber; flat pools of wax around the hands and knees, designed as a stylised low-poly 3D game model with big crisp flat facets and hand-painted oil brushwork",
+  "height": 1.4,
+  "person": false,
+  "page": "light green",
+  "solid": false,
+  "project": "b6ff895f-4044-48a5-b6dd-953a66767000",
+  "model": "nano2",
+  "views": {
+    "front": {
+      "from": "source.png",
+      "prompt": "Orthographic front view of a crawling human effigy made of melted cream-white candle wax: it kneels on two thick melting legs and leans on two long wax arms with big spread fingers flat on the ground; the head is one melted stump of a candle without a face, only one dark open mouth hollow under dripping wax, with a short black wick on top; long wax drips hang from the head, arms and chest; the chest is open and shows exactly five pairs of dark ribs, and one candle flame deep inside glows amber; flat pools of wax around the hands and knees, designed as a stylised low-poly 3D game model with big crisp flat facets and hand-painted oil brushwork. Seen square-on from the front. Perfectly flat technical elevation: orthographic, no perspective, no foreshortening, parallel lines stay parallel. Plain light green background, one even colour to every edge, flat colours, no shadows. One single subject, centred, nothing cropped. No text, no letters, no numbers, no arrows, no logos, no watermark."
+    },
+    "side": {
+      "from": "front.jpg",
+      "prompt": "Orthographic side view of a crawling human effigy made of melted cream-white candle wax: it kneels on two thick melting legs and leans on two long wax arms with big spread fingers flat on the ground; the head is one melted stump of a candle without a face, only one dark open mouth hollow under dripping wax, with a short black wick on top; long wax drips hang from the head, arms and chest; the chest is open and shows exactly five pairs of dark ribs, and one candle flame deep inside glows amber; flat pools of wax around the hands and knees, designed as a stylised low-poly 3D game model with big crisp flat facets and hand-painted oil brushwork. Seen square-on from the side, turned exactly 90 degrees: its front points to the left edge of the picture and nothing of its front face is visible. Perfectly flat technical elevation: orthographic, no perspective, no foreshortening, parallel lines stay parallel. The same object as in the reference image, with the same parts, sizes and colours; add no part that the reference does not have. Plain light green background, one even colour to every edge, flat colours, no shadows. One single subject, centred, nothing cropped. No text, no letters, no numbers, no arrows, no logos, no watermark."
+    },
+    "back": {
+      "from": "front.jpg",
+      "prompt": "Orthographic back view of a crawling human effigy made of melted cream-white candle wax: it kneels on two thick melting legs and leans on two long wax arms with big spread fingers flat on the ground; the head is one melted stump of a candle without a face, only one dark open mouth hollow under dripping wax, with a short black wick on top; long wax drips hang from the head, arms and chest; the chest is open and shows exactly five pairs of dark ribs, and one candle flame deep inside glows amber; flat pools of wax around the hands and knees, designed as a stylised low-poly 3D game model with big crisp flat facets and hand-painted oil brushwork. Seen square-on from behind, turned exactly 180 degrees. Perfectly flat technical elevation: orthographic, no perspective, no foreshortening, parallel lines stay parallel. The same object as in the reference image, with the same parts, sizes and colours; add no part that the reference does not have. Plain light green background, one even colour to every edge, flat colours, no shadows. One single subject, centred, nothing cropped. No text, no letters, no numbers, no arrows, no logos, no watermark."
+    }
+  }
+}

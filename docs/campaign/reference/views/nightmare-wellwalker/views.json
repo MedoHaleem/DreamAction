@@ -1,0 +1,23 @@
+{
+  "thing": "a creeping old stone well as a monster: one low round ring of grey cobblestones in exactly three courses, 2.4 metres wide and 0.75 metres high, open at the top with a pitch-black hole inside; exactly eight thick wet brown ropes hang over the rim and crawl over the ground like roots; out of the hole rises one arm twisted of thick rope with a rope hand at its top, that holds one old iron oil lantern which glows amber, at 1.5 metres height, designed as a stylised low-poly 3D game model with big crisp flat facets and hand-painted oil brushwork",
+  "height": 1.7,
+  "person": false,
+  "page": "white",
+  "solid": false,
+  "project": "b6ff895f-4044-48a5-b6dd-953a66767000",
+  "model": "nano2",
+  "views": {
+    "front": {
+      "from": "source.png",
+      "prompt": "Orthographic front view of a creeping old stone well as a monster: one low round ring of grey cobblestones in exactly three courses, 2.4 metres wide and 0.75 metres high, open at the top with a pitch-black hole inside; exactly eight thick wet brown ropes hang over the rim and crawl over the ground like roots; out of the hole rises one arm twisted of thick rope with a rope hand at its top, that holds one old iron oil lantern which glows amber, at 1.5 metres height, designed as a stylised low-poly 3D game model with big crisp flat facets and hand-painted oil brushwork. Seen square-on from the front. Perfectly flat technical elevation: orthographic, no perspective, no foreshortening, parallel lines stay parallel. Plain white background, one even colour to every edge, flat colours, no shadows. One single subject, centred, nothing cropped. No text, no letters, no numbers, no arrows, no logos, no watermark."
+    },
+    "side": {
+      "from": "front.jpg",
+      "prompt": "Orthographic side view of a creeping old stone well as a monster: one low round ring of grey cobblestones in exactly three courses, 2.4 metres wide and 0.75 metres high, open at the top with a pitch-black hole inside; exactly eight thick wet brown ropes hang over the rim and crawl over the ground like roots; out of the hole rises one arm twisted of thick rope with a rope hand at its top, that holds one old iron oil lantern which glows amber, at 1.5 metres height, designed as a stylised low-poly 3D game model with big crisp flat facets and hand-painted oil brushwork. Seen square-on from the side, turned exactly 90 degrees: its front points to the left edge of the picture and nothing of its front face is visible. Perfectly flat technical elevation: orthographic, no perspective, no foreshortening, parallel lines stay parallel. The same object as in the reference image, with the same parts, sizes and colours; add no part that the reference does not have. Plain white background, one even colour to every edge, flat colours, no shadows. One single subject, centred, nothing cropped. No text, no letters, no numbers, no arrows, no logos, no watermark."
+    },
+    "back": {
+      "from": "front.jpg",
+      "prompt": "Orthographic back view of a creeping old stone well as a monster: one low round ring of grey cobblestones in exactly three courses, 2.4 metres wide and 0.75 metres high, open at the top with a pitch-black hole inside; exactly eight thick wet brown ropes hang over the rim and crawl over the ground like roots; out of the hole rises one arm twisted of thick rope with a rope hand at its top, that holds one old iron oil lantern which glows amber, at 1.5 metres height, designed as a stylised low-poly 3D game model with big crisp flat facets and hand-painted oil brushwork. Seen square-on from behind, turned exactly 180 degrees. Perfectly flat technical elevation: orthographic, no perspective, no foreshortening, parallel lines stay parallel. The same object as in the reference image, with the same parts, sizes and colours; add no part that the reference does not have. Plain white background, one even colour to every edge, flat colours, no shadows. One single subject, centred, nothing cropped. No text, no letters, no numbers, no arrows, no logos, no watermark."
+    }
+  }
+}

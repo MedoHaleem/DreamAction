@@ -90,11 +90,11 @@ concert("countertime", 2, S.trap + 2, "Iron thunder rolls through two troughs in
   spots(-5, [-34.5, 380], [-28.5, 381.6], [-22, 373.5], [-35.6, 373.4], [-20.6, 367]), [[["drum", 0], ["metronome", 1], ["drum", 2]], [["horn", 4], ["drum", 0]], [["harp", 3]]], { until: { flag: "countertime" } });
 
 concert("mask", 3, S.wardrobe + 1.5, "Masks look out of three mirrors among the costumes: the rails hide him from them, and them from him", "Break the three mirrors. No mask can see you through costumes.",
-  spots(0, [-24, 409], [-24.5, 401.4]), [[["masque", 0]], [["masque", 1]]], { until: { flag: "mask" } });
+  spots(0, [-24, 409], [-24.5, 401.4], [-36, 409.2]), [[["masque", 0]], [["masque", 1], ["stitcher", 2]]], { until: { flag: "mask" } });
 concert("unmasked", 3, S.dance + 4, "The dancing floor turns under everybody", "The floor turns. Stay on it until the waltz is over.",
   spots(0, [9, 409], [9, 401], [12.6, 405], [2, 417.6], [2, 392.4]), [[["masque", 0], ["drum", 2], ["masque", 1]], [["metronome", 3], ["harp", 4]]], { until: { flag: "unmasked" } });
 concert("canon", 3, S.dance + 4, "Scenery rises out of the floor, which now turns the other way", "Scenery! Keep a painted forest between you and the horns.",
-  spots(0, [11, 412], [11, 398], [13, 405], [-3, 418], [-3, 392]), [[["horn", 0], ["masque", 2], ["horn", 1]], [["drum", 3], ["harp", 2]]], { first: FLATS.map(({ id }) => id), then: FLATS.map(({ id }) => id) });
+  spots(0, [11, 412], [11, 398], [13, 405], [-3, 418], [-3, 392]), [[["horn", 0], ["masque", 2], ["horn", 1]], [["locket", 3], ["harp", 2]]], { first: FLATS.map(({ id }) => id), then: FLATS.map(({ id }) => id) });
 
 concert("pipes", 4, S.terrace + 5, "The first terrace: the organ breathes across it, and its child throws notes over his head", "The great pipes breathe out in rows. Shoot the three bellows between them.",
   spots(0, [38, 396], [27, 395], [39, 408], [27, 408.6]), [[["organ", 0]], [["organ", 1], ["metronome", 2], ["horn", 3]]], { until: { flag: "pipes" } });

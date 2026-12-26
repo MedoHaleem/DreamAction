@@ -1,0 +1,23 @@
+{
+  "size": { "wide": 154.5, "high": 230, "deep": 41 },
+  "parts": {
+    "paper, pale, torn at its edges": { "side": [-72, 74], "up": [10, 230], "front": [0, 36], "colour": "bone, tan", "on": "floats" },
+    "damask with leaf sprays": { "side": [-71, 68], "up": [17, 228], "front": [1, 37], "colour": "ink blue, grey, gilt near the peephole", "on": "paper" },
+    "sixteen painted eyes with lids that slide": { "rows [up, side, side]": [[208, 25, 25], [203, -18, -18], [178, -50, 51], [150, -25, 25], [121, -50, 48], [92, -25, 26], [64, -50, 51], [40, -25, 26]], "colour": "grey white, slate, brown red", "on": "damask" },
+    "small eyes in the flowers of the pattern": { "rows [up, side, side]": [[207, 0, 0], [180, -25, 25], [153, -50, 48], [122, -25, 25], [93, -50, 45], [94, 0, 0], [67, -25, 26], [40, 0, 48]], "colour": "as the large ones", "on": "damask, shut and unseen until it stares" },
+    "peephole": { "side": [-16, 16], "up": [108, 139], "front": [-4, 14], "colour": "gilt, brass, bronze, amber", "on": "paper, through and through" },
+    "corner hanging over, on its right": { "side": [-72, 4], "up": [181, 228], "front": [9, 36], "colour": "bone", "on": "paper" },
+    "corner hanging over, on its left": { "side": [40, 70], "up": [193, 229], "front": [8, 24], "colour": "bone", "on": "paper" },
+    "roll, wound twice and open at its ends": { "side": [-77, 74], "up": [0, 45], "front": [0, 34], "colour": "bone, tan, ink blue inside", "on": "lower edge" }
+  },
+  "settled": [
+    "The sheet has eleven joints, one above the other, so that it curls, ripples and rolls up; the painted one is stiff.",
+    "Side view: the paper is painted 7 cm thick. It is two layers here, whose sides bow forwards, so that it is still seen from there.",
+    "Side view: the corner hanging over reaches 3 cm further forwards than painted, so that it is clear of the paper when it moves.",
+    "Eyes: paler and larger in the white than painted, and half closed at rest, so that they are seen to open at 12 m.",
+    "Back view: painted with the roll in front of the paper and turned the front's way round. The roll lies on the front, so only its ends are seen from behind.",
+    "Back view: the torn folds along its left edge are not built; nobody sees the back but in a stagger and in its death.",
+    "The description speaks of thirty eyes, the picture shows fifteen and one half under the torn corner. The rest are the small ones in the flowers, which open only for the stare.",
+    "The eye beside the tear on its left lies partly under the paper, as painted."
+  ]
+}

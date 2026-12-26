@@ -30,10 +30,17 @@ export const LEVEL_NAMES = ["train", "street", "pharmacy", "rooftops", "stairwel
 export type LevelName = (typeof LEVEL_NAMES)[number];
 
 export const OLD_FOES = ["intruder", "teeth", "phone", "pursuer"] as const;
+/** Things of the bedside, the sickroom and the wake. They belong to no one level: each comes up in the dreams that suit it. */
+export const NIGHT_TERRORS = [
+  "tucked", "warder", "tallow", "eyewall", "latchjaw", "rocker", "wheezer", "stitcher", "wellwalker", "mourner",
+  "phoropter", "sootling", "earhorn", "locket", "clacker", "swaddler", "cloche", "formalin", "confessor", "crone",
+] as const;
+export type NightTerror = (typeof NIGHT_TERRORS)[number];
 export const NEW_FOES = [
   "conductor", "trunk", "blank", "hound", "queuer", "blister", "washing", "dish", "cuckoo", "winder", "crab", "lampeel", "tin_hussar",
   "stoker", "chair", "wrongname", "cistern", "bell", "leviathan", "marionette",
   "metronome", "horn", "harp", "drum", "masque", "organ", "scream",
+  ...NIGHT_TERRORS,
 ] as const;
 export type NewFoe = (typeof NEW_FOES)[number];
 export type FoeName = (typeof OLD_FOES)[number] | NewFoe;
@@ -189,6 +196,12 @@ export interface FoeKind {
   takes?(w: World, foe: Foe, blow: Blow, way: V3): number;
   /** Instead of the measured shape: balls, for whatever is no upright figure. */
   volumes?(foe: Foe, w: World): readonly Volume[];
+  /** How many times larger than its model it is just now; its body has to be drawn as large. 1 when left out. */
+  swells?(foe: Foe): number;
+  /** Shown to the player as the first of its kind in a level comes. */
+  says?: string;
+  /** Whether its weak spot is covered just now, so that a shot meets only its body there. */
+  veils?(foe: Foe): boolean;
   /** Out of reach of shots, cards and shoulders. */
   aloft?(foe: Foe): boolean;
   /** Seconds until it strikes, or null while it is no danger. Without it: its windup. */
@@ -335,6 +348,16 @@ export interface Banisher extends Hero, Walker {
   slowed: number;
   /** Seconds for which something holds him where he is; a dodge tears it. */
   snared: number;
+  /** The share of his speed at which he loads; whatever dulls his hands sets it anew in every step. */
+  lulled: number;
+  /** Seconds for which cloth lies over his arms, so that he turns at half his speed; a dodge throws it off. */
+  draped: number;
+  /** Seconds for which his hands shake, so that his shots stray. */
+  shaken: number;
+  /** Seconds for which he sees clearly only what lies straight ahead. */
+  blurred: number;
+  /** His shadow is pinned to the floor there: he comes no further from it than `PINNED` until it wears off or a dodge tears it. */
+  pinned: (Spot & { t: number }) | null;
   /** Alternating barrel hand when dual-wielding Twin Lamplighters. */
   hand?: "right" | "left";
   /** Shot counter for upgraded Nightlight Meteor Shower volleys. */
@@ -535,6 +558,18 @@ export function shove(w: World, from: { x: number; z: number }, speed: number): 
   const way = headingTo(from, hero);
   [hero.kx, hero.kz] = [Math.sin(way) * speed, Math.cos(way) * speed];
 }
+/** Draws him towards a place at so many metres a second, for as long as it is called in every step; never over an edge. */
+export function drawIn(w: World, to: { x: number; z: number }, speed: number): void {
+  const { hero } = w;
+  if (isSafe(hero) || !hero.on || hero.diving) return;
+  const way = headingTo(hero, to);
+  const [sin, cos] = [Math.sin(way), Math.cos(way)];
+  if (!footing(w, { x: hero.x + sin * 0.7, y: hero.y, z: hero.z + cos * 0.7 }, 0.6)) return;
+  if (hero.kx * sin + hero.kz * cos < speed) [hero.kx, hero.kz] = [sin * speed, cos * speed];
+}
+/** How far from the pin a pinned shadow lets him go, in metres, and how much of his turning is left under cloth. */
+export const PINNED = 3;
+export const DRAPED = 0.5;
 export function heal(w: World, points: number): void {
   w.hero.health = Math.min(HERO.health, w.hero.health + points);
 }

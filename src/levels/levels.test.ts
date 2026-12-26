@@ -3,12 +3,20 @@ import { footing, outOf, poseOf } from "./ground";
 import { LEVELS } from "./index";
 import { playThrough, SKILLS } from "./pilot";
 import { createWorld } from "./play";
-import { LEVEL_NAMES, lengthOf, NEW_FOES, pathAt } from "./world";
+import { LEVEL_NAMES, lengthOf, NEW_FOES, NIGHT_TERRORS, pathAt } from "./world";
 import { FOES } from "./foes";
 
 /** What every level must keep to. LEVEL=<name> tests one alone. */
 
 const NAMES = LEVEL_NAMES.filter((name) => (process.env.LEVEL ?? name).split(",").includes(name));
+
+test("every terror of the night lies in wait somewhere, and says something as it comes", () => {
+  const met = new Set(Object.values(LEVELS).flatMap(({ beats }) => beats.flatMap(({ comes = [] }) => comes.map(({ who }) => who))));
+  for (const who of NIGHT_TERRORS) {
+    expect(met, who).toContain(who);
+    expect(FOES[who].says, who).toBeTruthy();
+  }
+});
 
 describe.each(NAMES)("%s", (name) => {
   const level = LEVELS[name];
@@ -27,7 +35,9 @@ describe.each(NAMES)("%s", (name) => {
       if (after !== undefined) expect(ids).toContain(after);
     }
     const who = new Set(level.beats.flatMap(({ comes = [] }) => comes.map((one) => one.who)));
-    const own = [...who].filter((one) => (NEW_FOES as readonly string[]).includes(one));
+    const terrors: readonly string[] = NIGHT_TERRORS;
+    const own = [...who].filter((one) => (NEW_FOES as readonly string[]).includes(one) && !terrors.includes(one));
+    expect([...who].filter((one) => terrors.includes(one)).length, "terrors of the night among them").toBeGreaterThanOrEqual(2);
     expect(own.filter((one) => !FOES[one].boss), "nightmares of its own").toHaveLength(name === "opera" ? 6 : 2);
     if (name === "opera") {
       const earlier = Object.values(LEVELS).filter((other) => other !== level);

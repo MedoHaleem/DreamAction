@@ -56,8 +56,8 @@ type Street = World<StreetOwn>;
 const ROOM = 5.2;
 /** Points of shots that a nightmare of a beat stands, whatever its own health is: enough of them live to do what they came for. */
 const STANDS: Readonly<Record<string, Partial<Record<Foe["who"], number>>>> = {
-  faceless: { blank: 200 }, cover: { blank: 245 }, dogs: { hound: 125 }, paint: { blank: 275, hound: 110 }, sheets: { blank: 275, intruder: 250 },
-  chalk: { phone: 55, hound: 70 }, terrace: { blank: 275, hound: 115 },
+  faceless: { blank: 200 }, cover: { blank: 245 }, dogs: { hound: 125 }, paint: { blank: 275, hound: 110 }, sheets: { blank: 275 },
+  chalk: { hound: 70 }, terrace: { blank: 275, hound: 115 },
 };
 /** Behind which piece of a car each Blank of the parked cars gets up. The first thing it does is to wipe that away. */
 const HIDES = [{ piece: "car-2-front", side: -2.3, forth: 17.2 }, { piece: "car-3-front", side: 3, forth: 21.6 }] as const;
@@ -412,8 +412,7 @@ function hang(w: Street): void {
   };
   // Always between the same two sheets: from further back it would pull down the one that is to show who comes last.
   once("sheet-2", "blank", [[-2.2, 15.3], [2.4, 15.3], [0.2, 15.4]]);
-  once("sheet-3", "intruder", [[0.4, 19.2], [0.4, 23], [0, 12]]);
-  if (w.flags.has("behind sheet-3") && isQuiet(w, "sheets")) w.flags.add("hung");
+  if (w.off.has("sheet-3") && isQuiet(w, "sheets")) w.flags.add("hung");
 }
 /** The dog of the coffee house comes when one of the two others is gone, or grows tired of waiting. */
 function dusk(w: Street): void {
@@ -564,20 +563,20 @@ export const street: Level<StreetOwn> = {
     },
     {
       id: "sheets", part: 3, after: "paint", at: on(ALLEY, 0, 1.6), idea: "Shadows on the washing show who comes, and a shot tears a sheet down.", says: "Someone is hanging behind the washing.",
-      comes: [arrive("blank", ALLEY, 1.6, 11.4)], until: { flag: "hung" }, then: { removes: ["yard-gate"] },
+      comes: [arrive("blank", ALLEY, 1.6, 11.4), arrive("eyewall", ALLEY, -4.25, 15.1, { y: 0.3, heading: ALLEY.turn + Math.PI / 2, own: { hangs: true } })], until: { flag: "hung" }, then: { removes: ["yard-gate"] },
     },
     { id: "quiet", part: 4, after: "sheets", at: on(YARD, 0, 1), idea: "Quiet: chalk drawings that move a little, and an old man on a chair.", until: { reach: on(YARD, 7.9, 16.5) } },
     {
       id: "chalk", part: 4, after: "quiet", idea: "Drawn dogs step out of the ground when he crosses their leads.", says: "Mind their leads.",
-      comes: [arrive("phone", YARD, -8, 30.7)], until: { flag: "yard" }, then: { removes: ["far-gate"] },
+      comes: [arrive("earhorn", YARD, -8, 30.7)], until: { flag: "yard" }, then: { removes: ["far-gate"] },
     },
     {
       id: "terrace", part: 5, after: "chalk", at: on(TERRACE, 0, 2), idea: "The white on both sides leaves eight metres between the tables.", says: "It is coming in from the sides.",
-      comes: [arrive("blank", TERRACE, 1.7, 12.4), arrive("blank", TERRACE, -2, 15, { after: 0.8 })], until: { flag: "dusk" }, then: { adds: ["round"] },
+      comes: [arrive("blank", TERRACE, 1.7, 12.4), arrive("latchjaw", TERRACE, -2, 15, { after: 0.8 })], until: { flag: "dusk" }, then: { adds: ["round"] },
     },
     { id: "chair", part: 5, after: "terrace", at: on(TERRACE, 0, 18.5), idea: "The Empty Chair, on a round square that the white makes smaller.", says: "Somebody kept this seat for you.", comes: [arrive("chair", TERRACE, 0, 33, { own: { middle: ROUND } })] },
   ],
-  calls: ["hound", "intruder"],
+  calls: ["hound"],
   rules: {
     create(w) {
       const past = w.part > 0;

@@ -11,6 +11,8 @@
       [data-part="cross"], [data-part="mark"] { position: fixed; left: 50%; top: 50%; width: 0; height: 0; }
       [data-part="cross"] i { position: absolute; width: 2px; height: 8px; margin: -4px -1px; background: #fff6dc; box-shadow: 0 0 3px #000a; transform: rotate(var(--a)) translateY(-11px); transition: transform 90ms; }
       [data-part="cross"][data-aim] i { transform: rotate(var(--a)) translateY(-6px); }
+      [data-part="cross"][data-shaken] { animation: shaken 90ms steps(1) infinite; }
+      @keyframes shaken { 0% { translate: 5px -4px; } 25% { translate: -6px 3px; } 50% { translate: 3px 6px; } 75% { translate: -4px -5px; } }
       [data-part="cross"]::after { content: ""; position: absolute; width: 3px; height: 3px; margin: -1.5px; border-radius: 50%; background: #fff6dc; }
       [data-part="mark"] { opacity: 0; color: #fff6dc; }
       [data-part="mark"][data-kind="weak"] { color: #ffb02e; }
@@ -319,6 +321,8 @@
       [data-part="trail"] { position: fixed; left: 50%; top: 20px; transform: translateX(-50%); display: flex; gap: 5px; }
       [data-part="trail"] i { width: 58px; height: 6px; background: linear-gradient(to right, #ffd75e calc(var(--full, 0) * 100%), #0a1030a0 0); box-shadow: 0 0 0 1px #f4ead080; }
       [data-part="says"] { position: fixed; left: 0; right: 0; bottom: 252px; text-align: center; font-size: 19px; opacity: 0; text-shadow: 0 1px 4px #000, 0 0 12px #0a1030; }
+      /* Through the wrong lens only the middle of the picture is sharp. */
+      [data-part="haze"] { position: fixed; inset: 0; opacity: 0; backdrop-filter: blur(7px); background: #16225a55; mask: radial-gradient(closest-corner, #0000 26%, #000 62%); }
       [data-part="black"] { position: fixed; inset: 0; background: #05081c; opacity: 0; }
       [data-part="parts"] { display: flex; flex-wrap: wrap; gap: 8px; justify-content: center; max-width: 900px; }
       [data-part="parts"] button { padding: 7px 14px; font-size: 14px; background: #2a3768; color: #f4ead0; }
@@ -341,6 +345,7 @@
       <p>The first seven take three to five minutes each. The Hushed Opera is an extended challenge. A fall begins the part again, not the level. <a href="levels-workshop.html">Look at the nightmares one by one</a></p>
     </main>
     <div id="level">
+      <div data-part="haze"></div>
       <div data-part="black"></div>
       <div data-part="sting"></div>
       <div data-part="cross"><i style="--a: 0deg"></i><i style="--a: 90deg"></i><i style="--a: 180deg"></i><i style="--a: 270deg"></i></div>

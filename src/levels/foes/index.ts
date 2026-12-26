@@ -27,6 +27,26 @@ import { masque } from "./masque";
 import { metronome } from "./metronome";
 import { organ } from "./organ";
 import { scream } from "./scream";
+import { eyewall } from "./eyewall";
+import { latchjaw } from "./latchjaw";
+import { mourner } from "./mourner";
+import { rocker } from "./rocker";
+import { stitcher } from "./stitcher";
+import { tallow } from "./tallow";
+import { tucked } from "./tucked";
+import { warder } from "./warder";
+import { wellwalker } from "./wellwalker";
+import { wheezer } from "./wheezer";
+import { clacker } from "./clacker";
+import { cloche } from "./cloche";
+import { confessor } from "./confessor";
+import { crone } from "./crone";
+import { earhorn } from "./earhorn";
+import { formalin } from "./formalin";
+import { locket } from "./locket";
+import { phoropter } from "./phoropter";
+import { sootling } from "./sootling";
+import { swaddler } from "./swaddler";
 
 /** Every nightmare a level can bring, by name. */
 export const FOES: Readonly<Record<FoeName, FoeKind>> = {
@@ -34,4 +54,6 @@ export const FOES: Readonly<Record<FoeName, FoeKind>> = {
   conductor, trunk, blank, hound, queuer, blister, washing, dish, cuckoo, winder, crab, lampeel, tin_hussar,
   stoker, chair, wrongname, cistern, bell, leviathan, marionette,
   metronome, horn, harp, drum, masque, organ, scream,
+  tucked, warder, tallow, eyewall, latchjaw, rocker, wheezer, stitcher, wellwalker, mourner,
+  phoropter, sootling, earhorn, locket, clacker, swaddler, cloche, formalin, confessor, crone,
 };

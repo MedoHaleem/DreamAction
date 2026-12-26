@@ -11,7 +11,7 @@ import { detonateCluster, gain, isAloft, shoot } from "./hits";
 import { isMeeting, ordersIn, startMeeting, stepMeeting } from "./meet";
 import {
   alongPath, type Arrival, type Banisher, type Beat, type Bolt, chance, type Change, clamp, type Cluster, flatGap, floorAt, type Foe, headingTo, heal, hurt, inZone, isSafe, type Level, moodOf, near, type Orders,
-  pathAt, shove, tell, turnTo, type World, type Zone,
+  pathAt, PINNED, shove, tell, turnTo, type World, type Zone,
 } from "./world";
 
 /** A level at play: `createWorld` sets it up, `advance` lets it go on by one step. */
@@ -63,6 +63,7 @@ export function createWorld<Own>(level: Level<Own>, { seed = 1, part: from = 0, 
       weapon: "lamplighter", shots: rounds.lamplighter, rounds, drawing: 0,
       cool: 0, reloading: 0, dodging: null, dodgeWait: 0, step: "back", dx: 0, dz: 0, safe: 0, lucidity: part === 0 ? 1 : 2, casting: null, tangled: 0, bound: 0,
       leap: null, steady: { x: at.x, y: at.y, z: at.z, yaw: at.heading }, aired: 0, fellFrom: at.y, kx: 0, kz: 0, slowed: 1, snared: 0,
+      lulled: 1, draped: 0, shaken: 0, blurred: 0, pinned: null,
       hand: "right", nightlightShots: 0,
     },
   };
@@ -121,16 +122,17 @@ function moveHero(w: World, orders: Orders): void {
   hero.aiming = orders.aim && !hero.leap;
   if (takes(hero, orders.weapon)) w.events.push({ kind: "switch", weapon: hero.weapon });
   const gun = weaponStats(hero.weapon, w.upgrades.has(hero.weapon));
-  for (const clock of ["drawing", "cool", "safe", "dodgeWait", "tangled", "bound", "snared"] as const) hero[clock] = Math.max(0, hero[clock] - STEP);
+  for (const clock of ["drawing", "cool", "safe", "dodgeWait", "tangled", "bound", "snared", "draped", "shaken", "blurred"] as const) hero[clock] = Math.max(0, hero[clock] - STEP);
   const blanketBoost = w.blanket ? (w.blanket.upgraded ? UPGRADED_SPELLS : SPELLS).blanket.reloadBoost : 1;
   const sightBoost = w.sight?.upgraded ? UPGRADED_SPELLS.sight.reloadBoost : 1;
-  if (loads(hero, gun, blanketBoost * sightBoost)) w.events.push({ kind: "loaded" });
+  if (loads(hero, gun, blanketBoost * sightBoost * hero.lulled)) w.events.push({ kind: "loaded" });
   const dive = !hero.leap && hero.on ? dives(hero, orders) : null;
   if (dive) {
     w.events.push({ kind: "dive", step: dive.step, x: hero.x, y: hero.y, z: hero.z, slowMo: Boolean(dive.slowMo) });
-    if (hero.snared > 0) w.events.push({ kind: "freed" });
-    hero.snared = 0;
+    if (hero.snared > 0 || hero.draped > 0 || hero.pinned) w.events.push({ kind: "freed" });
+    [hero.snared, hero.draped, hero.pinned] = [0, 0, null];
   }
+  hero.lulled = 1;
   hero.sprinting = canSprint(hero, orders, Boolean(hero.leap || !hero.on || hero.snared > 0));
   if (hero.leap) {
     leapOn(w);
@@ -143,6 +145,7 @@ function moveHero(w: World, orders: Orders): void {
     const aired = hero.on === null;
     const [y, vy] = [hero.y, hero.vy];
     walk(w, hero, hero.vx + hero.kx, hero.vz + hero.kz, HERO.radius, RULES.hero.tall, STEP, true);
+    holdBack(w);
     [hero.kx, hero.kz] = [near(hero.kx, 0, 0.09), near(hero.kz, 0, 0.09)];
     fallOn(w, aired, y, vy);
     takeOff(w);
@@ -179,9 +182,22 @@ function moveHero(w: World, orders: Orders): void {
   if (hero.shots === 0) w.events.push({ kind: "empty" });
 }
 
+/** A pinned shadow: at the end of it he goes no further. */
+function holdBack(w: World): void {
+  const { hero } = w;
+  if (!hero.pinned) return;
+  hero.pinned.t -= STEP;
+  const far = flatGap(hero, hero.pinned);
+  if (hero.pinned.t <= 0 || far > PINNED * 2) hero.pinned = null;
+  else if (far > PINNED) {
+    const back = (far - PINNED) / far / STEP;
+    walk(w, hero, (hero.pinned.x - hero.x) * back, (hero.pinned.z - hero.z) * back, HERO.radius, RULES.hero.tall, STEP);
+  }
+}
+
 function takeOff(w: World): void {
   const { hero } = w;
-  if (!hero.on || hero.dodging !== null || hero.snared > 0) return;
+  if (!hero.on || hero.dodging !== null || hero.snared > 0 || hero.pinned) return;
   for (const leap of w.level.leaps ?? []) {
     if (leap.id !== undefined && w.off.has(leap.id)) continue;
     const { from, to } = leap;

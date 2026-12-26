@@ -1,0 +1,30 @@
+{
+  "size": { "wide": 125, "high": 200, "deep": 159 },
+  "parts": {
+    "cowl in rolls about the horn, edge below the nape, torn bib in front": { "side": [-37, 37], "up": [103, 176], "front": [-27, 34], "colour": "grey-brown, dark in the valleys", "on": "chest, hood" },
+    "upper cape, swags from shoulder to shoulder, torn point on the spine": { "side": [-43, 43], "up": [117, 169], "front": [-50, 12], "colour": "grey-brown", "on": "chest" },
+    "longer cape under it, in the upper one's shadow, second torn point": { "side": [-39, 39], "up": [92, 150], "front": [-53, -17], "colour": "grey-brown, darker", "on": "tail, chest" },
+    "horn of twelve arched petals, rolled rim, lifted by 15 degrees": { "side": [-49, 49], "up": [104, 200], "front": [25, 103], "colour": "old brass, seven values, dark in its throat, verdigris where it went dull", "on": "hood at 138" },
+    "curled pipe in the mouth of the cowl, rising into the horn": { "side": [-11, 11], "up": [109, 149], "front": [17, 48], "colour": "old brass", "on": "neck of the horn" },
+    "wax cylinder on a spindle, with its needle (weak)": { "side": [-6.2, 6.2], "up": [137, 155], "front": [56, 68], "colour": "amber", "on": "throat of the horn" },
+    "robe to the shins, torn hem": { "side": [-39, 39], "up": [18, 131], "front": [-38, 26], "colour": "nearly black-brown, a few warm stains", "on": "chest, hips, thighs" },
+    "old skirt under it": { "side": [-34, 34], "up": [14, 60], "front": [-32, 19], "colour": "near black", "on": "hips" },
+    "tail behind, from the hump": { "side": [-37, 37], "up": [28, 132], "front": [-53, -10], "colour": "nearly black-brown", "on": "chest" },
+    "arms in wide torn sleeves": { "left [up, side, front]": [[136, 30, -3], [101, 46, -9], [73, 53, 33]], "right [up, side, front]": [[136, -30, -3], [106, -48, 13], [101.5, -51.5, 56.5]], "colour": "charcoal, grey skin", "on": "chest" },
+    "long thin hands": { "pair": true, "colour": "grey skin, dark nails", "on": "wrists; the right one closed on the cane" },
+    "bare legs and feet with toes, one before the other": { "pair": true, "colour": "grey skin", "on": "hips" },
+    "cane": { "side": [-54, -48], "up": [0, 97], "front": [63, 69], "colour": "dark wood, iron tip", "on": "ground" }
+  },
+  "settled": [
+    "The user's own sheet wins over the three flat views, which hang the horn before the belly or carry it small and level below the hood. On the sheet the horn is the creature: so its rim is 97 cm across (48 % of the height, was 36 %), its line looks up by 15 degrees (was 13 down), and its rim stands 24 cm above the hood (12 %). Outlines measured against the flat views are therefore out wherever horn and hump are: front and back 155 to 193 cm up, side 105 to 200 cm up, and 16 cm deeper.",
+    "The whole stays 2 m tall, as the rules know it: the horn reaches the top, and all cloth above the hips is let down by a quarter and drawn in by a tenth. Hips, legs, both hands and the cane are where they were.",
+    "To play it tips the lifted mouth down to him: level when the rings leave it. The wax can be seen down the throat from the front in every act, at 3 and at 10 m.",
+    "Behind the lowered horn of the painted front the arm and the robe meet (99 to 111 cm up, 41 to 47 across). With the horn raised a gap shows there.",
+    "The sleeves of the painted front hang 6 to 10 cm nearer to the robe's outer side at 65 to 95 cm up: ours are as wide there as the side view has them, or the bent arms would come through.",
+    "The side view shows nothing under the neck of the horn at 109 to 135 cm up; the picture of the whole creature shows a curled pipe there, and we have it.",
+    "The old skirt fills gaps between the teeth of the hem at 14 to 42 cm up, where the painted views see through to the back of the hem: else its thighs would show as it walks.",
+    "The painted side has a slit of light between left sleeve and shawl (68 to 96 cm up), which no two views agree on: ours is lower and narrower.",
+    "Twelve petals are painted, eight are in the words: the painting counts.",
+    "The painted back shows the horn sticking out at the hips, as in the front view: left out."
+  ]
+}

@@ -1,0 +1,21 @@
+{
+  "size": { "wide": 97, "high": 95, "deep": 97 },
+  "parts": {
+    "twelve legs, six forks and six knives, each bent like a hook": { "side": [-49, 49], "up": [0, 37], "front": [-49, 49], "colour": "tarnished silver, brown at the joints", "on": "ground, all round the platter; two forks in front on the left, fork and knife on the right" },
+    "platter with a wide brim": { "side": [-35, 35], "up": [31, 43], "front": [-35, 35], "colour": "silver, dark below, stained brown inside", "on": "legs" },
+    "lower teeth, fourteen": { "side": [-27, 27], "up": [41, 52], "front": [-12, 28], "colour": "ivory, brown at the root", "on": "platter brim, open behind" },
+    "burner with a low flame": { "side": [-11, 11], "up": [40, 60], "front": [-8, 14], "colour": "bronze, brass; amber fire of four tongues", "on": "platter" },
+    "dome with raised scrolls": { "side": [-33, 33], "up": [43, 86], "front": [-34, 30], "colour": "dull pewter, one soft light high up, darker to the rim, brown grime, dents and scratches; thin engraving all round; pleated warm lining", "on": "hinge behind, painted 19 degrees open" },
+    "upper teeth, thirteen": { "side": [-30, 30], "up": [44, 64], "front": [-12, 30], "colour": "ivory, brown at the root", "on": "dome rim, hooked inwards" },
+    "curled handle": { "side": [-7, 7], "up": [82, 95], "front": [-18, -7], "colour": "silver", "on": "dome, loose in its foot" },
+    "hinge with plate, bolts and two straps": { "side": [-9, 9], "up": [40, 56], "front": [-38, -31], "colour": "silver, dark steel", "on": "platter and dome" }
+  },
+  "settled": [
+    "The painted 95 cm is the dish with its lid 19 degrees open, and so it is modelled; shut, as it mostly goes, it is 87 cm high and still grins by 3 degrees.",
+    "Where the flat views and the user's sheet disagree, the sheet wins: wide brim, four tines to a fork, a fire that burns up out of the burner instead of a flat disc.",
+    "The front view looks down on the platter and up under the dome at once: there the platter is an oval 18 cm deep, seen level it is a strip. That is where the comparison misses it between the teeth (42-45 cm up).",
+    "All tips stand on the floor in a circle of 50 cm; the front view draws the farther ones up to 20 cm higher.",
+    "The side view repeats the legs of the front view, so its outline is missed there on purpose.",
+    "Six forks and six knives: the views show at most six legs at a time, the rest is hidden."
+  ]
+}

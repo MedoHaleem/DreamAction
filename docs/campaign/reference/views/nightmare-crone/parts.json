@@ -1,0 +1,36 @@
+{
+  "size": { "wide": 207, "high": 209.4, "deep": 173.3 },
+  "parts": {
+    "runners": { "pair": true, "radius": 156, "round [behind, before]": [0.553, 0.445], "side of the middle [behind, before]": [38.2, 48.2], "high": 7.6, "wide": 12, "colour": "ebonised wood: #090706 #16120f #2b251f, worn #574c3f", "on": "ground" },
+    "turned front legs": { "pair": true, "rows [up, side, front]": [[7, 46.4, 45], [62, 38.5, 39.5]], "radius": [3.2, 5.4], "colour": "wood", "on": "runners" },
+    "turned rear legs": { "pair": true, "rows [up, side, front]": [[7, 40.4, -45], [62, 36.4, -37.5]], "radius": [3.2, 5.4], "colour": "wood", "on": "runners" },
+    "bars between the legs": { "up": { "left": 36.5, "right": 41.5, "before": 35.7, "behind": 41.2 }, "radius": 2.7, "colour": "wood", "on": "legs" },
+    "seat": { "side": [-50, 50], "up": [60.4, 70.4], "front": [-47.6, 49.6], "colour": "wood, its edge worn", "on": "legs" },
+    "posts with knobs": { "pair": true, "rows [up, side, front]": [[62, 38.6, -35.6], [129, 41.6, -43.8], [175, 46.4, -49.4], [208.4, 48.7, -53]], "colour": "wood", "on": "seat" },
+    "four bars of the back": { "pair": true, "rows [up, inner side, outer side, front]": [[66, 8.4, 22.4, -43.6], [179, 9, 26.6, -58]], "colour": "wood", "on": "seat" },
+    "crest": { "side": [-42.5, 42.5], "up": [174, 198.6], "front": [-63.4, -56], "colour": "wood", "on": "posts" },
+    "arm rests, rolled at their ends": { "pair": true, "side": [41, 54], "up": [98, 109], "front": [-41, 52.6], "colour": "wood", "on": "posts, one turned stick each" },
+    "wound ball for a lap": { "side": [-29, 29], "up": [70.4, 99], "front": [-31, 26], "colour": "yarn: #17120d #362e23 #695e47 #968967 #c4b68e", "on": "seat" },
+    "waist, wound crosswise": { "rows [up, side, deep, front of the middle]": [[88, 15.5, 13.5, -8], [103, 10.6, 10, -15.8], [130, 8, 5.2, -21.5]], "colour": "yarn", "on": "lap" },
+    "shoulders": { "side": [-38, 38], "up": [146, 170], "front": [-29, 6], "colour": "yarn", "on": "waist, joint at 106" },
+    "five pairs of ribs, a breastbone split below the heart": { "side": [-25, 25], "up": [116, 158], "front": [-28, 10], "colour": "yarn, warm where the heart shines on it", "on": "shoulders; the doors turn at 136" },
+    "ball of yarn in her chest (weak)": { "middle [side, up, front]": [0, 139, 6.5], "radius": 9, "colour": "#ffb02e, dark between its windings", "on": "chest" },
+    "skull": { "side": [-15.5, 15.5], "up": [160.6, 209.4], "front": [-6, 32], "colour": "yarn, black sockets, nose and mouth", "on": "neck" },
+    "loose hair, twelve threads in three bunches": { "up": [139, 203], "colour": "yarn", "on": "skull" },
+    "arms": { "pair": true, "rows [up, side, front]": [[157, 31, -7], [113.6, 46.6, 9], [116, 68, 62]], "radius": [7, 2.8], "colour": "yarn", "on": "shoulders; they rest on the arm rests" },
+    "five fingers each, every one a needle": { "pair": true, "points [side, up, front], little finger first": [[103.4, 45.2, 65.4], [93.4, 40, 79.4], [84, 33, 91], [62, 41.4, 90.4], [57.8, 69, 77.8]], "colour": "yarn, steel #3b3f45 #83888e #d5dae0, ember at the very tip", "on": "wrists" },
+    "ends of yarn over the edge of the seat": { "up": [41, 71], "colour": "yarn", "on": "seat" }
+  },
+  "settled": [
+    "Sizes are read off the flat views front, side and back.",
+    "The heart: the views paint it left of the middle. The rules need the middle of the weak spot at x = 0, so it hangs in the middle, and the ribs and the breastbone stand open before it.",
+    "The heart is amber #ffb02e and not the orange of the views, because amber means the weak spot everywhere.",
+    "The runners are true pieces of a circle, so that the chair can roll on them without sliding; the painted ones are flatter in the middle.",
+    "The front view shows runners and rear legs in perspective, further in: they really stand 10 cm closer together behind than before.",
+    "The bars between the legs lie at different heights in front and side view: one side bar is 5 cm higher than the other, as if mended.",
+    "The knobs of the chair and the crown of her head are equally high, 209 cm.",
+    "The points of the needles are ember: they are what hurts him. The views paint them as steel.",
+    "The ends of yarn over the seat are only in the painted picture (number 20 of docs/arena/reference/night-terrors-2-sheet.webp), not in the flat views: pair calls them extra at 41-62 cm up.",
+    "In the side view pair misses 129-144 cm up at 9-22 across: there the view fills the gaps between the ribs with shadow, here one sees through."
+  ]
+}

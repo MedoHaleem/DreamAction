@@ -84,7 +84,7 @@ function setHero(w: World): void {
   const { x, y, z, heading } = w.meet!.plan.hero;
   Object.assign(hero, {
     x, y, z, was: { x, y, z }, vx: 0, vz: 0, vy: 0, kx: 0, kz: 0, yaw: heading, pitch: -0.06, aiming: false, sprinting: false, dodging: null, diving: null, dodgeWait: 0, leap: null, casting: null,
-    aired: 0, fellFrom: y, snared: 0, tangled: 0, bound: 0, slowed: 1, reloading: 0, drawing: 0, cool: 0, shots: weaponStats(hero.weapon, w.upgrades.has(hero.weapon)).shots,
+    aired: 0, fellFrom: y, snared: 0, tangled: 0, bound: 0, slowed: 1, lulled: 1, draped: 0, shaken: 0, blurred: 0, pinned: null, reloading: 0, drawing: 0, cool: 0, shots: weaponStats(hero.weapon, w.upgrades.has(hero.weapon)).shots,
   });
   hero.on = footing(w, hero, 1)?.floor ?? null;
   hero.steady = { x, y: hero.y, z, yaw: heading };

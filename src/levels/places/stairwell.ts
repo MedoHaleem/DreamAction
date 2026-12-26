@@ -68,12 +68,12 @@ export const stairwell: Level<Tower> = {
       comes: [
         // The one ahead of him has nearly done it: before his eyes the stair sinks. Then they keep coming, each to a chain that still holds.
         ...([[2, 0], [1, 3], [0, 5], [1, 8], [2, 10]] as const).map(([chain, after]) => ({ who: "cuckoo" as const, x: PERCHES[chain]!.x, y: PERCHES[chain]!.y, z: PERCHES[chain]!.z, heading: PERCHES[chain]!.turn, after, own: { chain } })),
-        { who: "phone", ...spot(10.5, -396, Y.hanging), after: 4 },
+        { who: "mourner", ...spot(10.5, -396, Y.hanging + 0.3), after: 4 },
       ],
     },
     {
       id: "hands", part: 5, at: S.hands, idea: "Between the hands: on the glass dial the two hands sweep around at knee height: dodge through.", says: "Mind the hands.",
-      comes: [{ who: "winder", ...spot(3, TURN.foot - 9, Y.dial), after: 0 }, { who: "teeth", ...spot(8, TURN.foot - 60, Y.dial), after: 6 }, { who: "teeth", ...spot(8, TURN.foot + 50, Y.dial), after: 10 }],
+      comes: [{ who: "winder", ...spot(3, TURN.foot - 9, Y.dial), after: 0 }, { who: "tallow", ...spot(8, TURN.foot - 60, Y.dial), after: 5 }, { who: "confessor", ...spot(8, TURN.foot + 50, Y.dial), after: 9 }],
     },
     {
       id: "toll", part: 5, after: "hands", idea: "The Toll: the hands stand still for it, and move on once at each mark.", says: "It has come to strike the hour.",

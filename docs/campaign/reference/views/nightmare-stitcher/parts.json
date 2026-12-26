@@ -1,0 +1,26 @@
+{
+  "size": { "wide": 139, "high": 220, "deep": 58 },
+  "parts": {
+    "linen dummy": { "side": [-33, 33], "up": [89, 199], "front": [-24, 27], "colour": "cream linen, three values by column", "on": "hips, bends at the waist" },
+    "rows of the dummy [up, half width, front, back]": [[88.4, 27.2, 21.2, -21.5], [90.5, 29.2, 22.6, -23], [95, 30.9, 23.4, -24.2], [104.5, 30.9, 23.8, -23.8], [116, 26.2, 23, -21.2], [127.3, 21.9, 21, -16.8], [136.4, 22.4, 20.8, -17], [145, 25.2, 22.5, -19.5], [155, 28.1, 24, -21.3], [161.5, 29.6, 23, -21.9], [172, 31.8, 18.8, -21.6], [180, 33, 13, -19.8], [182.2, 31.6, 11.8, -18.8], [186.6, 20, 9.8, -16], [190, 12.6, 10, -13.7], [195, 11.3, 11, -12.4], [199, 10.8, 11.4, -11.8]],
+    "pincushion": { "side": [-10, 10], "up": [196, 206], "front": [-9, 12], "colour": "amber", "on": "neck stump" },
+    "seven pins in the cushion, three pins and a needle in the shoulders": { "side": [-35, 33], "up": [182, 220], "front": [-15, 13], "colour": "steel", "on": "bust" },
+    "black tension threads": { "side": [-33, 33], "up": [104, 185], "colour": "black", "on": "bust (the cross), dummy (waist and hips)" },
+    "haunch": { "pair": true, "side": [5, 30], "up": [66, 96], "colour": "iron, rust", "on": "hips at 10, 93" },
+    "standing blade with thumb ring": { "pair": true, "side": [24, 52], "up": [0, 117], "colour": "iron, rust", "on": "screw at 28, 66" },
+    "cutting blade": { "pair": true, "side": [22, 69], "up": [11, 74], "colour": "iron, rust", "on": "screw at 28, 66" },
+    "hanging loop and loose thread": { "side": [-5, 17], "up": [25, 90], "colour": "black", "on": "hips" },
+    "torn threads at the shoulders": { "pair": true, "side": [33, 38], "up": [130, 168], "colour": "black", "on": "bust" },
+    "tape measure": { "side": [-28, -20], "up": [62, 134], "colour": "pale cloth, black marks", "on": "waist" },
+    "arm holes": { "pair": true, "up": [160, 178], "colour": "black, torn linen round them", "on": "bust" },
+    "burst hem": { "side": [-9, 9], "up": [88, 97], "colour": "black, frayed linen", "on": "hips" }
+  },
+  "settled": [
+    "The side view repeats the front of the shears, which cannot be: each pair stands 24 degrees out of the plane of the front, one leg ahead of the other, and so has blades from every side. The outline of the side differs from the painting there, and only there.",
+    "The points stand at two heights in the painting: the inner blade is the one that stands, the outer hangs 11 cm above the floor and cuts.",
+    "The painted handle and outer blade are one piece; here it is jointed at the screw, so that the leg can bend.",
+    "The front view shows six pins in the cushion, the prompt says seven: the seventh stands behind.",
+    "Arm holes, the burst hem and the torn threads that stand off the shoulders (33 to 38 across, 130 to 168 up) are from the user's sheet; the flat views leave them out.",
+    "The tape measure was asked for with the task and is in no picture. It hangs out of the outline between 76 and 88 up."
+  ]
+}

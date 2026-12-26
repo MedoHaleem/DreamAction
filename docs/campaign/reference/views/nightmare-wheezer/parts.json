@@ -1,0 +1,29 @@
+{
+  "size": { "wide": 155, "high": 210, "deep": 120 },
+  "parts": {
+    "parchment skull": { "side": [-47, -7], "up": [156, 201], "front": [42, 84], "colour": "parchment, ochre shade, black sockets", "on": "neck" },
+    "hinged jaw": { "side": [-43, -11], "up": [141, 168], "front": [58, 80], "colour": "parchment", "on": "skull" },
+    "neck of six vertebrae": { "side": [-24, 6], "up": [162, 176], "front": [18, 50], "colour": "ochre, parchment", "on": "porthole" },
+    "iron barrel with porthole": { "side": [-41, 41], "up": [144, 196], "front": [-35, 33], "colour": "iron, dark iron", "on": "spine" },
+    "ribs, six pairs, and breastplate": { "side": [-36, 36], "up": [106, 148], "front": [-33, 33], "colour": "light iron", "on": "spine" },
+    "leather bellows": { "side": [-30, 30], "up": [106, 146], "front": [-31, 21], "colour": "rust-brown leather", "on": "barrel" },
+    "blind porthole behind": { "side": [-17, 17], "up": [154, 186], "front": [-33, -26], "colour": "iron, black", "on": "barrel" },
+    "coal valve with a three-armed guard": { "side": [-13, 13], "up": [90.5, 116.5], "front": [15, 25], "colour": "amber, bronze", "on": "pelvis" },
+    "pelvis pan": { "side": [-26, 26], "up": [74, 105], "front": [-32, 18], "colour": "dark iron", "on": "legs" },
+    "pauldrons and sleeves": { "pair": true, "side": [34, 75], "up": [96, 180], "front": [-29, 18], "colour": "iron, dark leather", "on": "barrel" },
+    "brass-pipe crutches with bone hands": { "pair": true, "side": [46, 78], "up": [0, 141], "front": [-14, 13], "colour": "brass, wood, parchment", "on": "ground" },
+    "legs with brass knees": { "pair": true, "side": [5, 44], "up": [34, 96], "front": [-18, 28], "colour": "dark leather, brass", "on": "pelvis" },
+    "chain of three links": { "side": [-24, -18], "up": [76, 98], "front": [15, 21], "colour": "iron", "on": "pelvis" },
+    "hose": { "side": [26, 44], "up": [72, 94], "front": [-8, 14], "colour": "dark leather", "on": "pelvis" },
+    "boots": { "pair": true, "side": [19, 44], "up": [0, 43], "front": [-13, 25], "colour": "dark leather", "on": "ground" },
+    "brass pipe with ball and tap": { "side": [-38, 39], "up": [154, 210], "front": [-35, 32], "colour": "brass, gilt, bronze", "on": "barrel" }
+  },
+  "settled": [
+    "The back view repeats the porthole and the lit valve of the front: behind are a blind porthole that leads nowhere and a hatch without light.",
+    "The side view shows the valve hanging free between ribs and pelvis: it sits on the rim of the pelvis pan, in the middle.",
+    "The belly is open in the pictures: leather bellows fill it, because they have to be seen to fall in and swell. In the side outline they are extra between 98 and 121 cm.",
+    "The orange glow of the belly is left out: only the valve is amber.",
+    "Boots and crutches are bones of their own that stand on the floor; arms and legs reach for them.",
+    "The hose and the chain come from the painted sheet and are in no flat view: extra in the outline between 72 and 98 cm."
+  ]
+}

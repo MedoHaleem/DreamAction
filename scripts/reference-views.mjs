@@ -77,7 +77,7 @@ const text = (view) => [
 // ---------- Painting ----------
 
 const source = values.from && `source${path.extname(values.from).toLowerCase()}`;
-const { project } = JSON.parse(readFileSync(path.join(root, "docs/campaign/reference/references.json"), "utf8"));
+const { project } = JSON.parse(readFileSync(path.join(root, "docs/arena/levels/references.json"), "utf8"));
 const out = mkdtempSync(path.join(tmpdir(), "reference-views-"));
 const prompts = views.map((view) => ({
   text: text(view), aspect_ratio: person && view !== "top" ? "3:4" : "1:1", model: "nano2", output_filename: view,

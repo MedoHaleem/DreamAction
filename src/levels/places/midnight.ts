@@ -380,7 +380,7 @@ export const midnight: Level<MidnightOwn> = {
     {
       id: "b-jacks", part: 2, at: S.bench + 3, after: "b-duel", idea: "Three jack-in-the-boxes crank themselves up and strike along red lanes, until he jams the crank of each.", says: "Shoot the crank while it turns: that jams the box.",
       first: { adds: ["gate-bench"] }, until: { flag: "boxes-jammed" }, most: 3,
-      comes: [{ who: "intruder", x: -41.5, z: -80 }, hussar(-33.6, -74.6), { who: "intruder", x: -40, z: -71.4, after: 4, left: 2 }, hussar(-41.4, -83, { after: 9, left: 1 })],
+      comes: [{ who: "clacker", x: -41.5, z: -80 }, hussar(-33.6, -74.6), { who: "stitcher", x: -40, z: -71.4, after: 4, left: 2 }, hussar(-41.4, -83, { after: 9, left: 1 })],
     },
     {
       id: "b-rehearsal", part: 2, after: "b-jacks", idea: "Two Hussars march in step between the mask flats: whoever is wound up too far whirls through the other.", says: "Hit the key while it turns, and he mows the others down.",
@@ -398,7 +398,7 @@ export const midnight: Level<MidnightOwn> = {
     {
       id: "b-gallop", part: 3, after: "b-still", idea: "The carousel wakes: its horses gallop round, and ride down whoever stands on their track.", says: "Off the track! Stay inside the ring, or outside it.",
       first: { adds: ["gate-gallop"] }, then: { removes: ["gate-gallop"] },
-      comes: [{ who: "pursuer", x: 31, z: -68 }, { who: "teeth", x: 24, z: -77.4, after: 1 }, hussar(30, -56, { after: 2 })],
+      comes: [{ who: "crone", x: 31, z: -68 }, { who: "teeth", x: 24, z: -77.4, after: 1 }, hussar(30, -56, { after: 2 })],
     },
     { id: "b-hand", part: 3, at: S.pier - 1, after: "b-gallop", idea: "An open wooden hand carries him through the night, past the face of the clock.", says: "Step on to the hand.", until: { reach: S.quay } },
     {

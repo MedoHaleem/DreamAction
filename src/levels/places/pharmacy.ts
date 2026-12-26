@@ -168,7 +168,7 @@ export const pharmacy: Level<PharmacyOwn> = {
     {
       id: BEAT.belt, part: 3, at: s(94.5), idea: "Two belts carry him sideways and back; boxes come along them, as cover that travels.", says: "This side up.", most: 3,
       comes: [
-        { who: "blister", x: 3.6, z: 119.6 }, { who: "teeth", x: -2.4, z: 118.6, after: 4 }, { who: "teeth", x: 1.2, z: 118.6, after: 5.2 }, { who: "blister", x: -3.6, z: 119.6, after: 6, left: 1 },
+        { who: "phoropter", x: 3.6, z: 119.6 }, { who: "formalin", x: -3.6, z: 119.6, after: 2.5 },
       ],
     },
     {
@@ -181,7 +181,7 @@ export const pharmacy: Level<PharmacyOwn> = {
     {
       id: BEAT.light, part: 4, at: s(150.5), after: BEAT.quiet, idea: "The room blinks: dark for 1 s in every 3, and Queuers cover ground in the dark.", says: "The light will be seen to.", most: 4,
       // Two stir as he comes in. The third still stands there when the light fails for the second time, and no longer when it is back.
-      comes: [...FROZEN.map((at, i) => waits(at, { y: COLD.y, ...(i === 2 && { after: 3.7 }) })), { who: "phone", x: 0, y: COLD.y, z: 151, after: 4 }],
+      comes: [...FROZEN.map((at, i) => waits(at, { y: COLD.y, ...(i === 2 && { after: 3.7 }) })), { who: "warder", x: 0, y: COLD.y, z: 151, after: 2.5 }],
     },
     { id: BEAT.drawers, part: 5, at: s(173), idea: "A ring of drawers opens in turn, and Blisters come out of the open one, unless he shoots its knob.", says: "Please shut the drawers.", until: { flag: "all drawers shut" } },
     { id: BEAT.boss, part: 5, after: BEAT.drawers, idea: "The Wrong Name, in the round hall, with the counter as cover until it breaks.", says: "That is not the name we have here.", comes: [{ who: "wrongname", ...BOSS_AT, heading: Math.PI, after: 2.3 }], until: { flag: BROKEN } },

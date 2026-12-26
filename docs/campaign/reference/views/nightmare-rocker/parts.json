@@ -1,0 +1,22 @@
+{
+  "size": { "wide": 159.5, "high": 151.1, "deep": 135.1 },
+  "triangles": 6898,
+  "parts": {
+    "six knitting needles, each a thigh, a shin and a point on three joints": { "pair": true, "side": [17, 80], "up": [0, 73], "front": [-67, 69], "colour": "black steel, coppery glint, rust at the joints", "on": "ground" },
+    "two curved rockers with struts": { "pair": true, "side": [-34, 34], "up": [37, 58], "front": [-22, 22], "colour": "dark brown wood", "on": "basket" },
+    "wicker basket, 20 rows of straws, with rope rim and foot": { "side": [-35, 34], "up": [53, 97], "front": [-40, 40], "colour": "browns, bleached at the rim", "on": "legs" },
+    "mourning hood on four bows, with skirt, curtains and lace": { "side": [-39, 38], "up": [67, 151], "front": [-51, -3], "colour": "black cloth, lace a little lighter", "on": "basket rim, hinged at 97 up, 11 behind the middle" },
+    "net veil with five flowers and a lace hem": { "side": [11, 36], "up": [72, 131], "front": [-11, 39], "colour": "black thread", "on": "hood and rim" },
+    "rattle on its handle": { "side": [-9, 15], "up": [90, 114], "front": [-7, 17], "colour": "amber, bronze", "on": "bedding" },
+    "hair over the rim, in seven strands, two loops and a knot": { "side": [-28, 4], "up": [10, 98], "front": [30, 45], "colour": "grey brown", "on": "front rim" },
+    "crochet hook, only while it aims": { "side": [15, 18], "up": [81, 91], "front": [-30, 32], "colour": "steel, ember", "on": "bedding" }
+  },
+  "settled": [
+    "The rattle lies on its handle as in the picture, but its ball, 8.4 cm in radius, is at x = 0 and 106 up: the rules know its height and depth only, and lower down the rim would hide it seen level.",
+    "The rim is level, as in the side view; the front view looks down into the basket. The rear rocker sits 5.5 cm higher, as that view draws it.",
+    "The side view repeats the rockers and legs of the front view, 162 cm wide. The rockers curve across the body, so that it can rock from side to side; the legs stand in three rows, 68 cm ahead to 66 behind. So the comparison from the side is 27 cm too narrow and finds 12 places, all of them legs, rockers and the rattle.",
+    "All needle points stand on the floor; the front view draws the hindmost ones 9 cm higher. That is the one place left in front and at the back, 0 to 10 cm up.",
+    "The net veil and the lace on the skirt are taken from the painting on the sheet (night-terrors-sheet.webp); the flat views leave the net out.",
+    "The hood is a dark grey of about #2c2c31 instead of black: black would be a hole in the night."
+  ]
+}

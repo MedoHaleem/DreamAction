@@ -7,7 +7,7 @@ import { footing } from "./ground";
 import { barOf, isBetween, kindOf, tuneOf } from "./bars";
 import { isAloft, weakOf } from "./hits";
 import { advance, createWorld } from "./play";
-import { clamp, flatGap, type Foe, headingTo, inZone, isClear, type Level, type Orders, pathAt, type Spot, STAND, STEP, turnTo, type World, type Zone } from "./world";
+import { clamp, DRAPED, flatGap, type Foe, headingTo, inZone, isClear, type Level, type Orders, pathAt, type Spot, STAND, STEP, turnTo, type World, type Zone } from "./world";
 
 /** A machine that plays a level as a person might: it shows how long a level takes, and that it can be won. */
 
@@ -142,7 +142,8 @@ export function steer(w: World, p: Pilot): Orders {
     aimed = true;
   }
   const turned = turnTo(p.yaw, yaw);
-  p.yaw += clamp(turned, -5.5 * STEP, 5.5 * STEP);
+  const fast = 5.5 * STEP * (hero.draped > 0 ? DRAPED : 1);
+  p.yaw += clamp(turned, -fast, fast);
   p.pitch += clamp(pitch - p.pitch, -3.5 * STEP, 3.5 * STEP);
   [orders.yaw, orders.pitch, orders.eye] = [p.yaw, clamp(p.pitch, -1.2, 1.2), eyeOf(w, p.yaw, clamp(p.pitch, -1.2, 1.2))];
 
@@ -199,7 +200,7 @@ export function steer(w: World, p: Pilot): Orders {
     return yes;
   };
   if (hero.dodging === null && hero.dodgeWait === 0 && hero.on) {
-    let now = hero.snared > 0.2 && roll(p) < 0.08;
+    let now = (hero.snared > 0.2 || hero.draped > 0.2 || hero.pinned !== null) && roll(p) < 0.08;
     for (const foe of w.foes) {
       const left = threat(w, foe);
       if (left !== null && left < skill.quick * 0.6 && left > -0.1 && flatGap(foe, hero) < kindOf(foe).tune.near + 2 && answer(`${foe.id} ${Math.round(w.time - foe.t)}`)) now = true;

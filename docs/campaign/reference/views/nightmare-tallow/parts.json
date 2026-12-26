@@ -1,0 +1,28 @@
+{
+  "size": { "wide": 152, "high": 140, "deep": 96 },
+  "parts": {
+    "candle head with black wick": { "side": [-15, 13], "up": [85, 141], "front": [7, 37], "colour": "warm tallow, dark wax, black", "on": "neck" },
+    "mouth hollow with wax running over it": { "side": [-6, 7], "up": [94, 115], "front": [17, 32], "colour": "brown-black, warm tallow", "on": "head" },
+    "shoulders, neck and blades, one skin of wax that ran from the candle": { "side": [-37, 36], "up": [80, 118], "front": [-20, 22], "colour": "warm tallow", "on": "spine" },
+    "five pairs of ribs in two halves": { "pair": true, "side": [3, 23], "up": [55, 94], "front": [-16, 15], "colour": "pale bone, grey-brown beneath", "on": "spine" },
+    "vigil flame on a candle end": { "side": [-5, 5], "up": [76, 95], "front": [1, 11], "colour": "amber", "on": "spine, between the ribs" },
+    "spine": { "side": [-5, 5], "up": [44, 100], "front": [-20, -9], "colour": "dark brown", "on": "pelvis" },
+    "pelvis": { "side": [-23, 25], "up": [27, 56], "front": [-26, -2], "colour": "wax, hollow brown", "on": "thighs" },
+    "right arm, leaning": { "rows [up, side, side, front, front]": [[92, -35, -22, -7, 6], [49, -44, -33, 0, 11], [21, -52, -44, 21, 29], [1, -74, -48, 32, 55]], "colour": "warm tallow", "on": "shoulder, ground" },
+    "left arm, raised, wax running from its fingers": { "rows [up, side, side, front, front]": [[101, 19, 31, -7, 6], [72, 42, 53, -30, -20], [55, 35, 43, -1, 7], [21, 29, 49, -2, 9]], "colour": "warm tallow", "on": "shoulder" },
+    "thighs and shins, one skin round the knee": { "pair": true, "side": [4, 45], "up": [1, 45], "front": [-41, 6], "colour": "warm tallow, dark wax", "on": "ground" },
+    "about thirty drips, those longer than 11 cm on bones of their own": { "side": [-43, 55], "up": [13, 113], "front": [-26, 37], "colour": "warm tallow, lighter towards the end", "on": "head, ribs, arms, thighs" },
+    "pools, grown up about the knees": { "side": [-81, 69], "up": [0, 6], "front": [-19, 46], "colour": "warm tallow", "on": "ground" }
+  },
+  "settled": [
+    "The head hangs as on the user's sheet, not as in the painted views: 9 cm further forward and pitched 20 degrees down, over a hunched back. So the front view's outline is met less well than before. Its strands end at both sides of the flame or above it, because the weak spot must be seen.",
+    "Webs of wax hang between upper arms and flanks and from rib to rib. The colours start from the user's sheet but are paler and less red (#bfc09a, hollows #5a563c): the red light of the stairwell turned the measured wax into bare skin.",
+    "The front view is painted from about 12.5 degrees above: that is the tilt at which head, knees, hands and pools all fall into place. Seen level, knees and pools stand 5 to 12 cm too high in it. Tilt the model by as much before `pair` measures it.",
+    "The side view repeats the chest and hips from the front, and the back view is a copy of the front's outline. Depths are set by what can kneel and lean: hips 14 cm behind the middle, neck 6 cm in front of it, shins 40 cm back. The back is compared with `--mirror`.",
+    "The left elbow is bent 25 cm backwards, so that both arms are equally long and he can walk on his hands.",
+    "The long drip that crosses the flame is left out, because the weak spot must be seen. For the same reason the flame is a third broader than painted.",
+    "The back view shows through the ribs. A dark lining closes the chest from the inside, so that the flame stands before black.",
+    "Not painted: patches of white cold wax with cracks, only there while he is broken. The flat views draw every part always, so they are modelled a thousand times too narrow and only the pose gives them their breadth.",
+    "While he crawls the pools are drawn up into him: a pool that went with him would slide over the floor. What he leaves there are splashes of their own, in the effects."
+  ]
+}

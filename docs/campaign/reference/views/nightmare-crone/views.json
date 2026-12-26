@@ -1,0 +1,23 @@
+{
+  "thing": "a gaunt hag grown together with her rocking chair: one tall black wooden rocking chair with a barred backrest, two armrests and two long curved rockers; in it leans far forward one skeletal old woman of pale grey yarn-like wrapped skin, a round skull with empty eye holes, an open mouth and thin hanging yarn hair; an open ribcage with one tangled ball of yarn that glows amber inside; two very long thin arms reach forward over the armrests, and each hand ends in exactly four long straight steel knitting needles; her lower body is wound into the seat with yarn, no legs, designed as a stylised low-poly 3D game model with big crisp flat facets and hand-painted oil brushwork",
+  "height": 2.1,
+  "person": false,
+  "page": "white",
+  "solid": false,
+  "project": "b6ff895f-4044-48a5-b6dd-953a66767000",
+  "model": "nano2",
+  "views": {
+    "front": {
+      "from": "source.png",
+      "prompt": "Orthographic front view of a gaunt hag grown together with her rocking chair: one tall black wooden rocking chair with a barred backrest, two armrests and two long curved rockers; in it leans far forward one skeletal old woman of pale grey yarn-like wrapped skin, a round skull with empty eye holes, an open mouth and thin hanging yarn hair; an open ribcage with one tangled ball of yarn that glows amber inside; two very long thin arms reach forward over the armrests, and each hand ends in exactly four long straight steel knitting needles; her lower body is wound into the seat with yarn, no legs, designed as a stylised low-poly 3D game model with big crisp flat facets and hand-painted oil brushwork. Seen square-on from the front. Perfectly flat technical elevation: orthographic, no perspective, no foreshortening, parallel lines stay parallel. Plain white background, one even colour to every edge, flat colours, no shadows. One single subject, centred, nothing cropped. No text, no letters, no numbers, no arrows, no logos, no watermark."
+    },
+    "side": {
+      "from": "front.jpg",
+      "prompt": "Orthographic side view of a gaunt hag grown together with her rocking chair: one tall black wooden rocking chair with a barred backrest, two armrests and two long curved rockers; in it leans far forward one skeletal old woman of pale grey yarn-like wrapped skin, a round skull with empty eye holes, an open mouth and thin hanging yarn hair; an open ribcage with one tangled ball of yarn that glows amber inside; two very long thin arms reach forward over the armrests, and each hand ends in exactly four long straight steel knitting needles; her lower body is wound into the seat with yarn, no legs, designed as a stylised low-poly 3D game model with big crisp flat facets and hand-painted oil brushwork. Seen square-on from the side, turned exactly 90 degrees: its front points to the left edge of the picture and nothing of its front face is visible. Perfectly flat technical elevation: orthographic, no perspective, no foreshortening, parallel lines stay parallel. The same object as in the reference image, with the same parts, sizes and colours; add no part that the reference does not have. Plain white background, one even colour to every edge, flat colours, no shadows. One single subject, centred, nothing cropped. No text, no letters, no numbers, no arrows, no logos, no watermark."
+    },
+    "back": {
+      "from": "front.jpg",
+      "prompt": "Orthographic back view of a gaunt hag grown together with her rocking chair: one tall black wooden rocking chair with a barred backrest, two armrests and two long curved rockers; in it leans far forward one skeletal old woman of pale grey yarn-like wrapped skin, a round skull with empty eye holes, an open mouth and thin hanging yarn hair; an open ribcage with one tangled ball of yarn that glows amber inside; two very long thin arms reach forward over the armrests, and each hand ends in exactly four long straight steel knitting needles; her lower body is wound into the seat with yarn, no legs, designed as a stylised low-poly 3D game model with big crisp flat facets and hand-painted oil brushwork. Seen square-on from behind, turned exactly 180 degrees. Perfectly flat technical elevation: orthographic, no perspective, no foreshortening, parallel lines stay parallel. The same object as in the reference image, with the same parts, sizes and colours; add no part that the reference does not have. Plain white background, one even colour to every edge, flat colours, no shadows. One single subject, centred, nothing cropped. No text, no letters, no numbers, no arrows, no logos, no watermark."
+    }
+  }
+}

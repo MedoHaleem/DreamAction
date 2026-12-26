@@ -10,6 +10,7 @@ Six levels for the arena shooter, one per concept picture (`<level>-play.png`, `
 4. **The level's own rule** (its moving thing) is in every part in another role: first scenery, then cover, then danger, then a weapon.
 5. **Quiet is planned too.** After the third part there is one place without a fight, with a view: at most 10 s.
 6. **The old four (Intruder, Teeth, Phone, Pursuer) are guests**: at most four beats of a level have any, never alone in one, never more than three at once.
+   **The twenty Night Terrors** belong to no one level: things of the bedside, the sickroom and the wake. Each lies in wait where it suits, at least two to a level, and says its line as the first of its kind comes. Their list and what they share: [The Night Terrors](#the-night-terrors).
 7. A fall from the way costs 15 health and never the level. Every part gives 40 health and a star.
 8. **Fair**: everything that hurts warns at least 0.6 s ahead, in ember red; amber is where to shoot; gold shows where he can leap or go. No enemy appears within 4 m of him or behind him without a sound.
 
@@ -28,13 +29,13 @@ He boards a train that never stops, and works his way forward to whoever drives 
 | 1 | Platform | **The train will not wait.** Cars roll by beside the platform; he runs along it while its far end crumbles into the night, and leaps into the last open door. | – | 10 |
 | 2 | Platform | **Left luggage.** Among trunks that stand about, one opens its lid. | Trunk ×1 | 12 |
 | 3 | Passenger carriage | **Tickets, please.** A narrow aisle between benches: the Conductor stands at its far end and throws tickets along it; benches are cover. | Conductor ×1 | 16 |
-| 4 | Passenger carriage | **Tunnel.** The lights go out for 6 s; only ember eyes, his muzzle flash and the glow of trunks under the benches show. | Trunk ×2, Intruder ×1 | 16 |
+| 4 | Passenger carriage | **Tunnel.** The lights go out for 6 s; only ember eyes, his muzzle flash and the glow of trunks under the benches show. | Trunk ×2, Clacker ×1 | 16 |
 | 5 | Roof run | **Signal arms.** On the roof, masts sweep over the train in one of three lanes, shown by a red light ahead: change lanes. No fight. | – | 14 |
 | 6 | Roof run | **Hatch to hatch.** The Conductor vanishes into one roof hatch and comes out of another; the signal arms hit him as well as you. | Conductor ×1 | 18 |
 | 7 | Roof run | **The gap.** Couplings sway: a leap between two roofs, when they line up. | – | 5 |
 | 8 | Dining carriage | **The curve.** The train leans: tables, lamps and trunks slide to one side and back every 5 s, crushing what is in their way. | Trunk ×2, Conductor ×1 | 22 |
 | 9 | Goods wagon | **Quiet.** Open sliding doors on both sides: the bridge over the river, the town small below. A heart. | – | 8 |
-| 10 | Goods wagon | **The wagon is uncoupled.** The floor behind falls away board by board while he holds the forward door. | Teeth ×2, Trunk ×2, Conductor ×1 | 24 |
+| 10 | Goods wagon | **The wagon is uncoupled.** The floor behind falls away board by board while he holds the forward door. | Mouth-Bellows ×1, Trunk ×2, Conductor ×1 | 24 |
 | 11 | Engine | **Boss: the Stoker**, on a wide flat tender, 10 × 22 m, coal heaps to both sides, the engine glowing in front. | Stoker | 60 |
 
 - **Trunk** (enemy, 0.95 m). A steamer trunk on four arms. Stands shut and looks like the other luggage until he is within 6 m. Scuttles in short dashes; attack: rears up on its hind arms, lid wide open (0.65 s), and throws itself forward to bite; if it bites him it *holds him by the coat* (snared 0.8 s, a dodge tears free). Shut, its lid protects the lock: shots at the lid bounce. While it rears and for 1.2 s after a miss it lies open. Weak: the lock.
@@ -54,10 +55,10 @@ Kamal's street, and somebody is wiping it out of the world. Teal and grey-green,
 | 4 | Parked cars | **Run.** The white leaps ahead: 25 m through the cars with gaps that change sides. No fight. | – | 9 |
 | 5 | Small square | **The dogs hunt in a circle.** Two Hounds run around him and only attack from behind; the dry fountain keeps his back free. | Hound ×2 | 18 |
 | 6 | Small square | **Paint it back.** Shooting the four hanging paint buckets splashes colour and restores the bridge of paving that leads out. | Blank ×1, Hound ×1 | 18 |
-| 7 | Laundry alley | **Shapes behind sheets.** A narrow alley, washing across it: shadows on the sheets show who comes, a shot tears a sheet down. | Blank ×2, Intruder ×1 | 18 |
+| 7 | Laundry alley | **Shapes behind sheets.** A narrow alley, washing across it: shadows on the sheets show who comes, a shot tears a sheet down. | Blank ×2, Stare-Wall ×1 | 18 |
 | 8 | School yard | **Quiet.** Chalk drawings on the ground that move a little; a child's drawing of an old man on a chair. A heart. | – | 8 |
-| 9 | School yard | **Chalk and board.** The drawn dogs step out of the ground when he crosses their lines; the lines can be seen, and avoided. | Hound ×3, Phone ×1 | 20 |
-| 10 | Coffee house | **Everything at once, for a moment.** The terrace, tables as cover, the white on both sides leaves only 8 m. | Blank ×2, Hound ×1 | 18 |
+| 9 | School yard | **Chalk and board.** The drawn dogs step out of the ground when he crosses their lines; the lines can be seen, and avoided. | Hound ×3, Ear-Horn ×1 | 20 |
+| 10 | Coffee house | **Everything at once, for a moment.** The terrace, tables as cover, the white on both sides leaves only 8 m. | Blank ×1, Latch-Jaw ×1, Hound ×1 | 18 |
 | 11 | Coffee house | **Boss: the Empty Chair**, on the round square before the coffee house, radius 12 m; the white closes in to 9 m in its last phase. | Chair | 65 |
 
 - **Blank** (enemy, 1.9 m). Walks, stops, tilts its head. Attack one: a wide stroke with the brush arm across 2.4 m, which leaves a white patch for 5 s that halves his speed; attack two, from 4 to 8 m: flicks paint, one slow splash in a bow, the same patch where it lands. Three times it may refill its health a little by standing in white (heals 10/s there: lure it out). Weak: the last square of colour over its heart. In the street its arrival brings `own.clear(w, at)`: metres by which a place lies outside the big white, below 0 in it; hurt, it may walk to where that falls, and the level heals it there. Its own file heals only in its own patches. The level counts a stroke as the step in which `mood` becomes `lunge` and flicked paint as the end of a bolt with `by: foe.id`; both take a piece of a car or a table (`brush` in `src/levels/places/street.ts`).
@@ -76,10 +77,10 @@ Mariam's pharmacy goes on for ever, and nobody calls the number. Mint green, whi
 | 3 | Waiting hall | **Now serving.** The board over the hall calls a number; those with it all turn their heads to him at once. | Queuer ×3 | 16 |
 | 4 | Long aisle | **Under the shelves.** Something runs in the gap below them; lines of light show where it will come out. | Blister ×1 | 14 |
 | 5 | Long aisle | **The aisle narrows.** Shelves slide together behind him and open in front of him; drawers shoot out at knee and breast height, after a rattle. No fight. | – | 12 |
-| 6 | Conveyor store | **Against the belt.** Two belts carry him sideways and back; boxes come along them, as cover that travels. | Blister ×2, Teeth ×2 | 22 |
+| 6 | Conveyor store | **Against the belt.** Two belts carry him sideways and back; boxes come along them, as cover that travels. | Phoropter ×1, Formalin ×1 | 22 |
 | 7 | Conveyor store | **The press.** At the belt's end a stamp comes down every 4 s; nightmares can be lured under it. | Queuer ×2 | 16 |
 | 8 | Cold room | **Quiet, and cold.** Blue light, breath in the air, one drawer with Mariam's name. A heart. | – | 8 |
-| 9 | Cold room | **The light fails.** The room blinks: dark for 1 s in every 3; Queuers cover ground in the dark. | Queuer ×3, Phone ×1 | 22 |
+| 9 | Cold room | **The light fails.** The room blinks: dark for 1 s in every 3; Queuers cover ground in the dark. | Queuer ×3, Night-Nurse ×1 | 22 |
 | 10 | Round counter | **The wall of drawers.** A ring of drawers opens in turn; Blisters come out of the open one. Shut a drawer by shooting its amber knob. | Blister ×3 | 18 |
 | 11 | Round counter | **Boss: the Wrong Name**, in the round hall under a glass dome, radius 13 m, the round counter in its middle as cover until it breaks. | Wrong Name | 65 |
 
@@ -98,7 +99,7 @@ The roofs of the town have come loose from their houses and float a little. Ultr
 | 2 | Laundry roof | **Along the lines.** Lines are its road: it slides along them fast; shot down from a line it is slow on foot. | Washing ×2 | 16 |
 | 3 | Dish roof | **It turns its head.** A Dishwatcher sweeps the roof with a red cone; chimneys and water tanks throw shadows in it. | Dishwatcher ×1 | 18 |
 | 4 | Dish roof | **The plank.** A 9 m plank across the gap; the dish on the far side can see it. Wait for the head to turn, or shoot. | Dishwatcher ×1 | 12 |
-| 5 | Pigeon loft | **The wind.** Gusts push towards the edge every 5 s; sheets and pigeons show them 1 s before. | Teeth ×3, Intruder ×1 | 18 |
+| 5 | Pigeon loft | **The wind.** Gusts push towards the edge every 5 s; sheets and pigeons show them 1 s before. | Teeth ×3, Swaddler ×1 | 18 |
 | 6 | Pigeon loft | **Quiet.** The loft opens and hundreds of pigeons fly against the moon. A heart. | – | 8 |
 | 7 | Clothes line crossing | **Drifting roofs.** Three small roofs float past one another: leap when they are near. No fight. | – | 14 |
 | 8 | Clothes line crossing | **It throws the washing.** On the largest of them: a Dishwatcher holds him in its beam, while Washing comes along the lines. | Washing ×2, Dishwatcher ×1 | 24 |
@@ -125,8 +126,8 @@ From the attic door down the inside of the great clock, to its dial. Plum, brass
 | 6 | Gear bridge | **Teeth of brass.** Two great wheels turn into each other; he rides on the rim and changes from one to the other. No fight. | – | 14 |
 | 7 | Gear bridge | **Fight on a wheel.** On the third wheel the floor turns under everybody; cover comes round with it. | Winder ×2 | 22 |
 | 8 | Hanging stair | **Quiet.** The stair hangs on chains in front of the open louvres: the river, the town, midnight not yet. A heart. | – | 8 |
-| 9 | Hanging stair | **Chains.** The stair sways like the pendulum; each chain that a Cuckoo cuts lowers one side. | Cuckoo ×3, Phone ×1 | 20 |
-| 10 | The dial | **Between the hands.** On the glass dial, lit from below, the two hands sweep around at knee height: dodge through. | Winder ×1, Teeth ×2 | 18 |
+| 9 | Hanging stair | **Chains.** The stair sways like the pendulum; each chain that a Cuckoo cuts lowers one side. | Cuckoo ×3, Bell-Shroud ×1 | 20 |
+| 10 | The dial | **Between the hands.** On the glass dial, lit from below, the two hands sweep around at knee height: dodge through. | Winder ×1, Weeping Tallow ×1, Confessor ×1 | 18 |
 | 11 | The dial | **Boss: the Toll**, on the dial, radius 13 m; the hands stand still for it, and move on once at each mark. | Bell | 65 |
 
 - **Cuckoo** (enemy, 0.9 m, flies, 20 hp). Circles 3 to 4 m above him, 6 m off, calls twice (0.7 s), then dives in a straight line through where he was; a miss sticks its beak in the floor for 1.4 s. Comes at intervals of one second, never two at once. Weak: the gear in its breast, seen from the front; hit while it dives, it goes spinning into the wall.
@@ -146,9 +147,9 @@ The old iron bridge, a storm, and something in the river that goes along beside 
 | 4 | Stranded cars | **Waves.** Every 6 s a wave sweeps the deck from the left; behind a car one keeps standing, in the open one is carried 4 m to the rail. | Teeth ×3, Lamp Eel ×1 | 18 |
 | 5 | Broken gap | **The leap.** The deck is torn; hanging girders, a leap, a girder that tips, a leap, with its head rising out of the gap between them. | – | 11 |
 | 6 | Broken gap | **Between two lamps.** Two Eels light one another: only one shines at a time, and only the dark one can be hurt well. | Lamp Eel ×2 | 16 |
-| 7 | Swing span | **The bridge turns.** The middle span swings round with him on it; its far end has to meet the other bank: hold out for so long. | Crab ×1, Intruder ×2 | 24 |
+| 7 | Swing span | **The bridge turns.** The middle span swings round with him on it; its far end has to meet the other bank: hold out for so long. | Crab ×1, Intruder ×1, Mouth-Bellows ×1 | 24 |
 | 8 | Swing span | **Quiet.** The keeper's hut, a dry place, a lantern, rain on tin. A heart. | – | 7 |
-| 9 | Sunken deck | **Under water.** The deck lies half a metre deep: he is slower; islands of wreck are dry; Eels come only out of the water. | Lamp Eel ×2, Teeth ×2 | 20 |
+| 9 | Sunken deck | **Under water.** The deck lies half a metre deep: he is slower; islands of wreck are dry; Eels come only out of the water. | Lamp Eel ×2, Well-Crawler ×1 | 20 |
 | 10 | Sunken deck | **A crab for a hammer.** The gate is jammed with wrecks: only the Crab's charge breaks it. Stand in front of it, and step aside. | Crab ×1 | 16 |
 | 11 | Far gate | **Boss: the Leviathan**, a deck 14 × 24 m with water on three sides. | Leviathan | 70 |
 
@@ -159,9 +160,29 @@ The old iron bridge, a storm, and something in the river that goes along beside 
 
 ---
 
+## The Night Terrors
+
+Painted sheets of all twenty: `docs/arena/reference/night-terrors-sheet.webp` and `night-terrors-2-sheet.webp`. Hit on its amber while it gathers for a blow, a Terror breaks: it lies open for about two seconds and harms its own kind instead of him.
+
+| Level | Who lies in wait, and in which beat |
+| --- | --- |
+| Train | Clacker (tunnel), Tucked-In (hatches), Cloche (dining car), Mouth-Bellows (uncoupled wagon) |
+| Street | Stare-Wall (laundry alley, flat on the wall), Ear-Horn (school yard), Latch-Jaw (terrace) |
+| Pharmacy | Phoropter and Formalin (belt), Night-Nurse (cold room) |
+| Rooftops | Sootling (second roof, as one chimney too many), Cradle-Spider (dishes), Swaddler (loft) |
+| Stairwell | Bell-Shroud (hanging stair), Weeping Tallow and Confessor (dial) |
+| Bridge | Mouth-Bellows (swing span), Well-Crawler (sunken deck) |
+| Midnight | Clacker and Shadow-Stitcher (jacks), Crone (gallop) |
+| Opera | Shadow-Stitcher (costumes), Locket (painted scenery) |
+
+What they can do to him, all in `Banisher` (`world.ts`): `lulled` (he loads slower), `draped` (he turns at half his speed), `shaken` (his shots stray), `blurred` (only the middle of the picture is sharp) and `pinned` (his shadow holds him within 3 m). A dive throws off the sheet and tears the shadow loose; the Weighted Blanket clears everything.
+
+---
+
 ## How it is built
 
 - Rules without a picture: `src/levels/`. `world.ts` holds all types and helpers, `ground.ts` floors with heights, walls and movers, `play.ts` one step, `minds.ts` what nightmares have in common, `boss.ts` what bosses have in common, `pilot.ts` the machine that plays.
+- What the Night Terrors share: `src/levels/foes/night-terror.ts` (breaking, thrashing, stunning) and `scripts/levels/creatures/terror-kit.ts` (cloth, bones, faces, hands, the four phases of a blow).
 - Level `<name>`: rules in `src/levels/places/<name>.ts`, picture in `scripts/levels/places/<name>.ts`.
 - Creature `<name>`: rules in `src/levels/foes/<name>.ts`, body and effects in `scripts/levels/creatures/<name>.ts` (more files beside it as `<name>-….ts`), measured numbers in `src/levels/foes/<name>-shapes.ts`.
 - Pictures it was modelled from: `docs/campaign/reference/views/nightmare-<name>/`, words in `creatures.json`; attack boards in `boards/`.

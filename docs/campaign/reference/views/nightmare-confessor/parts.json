@@ -1,0 +1,38 @@
+{
+  "size": { "wide": 225, "high": 200, "deep": 181 },
+  "parts": {
+    "front half of the box": { "side": [-43.6, 43.6], "up": [60, 166], "front": [-26, 38.5], "colour": "red-brown wood, nearly black (W.main, W.dark)", "on": "limbs" },
+    "grille opening and its mouldings": { "side": [-36, 36], "up": [71, 164], "front": [1.5, 40.5], "colour": "W.light, W.edge; hollow behind", "on": "front" },
+    "lattices": { "side": [-30, 30], "up": [77, 158], "front": [37, 40], "colour": "lead, cells of 12 cm", "on": "grille, flanks, rear windows" },
+    "corner posts with foot and carved head": { "pair": true, "side": [33.5, 45.2], "up": [60, 164], "front": [35, 43], "colour": "W.main, W.light", "on": "front" },
+    "cornice": { "side": [-47, 47], "up": [162, 171], "front": [-29, 43.5], "colour": "W.edge on W.main", "on": "box" },
+    "crest: board, two scrolls, lily": { "side": [-36, 36], "up": [170, 200], "front": [33, 39], "colour": "W.red, W.light", "on": "cornice" },
+    "four finials": { "pair": true, "side": [35.7, 44.3], "up": [171, 191], "front": "33.5 and -20", "colour": "W.main, W.edge", "on": "cornice" },
+    "sloping back half": { "side": [-45.8, 45.8], "colour": "W.main, W.red", "on": "front half", "rows [up, front of its back edge]": [[164.5, -25.5], [152.5, -42], [149, -62.2], [140, -60.4], [130, -61.4], [118.5, -67], [111.5, -78.5], [105, -75.2], [46, -75.2]] },
+    "rear windows, arched": { "pair": true, "side": [37.5, 43.5], "up": [109, 148.5], "front": [-61.2, -31.3], "colour": "lead over black", "on": "back half" },
+    "shoulder sockets": { "pair": true, "side": [33.5, 45.9], "rows [up, front, radius]": [[111, 6, 19.2]], "colour": "W.edge ring, black hole", "on": "flank" },
+    "hip sockets": { "pair": true, "side": [33.5, 45.9], "rows [up, front, radius]": [[56, -44, 18.5]], "colour": "W.edge ring, black hole", "on": "back half" },
+    "pointed arch at the back, three planks": { "side": [-25, 25], "up": [46, 105], "front": [-77, -74], "colour": "W.main, W.light, W.red", "on": "back board" },
+    "carved apron": { "side": [-29, 29], "up": [54.5, 64], "front": [36, 42], "colour": "W.light, W.edge", "on": "sill" },
+    "curtain": { "side": [-37, 37], "up": [28.5, 63], "front": [-68, -2], "colour": "cloth, nearly black", "on": "under the box" },
+    "two hanging boards": { "pair": true, "side": [36, 39], "up": [21.5, 62], "front": [-73.5, -26], "colour": "W.red", "on": "under the back half" },
+    "sanctuary lamp": { "side": [-13.6, 13.6], "up": [98, 136.5], "front": [3.4, 30.6], "colour": "amber glass, brass, bronze", "on": "chains, behind the grille" },
+    "bony hands through the grille": { "side": [-29, 45], "up": [98, 144], "front": [38, 62], "colour": "bone", "on": "lattice; joints in confessor-rig.ts, WITHIN" },
+    "right arm": { "colour": "W.limb, fluted", "on": "right shoulder socket", "joints [side, up, front]": [[-47, 110, 7], [-65.5, 72, 6], [-65.5, 37, 50]] },
+    "left arm": { "colour": "W.limb, fluted", "on": "left shoulder socket", "joints [side, up, front]": [[47, 110, 7], [62.5, 71, 13], [83, 39, 68]] },
+    "right leg": { "colour": "W.limb, fluted", "on": "right hip socket", "joints [side, up, front]": [[-42, 56, -44], [-92.5, 88, -13], [-91, 17, -26]] },
+    "left leg": { "colour": "W.limb, fluted", "on": "left hip socket", "joints [side, up, front]": [[42, 56, -44], [74, 88.5, -12], [66, 17, -26]] }
+  },
+  "settled": [
+    "Four limbs. The side view paints a fifth, reaching out behind at 7-48 cm up: left out. That is why the side outline is 48 cm narrower than the painting.",
+    "The back view shows the limbs up to 18 cm elsewhere and alike on both sides; the front view is followed. The limb places that `pair` finds in the back come from this.",
+    "The front view is painted with some perspective: it shows the right flank beside the box (56-40 cm to the right, 102-152 up) and sets the hind feet about 16 cm higher than the hands. All four stand on the floor here.",
+    "The side view paints the far hind foot half a step ahead of the near one (at 23 cm behind to 8 cm before the middle): both legs keep to the front view.",
+    "The back view paints one tall straight frame as wide as the front. The side view shows that this half slopes, so the pointed arch is small and stands under the roof.",
+    "Curtain and hanging boards are up to 10 cm off in width where legs and curtain overlap in the paintings and the edge between them cannot be read.",
+    "The lamp hangs at x = 0, 115 cm up. The front view has it there as well; the three-quarter picture sets it lower and to one side.",
+    "The lamp is seen between the bars, as painted. The rules let a shot through to it whenever the fingers are parted, and do not ask where a bar is.",
+    "Wood is one shade lighter than painted, so that the carving can be read at night.",
+    "Pale panes wait behind the dark backs of all lattices and come forward only while it is broken. Their light is neither amber nor ember."
+  ]
+}

@@ -1,0 +1,23 @@
+{
+  "thing": "a very tall gaunt nightmare nurse: long thin bone-pale arms reaching to the knees with long clawed fingers, a ragged dark grey ankle-length dress with torn sleeves and a cloth belt, two thin pale legs with knees that bend backwards and bare feet; a very long bent neck that hangs over to its left side and carries a smooth white porcelain doll face upside down inside a white nun-like wimple with a hanging veil; the chest of the dress is torn open over exactly five pairs of pale ribs, and one glass vial glows amber between them at the collarbone, designed as a stylised low-poly 3D game model with big crisp flat facets and hand-painted oil brushwork",
+  "height": 2.5,
+  "person": false,
+  "page": "light green",
+  "solid": false,
+  "project": "b6ff895f-4044-48a5-b6dd-953a66767000",
+  "model": "nano2",
+  "views": {
+    "front": {
+      "from": "source.png",
+      "prompt": "Orthographic front view of a very tall gaunt nightmare nurse: long thin bone-pale arms reaching to the knees with long clawed fingers, a ragged dark grey ankle-length dress with torn sleeves and a cloth belt, two thin pale legs with knees that bend backwards and bare feet; a very long bent neck that hangs over to its left side and carries a smooth white porcelain doll face upside down inside a white nun-like wimple with a hanging veil; the chest of the dress is torn open over exactly five pairs of pale ribs, and one glass vial glows amber between them at the collarbone, designed as a stylised low-poly 3D game model with big crisp flat facets and hand-painted oil brushwork. Seen square-on from the front. Perfectly flat technical elevation: orthographic, no perspective, no foreshortening, parallel lines stay parallel. Plain light green background, one even colour to every edge, flat colours, no shadows. One single subject, centred, nothing cropped. No text, no letters, no numbers, no arrows, no logos, no watermark."
+    },
+    "side": {
+      "from": "front.jpg",
+      "prompt": "Orthographic side view of a very tall gaunt nightmare nurse: long thin bone-pale arms reaching to the knees with long clawed fingers, a ragged dark grey ankle-length dress with torn sleeves and a cloth belt, two thin pale legs with knees that bend backwards and bare feet; a very long bent neck that hangs over to its left side and carries a smooth white porcelain doll face upside down inside a white nun-like wimple with a hanging veil; the chest of the dress is torn open over exactly five pairs of pale ribs, and one glass vial glows amber between them at the collarbone, designed as a stylised low-poly 3D game model with big crisp flat facets and hand-painted oil brushwork. Seen square-on from the side, turned exactly 90 degrees: its front points to the left edge of the picture and nothing of its front face is visible. Perfectly flat technical elevation: orthographic, no perspective, no foreshortening, parallel lines stay parallel. The same object as in the reference image, with the same parts, sizes and colours; add no part that the reference does not have. Plain light green background, one even colour to every edge, flat colours, no shadows. One single subject, centred, nothing cropped. No text, no letters, no numbers, no arrows, no logos, no watermark."
+    },
+    "back": {
+      "from": "front.jpg",
+      "prompt": "Orthographic back view of a very tall gaunt nightmare nurse: long thin bone-pale arms reaching to the knees with long clawed fingers, a ragged dark grey ankle-length dress with torn sleeves and a cloth belt, two thin pale legs with knees that bend backwards and bare feet; a very long bent neck that hangs over to its left side and carries a smooth white porcelain doll face upside down inside a white nun-like wimple with a hanging veil; the chest of the dress is torn open over exactly five pairs of pale ribs, and one glass vial glows amber between them at the collarbone, designed as a stylised low-poly 3D game model with big crisp flat facets and hand-painted oil brushwork. Seen square-on from behind, turned exactly 180 degrees. Perfectly flat technical elevation: orthographic, no perspective, no foreshortening, parallel lines stay parallel. The same object as in the reference image, with the same parts, sizes and colours; add no part that the reference does not have. Plain light green background, one even colour to every edge, flat colours, no shadows. One single subject, centred, nothing cropped. No text, no letters, no numbers, no arrows, no logos, no watermark."
+    }
+  }
+}

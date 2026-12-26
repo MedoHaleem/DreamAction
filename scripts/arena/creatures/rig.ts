@@ -40,13 +40,21 @@ export interface Act {
   loops: boolean;
 }
 
+/** The act it comes from: how long that had lasted, and, where it had itself only begun, what it was leading over from. */
+export interface Before {
+  act: string;
+  t: number;
+  since?: number;
+  before?: Before;
+}
+
 /** What a creature may know when it moves. Everything else about the fight stays outside. */
 export interface Moment {
   act: string;
   /** Seconds since the act began. */
   t: number;
   /** The act before, and how long it had lasted: the first `BLEND` seconds lead over from it. */
-  before?: { act: string; t: number };
+  before?: Before;
   /** Seconds since it was first seen in this act, where the act does not begin at 0; the same as `t` when left out. */
   since?: number;
   /** Seconds on the clock, for breathing and flicker; and a number of its own, so that no two move alike. */
@@ -54,7 +62,12 @@ export interface Moment {
   seed: number;
   /** Metres it has come so far, for feet that must not slide; its speed over the ground, along +z and +x of its own. */
   way: number;
+  /** Metres it has gone in whatever direction, back and aside as well; the same as `way` when left out. */
+  trod?: number;
   speed: { ahead: number; left: number };
+  /** How fast it turns, radians a second, above 0 to its left; and how hard it is speeding up, m/s², along +z and +x of its own. Both are eased. Left out in the workshop. */
+  turning?: number;
+  surge?: { ahead: number; left: number };
   /** How far its hand can fly, for the Marionette. */
   reach?: number;
   /** Which part of the fight with the Marionette it is, 0 to 2: it breaks down further with each. */
@@ -93,6 +106,8 @@ export interface Creature {
   /** Puts every bone where it is at this moment of `act`. What it does not touch stays as modelled. */
   pose(rig: Rig, act: string, t: number, moment: Moment): void;
   glow(act: string, t: number, moment: Moment): Glow;
+  /** Seconds in which an act leads over from the one before it, `BLEND` when left out. A blow that lands soon after its act begins needs a short one. */
+  blend?(act: string, before: string): number;
   /** Which way it burns away, as heights: the first goes first. Upwards when left out. */
   burns?: readonly [from: number, to: number];
   /** How bright its edge is against what is behind it, as if the moon stood there. Left out, it is drawn like all the others. */
@@ -237,16 +252,22 @@ export function strike(creature: Creature, rig: Rig, moment: Moment): void {
 }
 function pose(creature: Creature, rig: Rig, moment: Moment): void {
   const { act, t, before, since = t } = moment;
+  const over = (before && creature.blend?.(act, before.act)) ?? BLEND;
   rig.reset();
-  if (!before || since >= BLEND) {
+  if (!before || since >= over) {
     creature.pose(rig, act, t, moment);
     return;
   }
-  creature.pose(rig, before.act, before.t + since, moment);
+  // One that is interrupted while it leads over goes on from where it is, not from where it was going.
+  if (creature.blend && before.before) {
+    const { before: _, ...rest } = moment;
+    pose(creature, rig, { ...rest, act: before.act, t: before.t + since, since: (before.since ?? before.t) + since, before: before.before });
+  } else creature.pose(rig, before.act, before.t + since, moment);
   const old = { turns: rig.turns.map((q) => q.clone()), moves: rig.moves.map((v) => v.clone()), sizes: rig.sizes.map((v) => v.clone()) };
   rig.reset();
   creature.pose(rig, act, t, moment);
-  const k = smooth(0, BLEND, since);
+  const x = since / over;
+  const k = creature.blend ? x * x * x * (x * (x * 6 - 15) + 10) : smooth(0, BLEND, since);
   rig.turns.forEach((q, i) => q.copy(old.turns[i]!.clone().slerp(q, k)));
   rig.moves.forEach((v, i) => v.copy(old.moves[i]!.clone().lerp(v, k)));
   rig.sizes.forEach((v, i) => v.copy(old.sizes[i]!.clone().lerp(v, k)));

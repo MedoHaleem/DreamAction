@@ -1,0 +1,26 @@
+{
+  "size": { "wide": 200.7, "high": 220.4, "deep": 58.9 },
+  "parts": {
+    "posts of the frame, warped, feet worn aslant": { "pair": true, "side": [59.7, 76.6], "up": [0, 220], "front": [-17, 17], "colour": "dark oak", "on": "ground, by their outer edges" },
+    "lintel, mitred": { "side": [-76.6, 76.6], "up": [203.6, 220], "front": [-17, 17], "colour": "dark oak", "on": "posts" },
+    "hole and sill": { "side": [-59.7, 59.7], "up": [0.4, 203.6], "front": [-15, 6], "colour": "black, dark oak", "on": "frame" },
+    "back of five boards on two ledges": { "side": [-68, 68], "up": [0.4, 203.6], "front": [-18.5, -12.5], "colour": "dark oak", "on": "frame" },
+    "door of four planks": { "said for": "the door shut; at rest it stands 0.55 rad open", "side": [-59.3, 28], "up": [3.4, 202.4], "front": [6, 15.5], "seams": [-37.2, -15.1, 5.8], "colour": "oak, five tones", "on": "hinges at -59.7" },
+    "strap hinges": { "side": [-57.2, 23.2], "up": [41.6, 171], "front": [15.6, 17.8], "high": 8.6, "colour": "iron", "on": "door" },
+    "hinge plates and pins": { "side": [-73.8, -57], "up": [41.6, 171], "front": [17, 21.6], "colour": "iron", "on": "left post" },
+    "lock plate with keyhole": { "side": [8.3, 26.7], "up": [90.4, 122.8], "front": [15.6, 17.6], "colour": "bronze", "on": "door" },
+    "lock case on its iron arm": { "side": [-59.7, 26.8], "up": [92.1, 121.1], "front": [-1, 14.2], "colour": "iron", "on": "frame" },
+    "key (weak)": { "from [side, up, front]": [17.5, 106.6, 15.5], "way": [-0.66, 0.02, 0.75], "long": 28, "bow": [21, 16], "bow at rest, front to back": 9, "colour": "amber", "on": "lock case" },
+    "four mannequin arms": { "upper": 44, "fore": 41, "hand": 20, "joints": "shoulder, elbow, wrist, two in each finger and in the thumb", "colour": "pale wood #a38462, joints #573c2c", "on": "frame, out of the gap; the fourth holds the edge of the door" }
+  },
+  "settled": [
+    "One door, hung on the painting's side. It stands 31 degrees open, as on the sheet of all the nightmares, so in the front view it is narrower than painted and its gap wider.",
+    "The rules want the weak spot at x = 0. So the whole frame stands 11 cm to the side: then the middle of the key's bow is before x = 0 while the door is ajar. With the door shut it is up to 20 cm beside it, in the knocks and the slam.",
+    "The lock hangs on an iron arm of its own and swings with the door only as far as that is ajar, so that the key stays in the middle when the door is flung wide for the blow.",
+    "Four planks as in the front view, not the six of the words.",
+    "The painted side view repeats the front's arms and stands the door before the frame. Ours swings out of its frame, and the arms are seen from their edge before its inside.",
+    "The painted back repeats the front with hinges, lock and arms. A back of rough boards with two ledges instead.",
+    "The grey squares beside the arms in front.jpg are faults of the painting. pair counts them as missing.",
+    "The painting's glow round the key is painted on the planks near it: the creature's shader has no halo."
+  ]
+}

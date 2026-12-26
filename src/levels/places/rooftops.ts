@@ -745,11 +745,11 @@ export const rooftops: Level<RoofsOwn> = {
     },
     {
       id: "lines", part: 0, at: upTo(3, 0.6), after: "sheet", idea: "Along the lines: they are its road, and shot down from one it is slow on foot.", says: "The lines are its road.",
-      comes: [hung("washing", { x: 3.6, z: 28.6 }, LINES_ROOF.y, WEB), hung("washing", { x: -5.8, z: 26 }, LINES_ROOF.y, WEB, { after: 1.6 })], then: { adds: ["plank-1"] },
+      comes: [hung("washing", { x: 3.6, z: 28.6 }, LINES_ROOF.y, WEB), hung("washing", { x: -5.8, z: 26 }, LINES_ROOF.y, WEB, { after: 1.6 }), { who: "sootling", x: 4.4, z: 23.4, y: LINES_ROOF.y, heading: Math.PI, own: { hides: true } }], then: { adds: ["plank-1"] },
     },
     {
       id: "head", part: 1, at: upTo(6, 0.4), idea: "It turns its head: a red cone sweeps the roof, and chimneys and tanks throw shadows in it.", says: "Chimneys keep secrets. Stay behind them.",
-      comes: [{ who: "dish", x: 5.4, z: 48, heading: Math.PI }], then: { adds: ["plank-2"] },
+      comes: [{ who: "dish", x: 5.4, z: 48, heading: Math.PI }, { who: "rocker", x: -1.6, z: 47.5, y: DISHES.y, after: 5 }], then: { adds: ["plank-2"] },
     },
     {
       id: "plank", part: 1, at: upTo(9, -1), after: "head", idea: "The plank: nine metres without cover, and the dish on the far side can see it.", says: "Wait until it looks away. Or make it.",
@@ -758,7 +758,7 @@ export const rooftops: Level<RoofsOwn> = {
     {
       id: "wind", part: 2, at: upTo(14, 1.5), idea: "The wind: gusts push towards the open edge, and laundry and pigeons show them first.", says: "The laundry feels the wind before you do.", most: 3,
       // The first gust is his alone. The second takes whoever comes from the open side; the last one has the wind behind it.
-      comes: [{ who: "teeth", x: 31.5, z: 60, after: 2.6 }, { who: "teeth", x: 20.6, z: 63.4, after: 4.6 }, { who: "teeth", x: 23, z: 65.6, after: 4.9 }, { who: "intruder", x: 31.8, z: 64.4, after: 8.4 }],
+      comes: [{ who: "teeth", x: 31.5, z: 60, after: 2.6 }, { who: "teeth", x: 20.6, z: 63.4, after: 4.6 }, { who: "teeth", x: 23, z: 65.6, after: 4.9 }, { who: "swaddler", x: 31.6, z: 66.2, y: LOFT.y, after: 8.4 }],
       until: { flag: "loft-opens" }, then: { removes: ["loft-door", "pen-gate"] },
     },
     { id: "quiet", part: 2, after: "wind", idea: "Quiet: the loft opens and hundreds of pigeons fly against the moon.", until: { seconds: 6 } },

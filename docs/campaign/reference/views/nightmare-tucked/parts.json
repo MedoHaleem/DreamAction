@@ -1,0 +1,24 @@
+{
+  "size": {"wide": 210.9, "high": 190, "deep": 191},
+  "parts": {
+    "headboard": {"side": [-60, 60], "up": [71, 190], "front": [84, 94], "colour": "T.iron, T.rust", "on": "rails", "posts": "round, a ball on top and one below", "arch at up": 178, "bars": 6},
+    "footboard": {"side": [-60, 60], "up": [71, 153], "front": [-94, -84], "colour": "T.iron, T.rust", "on": "rails", "posts": "as the headboard", "arch at up": 141},
+    "rails": {"pair": true, "side": [51.4, 56.6], "up": [103.2, 111.7], "front": [-92, 92], "colour": "T.rust", "on": "legs"},
+    "mattress": {"side": [-53, 53], "up": [110, 134], "front": [-90, 90], "colour": "linen #7d7a70 to #c6c3b5", "on": "rails"},
+    "pillow": {"side": [-48, 22], "up": [132, 147], "front": [46, 87], "colour": "as the mattress, lighter", "on": "mattress"},
+    "blanket": {"pair": true, "side": [54, 66], "up": [82, 137], "front": [-84, 30], "colour": "as the mattress, darker in its folds", "on": "mattress"},
+    "belly": {"side": [-59, 55], "on": "rails", "colour": "linen #676759, crests #9b9b88, grooves #22221b", "rows, along the middle [front, up]": [[90, 97], [92.5, 82], [93.5, 65.5], [92, 47.5], [80, 34.5], [56, 30.8], [16, 33], [-36, 55], [-89, 106]]},
+    "face": {"at [side, up, front]": [-15.5, 47.5, 85], "high": 39, "turned": "upside down", "colour": "pale skin where the sheet is thin, sockets and mouth dark", "on": "belly"},
+    "hands": {"pair": true, "at, its right [side, up, front]": [-38.5, 71, 93], "at, its left": [35, 73.5, 91.5], "colour": "as the face, fingertips sore", "on": "belly"},
+    "bed-warmer": {"at [side, up, front]": [0, 79, 95.5], "torn hole": [34, 24], "colour": "embers in ambers, lightest in the middle, a few dark cracks, the only amber on it; edge scorched", "on": "belly"},
+    "legs": {"pair": true, "count": "three to a side", "colour": "iron, rust", "on": "rails", "joints, front one [side, up, front]": {"hip, under the rail": [46, 93, 60], "low bend": [58.5, 45.5, 63.6], "knee": [103, 40, 79.2], "foot": [105, 2, 91.9]}}
+  },
+  "settled": [
+    "The bed-warmer lies left of the middle in the front view. The rules know a weak spot only by its height and depth, so it lies at x = 0.",
+    "The front view shows it narrower at 61-94 up, where the sheet hangs in: the model's sheet is fuller there, so that face and hands have room behind it.",
+    "In the side view the sheet is tied to the rails all along and bulges up to 10 cm past the headboard: face, hands and pan have to stand out of it.",
+    "Where the flat views and the user's own sheet disagree, the sheet wins: the face hangs upside down, the posts end in balls, the pan is a torn hole full of embers.",
+    "The side and the back view repeat the face and the hanging sheet of the front. The model has the face in front only, and the footboard behind.",
+    "The front view lets the footboard show between the bars of the headboard: so does the model, at its own depth."
+  ]
+}

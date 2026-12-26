@@ -21,7 +21,8 @@ export const isMoving = ({ pace }: Foe): boolean => Math.hypot(pace.ahead, pace.
 
 /** Its measured shape right now: weak spot up and out, lowest and highest, and how far its three thirds stand out. */
 export function rowOf(w: World, foe: Foe): Row {
-  const { shapes, doing, tune } = kindOf(foe);
+  const { shapes, doing, tune, swells } = kindOf(foe);
+  if (swells) return rowAt(shapes[doing(foe, w).act] ?? shapes.idle, doing(foe, w).t).map((v) => v * swells(foe)) as unknown as Row;
   const { act, t } = doing(foe, w);
   const [still, back] = [shapes[`${act} still`], shapes[`${act} back`]];
   if (!still || !back) return rowAt(shapes[act] ?? shapes.idle, t);
@@ -64,7 +65,7 @@ interface Met {
 }
 /** Where a ray meets one nightmare. */
 function meets(w: World, foe: Foe, from: V3, way: V3, wider: number): Met {
-  const { tune, volumes } = kindOf(foe);
+  const { tune, volumes, veils } = kindOf(foe);
   const best: Met = { far: Infinity, weak: false, worth: 1, piece: null };
   if (volumes) {
     let weak = Infinity;
@@ -82,7 +83,7 @@ function meets(w: World, foe: Foe, from: V3, way: V3, wider: number): Met {
   const [sin, cos] = [Math.sin(foe.heading), Math.cos(foe.heading)];
   const tall = (high - low) / 3;
   const body = Math.min(...thirds.map((out, i) => toDrum(from, way, foe.x + sin * out, foe.z + cos * out, tune.radius + wider, foe.y + low + tall * i, foe.y + low + tall * (i + 1) + (i === 2 ? wider : 0))));
-  const open = tune.faces === 0 || (way[0] * sin + way[2] * cos) * tune.faces < 0.1;
+  const open = !veils?.(foe) && (tune.faces === 0 || (way[0] * sin + way[2] * cos) * tune.faces < 0.1);
   const weak = open ? toBall(from, way, { x: foe.x + sin * weakOut, y: foe.y + weakUp, z: foe.z + cos * weakOut }, tune.weakRadius + wider) : Infinity;
   return { far: Math.min(body, weak), weak: weak < Infinity, worth: 1, piece: null };
 }
@@ -108,6 +109,9 @@ function trace(w: World, foes: readonly Foe[], from: V3, way: V3, range: number,
   }
   return hit;
 }
+
+/** Radians by which his shots stray at most while his hands shake. */
+const SHAKEN = 0.05;
 
 /** Metres a shot of the Mirror still flies after each wall it goes off. */
 const BANK = 16;
@@ -246,12 +250,13 @@ export function shoot(w: World, eye: V3): void {
     if (piece === null) blows.set(foe!, { ...blow, points: blow.points + points, weak: blow.weak || weak });
     else blows.set(foe!, { ...blow, pieces: { ...blow.pieces, [piece]: (blow.pieces?.[piece] ?? 0) + points } });
   };
-  const turn = own.grains > 1 || own.spread > 0 ? chance(w) * Math.PI * 2 : 0;
+  const strays = hero.shaken > 0 ? SHAKEN * chance(w) : 0;
+  const turn = own.grains > 1 || own.spread > 0 || strays > 0 ? chance(w) * Math.PI * 2 : 0;
   for (let i = 0; i < own.grains; i++) {
     // One in the middle and the others around it for scatter; single-grain spread jitters within the cone.
     const singleSpread = own.grains === 1 && own.spread > 0;
-    const round = singleSpread ? turn : turn + (i / (own.grains - 1 || 1)) * Math.PI * 2;
-    const out = singleSpread ? own.spread * chance(w) : i === 0 ? 0 : own.spread * (0.45 + 0.55 * chance(w));
+    const round = singleSpread || own.grains === 1 ? turn : turn + (i / (own.grains - 1 || 1)) * Math.PI * 2;
+    const out = (singleSpread ? own.spread * chance(w) : i === 0 ? 0 : own.spread * (0.45 + 0.55 * chance(w))) + strays;
     const way = out === 0 ? middle : lookOf(hero.yaw + Math.cos(round) * out, hero.pitch + Math.sin(round) * out);
     for (const { to, hit } of flight(w, start, from, way, own)) {
       const { foe, bolt, weak, stone, far, worth } = hit;

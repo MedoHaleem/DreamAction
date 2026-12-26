@@ -145,6 +145,7 @@ export function cast(w: World, spell: Spell, orders: Orders): boolean {
     hero.bound = 0;
     hero.tangled = 0;
     hero.snared = 0;
+    [hero.draped, hero.shaken, hero.blurred, hero.pinned] = [0, 0, 0, null];
   }
   return true;
 }

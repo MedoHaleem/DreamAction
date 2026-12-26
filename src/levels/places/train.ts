@@ -590,18 +590,18 @@ export const train: Level<TrainOwn> = {
     },
     {
       id: "tunnel", part: 1, at: on(38), after: "tickets", idea: "Tunnel: the lights go out for six seconds, and only what glows can be seen.", says: "Tunnel!",
-      comes: [{ who: "trunk", x: 2.9, y: 0, z: 49.6, heading: -Math.PI / 2, after: 1.1, own: { placed: true, wakes: 7 } }, { who: "trunk", x: -2.9, y: 0, z: 48.8, heading: Math.PI / 2, after: 5, own: { placed: true, awake: true } }, { who: "intruder", x: 0, y: 0, z: 53, after: 2.4 }], then: { removes: ["carriage door"] },
+      comes: [{ who: "trunk", x: 2.9, y: 0, z: 49.6, heading: -Math.PI / 2, after: 1.1, own: { placed: true, wakes: 7 } }, { who: "trunk", x: -2.9, y: 0, z: 48.8, heading: Math.PI / 2, after: 5, own: { placed: true, awake: true } }, { who: "clacker", x: 0, y: 0, z: 53, after: 2.4 }], then: { removes: ["carriage door"] },
     },
     { id: "arms", part: 2, at: on(stairsUp[1] + 0.2, ROOF), idea: "Signal arms: they sweep one of three lanes, and a red light shows which.", says: "Red light: another lane.", until: { reach: on(sleeperFront[0], ROOF) } },
     {
       id: "hatches", part: 2, after: "arms", at: on(sleeperFront[0] + 0.5, ROOF), idea: "Hatch to hatch: the Conductor comes out where he will, and the arms hit him too.", says: "The signals ask nobody for a ticket.",
-      comes: [{ who: "conductor", ...HATCHES[2]!, heading: Math.PI, own: { doors: HATCHES, hatch: true } }], then: { adds: ["gap"] },
+      comes: [{ who: "conductor", ...HATCHES[2]!, heading: Math.PI, own: { doors: HATCHES, hatch: true } }, { who: "tucked", x: 0, y: ROOF, z: 102.4, heading: Math.PI, after: 7 }], then: { adds: ["gap"] },
     },
     { id: "gap", part: 2, after: "hatches", idea: "Two gaps out of step: onto the brake van when it swings through the middle, and off it when it swings to the left.", says: "Two leaps. Wait for the gold lamp, both times.", until: { reach: on(diningRoof[0] + 0.5, ROOF) } },
     {
       id: "curve", part: 3, at: on(122, ROOF * 0.27), idea: "The curve: whatever is loose slides across every five seconds, and crushes.", says: "Hold on to something that does not move.",
       comes: [
-        { who: "trunk", x: 2.4, y: 0, z: 136.3, heading: -2.2, own: { placed: true } }, { who: "trunk", x: -2.4, y: 0, z: 139.6, after: 5, own: { awake: true } },
+        { who: "trunk", x: 2.4, y: 0, z: 136.3, heading: -2.2, own: { placed: true } }, { who: "cloche", x: -2.4, y: 0, z: 139.6, after: 4 },
         { who: "conductor", x: 0, y: 0, z: 142.6, after: 9, left: 1, own: { doors: [{ x: 0, y: 0, z: 126.7 }, { x: 2.4, y: 0, z: 130 }, { x: -2.4, y: 0, z: 136.4 }, { x: 0, y: 0, z: 142.6 }] } },
       ],
       then: { removes: ["dining door"] },
@@ -610,7 +610,7 @@ export const train: Level<TrainOwn> = {
     {
       id: "uncoupled", part: 4, after: "quiet", at: on(160), idea: "The wagon is uncoupled: its floor falls away board by board while he holds the forward door.", says: "Hold the front door until its three lamps are lit.",
       comes: [
-        { who: "trunk", x: 0, y: 0, z: 152.5, own: { awake: true } }, { who: "teeth", x: -2.6, y: 0, z: 155, after: 2.8 }, { who: "teeth", x: 2.6, y: 0, z: 155.5, after: 3.4 },
+        { who: "trunk", x: 0, y: 0, z: 152.5, own: { awake: true } }, { who: "wheezer", x: 2.6, y: 0, z: 155.5, after: 3 },
         { who: "conductor", x: 0, y: 0, z: 158, after: 8, own: { doors: [{ x: -3, y: 0, z: 159 }, { x: 3, y: 0, z: 160.5 }, { x: 0, y: 0, z: 162 }, { x: 1.8, y: 0, z: 166.6 }, { x: -1.4, y: 0, z: 166.6 }] } }, { who: "trunk", x: -2.4, y: 0, z: 159.4, after: 13, own: { awake: true } },
       ],
       until: { flag: "pin-held" }, first: { removes: ["last gangway"] }, then: { removes: ["goods door"] },

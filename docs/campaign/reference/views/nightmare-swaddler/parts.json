@@ -1,0 +1,28 @@
+{
+  "size": { "wide": 290, "high": 273, "deep": 114 },
+  "parts": {
+    "ridge beam": { "side": [-108, 104], "up": [234, 259], "front": [-9, 9], "colour": "oak in three values, light heartwood at the splinters", "on": "posts" },
+    "posts": { "pair": true, "side": [48, 112], "up": [105, 272], "front": [-19, 9], "colour": "oak", "on": "lashings" },
+    "braces": { "pair": true, "side": [7, 91], "up": [172, 246], "front": [0, 14], "colour": "dark oak", "on": "posts" },
+    "back legs with a stub each": { "pair": true, "side": [93, 147], "up": [0, 122], "front": [-55, -3], "colour": "oak", "on": "ground" },
+    "front legs": { "pair": true, "side": [62, 112], "up": [0, 130], "front": [-25, 57], "colour": "light oak", "on": "ground" },
+    "lashings": { "pair": true, "side": [83, 116], "up": [100, 140], "front": [-30, -4], "colour": "hemp", "on": "posts" },
+    "rope": { "side": [-3, 3], "up": [212, 242], "front": [-3, 3], "colour": "hemp", "on": "ridge beam" },
+    "bundle": { "side": [-30, 30], "up": [77, 213], "front": [-30, 30], "colour": "muslin in three values, dark folds", "on": "rope" },
+    "head, crown down": { "side": [-17, 17], "up": [36, 80], "front": [-17, 17], "colour": "muslin, brown hollows", "on": "bundle" },
+    "flame": { "side": [-6, 8], "up": [102, 125], "front": [7, 16], "colour": "amber, the only light on it", "on": "bundle, behind the ribs" },
+    "ribs": { "pair": true, "side": [4, 20], "up": [101, 134], "front": [3, 21], "colour": "pale bone", "on": "bundle, in the hole" },
+    "loose ends of cloth": { "side": [-31, 33], "up": [20, 117], "front": [-26, 12], "colour": "muslin", "on": "bundle, head" },
+    "two broken rafters": { "side": [-47, 44], "up": [210, 249], "front": [-24, -13], "colour": "dark oak", "on": "ridge beam, behind" },
+    "seven moths": { "side": [-105, 110], "up": [66, 224], "front": [-1, 72], "colour": "grey, pale brown", "on": "beams, bundle; two in the air" }
+  },
+  "settled": [
+    "Where the sheet with the words and the painted views disagree, the sheet holds: a flame behind ribs, no lantern; one brace runs on over the beam; two broken rafters stick out behind it.",
+    "The arm with a hand and the iron bands are left out: the sheet shows neither, and the words say exactly four beams.",
+    "The side view shows two frames standing at right angles to each other: there is one, across his way, so that the bundle can swing through it.",
+    "In front all the feet of the back legs are painted 10 cm above the ground: they stand on it.",
+    "The back view shows no light. There is a tear with two ribs across it, because the rules let the flame be hit from everywhere.",
+    "Five moths sit, two never settle; four ends of cloth hang loose. The outline differs from the painting at these, at the arm and at the rafters behind.",
+    "The head has two hollows and a mouth pressed into the cloth, upside down, as in the sheet; in the painted views it is plain."
+  ]
+}

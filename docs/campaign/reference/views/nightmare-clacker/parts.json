@@ -1,0 +1,26 @@
+{
+  "size": { "wide": 153, "high": 231, "deep": 114 },
+  "parts": {
+    "tailcoat": { "side": [-42, 42], "up": [40, 128], "front": [-29, 30], "colour": "black cloth in five values, lighter at shoulders, folds and edges", "on": "its two halves" },
+    "two halves of the hem with tails": { "pair": true, "side": [0, 62], "up": [0, 58], "front": [-64, 31], "colour": "black cloth, dusty along the hem", "on": "ground" },
+    "open front, empty inside": { "side": [-14, 14], "up": [1, 121], "front": [-10, 20], "colour": "near black lining in slack folds, a pale label under the collar", "on": "tailcoat" },
+    "empty sleeves": { "pair": true, "side": [28, 77], "up": [9, 112], "front": [-16, 20], "colour": "black cloth in one piece, rucked at the elbow, two steel buttons", "on": "tailcoat" },
+    "arm-rods": { "pair": true, "side": [27, 59], "up": [76, 168], "front": [16, 24], "colour": "steel", "on": "breast pockets" },
+    "crumpled handkerchief": { "side": [26, 36], "up": [80, 90], "front": [16, 24], "colour": "grey white", "on": "left breast pocket" },
+    "dummy pelvis and trunk": { "side": [-17, 17], "up": [116, 190], "front": [-15, 13], "colour": "varnished pine in five values with drawn grain", "on": "a dowel in the neck of the coat" },
+    "dummy head": { "side": [-18, 18], "up": [186, 231], "front": [-20, 17], "colour": "pine, brown hair with a parting, white eyes with grey rings", "on": "neck" },
+    "sliding jaw": { "side": [-6, 6], "up": [180, 202], "front": [3, 13], "colour": "pine, ivory teeth, dark red", "on": "two slots in the head" },
+    "reed": { "side": [-1, 1], "up": [191, 196], "front": [7, 8], "colour": "amber, in a brass plate", "on": "throat" },
+    "dummy arms and hands": { "pair": true, "side": [17, 72], "up": [151, 188], "front": [-7, 31], "colour": "pine, dark joints", "on": "trunk" },
+    "dummy legs and feet": { "pair": true, "side": [4, 24], "up": [72, 138], "front": [-3, 50], "colour": "pine, dark joints", "on": "pelvis" }
+  },
+  "settled": [
+    "Where the flat views and the sheet disagree the sheet is right: a smile with creases and raised brows, a jaw between two slots, large eyes with grey rings, a rounded coat with folds, a handkerchief, sleeves in one piece that reach to the floor.",
+    "The flame in the throat is a reed, a tongue 2 cm wide in a brass plate. It grows by half in the warning, because it is what he must hit.",
+    "The jaw is a slab that slides down in front of the neck, with a dark red gullet behind it, as of a real dummy.",
+    "The rods end in the breast pockets as in front. They grow and shrink a little as the hands move, so that no end of them shows inside the open coat.",
+    "The hem is round and slit behind, not a flat star on the floor: it walks on its two halves. The tail reaches 64 cm back, not 68.",
+    "The sleeves strike, not the dummy: they are the only arms that reach 1.5 m. The dummy is thrown back as they do.",
+    "When it is broken the dummy hangs before the breast head down with its face to him, so that the reed can still be seen."
+  ]
+}

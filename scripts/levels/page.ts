@@ -10,14 +10,14 @@ import { createPilot, type Pilot, SKILLS, steer } from "../../src/levels/pilot";
 import { doingOf } from "../../src/levels/meet";
 import { advance, chooseUpgrade, createWorld, grantUpgrade, RULES } from "../../src/levels/play";
 import { type Trial, trialOf } from "../../src/levels/trial";
-import { type Bolt, chance, type Foe, type FoeName, type FoeTune, type Happening, headingTo, type LevelName, STAND, STEP, type World, type Zone } from "../../src/levels/world";
+import { type Bolt, chance, DRAPED, type Foe, type FoeName, type FoeTune, type Happening, headingTo, type LevelName, STAND, STEP, type World, type Zone } from "../../src/levels/world";
 import { hex, PaintMesh, type Rgb } from "../../src/ui/campaign/town/mesh";
 import { type CameraShot, ease, turnTo } from "../../src/ui/campaign/town/motion";
 import { createPace } from "../../src/ui/campaign/town/pace";
 import { createView } from "../../src/ui/campaign/town/view";
 import { createBoxes } from "../arena/boxes";
 import { createHerd, type Herd } from "../arena/creatures/herd";
-import type { Moment } from "../arena/creatures/rig";
+import type { Before, Moment } from "../arena/creatures/rig";
 import { createGunman, type WeaponAct } from "../arena/gunman";
 import { createAmmo } from "../arena/hud/ammo";
 import { createCandles } from "../arena/hud/candles";
@@ -77,8 +77,13 @@ interface Acting {
   act: string;
   t: number;
   since: number;
-  before?: { act: string; t: number };
+  before?: Before;
   speed: { ahead: number; left: number };
+  turning: number;
+  surge: { ahead: number; left: number };
+  heading: number;
+  /** Metres it has gone in whatever direction. */
+  trod?: number;
 }
 interface Gone {
   who: FoeName;
@@ -91,6 +96,7 @@ interface Gone {
   t: number;
   speed: Acting["speed"];
   before?: { act: string; t: number } | undefined;
+  trod?: number | undefined;
   phase?: number | undefined;
   broken?: readonly string[] | undefined;
   own?: unknown;
@@ -197,8 +203,8 @@ export async function openLevel(root: HTMLElement, { level: name, part: firstPar
 
   // ---------- Numbers on the glass ----------
 
-  const [veil, upgradeModal, health, diveBar, diveFill, shots, cross, mark, sting, banner, says, bossBar, trail, black] = ["veil", "upgrade", "health", "dive-bar", "dive-fill", "shots", "cross", "mark", "sting", "banner", "says", "boss", "trail", "black"].map((one) => find(one)) as
-    [HTMLElement, HTMLElement, HTMLElement, HTMLElement, HTMLElement, HTMLElement, HTMLElement, HTMLElement, HTMLElement, HTMLElement, HTMLElement, HTMLElement, HTMLElement, HTMLElement];
+  const [veil, upgradeModal, health, diveBar, diveFill, shots, cross, mark, sting, banner, says, bossBar, trail, black, haze] = ["veil", "upgrade", "health", "dive-bar", "dive-fill", "shots", "cross", "mark", "sting", "banner", "says", "boss", "trail", "black", "haze"].map((one) => find(one)) as
+    [HTMLElement, HTMLElement, HTMLElement, HTMLElement, HTMLElement, HTMLElement, HTMLElement, HTMLElement, HTMLElement, HTMLElement, HTMLElement, HTMLElement, HTMLElement, HTMLElement, HTMLElement];
   const diveTrack = diveBar.querySelector<HTMLElement>(".dive-track")!;
   const pulseDiveBar = (): void => {
     diveTrack.getAnimations().forEach((a) => a.cancel());
@@ -462,7 +468,7 @@ export async function openLevel(root: HTMLElement, { level: name, part: firstPar
     if (!playing || auto || upgradeOpen) return;
     const stage = stageOf();
     if (stage?.staged !== null && stage?.staged !== undefined) return;
-    const slow = LOOK * (held.has("Mouse2") ? (w.hero.weapon === "telescope" ? 0.3 : 0.6) : 1);
+    const slow = LOOK * (held.has("Mouse2") ? (w.hero.weapon === "telescope" ? 0.3 : 0.6) : 1) * (w.hero.draped > 0 ? DRAPED : 1);
     yaw -= event.movementX * slow;
     turnedAt = clock;
     pitch = Math.max(CAMERA.least, Math.min(CAMERA.most, pitch + event.movementY * slow));
@@ -471,6 +477,22 @@ export async function openLevel(root: HTMLElement, { level: name, part: firstPar
   const show = (at: HTMLElement, lasts: number): void => {
     for (const one of at.getAnimations()) one.cancel();
     at.animate([{ opacity: 0, translate: "0 12px" }, { opacity: 1, translate: "0 0", offset: 0.12 }, { opacity: 1, translate: "0 0", offset: 0.8 }, { opacity: 0, translate: "0 -8px" }], { duration: lasts, easing: "ease-out" });
+  };
+
+  /** Lines wait for one another: that of a beat comes at once, and what is said of a nightmare after it. */
+  const hints: string[] = [];
+  const told = new Set<string>();
+  let spoken = 0;
+  const tellNow = (line: string): void => {
+    says.textContent = line;
+    show(says, 5200);
+    spoken = clock + 4.7;
+  };
+  const tellOf = (who: FoeName): void => {
+    const line = FOES[who].says;
+    if (!line || told.has(who)) return;
+    told.add(who);
+    hints.push(line);
   };
 
   // ---------- Camera ----------
@@ -509,10 +531,11 @@ export async function openLevel(root: HTMLElement, { level: name, part: firstPar
     if (event.kind === "fall") {
       if (event.by !== "embrace" || FOES[event.who].boss) {
         const last = acting.get(event.id);
-        gone.push({ who: event.who, id: event.id, x: event.x, y: event.y, z: event.z, heading: event.heading, way: event.way, t: 0, before: last, phase: last?.phase, broken: last?.broken, own: last?.own, tune: last?.tune ?? FOES[event.who].tune, speed: last?.speed ?? { ahead: 0, left: 0 } });
+        gone.push({ who: event.who, id: event.id, x: event.x, y: event.y, z: event.z, heading: event.heading, way: event.way, t: 0, before: last, trod: last?.trod, phase: last?.phase, broken: last?.broken, own: last?.own, tune: last?.tune ?? FOES[event.who].tune, speed: last?.speed ?? { ahead: 0, left: 0 } });
       }
       acting.delete(event.id);
     }
+    if (event.kind === "rise") tellOf(event.who);
     for (const one of scenery) if (one.happen?.(event, w)) answered = true;
     if (answered) return;
     switch (event.kind) {
@@ -679,9 +702,7 @@ export async function openLevel(root: HTMLElement, { level: name, part: firstPar
       case "beat":
         // What still stands there from before would lie over the boss's name when his scene is over.
         if (event.beat === level.meeting?.beat) for (const old of [banner, says]) for (const one of old.getAnimations()) one.cancel();
-        if (!event.says) return;
-        says.textContent = event.says;
-        show(says, 5200);
+        if (event.says) tellNow(event.says);
         return;
       case "done":
         return;
@@ -820,13 +841,19 @@ export async function openLevel(root: HTMLElement, { level: name, part: firstPar
       const speed = { ahead: ease(known?.speed.ahead ?? foe.pace.ahead, foe.pace.ahead, 0.05, dt), left: ease(known?.speed.left ?? foe.pace.left, foe.pace.left, 0.05, dt) };
       const goes = known !== undefined && goesOn(known, act, t);
       // An act that was only seen for a moment is not worth leading over from: the one before it is.
-      const last = known && (known.since < 0.03 && known.before ? known.before : { act: known.act, t: known.t });
-      const now: Acting = goes ? { ...known, tune, speed, t: t ?? known.t + dt, since: known.since + dt } : { act, tune, speed, t: t ?? 0, since: 0, ...(last && { before: last }) };
+      const last = known && (known.since < 0.03 && known.before ? known.before : { act: known.act, t: known.t, since: known.since, ...(known.since < 0.4 && known.before && { before: { act: known.before.act, t: known.before.t } }) });
+      const spun = known ? Math.atan2(Math.sin(foe.heading - known.heading), Math.cos(foe.heading - known.heading)) / Math.max(dt, 1e-3) : 0;
+      const carried = {
+        heading: foe.heading, turning: ease(known?.turning ?? 0, Math.max(-9, Math.min(9, spun)), 0.12, dt),
+        surge: { ahead: ease(known?.surge.ahead ?? 0, (speed.ahead - (known?.speed.ahead ?? speed.ahead)) / Math.max(dt, 1e-3), 0.1, dt), left: ease(known?.surge.left ?? 0, (speed.left - (known?.speed.left ?? speed.left)) / Math.max(dt, 1e-3), 0.1, dt) },
+      };
+      const now: Acting = goes ? { ...known, tune, speed, t: t ?? known.t + dt, since: known.since + dt, ...carried } : { act, tune, ...carried, speed, t: t ?? 0, since: 0, ...(last && { before: last }) };
+      now.trod = (known?.trod ?? 0) + Math.hypot(speed.ahead, speed.left) * dt;
       now.own = tellsOf(foe, w, k);
       acting.set(foe.id, now);
       const at = { x: mix(foe.was.x, foe.x, k), y: mix(foe.was.y, foe.y, k) + (foe.mood === "held" ? lifted() : 0), z: mix(foe.was.z, foe.z, k) };
       // Whoever hangs in wait among harmless things is not given away.
-      if (foe.mood === "rise" && !boss && !foe.own?.hangs) own.hoop([at.x, at.y + 0.03, at.z], tune.radius * 1.5, 0.09, EMBER, 1.4 + Math.sin(foe.t * 20) * 0.5, 18);
+      if (foe.mood === "rise" && !boss && !foe.own?.hangs && !foe.own?.hides) own.hoop([at.x, at.y + 0.03, at.z], tune.radius * 1.5, 0.09, EMBER, 1.4 + Math.sin(foe.t * 20) * 0.5, 18);
       if (hidden.has(foe.id)) {
         if (Math.hypot(at.x - eye[0], at.z - eye[2]) > 2) own.hoop([at.x, at.y + 0.03, at.z], tune.radius, 0.07, foe.mood === "windup" || foe.attack ? EMBER : AMBER, 1.4, 18);
         continue;
@@ -837,7 +864,7 @@ export async function openLevel(root: HTMLElement, { level: name, part: firstPar
     }
     for (const one of gone) {
       if (hidden.has(one.id)) continue;
-      herds.get(one.who)?.add(one, { act: "death", t: one.t, ...(one.before && { before: one.before }), time: dreamClock, seed: one.id, way: one.way, speed: one.speed, ...(one.phase !== undefined && { phase: one.phase }), ...(one.broken && { broken: one.broken }), own: one.own });
+      herds.get(one.who)?.add(one, { act: "death", t: one.t, ...(one.before && { before: one.before }), time: dreamClock, seed: one.id, way: one.way, speed: one.speed, ...(one.trod !== undefined && { trod: one.trod }), ...(one.phase !== undefined && { phase: one.phase }), ...(one.broken && { broken: one.broken }), own: one.own });
     }
     for (const herd of herds.values()) herd.show();
   };
@@ -905,7 +932,15 @@ export async function openLevel(root: HTMLElement, { level: name, part: firstPar
       const left = Math.max(0, 1 - bit.t / bit.lasts);
       // What flies past the lens would cover the picture.
       const wide = bit.size * Math.sqrt(left) * Math.min(1, Math.max(0, Math.hypot(bit.at[0] - eye[0], bit.at[1] - eye[1], bit.at[2] - eye[2]) - 0.7));
-      own.box(bit.at, [wide * 1.7, wide * 0.6, wide * 0.6], bit.color, bit.color === DUST ? 0 : 1.5, [bit.t * bit.spin, bit.t * bit.spin * 0.7, 0]);
+      if (bit.color === DUST) {
+        own.box(bit.at, [wide * 1.1, wide * 0.6, wide * 0.8], bit.color, 0, [bit.t * bit.spin, bit.t * bit.spin * 0.7, 0]);
+        continue;
+      }
+      // A spark is a stroke along its flight, thick in front and thin behind.
+      const back = (much: number): V3 => [bit.at[0] - bit.v[0] * much, bit.at[1] - bit.v[1] * much, bit.at[2] - bit.v[2] * much];
+      const long = (wide * 1.6) / Math.max(1, Math.hypot(...bit.v)) + 0.018 * left;
+      own.beam(back(long), bit.at, wide * 0.36, bit.color, 1.5);
+      own.beam(back(long * 2.4), back(long), wide * 0.16, bit.color, 1.2);
     }
     bits = bits.filter(({ t, lasts }) => t < lasts);
     for (const cluster of w.clusters) {
@@ -951,12 +986,14 @@ export async function openLevel(root: HTMLElement, { level: name, part: firstPar
       one.toggleAttribute("data-upgraded", w.upgrades.has(wName));
     }
     cross.toggleAttribute("data-aim", hero.aiming);
+    cross.toggleAttribute("data-shaken", hero.shaken > 0);
     for (const spell of ["sight", "embrace", "angel", "stand", "blanket", "collapse"] as const) {
       cards[spell]?.toggleAttribute("data-ready", hero.lucidity >= SPELLS[spell].cost - 1e-6);
       cards[spell]?.toggleAttribute("data-on", w[spell] !== null);
       cards[spell]?.toggleAttribute("data-upgraded", w.upgrades.has(spell));
     }
     find("hand").toggleAttribute("data-bound", hero.bound > 0);
+    haze.style.opacity = `${Math.min(1, hero.blurred / 0.5)}`;
     [...trail.children].forEach((one, i) => {
       const [start, end] = [level.parts[i]!.at, level.parts[i + 1]?.at ?? level.parts[i]!.at + 30];
       (one as HTMLElement).style.setProperty("--full", String(i < w.part ? 1 : i > w.part ? 0 : Math.max(0.06, Math.min(1, (w.s - start) / (end - start)))));
@@ -1072,6 +1109,7 @@ export async function openLevel(root: HTMLElement, { level: name, part: firstPar
     camera.ready(w, look(), dt);
     const glance = live > 0 && !auto && !held.has("Mouse2") && clock - turnedAt > GLANCE.after ? drawn?.looks?.(w) : null;
     if (glance) yaw = ease(yaw, yaw + turnTo(yaw, headingTo(w.hero, glance)), GLANCE.ease, dt);
+    if (playing && hints.length > 0 && clock > spoken) tellNow(hints.shift()!);
     leaps = Math.max(0, leaps - dt);
     pulled = Math.max(0, pulled - dt);
     // A card asked for in a leap is played when he lands.

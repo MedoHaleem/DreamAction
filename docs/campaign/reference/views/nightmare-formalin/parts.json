@@ -1,0 +1,24 @@
+{
+  "size": { "wide": 180, "high": 260, "deep": 146 },
+  "parts": {
+    "copper base": { "side": [-37, 37], "up": [36, 69], "front": [-37, 37], "colour": "copper, rust", "on": "six legs" },
+    "two horns before the flame": { "pair": true, "side": [17, 25], "up": [61, 87], "front": [30, 36], "colour": "copper", "on": "base" },
+    "bottom jar": { "side": [-35, 35], "up": [68, 122], "front": [-35, 35], "colour": "olive fluid, brown about the flame, clear edges", "on": "base" },
+    "spirit burner with its flame": { "side": [-13, 13], "up": [69, 106], "front": [-13, 13], "colour": "brass, amber", "on": "bottom jar" },
+    "lower and upper collar": { "side": [-41, 41], "rows [up, up]": [[121, 128], [178, 184]], "front": [-41, 41], "colour": "copper, rust", "on": "jars" },
+    "four rods": { "side": [-40, 40], "up": [62, 181], "front": [-35, 5], "colour": "copper", "on": "base, collars" },
+    "middle jar": { "side": [-35, 35], "up": [125, 180], "front": [-35, 35], "colour": "olive fluid, clear edges", "on": "lower collar" },
+    "top jar with clear dome and lip": { "side": [-35, 35], "up": [181, 249], "front": [-35, 35], "colour": "olive fluid, grey-white glass", "on": "upper collar" },
+    "cork": { "side": [-11, 11], "up": [242, 260], "front": [-11, 11], "colour": "cork brown", "on": "dome" },
+    "three curled shapes": { "side": [-22, 24], "rows [up, up]": [[96, 124], [133, 173], [184, 212]], "front": [-18, 18], "colour": "near black, olive on their backs", "on": "floating, one in each jar" },
+    "pipette legs, three on each side": { "pair": true, "rows [up, side, side]": [[46, 16, 27], [66, 37, 64], [34, 50, 85], [0, 53, 90]], "front": [-64, 73], "colour": "clear grey glass", "on": "base, ground" }
+  },
+  "settled": [
+    "Glass cannot be seen through in this engine. The jars are skins that face inwards: from every side one sees only their far half, with the murk on it, and so looks into the jar past what floats there. Three of them, one round the other, give the glass its thick bright rim and its dark edge.",
+    "The side view repeats the front with one rod and one leg more. The rods stand at the sides and behind, none before the flame, so that the weak spot is free.",
+    "The hind feet are painted in perspective, up to 7 cm above the floor. The model stands on all six.",
+    "The shapes are dark, as on the user's sheet; an earlier brief asked for pale ones.",
+    "Not painted: two ampoules that fill on the upper collar as it warns, bubbles in the murk, and the splinters in the collars when a jar is broken.",
+    "The flame is a third larger than painted, so that it can be aimed at. It burns in the middle of its jar."
+  ]
+}

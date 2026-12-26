@@ -1,0 +1,21 @@
+{
+  "size": { "wide": 168, "high": 260, "deep": 151 },
+  "parts": {
+    "hood": { "side": [-27, 27], "up": [220, 260], "front": [-19, 43], "colour": "indigo velvet, stripes by fold", "on": "two joints at 210 and 227" },
+    "mantle": { "side": [-56, 56], "up": [140, 220], "front": [-70, 43], "colour": "indigo velvet", "on": "chest" },
+    "train with torn hem, five lengths on three joints each": { "side": [-62, 62], "up": [0, 140], "front": [-92, 5], "colour": "indigo velvet, black lining", "on": "chest at 142, joints at 98 and 60" },
+    "two front folds, a pointed arch between them": { "pair": true, "side": [0, 61], "up": [10, 141], "front": [0, 45], "colour": "indigo velvet", "on": "chest at 142, joints at 98 and 60" },
+    "empty sleeves": { "pair": true, "side": [17, 84], "up": [55, 204], "front": [-26, 28], "colour": "indigo velvet, black lining", "on": "chest at 30, 200" },
+    "chain and ring": { "side": [-7, 7], "up": [98, 140], "front": [27, 33], "colour": "dark bronze", "on": "chest" },
+    "bell": { "side": [-28, 28], "up": [50, 99], "front": [2, 58], "colour": "bronze, dark inside", "on": "chain at 0, 136, 30" },
+    "clapper": { "side": [-9, 9], "up": [38, 55], "front": [21, 39], "colour": "amber", "on": "bell" }
+  },
+  "settled": [
+    "The outline differs in the torn hem by up to 8 cm: a gap between two threads, 26-34 cm up at -21 to -17 across in the front view, is closed.",
+    "The side view paints the bell some 5 cm smaller and higher than the front view does; the front view decides, so the side view is out at 27-59 cm up.",
+    "The long thread painted at the front of the side view hangs where the front view has none: left out.",
+    "The painting shows the head upright, as it is before the dirge; at rest it lies over on one shoulder.",
+    "The clapper is 18 cm wide, not 11: it is the weak spot, and must be hit from afar.",
+    "The side view hides the arch behind the sleeve; the front view decides, the bell hangs 30 cm before the middle."
+  ]
+}

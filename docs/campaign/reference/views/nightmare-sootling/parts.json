@@ -1,0 +1,25 @@
+{
+  "size": { "wide": 142, "high": 150, "deep": 140 },
+  "parts": {
+    "clay pot, lying, its wide mouth in front": { "side": [-39, 39], "up": [52, 130], "front": [-60, 17], "colour": "clay in three values, mortar, black inside", "on": "body" },
+    "ribbed chest": { "side": [-20, 20], "up": [66, 104], "front": [-15, 30], "colour": "soot", "on": "body, inside the pot" },
+    "neck": { "side": [-9, 9], "up": [80, 107], "front": [20, 47], "colour": "soot", "on": "chest" },
+    "skull": { "side": [-13, 13], "up": [90, 114], "front": [31, 64], "colour": "soot, white eyes, bone teeth", "on": "neck" },
+    "jaw": { "side": [-13, 13], "up": [70, 97], "front": [40, 61], "colour": "soot, bone", "on": "skull" },
+    "flame in the gullet": { "side": [-6, 6], "up": [80, 90], "front": [45, 55], "colour": "pale heart, amber, deeper root and tips", "on": "skull" },
+    "brick chimney with iron cowl": { "side": [-17, 17], "up": [110, 150], "front": [29, 62], "colour": "brick, mortar, iron", "on": "skull" },
+    "arms with brush cuffs and claws": { "pair": true, "side": [11, 58], "up": [0, 96], "front": [12, 72], "colour": "soot, wire, rust", "on": "ground" },
+    "hind legs with brush cuffs and claws": { "pair": true, "side": [15, 71], "up": [0, 84], "front": [-68, -14], "colour": "soot, wire, rust", "on": "ground" }
+  },
+  "settled": [
+    "Hidden it is 1.13 m high: the pot stands on its mouth, the brick hat sits on its small hole, a loose piece of clay fills each leg hole, and all limbs are drawn in and made small.",
+    "The front view shows no jaw hinge; its jaw turns about a joint below the ear, as in the side view.",
+    "Front and back: the painted hind toes float 7 cm above the floor; here they stand on it. This is all that is more than 4.5 cm out there.",
+    "Side: the painted cuffs are round clouds of hundreds of wires; here each is some 210 to 220 splinters along the stem, thinner by up to 12 cm at the far side, for want of triangles.",
+    "Its right hand stands 9 cm further forward than its left, as on the sheet with the mood, not as in the flat side view.",
+    "The hind foot has a heel and shorter toes, as painted in the side view.",
+    "The leg hole is 10 cm longer towards the mouth than painted, so that the thigh has room when it gallops.",
+    "Soot is four values read off the painting, from #0b090a to #a0917f; the game's blue light lifts them a little.",
+    "The flame is amber where the painting is orange: orange and ember only mark what is about to hurt him."
+  ]
+}
