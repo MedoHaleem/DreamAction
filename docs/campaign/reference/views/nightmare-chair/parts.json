@@ -1,0 +1,48 @@
+{
+  "size": { "wide": 377, "high": 400, "deep": 377 },
+  "parts": {
+    "seat rim": { "colour": "dark wood, pale at the upper edge", "on": "legs", "rows [up, radius]": [[186, 60], [185, 70], [188, 74.5], [194, 75.3], [201, 75], [207, 73], [209.5, 69], [208, 63]] },
+    "seat cane": { "up": 208, "radius": 63, "colour": "cane", "on": "seat rim" },
+    "ring brace": { "up": [156, 167], "radius": 65, "thick": 5, "colour": "wood", "on": "posts" },
+    "posts": { "four": true, "side": 50, "front": 50, "up": [162, 186], "radius": 6.2, "colour": "wood", "on": "seat rim" },
+    "long legs, front left and rear right": {
+      "colour": "wood", "on": "ground",
+      "rows [side = front, up, radius]": [[50, 162, 6.2], [55, 147, 6.3], [66, 138, 6.4], [79, 143, 6.4], [95, 161.5, 6.4], [107, 184, 6.4], [122, 204.5, 6.4], [134, 215.5, 6.4], [146, 220.5, 6.4], [160.5, 216.5, 6.3], [173, 206.5, 6.2], [181, 190, 6.1], [182, 171.5, 5.9], [175, 153, 5.6], [166.5, 129, 5.3], [163, 106.5, 5.1], [163, 86, 4.8], [166, 59, 4.5], [173, 39, 4], [181, 16, 3.5], [186.5, 0, 3]]
+    },
+    "short legs, front right and rear left": {
+      "colour": "wood", "on": "ground",
+      "rows [side = front, up, radius]": [[50, 162, 6.2], [57, 143, 6.3], [65.5, 129.5, 6.4], [71, 127.5, 6.4], [80, 130, 6.4], [91, 141, 6.4], [103, 155.5, 6.4], [117.5, 172, 6.3], [130, 180, 6.2], [140, 183.5, 6], [150, 180, 6], [156, 170, 6], [152, 157.5, 5.8], [142, 135, 5.5], [134, 112.5, 5.2], [129, 92, 4.9], [127, 69.5, 4.6], [127.5, 43, 4.2], [130, 22.5, 3.7], [134, 0, 3.2]]
+    },
+    "back, inner hoop": { "colour": "wood", "on": "seat rim", "rows [up, half side, front]": [[208, 27, -50], [250, 28, -53], [290, 33, -57], [330, 38, -62], [351, 37.5, -65], [365, 31, -67], [374, 19, -69], [378, 0, -70]], "radius": 3 },
+    "back, outer hoop": { "colour": "wood", "on": "seat rim", "rows [up, half side, front]": [[206, 43, -53], [256, 53, -58], [320, 55, -65], [360, 45, -71], [382, 22, -75], [387, 0, -76]], "radius": 3.6 },
+    "back, crossbar": { "side": [-27, 27], "up": [237, 243], "front": -52, "colour": "wood", "on": "inner hoop" },
+    "cane panel": { "up": [243, 375], "side": [-36, 36], "colour": "cane", "on": "inner hoop" },
+    "torn hole": { "side": [-22, 22], "up": [281, 345], "colour": "dark", "on": "cane panel" },
+    "eyes": { "pair": true, "side": [4, 15], "up": [312, 321], "colour": "ember", "on": "torn hole" },
+    "jacket": {
+      "colour": "coat", "on": "back",
+      "rows [up, edge of the opening, widest side, front, back]": [[393, 26, 37, -64, -90], [379, 37, 62, -56, -101], [355, 44, 86, -44, -114], [312, 50, 77, -37, -117], [260, 53, 77.5, -35, -119], [215, 65, 77.5, -31, -121], [172, 74, 77.5, -29, -122]]
+    },
+    "jacket collar": { "up": [342, 400], "side": [-58.5, 58.5], "colour": "coat, its stand a pale band 12 high", "on": "jacket" },
+    "jacket lapels": { "pair": true, "side": [47.5, 65.5], "up": [242, 345], "colour": "coat", "on": "jacket" },
+    "sleeves": { "pair": true, "colour": "coat", "on": "jacket", "rows [up, inner side, outer side]": [[310, 63.2, 103.2], [292, 68.4, 106], [258, 75.3, 112.1], [236, 79.5, 115.3], [198, 84.3, 118.1], [156, 86.2, 118.8], [118, 86.2, 119.2], [90, 85.8, 120.2]], "ragged to": [70, 100] },
+    "lamp rod": { "up": [155, 186], "radius": 1.3, "colour": "iron", "on": "seat rim" },
+    "lamp cap": { "up": [150, 155], "radius": 12.7, "colour": "iron", "on": "lamp rod" },
+    "lamp globe": { "up": [111, 152], "radius": 21.7, "colour": "amber, two values, in a net of darker strips", "on": "lamp cap" },
+    "bolts": { "four": true, "side": 55, "front": 55, "up": 164, "radius": 3.6, "colour": "iron", "on": "posts" }
+  },
+  "settled": [
+    "Front, side and back show two straight chair legs (side 41-67, up 31-185) besides the four spider legs. creatures.json says exactly four legs: left out. Every view misses them, and the seat stands on the four bent ones.",
+    "Front and side both show a high outer leg and a low inner one on either side. Both are true when the front left and the rear right leg are the long ones and the other two the short ones, each on its diagonal: so it stands, and so it wobbles.",
+    "The feet of the long legs end 16 above those of the short ones in all views. All four stand on the ground: the long ones go on along their last piece.",
+    "The side view hangs its left sleeve behind (front -75 to -120) and its right one in front (-29 to -67). The left one would cut into the rear left leg there, so both hang in front, as the words say; the side view misses the left one below the hem (up 65-135, front -75 to -120).",
+    "The cuffs of the two sleeves lie 10 further to the front than the side view's one (up 71-102, front -30 to -54): hung straighter they would cut into the seat's edge. It stands in the side view as something extra.",
+    "Front, side and back within 12 (3%) everywhere else, measured with compare-views.py pair.",
+    "Worn parts are in no view, for they only show in the fight: two halves of the burst outer hoop (horns, stored in the coat), broken straws around the hole, a splinter in the front right leg. As modelled they lie inside the shape and change none of the measures.",
+    "Wood, coat and seat cane are darker than painted in the views: beside the lit cane panel and the amber globe the painted values came out grey and flat in the game's light. The tips of the legs run to dark over their last 28.",
+    "The three-quarter view grows a fifth loop of wood beside the seat: left out, there are four legs.",
+    "The seat is drawn from slightly above in every view: its far edge (up 208-212) is not a part.",
+    "Thigh and shin share one ring at the top of the arch, the thigh 4% thinner there, so that no gap opens when the knee bends.",
+    "Bones: hip at the ring brace, knee at the top of the arch, ankle at the lower bend; sleeves have shoulder, elbow and wrist; the coat turns at the nape, apart from the back, and its skirt hangs in two pieces below that."
+  ]
+}

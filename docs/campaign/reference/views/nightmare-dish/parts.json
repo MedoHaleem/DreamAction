@@ -1,0 +1,38 @@
+{
+  "size": { "wide": 161, "high": 270, "deep": 165.3 },
+  "parts": {
+    "reflector": {
+      "colour": "dirty pale grey #a6a597, darker towards the top of the bowl, small rust blots with a paler stain around them, clouds of specks, streaks running down from lip and hub, a rust-eaten lip", "on": "neck", "middle [side, up]": [0, 208.2],
+      "back, rows [radius, front]": [[61.9, 25.5], [44, 13], [22, 2.6], [0, 1.2]], "bowl, rows [radius, front]": [[58.6, 29.6], [43, 15.6], [22, 5.4], [0, 3.6]],
+      "count": "24 corners in the rim, 12 sectors by their value"
+    },
+    "hub": { "side": [-14.5, 14.5], "up": [192, 221], "front": [-3, 1.6], "colour": "dark steel", "on": "reflector" },
+    "arm": {
+      "colour": "steel", "on": "reflector", "half thick": 1.4,
+      "lower [up, front]": [[151.8, 29], [155, 46.2], [188.6, 70.3], [190, 78.2], [197.5, 78.2]], "upper [up, front]": [[208, 3], [208, 31], [188.6, 70.3]]
+    },
+    "receiver": { "side": [-10.2, 10.2], "up": [197.4, 217.8], "front": [70.6, 84.7], "colour": "steel cup of four shells, lens ember #ff4a22, half 6", "on": "arm" },
+    "core": { "colour": "amber #ffb02e, inside the shut shells", "half": 8, "open": "half 13.8, a ring round the lens", "on": "receiver" },
+    "neck": { "side": [-6, 6], "up": [176, 208], "front": [-24, -3], "colour": "dark steel, two struts to its foot, 42 apart", "on": "box", "telescope [radius, up at rest along the lean]": [[5.2, 21], [4.2, 25], [3.4, 31.5]] },
+    "foot of the neck": { "side": [-23.5, 23.5], "up": [172, 176], "front": [-28, -6], "on": "box" },
+    "box": { "side": [-27.7, 27.7], "up": [131, 172], "front": [-32.7, 14.4], "colour": "steel under rust", "on": "legs", "above 150": "front corners cut away, so that the reflector can turn" },
+    "junction plate": { "side": [7, 41], "up": [136.7, 170.7], "front": [-46.3, -32], "colour": "amber #ffb02e, one pane 27 square, darker along a border of 3, in a rusty frame with four bolts", "on": "box" },
+    "cables": { "count": 3, "side": [10.5, 26.5], "front": [-26, -10], "deepest up": [82, 87.5, 100], "half thick": 1.1, "colour": "#23292c", "on": "bottom of the box" },
+    "front leg": { "on": "ground", "colour": "steel, rust at the ends", "joints [side, up, front]": { "hip": [0, 136, 33], "knee": [0, 85, 72.5], "ankle": [0, 5.5, 75.3] } },
+    "hind legs": { "pair": true, "on": "ground", "colour": "steel, rust at the ends", "joints [side, up, front]": { "hip": [31, 152, -24], "knee": [72, 85, -71], "ankle": [75.3, 5.5, -75.3] } },
+    "masts": { "of": "every leg: three bars, one of them outside, and zigzags between", "half across [up, half]": [[150, 4.5], [120, 6.6], [92, 7.4], [78, 6.8], [60, 5.6], [40, 4.1], [20, 3], [6, 2.2]] },
+    "knees": { "side": [65.2, 80.1], "up": [78, 94], "colour": "pale plate, rust on the edges", "on": "shin" },
+    "feet": { "half": 5.6, "up": [0, 5.5], "colour": "rubber #4a4c4a", "on": "ground" }
+  },
+  "settled": [
+    "Nobody was there to say yes to the list: the views and creatures.json decide.",
+    "Every view paints three legs beside one another, which would make four or five. The words say exactly three, one in front and two at the back: its feet stand at [0, 75], [75, -75] and [-75, -75] (side, front), which meets the outline of all views but for the middle leg of the side view and of the back view's box.",
+    "In front and three-quarter view the receiver sits 25 to its right, in the side view at the height of the middle. The words say in front of its centre: there it is, and there the cone begins.",
+    "The side view paints the front leg up to 158, behind the reflector. It would go through the rim, whose lowest point is 146: its hip sits on a bracket at 136 instead, below the rim.",
+    "Box and reflector cut into one another in the side view, and the head has to turn by 60 degrees: the box ends at 172 as in the back view, not at 178, its upper front corners are cut away, and the head stands on a mast that slides out by some centimetres when it moves.",
+    "The junction plate is painted at its left, 11 to 45. It moved in by 4, so that the left hind leg passes beside it.",
+    "Left by compare-views in the side view, 0 to 131 up, -5 to 10 across: the middle leg that is painted there and that three legs do not have.",
+    "Left by compare-views in the side view, 154 to 180 up, -16 to 3 across: the upper front corner of the box, cut away for the reflector to turn.",
+    "The neck is a telescope of three, which no view shows: the head goes up to 51 further out when it hangs, and would come off its sleeve otherwise."
+  ]
+}

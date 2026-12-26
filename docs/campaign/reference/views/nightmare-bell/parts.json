@@ -1,0 +1,38 @@
+{
+  "size": {"wide": 431.6, "high": 420, "deep": 264},
+  "parts": {
+    "bell": {"side": [-132, 132], "up": [95, 362], "front": [-132, 132], "radius at height": {"99": 132, "110": 129.8, "135": 125, "151": 108.5, "168": 100, "180": 93.4, "195": 89.2, "210": 85.8, "225": 82.9, "240": 81.5, "270": 78.8, "300": 76.6, "315": 74.5, "325": 66, "330": 59, "340": 39}, "colour": "C.bronze", "on": "legs"},
+    "notch in the lip": {"side": [16, 37], "up": [95, 130], "front": [115, 132], "colour": "C.dusk", "on": "bell"},
+    "crack": {"side": [-52, 26], "up": [127, 260], "front": [80, 128], "branches at": [-5, 213], "colour": "C.amber", "on": "bell"},
+    "eyes": {"pair": true, "side": [15, 59], "up": [254, 276], "front": [55, 80], "colour": "C.ember", "on": "bell"},
+    "brows": {"pair": true, "side": [13, 60], "up": [260, 286], "front": [55, 86], "colour": "C.bronze", "on": "bell"},
+    "crown": {"side": [-20, 20], "up": [335, 375], "front": [-20, 20], "colour": "C.bronze", "on": "bell"},
+    "yoke": {"side": [-124, 124], "up": [361, 418], "front": [-14, 14], "straps deep": 23.5, "colour": "C.wood", "on": "crown"},
+    "cords": {"pair": true, "side": [107, 116], "up": [303, 361], "front": [-5, 5], "knot at height": 320, "colour": "C.rope", "on": "yoke"},
+    "collars": {"pair": true, "side": [84.5, 97], "up": [228, 292], "front": [-32, 32], "colour": "C.iron", "on": "bell"},
+    "arms": {"pair": true, "side at height": {"225": [104, 154], "195": [119, 172], "165": [130, 194], "135": [135, 203], "100": [149, 207]}, "up": [86, 285], "front": [-25, 65], "colour": "C.stone", "on": "collars"},
+    "fists": {"pair": true, "side": [129, 216], "up": [15, 100], "front": [25, 109], "colour": "C.stone", "on": "arms"},
+    "legs": {"pair": true, "side": [43, 85], "up": [15, 125], "front": [-22, 30], "knee at height": 64, "colour": "C.stone", "on": "inside of the bell"},
+    "feet": {"pair": true, "side": [41, 105], "up": [0, 24], "front": [-19, 58], "colour": "C.stone", "on": "ground"},
+    "clapper": {"side": [-23.3, 23.3], "up": [55, 240], "front": [-23.3, 23.3], "ball at height": 78.4, "colour": "C.ball", "on": "inside of the bell"},
+    "axle": {"pair": true, "side": [-12, 70], "up": [244, 276], "front": [-16, 16], "colour": "C.iron", "on": "arms"},
+    "yoke's right end": {"side": [-124, -60], "up": [361, 418], "front": [-14, 14], "colour": "C.wood", "on": "yoke", "until": "first mark"},
+    "shard of the lip": {"on": "bell", "colour": "C.bronze", "until": "second mark"},
+    "crack's branches": {"on": "bell", "colour": "C.amber", "from": "four at the first mark, four more at the second"}
+  },
+  "joints": {"shoulder": [100, 258, 0], "elbow": [150, 186, 2], "wrist": [177, 100, 42], "knuckles": [200, 29, 74.5], "hip": [55, 125, 0], "knee": [63, 66, 9], "ankle": [61, 20, -2], "bell tips about": [0, 125, 0], "clapper hangs from": [0, 240, 0], "yoke rests at": [0, 362, 0]},
+  "settled": [
+    "Front and back look up into the mouth from a low camera, so the picture has a dark mouth between and beside the legs at 78 to 95 cm, where a flat view of the model has air. The side view looks up in the same way and has it at 78 to 95 cm behind the arm, 18 to 97 cm across. These are the only places further out than 12.6 cm; the lip stays where the outline of the bell has it, at 95 cm.",
+    "The side view faces to the left; its depths are written with +front to where the face looks.",
+    "The side view has the near arm large and before the bell; its width is taken from the front view and only its depth from the side.",
+    "The three-quarter view decides the shapes that the flat ones hide: the bend of the fingers, the boulders of the arm and the straps of the yoke.",
+    "The picture's crack is nearly as light as gold. Gold is the banisher's, so it is amber here. C.amber and C.core are darker than the amber of the marks, because the painting lifts them: in the game the crack reads as 240 160 10.",
+    "The bronze is a little lighter than in the picture, or it would be black in the night of the dial.",
+    "The upper arm runs 50 cm further into the bell than anybody sees, on a bone of its own, because the arms slide out of their collars in the sweep; there it ends in the iron axle, which is in no view.",
+    "The arms are long plates with slate grooves between them. The stone is a little lighter than in the picture, and hardly any light is painted on it, because the arms are also swung over the head: raised, they are 19% darker than hanging.",
+    "The eyes are redder than in the picture, so that they never look like the crack, which is the place to shoot at.",
+    "The fingers turn about a joint of their own at the knuckles, for open hands; the views show only fists.",
+    "The rope of the ball is in no view: it is drawn only while the ball is out.",
+    "The views show it whole. At its first mark the right end of the yoke breaks off with its cord, at the second a piece of the lip under the crack, and the crack grows branches: pieces of their own on bones of their own, closed without a seam until then."
+  ]
+}

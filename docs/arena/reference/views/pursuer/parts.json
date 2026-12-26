@@ -1,0 +1,385 @@
+{
+ "size": {
+  "wide": 153,
+  "high": 270,
+  "deep": 86
+ },
+ "zero": "On the ground midway between the feet, 10 cm behind the middle of the side view's outline.",
+ "parts": {
+  "hood": {
+   "side": [
+    -17,
+    17
+   ],
+   "up": [
+    213,
+    270
+   ],
+   "front": [
+    -14.5,
+    33
+   ],
+   "colour": "C.hood",
+   "on": "collar"
+  },
+  "eyes": {
+   "pair": true,
+   "side": [
+    2,
+    10.2
+   ],
+   "up": [
+    241.5,
+    247
+   ],
+   "colour": "C.ember, lit threat",
+   "on": "hood"
+  },
+  "collar": {
+   "side": [
+    -33.5,
+    33.5
+   ],
+   "up": [
+    215,
+    251
+   ],
+   "front": [
+    -18.5,
+    27
+   ],
+   "colour": "C.coat, inside C.red",
+   "on": "coat"
+  },
+  "torso rows [up, half width, back, front]": [
+   [
+    116,
+    40.5,
+    -30,
+    24
+   ],
+   [
+    136,
+    38.5,
+    -28,
+    25.5
+   ],
+   [
+    160,
+    32.5,
+    -27.5,
+    26
+   ],
+   [
+    183,
+    36,
+    -30,
+    27.5
+   ],
+   [
+    200,
+    40,
+    -31.5,
+    27.5
+   ],
+   [
+    214,
+    37,
+    -30,
+    25
+   ],
+   [
+    225,
+    24,
+    -22,
+    20
+   ],
+   [
+    234,
+    13,
+    -13,
+    13
+   ]
+  ],
+  "cape": {
+   "side": [
+    -63,
+    63
+   ],
+   "up": [
+    187,
+    233
+   ],
+   "front": [
+    -36,
+    30.5
+   ],
+   "colour": "C.coat to C.red at the hem",
+   "on": "torso"
+  },
+  "lapel": {
+   "pair": true,
+   "side": [
+    8.5,
+    28.5
+   ],
+   "up": [
+    124,
+    220
+   ],
+   "front": [
+    25,
+    32
+   ],
+   "colour": "C.red into C.coat",
+   "on": "torso"
+  },
+  "crossed strips and sash": {
+   "side": [
+    -14,
+    14
+   ],
+   "up": [
+    140,
+    213
+   ],
+   "front": [
+    26,
+    31
+   ],
+   "on": "torso"
+  },
+  "tunic": {
+   "side": [
+    -22,
+    22
+   ],
+   "up": [
+    98,
+    142
+   ],
+   "front": [
+    24,
+    29
+   ],
+   "colour": "C.vest",
+   "on": "torso"
+  },
+  "pocket flap": {
+   "pair": true,
+   "side": [
+    29,
+    44
+   ],
+   "up": [
+    137,
+    150
+   ],
+   "front": [
+    5,
+    21
+   ],
+   "colour": "C.strap",
+   "on": "torso"
+  },
+  "front tail": {
+   "pair": true,
+   "side": [
+    11,
+    62
+   ],
+   "up": [
+    32,
+    130
+   ],
+   "front": [
+    -22,
+    28
+   ],
+   "colour": "C.coat to C.red",
+   "on": "hips"
+  },
+  "back tail": {
+   "pair": true,
+   "side": [
+    0,
+    49
+   ],
+   "up": [
+    23,
+    130
+   ],
+   "front": [
+    -53,
+    -9
+   ],
+   "colour": "C.coat to C.red",
+   "on": "hips"
+  },
+  "crack": {
+   "side": [
+    -20.5,
+    18.5
+   ],
+   "up": [
+    164,
+    224
+   ],
+   "front": [
+    -35,
+    -28
+   ],
+   "colour": "C.amber, lit weak",
+   "on": "torso"
+  },
+  "sleeve": {
+   "pair": true,
+   "rows [up, side, side, back, front]": [
+    [
+     160,
+     37.6,
+     62,
+     -23.5,
+     6.5
+    ],
+    [
+     170,
+     36.2,
+     61.2,
+     -25.5,
+     7.5
+    ],
+    [
+     188,
+     31.2,
+     56.8,
+     -23,
+     10
+    ],
+    [
+     198,
+     28.5,
+     53.5,
+     -20.5,
+     12.5
+    ],
+    [
+     209,
+     24,
+     50,
+     -17,
+     13
+    ]
+   ],
+   "colour": "C.sleeve",
+   "on": "torso"
+  },
+  "iron plate": {
+   "pair": true,
+   "side": [
+    53,
+    77
+   ],
+   "up": [
+    124,
+    175.6
+   ],
+   "front": [
+    -26,
+    15
+   ],
+   "colour": "C.iron, ridges C.rim",
+   "on": "forearm"
+  },
+  "fist": {
+   "pair": true,
+   "side": [
+    50,
+    77
+   ],
+   "up": [
+    97,
+    129
+   ],
+   "front": [
+    -6,
+    17
+   ],
+   "colour": "C.glove",
+   "on": "forearm"
+  },
+  "leg": {
+   "pair": true,
+   "rows [up, middle side, middle front, half width, half depth]": [
+    [
+     53,
+     24.5,
+     0,
+     10,
+     11
+    ],
+    [
+     62,
+     24,
+     2,
+     12.5,
+     14
+    ],
+    [
+     70,
+     23.2,
+     2.5,
+     14.2,
+     15
+    ],
+    [
+     95,
+     20.5,
+     0,
+     16.5,
+     18
+    ],
+    [
+     114,
+     19,
+     0,
+     17,
+     20
+    ]
+   ],
+   "colour": "C.trousers",
+   "on": "boot"
+  },
+  "boot": {
+   "pair": true,
+   "side": [
+    18.5,
+    45.5
+   ],
+   "up": [
+    0,
+    59
+   ],
+   "front": [
+    -21,
+    25
+   ],
+   "colour": "C.boot, sole C.sole",
+   "on": "ground"
+  }
+ },
+ "settled": [
+  "Front view 158 cm wide, back view 150 cm at the same height: 154 taken. The brief's 1.35 m is the width over the upper arms at 1.6 to 1.7 m; the fists stand further out.",
+  "The side view was cut anew from the sheet: in views/pursuer/side.png a coat tail touches the edge.",
+  "The back of the hand looks like iron in the side view. Painted as glove, because iron is on the forearms only.",
+  "Coat, trousers and gloves are brighter than on the sheet, so that they can be read at night.",
+  "The crack keeps the sheet's place and star shape; its four arms lie just below the hem of the cape, so that none is hidden.",
+  "Cape, coat and boots without the painted holes, buckles and scratches: the brush strokes stand in for them.",
+  "The right shoulder leads in the charge, the right foot is dragged back in the wind-up and the right knee goes down, as on the board.",
+  "Walk: 2.2 m to a round of both feet, so one round takes 1.0 s at 2.2 m/s; the 1.4 s of the act would have meant steps of 1.54 m. Charge: 3.3 m, 0.5 s at 6.6 m/s.",
+  "Death falls to both knees, as the brief says; the board shows him striding.",
+  "The crack is a deeper orange than on the sheet and never brighter than 1.55: brighter, it turns to the player's gold. Only its middle widens; the arms stay on the back.",
+  "In the wind-up the forearms lie below the eyes, as on the board, so that the eyes stay in sight from the front.",
+  "Leading over out of a wind-up, charge, kneel or slam he rises 5 to 10 cm for 0.12 s, or a foot would go through the floor."
+ ]
+}

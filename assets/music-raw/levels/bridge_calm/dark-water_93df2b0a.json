@@ -1,0 +1,16 @@
+{
+  "id": "93df2b0a-d9c8-4c27-8876-118e90c4ed82",
+  "title": "Dark Water",
+  "duration_s": 154.44,
+  "sound_prompt": "This is a dark, atmospheric, and cinematic instrumental piece composed in A minor at 64 BPM with a modern, polished production and a tense, foreboding mood, containing no vocals. The arrangement is driven by deep, rolling low-octave piano motifs and an expressive, mournful solo violin carrying the primary melodic lead throughout, shadowed by swelling cello textures and resonant, low-end orchestral bass drum rumbles resembling distant thunder. Built without a traditional drum groove or percussion beat, the piece maintains a steady, immersive tension from the very beginning. The structure flows continuously through dark, undulating phrases designed for seamless looping. The production is clean, polished, and high-fidelity, featuring a focused, centered mix with spacious acoustic reverb that preserves ample dynamic headroom.",
+  "lyrics": "[Instrumental]",
+  "op_type": "lyria__generate_song",
+  "conversation_id": "b35e48c7-091f-48b0-9609-96e1a59daeeb",
+  "source_clip_id": null,
+  "created_at": "2026-12-25T20:45:08.770203Z",
+  "privacy": "unlisted",
+  "wav_url": "https://media.flowmusic.app/clips/93df2b0a-d9c8-4c27-8876-118e90c4ed82.wav",
+  "audio_url": "https://media.flowmusic.app/clips/93df2b0a-d9c8-4c27-8876-118e90c4ed82.m4a",
+  "image_url": "https://media.flowmusic.app/assets/1241d751-6f8a-473d-b90d-fb0d5a0b5c98.jpg",
+  "web_url": "https://www.flowmusic.app/song/93df2b0a-d9c8-4c27-8876-118e90c4ed82"
+}

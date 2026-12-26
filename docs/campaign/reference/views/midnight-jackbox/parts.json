@@ -1,0 +1,85 @@
+{
+  "size": {
+    "wide": 165,
+    "high": 320,
+    "deep": 165
+  },
+  "parts": {
+    "box": {
+      "side": [
+        -83,
+        83
+      ],
+      "up": [
+        0,
+        160
+      ],
+      "front": [
+        -83,
+        83
+      ],
+      "colour": "T.umber, T.cream, T.candy",
+      "on": "ground"
+    },
+    "corners": {
+      "colour": "L.brass",
+      "on": "box"
+    },
+    "lid": {
+      "side": [
+        -76,
+        76
+      ],
+      "up": [
+        161,
+        287
+      ],
+      "front": [
+        -103,
+        -83
+      ],
+      "on": "box"
+    },
+    "crank": {
+      "side": [
+        83,
+        139
+      ],
+      "up": [
+        47,
+        85
+      ],
+      "on": "box"
+    },
+    "spring": {
+      "radius": 18.5,
+      "up": [
+        160,
+        215
+      ],
+      "on": "box"
+    },
+    "glove": {
+      "side": [
+        -43,
+        33
+      ],
+      "up": [
+        215,
+        320
+      ],
+      "front": [
+        -37,
+        37
+      ],
+      "colour": "T.leather",
+      "on": "spring"
+    }
+  },
+  "settled": [
+    "The list was not put to the user before building: the level was asked for as a whole.",
+    "In the level the box lies on its back, so that it strikes along the bench, and is 2.10 m wide: the size of its solid in the plan.",
+    "The glove is 1.5 times as large against its box as in the view, so that what strikes is seen from across the bench.",
+    "The wear of the view is left out. The laces are added."
+  ]
+}

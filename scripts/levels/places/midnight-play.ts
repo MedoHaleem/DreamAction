@@ -1,0 +1,307 @@
+import { Matrix4 } from "three";
+import { jackAt, liesAt, type MidnightOwn } from "../../../src/levels/places/midnight";
+import { CURTAIN, DOMINO, DOMINOES, HORSES, horseAt, JACK, JACKS, LIMELIGHTS, limelightAt, PAPERS, RING, Y } from "../../../src/levels/places/midnight-plan";
+import type { Happening, World, Zone } from "../../../src/levels/world";
+import { hex, PaintMesh, type Rgb, type Vec3 } from "../../../src/ui/campaign/town/mesh";
+import type { Mood } from "../mood";
+import type { Kit, Scene, Shown, Thing } from "../things";
+import { fine, L, type Look, T, tint } from "./midnight-kit";
+import { DOOR, HANGING, HOUSES, LAMPS_AT } from "./midnight-theatre";
+import { AXLE, crank, domino, glove, hand, horse, lampDrum, puppetHead, screen, shutter, spring } from "./midnight-toys";
+import { silk } from "./opera-kit";
+
+/** The toys at play: all on the way to midnight that moves, opens, strikes, falls or listens. The clock and the last scene are in `midnight-moves.ts`. */
+
+const { sin, cos, PI, max, min, abs, floor, hypot, atan2 } = Math;
+const [EMBER, CREAM, GOLD] = [hex("#ff4a22"), hex("#fff3d2"), hex("#ffd75e")];
+const clamp = (v: number, low = 0, high = 1): number => max(low, min(high, v));
+const smooth = (a: number, b: number, v: number): number => {
+  const k = clamp((v - a) / (b - a));
+  return k * k * (3 - 2 * k);
+};
+
+/** The light of each part. The last is the level's own: the midnight scene leads it. */
+const MOODS: readonly Partial<Omit<Mood, "sky">>[] = [
+  { air: "#3d2440", below: "#5c3f4c", above: "#76688f", moon: "#b89cc0", haze: { clear: 20, each: 0.01, most: 0.76 } },
+  { air: "#1f3059", below: "#3d4468", above: "#5c74b0", moon: "#9db6ea", haze: { clear: 28, each: 0.007, most: 0.68 } },
+  { air: "#3a2c3c", below: "#6a4c3c", above: "#8a7a86", moon: "#c4ab9c", haze: { clear: 24, each: 0.009, most: 0.72 } },
+  { air: "#33285c", below: "#54406c", above: "#7a70b4", moon: "#b9a6e6", haze: { clear: 28, each: 0.007, most: 0.68 } },
+  { air: "#1a2e5c", below: "#34406a", above: "#5674b4", moon: "#9cc0f2", haze: { clear: 26, each: 0.007, most: 0.7 } },
+  {},
+];
+/** The tune of the carousel, as paces of one bell; 0 is a rest. */
+const TUNE = [1, 0, 1.26, 1.5, 0, 1.26, 1.68, 0, 1.5, 1.26, 0, 1.12, 1, 0, 0.84, 1] as const;
+
+export function play(kit: Kit): Pick<Shown, "show" | "happen"> {
+  const { quick } = kit;
+  const all: Thing[] = [];
+  const of = (build: (m: PaintMesh) => void, most = 1): Thing => {
+    const mesh = new PaintMesh();
+    build(mesh);
+    const thing = kit.thing(mesh, most);
+    all.push(thing);
+    return thing;
+  };
+  const horses = [of((m) => horse(m), 3), of((m) => horse(m, T.candy, L.silver), 3)];
+  const [cranks, gloves, springs] = [of(crank, 3), of(glove, 3), of(spring, 3)];
+  const palm = of(hand);
+  const drums = of(lampDrum, 2);
+  const stones = DOMINOES.map(({ pips }) => of((m) => domino(m, pips)));
+  const papers = [false, true].map((torn) => of((m) => screen(m, PAPERS[0].hw, torn), PAPERS.length));
+  const heads = [0, 1, 2].map((kind) => of((m) => puppetHead(m, kind), HANGING.filter((one) => one.kind % 3 === kind).length));
+  const doors = of(shutter, HOUSES.length * 2);
+  const cloth = of((m) => {
+    const { hw } = CURTAIN;
+    silk(m, hw, CURTAIN.high, 13, [L.wine, L.crimson, tint(L.scarlet, 0.92)], { swell: 0.24 });
+  });
+  // A pool of light: rays of cream that lie on the boards, bright at the rim.
+  const pool = of((m) => {
+    const look: Look = { ...fine(T.cream), glow: 0.5 };
+    for (let i = 0; i < 28; i++) {
+      const [a, b] = [(i * PI) / 14, ((i + 0.55) * PI) / 14];
+      const p = (t: number, r: number): Vec3 => [sin(t) * r, 0.018, cos(t) * r];
+      m.quad(p(a, 2.25), p(b, 2.25), p(b, 1.1 + (i % 3) * 0.3), p(a, 1.1 + (i % 3) * 0.3), look, [0, 1, 0]);
+    }
+  });
+  // Shadows on the paper: a hat, a long coat, fingers that reach.
+  const shadow = of((m) => {
+    const ink: Look = { ...fine(L.ink), id: m.freshId() };
+    const flat = (points: readonly (readonly [number, number])[]): void => {
+      for (let i = 1; i < points.length - 1; i++) m.twoSided([0, points[0]![1], points[0]![0]], [0, points[i]![1], points[i]![0]], [0, points[i + 1]![1], points[i + 1]![0]], [0, points[0]![1], points[0]![0]], ink);
+    };
+    flat([[-0.42, 0], [0.42, 0], [0.34, 0.9], [0.22, 1.5], [-0.22, 1.5], [-0.34, 0.9]]);
+    flat(Array.from({ length: 10 }, (_, i) => [sin((i * PI) / 5) * 0.19, 1.68 + cos((i * PI) / 5) * 0.22] as const));
+    flat([[-0.36, 1.82], [0.36, 1.82], [0.18, 1.88], [0.15, 2.2], [-0.15, 2.2], [-0.18, 1.88]]);
+    for (const s of [-1, 1]) {
+      flat([[s * 0.2, 1.4], [s * 0.26, 1.24], [s * 0.82, 1.5], [s * 0.8, 1.62]]);
+      for (const k of [-1, 0, 1]) flat([[s * 0.78, 1.5 + k * 0.05], [s * 0.8, 1.58 + k * 0.05], [s * 1.14, 1.62 + k * 0.17]]);
+    }
+  }, 9);
+  const fleck = (look: Look, w: number, h: number): Thing => of((m) => m.twoSided([-w, 0, 0], [0, -h * 0.6, 0.04], [w, 0, 0], [0, h, 0.02], look), 60);
+  const [dust, stars, bits] = [fleck({ ...T.cream, glow: 0.35 }, 0.03, 0.04), fleck({ ...T.paper, glow: 1.1 }, 0.05, 0.08), fleck({ ...T.sugar, glow: 0.9 }, 0.045, 0.06)];
+
+  const [m1, m2, m3] = [new Matrix4(), new Matrix4(), new Matrix4()];
+  const turns = HANGING.map(({ turn }) => turn);
+  let [part, led, from, rose, note, last] = [-1, 1, 0, 0, -1, 0];
+
+  function mood(w: World, dt: number, staged: boolean): void {
+    if (w.part !== part) [from, part, led] = [part < 0 ? w.part : part, w.part, part < 0 ? 1 : 0];
+    led = min(1, led + dt / 2.5);
+    if (staged || !kit.mood) return;
+    if (led < 0.5) kit.mood(MOODS[from]!, 1 - led * 2);
+    else kit.mood(MOODS[part]!, led * 2 - 1);
+  }
+
+  function theatre({ w, hero, dt, dream }: Scene): void {
+    if (w.part < 2) {
+      HANGING.forEach(({ x, y, z, kind, turn }, i) => {
+        // They look after him, each in its own time, and never while he stands right before them.
+        const gap = hypot(hero.x - x, hero.z - z);
+        const wish = gap < 16 ? atan2(hero.x - x, hero.z - z) : turn;
+        const off = atan2(sin(wish - turns[i]!), cos(wish - turns[i]!));
+        turns[i] = turns[i]! + off * min(1, dt * (0.35 + (i % 4) * 0.3));
+        heads[kind % 3]!.put(m1.makeRotationY(turns[i]!).multiply(m2.makeRotationZ(0.16 * sin(dream * 0.5 + i))).setPosition(x, y, z));
+      });
+    }
+    // The great curtain is flown up into the arch.
+    rose = w.off.has(CURTAIN.id) ? (w.part > 0 ? 1 : min(1, rose + dt / 2.4)) : 0;
+    const up = smooth(0, 1, rose);
+    if (w.part < 3) cloth.put(m1.makeScale(1, max(0.06, 1 - up * 0.94), 1).setPosition(CURTAIN.x, CURTAIN.high * up * 0.94, CURTAIN.z));
+  }
+
+  function limelights({ w, dream, eye }: Scene): void {
+    LIMELIGHTS.forEach(({ beats, r }, i) => {
+      const on = beats.some((beat) => w.beats[beat]!.begun !== null && w.beats[beat]!.done === null);
+      const at = on ? limelightAt(i, dream) : { x: LIMELIGHTS[i]!.x, y: 0, z: LIMELIGHTS[i]!.z };
+      const [x, y, z] = [LAMPS_AT[i]![0], LAMPS_AT[i]![1] + AXLE, LAMPS_AT[i]![2] - (i ? 1.2 : 0)];
+      const [dx, dy, dz] = [at.x - x, at.y - y, at.z - z];
+      drums.put(m1.makeRotationY(atan2(dx, dz)).multiply(m2.makeRotationX(atan2(-dy, hypot(dx, dz)))).setPosition(x, y, z));
+      if (!on) return;
+      pool.at(at.x, at.y + 0.02, at.z, dream * 0.3);
+      quick.hoop([at.x, at.y + 0.04, at.z], r, 0.09, CREAM, 0.95, 30);
+      const far = hypot(dx, dy, dz);
+      for (let k = 0; k < 9; k++) {
+        const a = (k * PI * 2) / 9 + dream * 0.12;
+        const start = 1 / far;
+        const [ex, ez] = [at.x + sin(a) * r * 0.96, at.z + cos(a) * r * 0.96];
+        // None right before the lens, where a ray would be a bar.
+        const along = clamp(((eye[0] - x) * (ex - x) + (eye[1] - y) * dy + (eye[2] - z) * (ez - z)) / (far * far));
+        if (hypot(x + (ex - x) * along - eye[0], y + dy * along - eye[1], z + (ez - z) * along - eye[2]) < 4.5) continue;
+        quick.beam([x + (ex - x) * start, y + dy * start, z + (ez - z) * start], [ex, at.y + 0.05, ez], 0.022, CREAM, 0.42);
+      }
+    });
+  }
+
+  function bench({ w, dream }: Scene, own: MidnightOwn): void {
+    if (w.part < 1 || w.part > 3) return;
+    HOUSES.forEach(({ x, z, turn }, i) => {
+      const { begun } = w.beats["b-duel"]!;
+      const t = begun === null ? -1 : w.time - begun - [3.4, 8.4][i]!;
+      const open = 2 * smooth(0, 0.18, t) * (1 - smooth(3, 3.8, t)) + 0.04 * sin(dream * 9) * (t > 0.2 && t < 3 ? 1 : 0);
+      for (const s of [-1, 1]) {
+        const [ox, oz] = [s * DOOR.half, DOOR.z + 0.02];
+        doors.put(m1.makeRotationY(turn + (s > 0 ? PI + open : -open)).setPosition(x + ox * cos(turn) + oz * sin(turn), Y.bench + DOOR.y, z - ox * sin(turn) + oz * cos(turn)));
+      }
+    });
+    JACKS.forEach(({ x, z, turn, reach }, i) => {
+      const playing = ["b-jacks", "b-rehearsal"].some((id) => w.beats[id]!.begun !== null && w.beats[id]!.done === null);
+      const t = playing ? jackAt(i, own.jacks) : null;
+      const { warn, lasts, back } = JACK;
+      const winds = t !== null && t < warn ? t / warn : 0;
+      let out = 0;
+      if (t !== null && t >= warn) out = t < warn + 0.09 ? (t - warn) / 0.09 : t < warn + lasts ? 1 : 1 - smooth(warn + lasts, warn + lasts + back, t);
+      const shake = winds * 0.03 * sin(dream * 60);
+      const place = m3.makeRotationY(turn).setPosition(x, Y.bench + JACK.r, z);
+      cranks.put(m1.copy(place).multiply(m2.makeRotationX(winds * winds * 26).setPosition(JACK.r + 0.02, 0.1, -0.2)));
+      const tip = 0.42 - winds * 0.4 + out * (reach - 0.9) + shake;
+      gloves.put(m1.copy(place).multiply(m2.makeRotationZ(0.06 * sin(dream * 2 + i)).setPosition(shake, 0, tip)));
+      springs.put(m1.copy(place).multiply(m2.makeScale(1, 1, max(0.3, tip + JACK.r - 0.15)).setPosition(0, 0, -JACK.r + 0.15)));
+    });
+  }
+
+  function gallery({ w, dream }: Scene): void {
+    if (w.part < 1 || w.part > 3) return;
+    let count = 0;
+    for (const { id, x, z, hw } of PAPERS) {
+      const torn = w.off.has(id);
+      papers[torn ? 1 : 0]!.at(x, Y.bench, z);
+      if (torn) continue;
+      for (const foe of w.foes) {
+        const behind = foe.x - x;
+        if (behind < 0.4 || behind > 7 || count >= 9 || abs(foe.y - Y.bench) > 1.5) continue;
+        const k = 1.06 + behind * 0.06;
+        const at = z + (foe.z - z) * k;
+        if (abs(at - z) > hw - 0.4) continue;
+        count++;
+        shadow.put(m1.makeScale(1, k * (1 + 0.02 * sin(dream * 5 + foe.id)), k).setPosition(x - 0.05, Y.bench + 0.12, at));
+      }
+    }
+  }
+
+  function carousel({ w, dream, clock }: Scene, own: MidnightOwn): void {
+    if (w.part < 1 || w.part > 4) return;
+    const runs = own.gallop / HORSES.pace;
+    for (let i = 0; i < HORSES.count; i++) {
+      const at = horseAt(i, own.turned);
+      const bob = 0.28 * sin(dream * 5.2 * (runs > 0.05 ? 1 : 0) + i * 2.1) * (0.35 + 0.65 * runs);
+      horses[i % 2]!.put(m1.makeRotationY(at.turn).multiply(m2.makeRotationX(-0.12 * runs * cos(dream * 5.2 + i * 2.1))).setPosition(at.x, at.y + 0.12 + bob, at.z));
+      // Behind each a streak, so that it is seen which way they run.
+      if (runs > 0.5) for (let k = 1; k < 4; k++) {
+        const past = horseAt(i, own.turned - 0.1 - k * 0.055);
+        quick.box([past.x, at.y + 0.5 + k * 0.32, past.z], [0.04, 0.04, 0.7], i % 2 ? L.silver.color : GOLD, 0.5, [0, past.turn, 0]);
+      }
+    }
+    const state = w.beats["b-gallop"]!;
+    if (state.begun !== null && state.done === null) {
+      const hot = runs < 0.95 ? 0.5 + 0.5 * abs(sin(clock * 9)) : 0.85;
+      for (const s of [-1, 1]) quick.hoop([RING.x, Y.carousel + 0.03, RING.z], HORSES.r + s * 1.15, 0.12, EMBER, hot, 64);
+    }
+    // A music box, that wakes and runs down with them.
+    if (own.gallop > 0.06) {
+      const beat = floor(own.turned / 0.19);
+      if (beat !== note) {
+        const pace = TUNE[((beat % TUNE.length) + TUNE.length) % TUNE.length]!;
+        if (pace) kit.sound("clock-bell", { x: RING.x, y: Y.carousel + 3, z: RING.z }, 0.28, pace * 1.5 * (0.6 + 0.4 * runs));
+      }
+      note = beat;
+    }
+  }
+
+  function bridge({ w, mover, clock }: Scene, own: MidnightOwn): void {
+    if (w.part > 2 && w.part < 5) {
+      const at = mover("hand");
+      palm.put(m1.makeRotationY(at.turn).setPosition(at.x, at.y, at.z));
+      // Until he stands on it, a ring of gold on the palm.
+      const state = w.beats["b-hand"]!;
+      if (state.begun !== null && own.ride === null) quick.hoop([at.x, at.y + 0.05, at.z], 1.5 + 0.25 * sin(clock * 3), 0.1, GOLD, 1, 24);
+    }
+    if (w.part < 3) return;
+    DOMINOES.forEach(({ x, y, z, turn }, i) => {
+      const t = own.falling === null ? -1 : own.falling - liesAt(i);
+      const k = clamp(1 + t / DOMINO.falls);
+      // It falls as things do, faster and faster, and jumps once when it lies.
+      const lean = (PI / 2) * (k * k * k) - (t > 0 && t < 0.3 ? 0.045 * sin((t / 0.3) * PI) : 0);
+      const back = DOMINO.long / 2;
+      stones[i]!.put(m1.makeRotationY(turn).multiply(m2.makeRotationX(lean)).setPosition(x - sin(turn) * back, y - DOMINO.thick * (1 - k / 2), z - cos(turn) * back));
+    });
+  }
+
+  function lanes(zone: Zone): void {
+    if (zone.kind !== "jack") return;
+    const { x, y, z, hw = 1, hd = 1, turn = 0 } = zone;
+    const warm = min(1, zone.t / zone.warn);
+    const hot = zone.t < zone.warn ? 0.5 + warm * 0.6 : 1.4;
+    const at = (a: number, b: number): Vec3 => [x + a * cos(turn) + b * sin(turn), y + 0.05, z - a * sin(turn) + b * cos(turn)];
+    for (const s of [-1, 1]) {
+      quick.box(at(s * hw, 0), [0.08, 0.04, hd * 2], EMBER, hot, [0, turn, 0]);
+      quick.box(at(0, s * hd), [hw * 2, 0.04, 0.08], EMBER, hot, [0, turn, 0]);
+    }
+    // It fills from the box on, and is full when the glove comes.
+    for (let i = 0; i < 7; i++) {
+      const b = -hd + ((i + 0.6) / 7) * hd * 2;
+      if ((i + 0.6) / 7 > warm) break;
+      for (const s of [-1, 1]) quick.beam(at(0, b + 0.35), at(s * hw * 0.75, b - 0.1), 0.09, EMBER, hot * 0.85);
+    }
+  }
+
+  function air({ w, hero, dream }: Scene): void {
+    if (w.part > 4) return;
+    const falls = (thing: Thing, count: number, wide: number, high: number, speed: number, seed: number): void => {
+      for (let i = 0; i < count; i++) {
+        const t = dream * (speed + (i % 4) * speed * 0.2) + i * 7.71 + seed;
+        const span = (v: number, mid: number): number => mid - wide + ((((v - mid + wide) % (wide * 2)) + wide * 2) % (wide * 2));
+        const [px, pz] = [span(i * 19.3 + seed + sin(t * 1.3) * 0.7, hero.x), span(i * 31.7 + seed + cos(t) * 0.8, hero.z)];
+        if (hypot(px - hero.x, pz - hero.z) > 3) thing.at(px, hero.y - 1 + high - (t % high), pz, t * 2.4);
+      }
+    };
+    if (w.part === 0 || w.part === 2) falls(dust, 46, 11, 7, 0.18, 0);
+    if (w.part === 1 || w.part === 4) falls(stars, 40, 16, 11, 0.4, 3);
+    if (w.part === 3) falls(bits, 36, 14, 10, 0.55, 7);
+  }
+
+  return {
+    show(scene) {
+      const { w, dt } = scene;
+      const own = w.own as MidnightOwn;
+      if (w.time < last) [note, rose] = [-1, 0];
+      last = w.time;
+      for (const thing of all) thing.clear();
+      const staged = own.phase !== "before";
+      mood(w, dt, staged);
+      theatre(scene);
+      limelights(scene);
+      bench(scene, own);
+      gallery(scene);
+      carousel(scene, own);
+      bridge(scene, own);
+      for (const zone of w.zones) lanes(zone);
+      air(scene);
+      for (const thing of all) thing.show();
+    },
+    happen(event: Happening) {
+      if (event.kind !== "own") return;
+      const at: Vec3 = [event.x, event.y, event.z];
+      const done = (..._: void[]): true => true;
+      const puff = (color: Rgb, count: number, fast: number, size = 0.08): void => kit.burst(at, count, color, fast, size, 7);
+      if (/^domino-\d$/.test(event.what)) {
+        const i = Number(event.what.slice(7));
+        kit.sound("stone", event, 1.1, 0.8 + i * 0.045);
+        kit.shake(0.16);
+        kit.burst([at[0], at[1] + 0.1, at[2]], 8, T.bone.color, 3, 0.07, 9);
+        return true;
+      }
+      switch (event.what) {
+        case "limelit": return done(kit.sound("sight-in", event, 0.4, 1.5), puff(CREAM, 6, 2.4, 0.05));
+        case "jack-crank": return done(kit.sound("windup", event, 0.7, 1.1));
+        case "jack-strike": return done(kit.sound("boss-snap", event, 1.1, 0.75), kit.shake(0.2), puff(T.leather.color, 8, 4));
+        case "jack-hit": return done(kit.sound("strike", event, 1.1, 0.7), puff(GOLD, 12, 4));
+        case "paper-hit": return done(kit.sound("dodge", event, 0.7, 1.7), puff(T.paper.color, 6, 2.4));
+        case "paper-tears": return done(kit.sound("slash", event, 1, 0.8), puff(T.paper.color, 34, 4, 0.13));
+        case "horse-hit": return done(kit.sound("pursuer-slam", event, 1, 1.2), kit.shake(0.25), puff(GOLD, 14, 5));
+        case "hand-lifts": return done(kit.sound("boss-creak-2", event, 1.2, 0.6), kit.shake(0.2));
+        case "hand-lands": return done(kit.sound("boss-creak-1", event, 1.1, 0.7), kit.shake(0.2));
+        case "domino-push": return done(kit.sound("boss-creak-3", event, 1.2, 0.8), kit.shake(0.1));
+      }
+    },
+  };
+}

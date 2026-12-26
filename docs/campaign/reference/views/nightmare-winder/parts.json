@@ -1,0 +1,41 @@
+{
+  "size": { "wide": 157, "high": 210, "deep": 101 },
+  "parts": {
+    "feet": { "pair": true, "colour": "brass", "on": "ground", "each": "22.5 long, 7 wide in the middle, 2 at the toe; from 4.5 behind the ankle to 18 before it; turned out by 33 degrees", "ankle [side, up, front]": { "left": [15.7, 9.8, -5], "right": [-15.7, 9.8, 15.8] } },
+    "shins": { "pair": true, "colour": "brass", "on": "feet", "rows [up, half width]": [[52, 2.3], [49, 2.9], [46, 4], [41.5, 5.1], [30, 4], [20, 2.8], [11, 2]] },
+    "knee balls": { "pair": true, "colour": "brass", "on": "shins", "radius": 5.7, "at [side, up, front]": { "left": [15.7, 56.4, -1.9], "right": [-15.7, 56.4, 12] } },
+    "thighs": { "pair": true, "colour": "brass", "on": "knee balls", "rows [up, side, side]": [[103.6, 21.3, 21.5], [92.4, 9.8, 21.4], [75, 11, 19.8], [62, 12, 18.8]], "deep": [[95, 10], [75, 8.8], [62, 6.6]], "top": "cut aslant, the outer corner 11 above the inner one" },
+    "hip block": { "colour": "plum, brass edges", "on": "thighs", "rows [up, half width, back, front]": [[109.3, 17.5, -13, 14.3], [106.3, 17.2, -12.8, 14], [93, 6.5, -7, 8]] },
+    "waist": { "colour": "dark brass", "on": "hip block", "up": [107, 116], "half width": 14.6, "front": [-12, 12.5] },
+    "case drum": { "colour": "plum", "on": "waist", "middle up": 142.5, "radius": 28, "front": [-13, 10] },
+    "case front rim": { "colour": "brass", "on": "case drum", "radius": [28.5, 31.6], "front": [9.8, 18], "corners": 12, "corner": "at the top" },
+    "case enamel ring": { "colour": "plum", "on": "case front rim", "radius": [20.1, 28.5], "front": [18, 21.5], "rivets": "4 of radius 1.9 and 8 of 1.2, 25 from the middle" },
+    "case opening": { "colour": "brass, dark brown inside", "on": "case enamel ring", "radius": [17.8, 20.1], "front": [12, 25.4] },
+    "gears": { "count": 3, "colour": "brass", "on": "case opening", "at [side, up, radius to the teeth]": [[-1.6, 151, 10], [9.6, 140.3, 7.7], [-5.4, 134, 8.7]], "teeth": 8, "spokes": 4 },
+    "case back": { "colour": "plum, brass rim", "on": "case drum", "radius": 31, "front": [-16.6, -12.5] },
+    "key socket": { "colour": "brass", "on": "case back", "radius": 7.7, "front": [-20.5, -16.6] },
+    "key shaft": { "colour": "amber", "on": "key socket", "radius": 4, "front": [-29.5, -20.5] },
+    "key wings": { "pair": true, "colour": "amber", "on": "key shaft", "side": [22, 47], "front": [-47, -22], "loops": "two each, middle at 164.7 and 128.5 up, holes 7.5 high and 6.7 wide by half, bars 6.5 thick; all from 114.6 to 178.9 up", "stand": "swept back by 45 degrees" },
+    "key heart": { "colour": "amber", "on": "key shaft", "side": [-21, 21], "up": [128, 159], "front": [-33, -29], "loops": "two on each side, middle at 12.4 to the side, 151 and 136 up, holes of radius 4.3" },
+    "pauldrons": { "pair": true, "colour": "plum, brass mouth", "on": "case drum", "from [side, up]": [14, 168], "to": [35.5, 158], "radius": [9, 10.5] },
+    "collar": { "colour": "brass", "on": "case drum", "rows [up, radius]": [[170, 9.7], [174, 9.7], [174.5, 8.4], [177.3, 8.4]] },
+    "neck": { "colour": "dark brass", "on": "collar", "radius": 4.2, "up": [177, 186] },
+    "helmet": { "colour": "brass", "on": "neck", "rows [up, radius]": [[184.3, 15.4], [186.5, 15.4], [187.5, 14.1], [196.5, 13.9], [199.5, 13.4], [205.7, 10.3], [208.8, 5], [210, 0]] },
+    "slit": { "colour": "ember", "on": "helmet", "side": [-11, 11], "up": [192.5, 196.5] },
+    "upper arms": { "pair": true, "colour": "brass", "on": "pauldrons", "from [side, up, front]": { "left": [31, 157, -1], "right": [-32, 157, 0] }, "to": { "left": [46, 121.6, -4.7], "right": [-47, 121.6, 8.8] }, "half width": [4.6, 2.7] },
+    "long hand": { "colour": "black", "on": "right upper arm", "joint": "a disc of radius 6.2, brass bolt of radius 2.6", "tip [side, up, front]": [-89, 37.3, 52.7], "long": 104, "half width": { "shaft": [3, 2.3], "spade": 7 }, "spade": "from 0.66 of its length, widest at 0.71" },
+    "short hand": { "colour": "black", "on": "left upper arm", "joint": "a disc of radius 4.6, brass bolt of radius 2.2", "tip [side, up, front]": [66, 77.7, -7.3], "long": 48.3, "half width": { "shaft": [2, 1.8], "spade": 5.2, "end": 1.8 }, "spade": "from 0.5 of its length, widest at 0.58" }
+  },
+  "settled": [
+    "Zero is under the middle of the case in the front view (512 px of 1024) and under the middle of the helmet in the side view (512 px).",
+    "Front and back show the key broad to both sides, the side view shows it broad from front to back: two wings swept back by 45 degrees, so that both views see two loops of the same size.",
+    "The four small loops of the back view are missing in the side view: they are the heart of the key, a flat plate at the end of its shaft.",
+    "The long hand is broad in the front and in the side view: a flat hand that stands turned by 45 degrees shows as much of itself in both.",
+    "The side view has the right leg 21 cm ahead of the left one, the front view cannot show it: modelled so. The right knee is 2 cm further back than painted, so that both legs are equally long.",
+    "The back view has the figure's right and left as seen from behind, and shows no slit: right.",
+    "Ember runs along the edges of both spades, which the pictures do not show: they hurt, and have to be found at a glance against the night.",
+    "A coiled spring sits in the neck, seen only when the head jumps out of its collar: as he runs wild and as he falls.",
+    "Black and plum are lighter than painted: he stands in a violet night.",
+    "Brass is darker and duller than painted: in the game's warm light it turns golden, and gold is the banisher's colour and too near to the amber of the key."
+  ]
+}

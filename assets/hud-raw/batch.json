@@ -1,0 +1,55 @@
+{
+  "name": "Dream HUD: candles and ammunition",
+  "project": "b6ff895f-4044-48a5-b6dd-953a66767000",
+  "model": "nano2",
+  "items": [
+    {
+      "id": "candles",
+      "name": "Three different unlit wax candles standing side by side",
+      "aspect_ratio": "4:3",
+      "prompt": "Exactly THREE different candles in a row, square-on front view, no perspective, all standing on the same base line, NONE of them lit: no flame, no fire, no smoke, each with a bare short black wick at the top centre. LEFT: a medium candle in a hammered gold holder shaped like a crescent moon cradle. MIDDLE: the tallest candle, in an ornate gold chamberstick with a finger ring and a tiny star. RIGHT: a short stout candle in a gold cup holder with swirling Starry Night scrollwork. Warm ivory and honey wax with thick melted drips running down the sides, a small molten hollow at the top around the wick. Hand-painted game inventory art: thick impasto oil paint in Van Gogh's Starry Night manner, sculptural directional brush ridges, Prussian blue and ultramarine enamel, hammered antique gold, cadmium yellow and ember-amber light. Bold chunky simplified shapes with a clear dark indigo outline, so that it still reads when shown only 50 pixels tall. Background: one perfectly flat, even, pure chroma-key green (#00FF00) to every edge, no gradient, no brushwork, no floor, no cast shadow, no glow spilling on it. Nothing in the objects is green. Wide empty space around each object, nothing cropped, objects never touch. No text, no letters, no numbers, no logo, no watermark."
+    },
+    {
+      "id": "flames",
+      "name": "Three candle flames on black",
+      "aspect_ratio": "4:3",
+      "prompt": "Exactly THREE separate candle flames in a row on a perfectly flat pure black (#000000) background, no candles, no wicks, no smoke, nothing else. Each is one upright teardrop flame with a pointed curling tip: white-hot heart, cadmium yellow body, deep orange edge, a touch of ultramarine blue at the very base. LEFT leans slightly left, MIDDLE stands straight and tall, RIGHT curls slightly right. Painted in thick swirling impasto oil strokes that follow the fire upwards, like Van Gogh. Wide black space around each, nothing cropped, no sparks, no glow on the background. No text, no watermark."
+    },
+    {
+      "id": "lamplighter",
+      "name": "Lantern cartridge",
+      "aspect_ratio": "4:3",
+      "prompt": "Exactly TWO objects side by side, same size, same outline, same upright square-on front view, no perspective: on the LEFT a revolver cartridge that is also a tiny street lantern: a fat hammered-gold brass casing with a thick rim at the bottom, and in place of the bullet a six-sided glass street-lamp head with a small peaked roof and finial, a bright amber flame burning inside. On the RIGHT the very same object after it was fired: the glass panes are shattered and empty, the lantern is dark and sooty, no light at all, the brass casing dull and scorched. Hand-painted game inventory art: thick impasto oil paint in Van Gogh's Starry Night manner, sculptural directional brush ridges, Prussian blue and ultramarine enamel, hammered antique gold, cadmium yellow and ember-amber light. Bold chunky simplified shapes with a clear dark indigo outline, so that it still reads when shown only 50 pixels tall. Background: one perfectly flat, even, pure chroma-key green (#00FF00) to every edge, no gradient, no brushwork, no floor, no cast shadow, no glow spilling on it. Nothing in the objects is green. Wide empty space around each object, nothing cropped, objects never touch. No text, no letters, no numbers, no logo, no watermark."
+    },
+    {
+      "id": "crescent",
+      "name": "Moon shell",
+      "aspect_ratio": "4:3",
+      "prompt": "Exactly TWO objects side by side, same size, same outline, same upright square-on front view, no perspective: on the LEFT a big stout shotgun shell with a deep ultramarine enamel body painted with Starry Night swirls and a hammered-gold base; a glowing golden crescent moon, horns pointing up, rises out of the top of the shell like its bullet. On the RIGHT the very same object after it was fired: the crescent moon is gone, the top of the blue shell is burst open in torn curling petals, dark and hollow inside, colours dull and scorched, no light at all. Hand-painted game inventory art: thick impasto oil paint in Van Gogh's Starry Night manner, sculptural directional brush ridges, Prussian blue and ultramarine enamel, hammered antique gold, cadmium yellow and ember-amber light. Bold chunky simplified shapes with a clear dark indigo outline, so that it still reads when shown only 50 pixels tall. Background: one perfectly flat, even, pure chroma-key green (#00FF00) to every edge, no gradient, no brushwork, no floor, no cast shadow, no glow spilling on it. Nothing in the objects is green. Wide empty space around each object, nothing cropped, objects never touch. No text, no letters, no numbers, no logo, no watermark."
+    },
+    {
+      "id": "telescope",
+      "name": "Star-lens rail cartridge",
+      "aspect_ratio": "4:3",
+      "prompt": "Exactly TWO objects side by side, same size, same outline, same upright square-on front view, no perspective: on the LEFT a very tall slender rifle cartridge built like a brass telescope: three drawn gold tubes getting narrower upwards with ultramarine bands, crowned by a round crystal lens holding a brilliant white-cyan star. On the RIGHT the very same object after it was fired: the crystal lens is cracked and dark, the star is gone, no light at all, the brass dull and smoky. Hand-painted game inventory art: thick impasto oil paint in Van Gogh's Starry Night manner, sculptural directional brush ridges, Prussian blue and ultramarine enamel, hammered antique gold, cadmium yellow and ember-amber light. Bold chunky simplified shapes with a clear dark indigo outline, so that it still reads when shown only 50 pixels tall. Background: one perfectly flat, even, pure chroma-key green (#00FF00) to every edge, no gradient, no brushwork, no floor, no cast shadow, no glow spilling on it. Nothing in the objects is green. Wide empty space around each object, nothing cropped, objects never touch. No text, no letters, no numbers, no logo, no watermark."
+    },
+    {
+      "id": "nightlight",
+      "name": "Night-light bulb",
+      "aspect_ratio": "4:3",
+      "prompt": "Exactly TWO objects side by side, same size, same outline, same upright square-on front view, no perspective: on the LEFT one small round old-fashioned night-light bulb hanging downwards from a gold screw cap at its top: the glass glows warm yellow, with a tiny crescent moon shaped filament shining inside. On the RIGHT the very same object after it was fired: the same bulb burnt out: dark smoky indigo glass, broken filament, no light at all. Hand-painted game inventory art: thick impasto oil paint in Van Gogh's Starry Night manner, sculptural directional brush ridges, Prussian blue and ultramarine enamel, hammered antique gold, cadmium yellow and ember-amber light. Bold chunky simplified shapes with a clear dark indigo outline, so that it still reads when shown only 50 pixels tall. Background: one perfectly flat, even, pure chroma-key green (#00FF00) to every edge, no gradient, no brushwork, no floor, no cast shadow, no glow spilling on it. Nothing in the objects is green. Wide empty space around each object, nothing cropped, objects never touch. No text, no letters, no numbers, no logo, no watermark."
+    },
+    {
+      "id": "toy",
+      "name": "Wind-up clockwork bomb",
+      "aspect_ratio": "4:3",
+      "prompt": "Exactly TWO objects side by side, same size, same outline, same upright square-on front view, no perspective: on the LEFT a round clockwork toy bomb of hammered brass and ultramarine enamel with a big five-pointed amber star window glowing on its belly, little gold feet, and on top, standing upright at the exact centre, a large gold two-winged wind-up key. On the RIGHT the very same object after it was fired: the toy has burst open: the shell is split, a bent coil spring and two small gears stick out of the top where the key was, the star window is dark, no light at all. Hand-painted game inventory art: thick impasto oil paint in Van Gogh's Starry Night manner, sculptural directional brush ridges, Prussian blue and ultramarine enamel, hammered antique gold, cadmium yellow and ember-amber light. Bold chunky simplified shapes with a clear dark indigo outline, so that it still reads when shown only 50 pixels tall. Background: one perfectly flat, even, pure chroma-key green (#00FF00) to every edge, no gradient, no brushwork, no floor, no cast shadow, no glow spilling on it. Nothing in the objects is green. Wide empty space around each object, nothing cropped, objects never touch. No text, no letters, no numbers, no logo, no watermark."
+    },
+    {
+      "id": "mirror",
+      "name": "Prism mirror shard",
+      "aspect_ratio": "4:3",
+      "prompt": "Exactly TWO objects side by side, same size, same outline, same upright square-on front view, no perspective: on the LEFT one tall pointed kite-shaped shard of silver mirror held in a hammered-gold claw setting at its bottom, the glass reflecting a violet, cyan and pink starry night sky with one bright glint. On the RIGHT the very same object after it was fired: the glass is broken: only a few dark grey jagged splinters remain in the gold claw setting, no reflection, no light at all. Hand-painted game inventory art: thick impasto oil paint in Van Gogh's Starry Night manner, sculptural directional brush ridges, Prussian blue and ultramarine enamel, hammered antique gold, cadmium yellow and ember-amber light. Bold chunky simplified shapes with a clear dark indigo outline, so that it still reads when shown only 50 pixels tall. Background: one perfectly flat, even, pure chroma-key green (#00FF00) to every edge, no gradient, no brushwork, no floor, no cast shadow, no glow spilling on it. Nothing in the objects is green. Wide empty space around each object, nothing cropped, objects never touch. No text, no letters, no numbers, no logo, no watermark."
+    }
+  ]
+}

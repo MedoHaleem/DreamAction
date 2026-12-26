@@ -1,0 +1,108 @@
+{
+ "size": {
+  "wide": 360,
+  "high": 340,
+  "deep": 360
+ },
+ "parts": {
+  "sledge": {
+   "side": [
+    -111,
+    111
+   ],
+   "up": [
+    0,
+    22
+   ],
+   "front": [
+    -111,
+    111
+   ],
+   "colour": "L.oak"
+  },
+  "upper sledge": {
+   "side": [
+    -100,
+    100
+   ],
+   "up": [
+    20,
+    48
+   ],
+   "front": [
+    -100,
+    100
+   ],
+   "colour": "L.walnut"
+  },
+  "drum": {
+   "up": [
+    42,
+    260
+   ],
+   "radius": 70.5,
+   "colour": "L.oak"
+  },
+  "iron hoops": {
+   "up": [
+    42,
+    76,
+    222,
+    254
+   ],
+   "radius": 73.5
+  },
+  "ropes": {
+   "up": [
+    [
+     86,
+     142
+    ],
+    [
+     172,
+     222
+    ]
+   ],
+   "radius": 74.5,
+   "colour": "L.rope"
+  },
+  "bars": {
+   "count": 4,
+   "up": 151,
+   "out to": 180,
+   "colour": "L.pine"
+  },
+  "wheel": {
+   "up": [
+    276,
+    310
+   ],
+   "radius": 153.3,
+   "teeth": 36,
+   "colour": "L.oak"
+  },
+  "hub": {
+   "up": [
+    260,
+    340
+   ],
+   "radius": 36
+  },
+  "lower braces": {
+   "count": 8,
+   "from [out, up]": [
+    30,
+    279
+   ],
+   "to [out, up]": [
+    140,
+    297
+   ],
+   "colour": "L.walnut"
+  }
+ },
+ "settled": [
+  "The views show two bars; four are built, so that it reads from every side.",
+  "Read off the flat views with compare-views.py; the list was not put to the user before building."
+ ]
+}

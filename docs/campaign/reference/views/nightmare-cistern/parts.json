@@ -1,0 +1,38 @@
+{
+  "size": { "wide": 567, "high": 520, "deep": 564 },
+  "parts": {
+    "knob": { "rows [up, radius]": [[503, 8.7], [511, 9], [512, 13.9], [517, 13.9], [520, 8]], "colour": "roofLit", "on": "roof" },
+    "roof": { "rows [up, apothem], twelve sides": [[436, 136], [437.5, 139.2], [443.5, 139.2], [465.5, 95], [486, 52], [506.5, 10]], "colour": "roof, with a raised seam on each edge", "on": "tank" },
+    "tank": { "rows [up, apothem], twelve sides, a flat one in front": [[262, 125.7], [440, 125.7]], "colour": "#7b5342, one tone for each plate; plates end under the straps and at the seam", "on": "walkway" },
+    "straps": { "upright": "on every second side, 10 wide, 17 off its middle", "seam round it at": 344, "rivets": { "radius": 4, "apart": 20 }, "colour": "dark with steel rivets", "on": "tank" },
+    "rust tongues": { "from": ["under the eaves, 435.5", "under the seam, 340.5", "under the hatch, 320"], "on each plate": "one or two", "long": [20, 45], "wide": [7, 15], "colour": "rusty and dark, half the tone of the plate", "on": "tank" },
+    "loose patch": { "on side": "10th, to its right", "up": [370, 406], "wide": 48, "held by": "one rivet at 402 up; it claps", "under it": "a rusted hole, radius 10 to 17", "colour": "grey and rusty", "on": "tank" },
+    "torn holes": { "on sides": "11th at the first mark on its bar, 1st at the second", "middle up": [398, 386], "off its middle": 8, "round it": "bent tongues of plate", "in it": "black, a sliver of red water", "below it": "a wet streak", "colour": "black, steel and rust", "on": "tank" },
+    "later cracks": { "at the first mark": "two more veins, one to either side", "at the second": "three more", "colour": "amber, edge burnt black", "on": "belly" },
+    "collar under the lid": { "apothem": [120, 121.5], "up": [414, 441], "colour": "deep", "on": "roof" },
+    "water in the tank": { "apothem": 123, "up": [419, 420], "colour": "ember, darker in the middle", "on": "tank" },
+    "hatch": { "side": [-39, 39], "up": [318, 396], "front": [126, 136.5], "glass": { "radius": 28.7, "front": [135, 144.5] }, "hinge": { "side": 44, "up": [343, 371] }, "latch": { "side": [-49.5, -34.5] }, "bolts": 12, "glint": { "side": -11.5, "up": 368, "radius": 5.8 }, "inner side": "two bars across and a nut", "colour": "steelDark; glass ember", "on": "tank" },
+    "walkway": { "rows [up, radius], sixteen sides": [[257.5, 160], [260, 162.9], [267, 162.9]], "edge": "32 bolts at 263.5, and rust hanging from it in drops, 5 to 14 long", "colour": "deck", "on": "belly" },
+    "railing": { "radius": [158.5, 162.9], "posts": 16, "top": [298.5, 306], "lower rail": 285, "colour": "rail; bent, the lower rail gone in one place", "on": "walkway" },
+    "broken rail": { "from": "post 6, 287 up", "hangs to": 270, "wide": 2.6, "colour": "rail, its end rusty; it swings", "on": "railing" },
+    "belly": { "rows [up, apothem], twelve sides": [[170.7, 0], [175, 26], [185, 58.5], [200, 83], [218, 100], [238, 112], [260, 119]], "colour": "bowl, bluish below", "on": "legs" },
+    "crack": { "veins [side, up]": [[[41, 252], [33.5, 231], [22.6, 222.5], [13.7, 214.2], [16, 202], [7.7, 193], [1.8, 180]], [[17, 215], [-6, 218.5], [-12, 227], [-22, 236]], [[-3, 218], [-18, 210]], [[15, 203], [27, 192]]], "colour": "amber, its edge burnt black", "on": "belly" },
+    "pipe": { "pair": true, "flange": { "side": [120, 135], "up": 391, "radius": 18.7 }, "level": { "side": [134, 205], "up": 391, "radius": [13.5, 15.8] }, "elbow": { "side": 207, "up": 389 }, "upright": { "side": 208, "up": [340, 389], "radius": 14.8 }, "collar": { "side": 208, "up": [335.5, 344.5], "radius": 19.5 }, "nozzle": { "from [side, up, front]": [208, 336, 0], "to": [208, 290, 33], "radius": [14.2, 16.6] }, "colour": "steel and rust; its flanges iron", "on": "tank" },
+    "valve wheel": { "pair": true, "side": 160.7, "up": [413, 422], "radius": 17, "colour": "wheel", "on": "pipe" },
+    "hip brackets": { "at [side, front]": [80, 108], "up": [216, 256], "wide": 50, "colour": "dark", "on": "belly" },
+    "leg": { "four, a quarter turn apart": true, "joints [side, up, front]": { "hip": [80, 233, 108], "knee": [160, 155, 220.7], "ankle": [185, 16, 250] }, "thigh": { "half width": [15.5, 12.5] }, "knee": { "radius": 26.2, "wide": 50 }, "shin": { "half width": [18, 10] }, "colour": "iron and rust; joints steel", "on": "foot" },
+    "foot": { "four": true, "wide": 67, "deep": 64, "up": [0, 7.8], "colour": "iron", "on": "ground" }
+  },
+  "settled": [
+    "The side and the back view repeat the front's four legs: in each, two feet at 185 and two at 250 to either side. Four legs a quarter turn apart, at [185, 250], [250, -185], [-185, -250], [-250, 185], are the only four that show this in every flat view, so it is modelled like that. In its acts it stands straight, feet at [205, 215].",
+    "The two outer feet are painted 14 to 18 cm above the inner ones, as if seen from above. All four stand on the ground: what 'pair' finds extra from 0 to 18 cm up at 217 to 283 across, in all three views, is this.",
+    "The rust tongues, the loose patch with its hole, the broken rail, the drops under the walkway and the bolts at the knees are in no view: added for wear, and all but the drops lie inside the painted outline.",
+    "The torn lips of the crack and its light are kept small behind it, one eighth of their size and 20 deep, until it bursts: nothing of them shows while it is closed.",
+    "The two torn holes and the later cracks are in no view: they show from the first and the second mark on its bar, by the task, and are folded away until then.",
+    "The brown of the tank is a sixth darker than painted, so that eye and crack stand out from it.",
+    "The crack shows in the side view at the front edge only, and in no other view behind: it is modelled in front.",
+    "The elbow of a pipe has to turn, so it is a ball; the outer corner stands out up to 11 cm more than painted.",
+    "Not in any view, because it is shut there: the throat and nine iron teeth behind the hatch, the crack burst open, and the light under the lid. From BLUEPRINT.md: it pours, bites, and stands open after 'gulp'.",
+    "Colours are lighter than in the views: it walks at night."
+  ]
+}

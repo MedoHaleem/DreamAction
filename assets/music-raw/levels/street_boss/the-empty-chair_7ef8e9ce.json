@@ -1,0 +1,16 @@
+{
+  "id": "7ef8e9ce-5597-48c6-bbba-18b4b3396216",
+  "title": "The Empty Chair",
+  "duration_s": 206.592,
+  "sound_prompt": "This is an epic, tragic, and ominous dark fantasy gothic orchestral boss battle theme composed in 4/4 time at 84 BPM in E minor, rendered purely as an instrumental piece with no vocals or sung words. The arrangement strikes with immediate intensity from the first bar, driven by a mournful grand piano motif, a grieving solo violin melody, and massive swelling string sections, accompanied by deep brass swells, dark atmospheric choir textures, and slow, crushing orchestral drums with heavy taiko-like impacts. The relentless piece maintains a sustained, driving dramatic tension throughout, built around grief transformed into a monstrous confrontation. The production is clean, polished, and cinematic, featuring a focused, centered mix with crisp orchestral separation and controlled dynamics designed to loop cleanly and leave ample headroom for sound effects.",
+  "lyrics": "[Instrumental]",
+  "op_type": "lyria__generate_song",
+  "conversation_id": "819f102d-0a9f-44d9-968c-7b9f8e9e712c",
+  "source_clip_id": null,
+  "created_at": "2026-12-25T20:43:49.928322Z",
+  "privacy": "unlisted",
+  "wav_url": "https://media.flowmusic.app/clips/7ef8e9ce-5597-48c6-bbba-18b4b3396216.wav",
+  "audio_url": "https://media.flowmusic.app/clips/7ef8e9ce-5597-48c6-bbba-18b4b3396216.m4a",
+  "image_url": "https://media.flowmusic.app/assets/09ac3698-5c34-5e79-997e-e296dc5598ec.jpg",
+  "web_url": "https://www.flowmusic.app/song/7ef8e9ce-5597-48c6-bbba-18b4b3396216"
+}

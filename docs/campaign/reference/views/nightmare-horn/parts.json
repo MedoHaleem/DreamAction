@@ -1,0 +1,14 @@
+{
+  "size": { "wide": 300, "high": 120, "deep": 78 },
+  "parts": {
+    "coiled tubing": { "side": [-56,56], "up": [0,99], "front": [-26,4], "colour": "tarnished brass", "on": "air" },
+    "crook and mouthpiece": { "side": [-58,10], "up": [50,106], "front": [-31,-6], "colour": "brass and ivory", "on": "tubing" },
+    "valves": { "side": [-14,14], "up": [60,102], "front": [-31,-12], "colour": "brass, violet, ivory", "on": "tubing" },
+    "bell": { "colour": "brass and violet", "on": "tubing", "rows [front, radius]": [[-13,9],[9,15],[26,25],[40,41],[44,42]] },
+    "hot rings and throat": { "side": [-38,38], "up": [17,93], "front": [5,43], "colour": "burgundy and ember", "on": "bell" },
+    "pearl": { "side": [-12,12], "up": [43,67], "front": [16,39], "colour": "amber", "on": "throat" },
+    "wing shoulders": { "pair": true, "side": [32,88], "up": [39,106], "front": [-16,4], "colour": "brass, burgundy and violet", "on": "tubing" },
+    "flight feathers": { "pair": true, "side": [62,150], "up": [23,120], "front": [-34,2], "colour": "ivory with violet shadows", "on": "wing shoulders" }
+  },
+  "settled": ["The reference painter stopped before this enemy. No front, side, back or three-quarter view; no image measurements or comparison. The approved 1.2 m height includes both folded brass tubing and the upper wing tips. In flight the tips flex above and below these dimensions."]
+}

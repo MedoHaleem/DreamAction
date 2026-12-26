@@ -1,0 +1,38 @@
+{
+  "scale": "The views show the outer ring 324 pixels high, so 0.648 pixels are 1 cm. Zero is the ground beneath the middle, which is 390 up.",
+  "size": { "wide": 616, "high": 641, "deep": 188 },
+  "parts": {
+    "outer ring": { "radius [tooth, root, inside]": [250, 229, 190], "front": [-22, 22], "teeth": 36, "arms": 4, "colour": "BRONZE", "on": "body" },
+    "middle ring": { "radius [tooth, root, inside]": [161, 144, 118], "front": [12, 42], "teeth": 24, "arms": 4, "colour": "BRONZE", "on": "body" },
+    "inner ring": { "radius [tooth, root, inside]": [106, 93, 74], "front": [26, 54], "teeth": 12, "arms": 4, "colour": "BRONZE", "on": "body" },
+    "hour marks": { "radius": [195, 224], "count": 12, "colour": "BONE", "on": "outer ring" },
+    "small gears": { "radius": 41, "from the middle": 176, "count": 3, "colour": "BRONZE", "on": "body" },
+    "heart": { "side": [-68, 68], "up": [324, 448], "front": [10, 70], "colour": "GLASS, cracks AMBER", "on": "body" },
+    "long hand": { "long": 300, "wide": 46, "front": 89, "colour": "STEEL, ridge EMBER", "on": "cap" },
+    "short hand": { "long": 195, "wide": 39, "front": 82, "colour": "STEEL, ridge EMBER", "on": "cap" },
+    "hub plate": { "side": [-44, 44], "up": [346, 434], "front": [-72, -21], "colour": "IRON", "on": "body" },
+    "rod": { "up": [155, 390], "front": -60, "radius": 7, "colour": "IRON", "on": "hub plate" },
+    "blade": { "side": [-215, 42], "up": [50, 171], "front": -60, "colour": "STEEL, edge EMBER", "on": "rod" },
+    "hanging cloth": { "count": 6, "side": [-252, 260], "up": [86, 375], "front": [-85, -26], "colour": "CRIMSON", "on": "outer ring, by chains" },
+    "axle": { "front": [-25, 30], "radius": 9, "colour": "STEEL", "on": "hub plate" },
+    "blue crown": { "radius when open": [240, 310], "points": 18, "colour": "BLUE", "on": "body" },
+    "ribbons": { "count": 4, "side": [-320, 295], "up": [190, 536], "front": [44, 75], "colour": "CRIMSON", "on": "rim" }
+  },
+  "settled": [
+    "The views are 708 high with the ring at 500; ordered are a middle at 390 and a scythe ending at 50. So the rod is 235 instead of about 300 and the blade three quarters as high, but wider for its height, and the hanging cloth is shorter.",
+    "The front view hangs the scythe in front, the side and back view behind: behind, without the round weight.",
+    "The long hand is 300 and not 320: a little past the rim, as ordered. It is modelled pointing up, and the acts put it to the hour.",
+    "The scrollwork between the outer and the middle ring is left out for its triangles; three small gears sit there, and are what it throws.",
+    "The back view has five uneven arms, the front four: four, so that they lie evenly.",
+    "The ribbons begin at the inner ring and not at the hub, so that they do not cover the heart.",
+    "The rod grows from 235 up to about 400 while it swings: at its modelled length the blade would mow under the dial and reach nobody.",
+    "When the blade is stuck, its last 45 cm shrink away, as if in the ground, so nothing is drawn below the floor.",
+    "Flat, both hands reach 600, the short one too, so that a hit looks the same for both: the long one goes round twice in 6 s, the short one once.",
+    "The scythe is folded under the dial at 0.55 of its size while the clock lies flat.",
+    "The board draws the scythe drawn to the viewer's left; the order says to its own left, so that is how it goes.",
+    "Turning back wears a crown of 18 blue flames around the rim. It is always lit, so it waits at a tenth of its size inside the hub.",
+    "The hanging cloth ends 36 cm or more above the scythe's point, so that the blade hangs clear of it from the front and from behind.",
+    "When stuck, the blade stands beside the dial on its own right, 350 out, so that the rod passes behind the rings and not through them.",
+    "The heart slides out on an axle, so that it does not float when it is bared."
+  ]
+}

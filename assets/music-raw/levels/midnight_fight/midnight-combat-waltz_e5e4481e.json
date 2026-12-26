@@ -1,0 +1,16 @@
+{
+  "id": "e5e4481e-daa1-4cde-a4f6-2f926b7e34b5",
+  "title": "Midnight Combat Waltz",
+  "duration_s": 173.888,
+  "sound_prompt": "Transform the contemplative orchestral piece into dark, intense cinematic combat music arranged as a frantic, driving dark waltz while keeping the original melodies, chord progression, and minor key intact. Drive the arrangement with aggressive hammering piano ostinatos, heavy orchestral drums thudding on beat one, sharp col legno and spiccato string rhythms, and a wild, spinning virtuoso solo violin playing the lead melody alongside the piano. Maintain relentless high energy, steady dynamic drive, and tension consistently from the very first measure to the final bar without quiet interludes or fading out, mixed cleanly to loop seamlessly.",
+  "lyrics": "[Instrumental]",
+  "op_type": "lyria__generate_song",
+  "conversation_id": "22a37d1e-fa83-4c76-94c3-9b9b1cee80bd",
+  "source_clip_id": null,
+  "created_at": "2026-12-25T20:47:25.276230Z",
+  "privacy": "unlisted",
+  "wav_url": "https://media.flowmusic.app/clips/e5e4481e-daa1-4cde-a4f6-2f926b7e34b5.wav",
+  "audio_url": "https://media.flowmusic.app/clips/e5e4481e-daa1-4cde-a4f6-2f926b7e34b5.m4a",
+  "image_url": "https://media.flowmusic.app/assets/f132d970-3913-5f3e-8447-0f3c8b10eef6.jpg",
+  "web_url": "https://www.flowmusic.app/song/e5e4481e-daa1-4cde-a4f6-2f926b7e34b5"
+}

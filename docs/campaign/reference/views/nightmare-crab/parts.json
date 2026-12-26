@@ -1,0 +1,64 @@
+{
+  "size": { "wide": 224, "high": 175, "deep": 236 },
+  "parts": {
+    "car, body": {
+      "colour": "teal #2f8377, lighter #559b8b, rust #7a4024 and #a85a2c, dark #1d4a48", "on": "crab's back", "front": [-106, 103],
+      "rows [up, half wide]": [[86, 68.6], [97, 69], [110, 69], [118, 68.3], [122, 66.4], [126, 64.6], [130, 60.5], [134, 58.6], [140, 57.3], [150, 54.8], [160, 52.6], [167, 51]],
+      "rows [up, nose, tail]": [[88, 100.5, -101], [97, 101, -105], [110, 102, -105.7], [118, 102.8, -105], [122, 102, -103], [126, 100, -101.6], [130, 93, -98.7], [133, 84, -95.5]]
+    },
+    "wheel arches": { "pair": true, "colour": "black, lip of grey steel 2 wide", "rows, front [front, up]": [[92, 88], [90, 100], [82, 110], [74, 113], [62, 113], [53, 108], [46, 97], [44, 88]], "rows, rear [front, up]": [[-47, 88], [-49, 98], [-56, 108], [-65, 112.5], [-75, 112.5], [-84, 107], [-90, 97], [-91.5, 88]] },
+    "bonnet": { "side": [-45, 45], "front": [60, 98], "up": [127, 136], "colour": "teal", "on": "car, hinged at the windscreen" },
+    "cabin": { "up": [134, 167], "front below": [-91, 58], "front above": [-72, 33], "on": "car" },
+    "roof": { "rows [up, half wide, front, back]": [[167, 51, 33, -72], [171, 44, 27, -66], [174, 16, 2, -36], [175, 0, -18, -18]] },
+    "windscreen": { "rows [up, half wide, front]": [[136, 52.8, 57], [167, 46, 33.5]], "colour": "black hole, shards #3b3748, frame of grey steel" },
+    "rear window": { "rows [up, half wide, front]": [[137, 47.5, -90], [163, 45.5, -74.5]], "colour": "as the windscreen" },
+    "side windows": { "pair": true, "front one [front, up]": [[35, 135.5], [23.5, 163.6], [-17, 163.6], [-17.5, 135.5]], "rear one [front, up]": [[-22.5, 136], [-22.5, 163], [-60, 163], [-69.5, 142], [-69, 136]] },
+    "headlights": { "pair": true, "side": [43.7, 64.1], "up": [107.5, 128], "front": [98, 104], "colour": "grey ring, ember #ff4a22", "on": "nose" },
+    "grille": { "half wide below, above": [48, 33], "up": [94.5, 114], "colour": "seven dark bars, grey frame", "on": "nose" },
+    "bumpers": { "side": [-70.3, 70.3], "up": [86.5, 94.5], "front": [102, 107.5], "behind": [-111.9, -106], "colour": "grey #6b6462 and rust", "on": "car" },
+    "overriders": { "pair": true, "side": [34, 41], "up": [82.6, 101], "on": "bumpers" },
+    "tail lights": { "pair": true, "side": [51, 59], "up": [101.5, 116.5], "front": -105, "colour": "#a02418 under an amber-brown cap", "on": "tail" },
+    "boot": { "side": [-45, 45], "up": [97, 131], "plate": "52 x 14 at up 110", "on": "tail" },
+    "filler cap": { "side": 61, "up": 128, "front": -90, "on": "left side only" },
+    "pan under the car": { "colour": "black-brown", "rows [up, half wide, front, back]": [[88, 66, 95, -98], [80, 66, 60, -56], [74, 61, 48, -47], [68, 44, 40, -42]] },
+    "crab's body": {
+      "colour": "front and belly amber #ffb02e to #d9690f, sides and top dark red", "on": "legs",
+      "rows [up, half wide]": [[47, 6], [50, 21], [54, 27], [58, 33], [65, 36], [73, 42], [78.5, 44]], "front": [-55, 104]
+    },
+    "eye stalks": { "pair": true, "from": [8.5, 75, 98], "bulb": [14.5, 89, 111], "bulb size": [6.3, 11.6, 7], "colour": "orange stalk, dark red bulb, ember eye" },
+    "legs": {
+      "pair": true, "colour": "dark red #5a2322, warm where they look at the belly", "on": "ground",
+      "front [side, up, front]": { "hip": [32, 60, 30], "knee": [74, 73, 36], "ankle": [93, 28, 57], "tip": [90.5, 0, 64] },
+      "middle": { "hip": [32, 60, 2], "knee": [79, 72, 1], "ankle": [106, 31, 0], "tip": [109, 0, 0] },
+      "back": { "hip": [30, 60, -26], "knee": [70, 73, -34], "ankle": [84, 30, -55], "tip": [76.5, 0, -62] },
+      "half thick": { "hip": 5.5, "knee": 7.5, "shin": 7.2, "ankle": 4.2, "tip": 0.4 }
+    },
+    "big claw, right": {
+      "colour": "dark red, lighter knobs", "on": "body",
+      "joints [side, up, front]": { "shoulder": [-34, 62, 50], "elbow": [-74, 64, 60], "wrist": [-58, 60, 92], "thumb": [-24, 45, 110] },
+      "hand and lower finger [side, up]": [[-71.8, 44.3], [-66, 60], [-56, 68], [-42.7, 68], [-19, 56], [-24, 32], [-15, 23], [-9, 20], [-3, 13], [4.7, 8], [-8.4, 1.5], [-21.6, 1.5], [-45, 11.3], [-69, 30]],
+      "upper finger [side, up]": [[-27, 54], [-19, 53], [-3, 43], [7.4, 28.5], [9.5, 20.6], [6, 9.5], [2, 18], [-6, 24.5], [-19, 30], [-27, 36]], "thick": 27
+    },
+    "small claw, left": {
+      "on": "body", "joints [side, up, front]": { "shoulder": [34, 62, 50], "elbow": [62, 66, 62], "wrist": [54, 62, 86], "thumb": [40, 42, 98] },
+      "hand and lower finger [side, up]": [[39, 63], [49.6, 65], [57, 53.5], [58.3, 41.7], [53.5, 29.8], [44, 16.5], [36.4, 9.8], [30, 10], [36, 16.5], [38, 24.5], [41.5, 30], [36, 41], [35, 54]],
+      "upper finger [side, up]": [[43, 33], [40, 40], [37.7, 40], [27, 30], [24.7, 22], [26.4, 15.3], [31.5, 23], [36, 28]], "thick": 15
+    }
+  },
+  "settled": [
+    "Nobody was there to say yes to the list: the views and creatures.json decide.",
+    "The side view shows the car from its left, and under it the crab from its front once more. A crab that looks sideways out of a car contradicts creatures.json ('out of the open front of the car below the bumper') and the front view. The car is measured from the side view, everything under it from the front and back views; depths under the car are ours.",
+    "The side view shows a second big claw behind the first: left out. Exactly two claws, the right one the larger.",
+    "In the front view the tips of the legs hang at three heights, 0.5 to 7 cm up. All six stand on the ground.",
+    "The lowest points of the big claw are at 0 in the front view; it is carried 1.5 cm clear of the ground.",
+    "Which leg stands where is not shown: the widest is the middle one, the front one the nearest and so the largest in the picture, the back one the third.",
+    "The wheel arches are dark hollows, 10 cm deep.",
+    "compare-views, front: one place, a third leg at 0 to 58 cm up, 71 to 87 cm to the right. The painting hides that leg behind the big claw; it has to stand there, as on the left.",
+    "compare-views, back: two places, both claws under the belly. The painting leaves them out; they hang where the front view has them.",
+    "compare-views, side: compared from 88 cm up only, where the car is. Below it that picture repeats the front.",
+    "The bumpers stand 3 cm less far out than measured, and the knees 2 to 3 cm lower: so the front, the side and the back agree best.",
+    "The rust is laid on as ragged bands of flat facets along the seams and edges, some of which run down, and as loose patches of 3 to 17 cm; not as the soft stains of the painting.",
+    "creatures.json has one ember-red headlight on each side. The right one is nearly dead, by the review: dark wine red with an ember core of 4 cm. The amber of the face ends in warm red corners and has a dark red lid.",
+    "The claws are modelled where the front view has them. While it waits and walks they are held higher, before the face: its soft place is covered until it attacks."
+  ]
+}

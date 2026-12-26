@@ -1,0 +1,117 @@
+{
+  "name": "Dream — Awakened Upgrade Card Artworks",
+  "project": "b6ff895f-4044-48a5-b6dd-953a66767000",
+  "model": "nano2",
+  "aspect_ratio": "3:4",
+  "style": "Museum-grade thick impasto oil painting on canvas in the base game's Starry Night dream aesthetic — swirling Van Gogh directional brushstrokes, Prussian blue, ultramarine, and deep cobalt night skies, luminous cadmium yellow, hammered antique gold, warm ember-amber, and selective starlight cyan and violet accents, rich painterly depth with no flat black.",
+  "items": [
+    {
+      "id": "lamplighter",
+      "stem": "upgrade_lamplighter",
+      "kind": "weapon",
+      "name": "Twin Lamplighters",
+      "baseName": "Lamplighter",
+      "aspect_ratio": "3:4",
+      "prompt": "Museum-grade thick impasto oil painting on canvas in Van Gogh's Starry Night dream aesthetic, expressive swirling directional oil brushstrokes with luminous sculptural paint ridges, rich palette of Prussian blue, ultramarine, deep cobalt night sky, luminous cadmium yellow, hammered antique gold, and warm ember-amber lantern fire with no flat black. Vertical 3:4 full-bleed portrait composition with the bold focal subject filling the upper-middle 70 percent and calmer swirling dark cobalt brushwork near the bottom edge. Subject: the dream Banisher's dramatic dark-gloved hands and trench-coated gunslinger silhouette dual-wielding TWO ornate glowing antique-brass streetlamp revolvers side by side, each revolver crowned with a tiny glowing glass lantern chamber; BOTH barrels blaze simultaneously in twin spiraling golden-amber flame vortexes, bright cadmium sparks, and radiant lantern-flare bursts shooting forward into the swirling starry indigo night sky. Full-bleed edge to edge, no text, no letters, no numbers, no logos, no UI, no card frames, no borders, no watermarks."
+    },
+    {
+      "id": "crescent",
+      "stem": "upgrade_crescent",
+      "kind": "weapon",
+      "name": "Eclipse Barrels",
+      "baseName": "Crescent",
+      "aspect_ratio": "3:4",
+      "prompt": "Museum-grade thick impasto oil painting on canvas in Van Gogh's Starry Night dream aesthetic, expressive swirling directional oil brushstrokes with luminous sculptural paint ridges, rich palette of Prussian blue, ultramarine, deep cobalt night sky, tarnished lunar silver, hammered antique gold, luminous cadmium yellow, and warm ember accents with no flat black. Vertical 3:4 full-bleed portrait composition with the bold focal subject filling the upper-middle 70 percent and calmer deep ultramarine brushwork near the bottom edge. Subject: an ornate twin-barreled antique brass-and-silver sawed-off shotgun angled dramatically upward-right, flanked on either side of its twin muzzles by curved glowing silver crescent-moon bayonet blades, unleashing a colossal sweeping crescent-shaped silver-and-gold lunar scythe energy wave and shower of bright golden starlight pellets slicing clean through swirling dark shadowy nightmare mist beneath a glowing crescent moon. Full-bleed edge to edge, no text, no letters, no numbers, no logos, no UI, no card frames, no borders, no watermarks."
+    },
+    {
+      "id": "telescope",
+      "stem": "upgrade_telescope",
+      "kind": "weapon",
+      "name": "Astral Rail-Lance",
+      "baseName": "Telescope",
+      "aspect_ratio": "3:4",
+      "prompt": "Museum-grade thick impasto oil painting on canvas in Van Gogh's Starry Night dream aesthetic, expressive swirling directional oil brushstrokes with luminous sculptural paint ridges, rich palette of Prussian blue, ultramarine, deep cobalt night sky, hammered antique brass, luminous ivory-white, electric starlight cyan, and cadmium gold accents with no flat black. Vertical 3:4 full-bleed portrait composition with the bold focal subject filling the upper-middle 70 percent and calmer swirling indigo brushwork near the bottom edge. Subject: an ornate antique brass spyglass sniper rifle encircled along its barrel by three rotating concentric golden astrolabe gimbal rings glowing with starlight, firing a colossal blazing ivory-and-cyan starlight rail-beam diagonally across the starry night sky; jagged crackling golden-cyan constellation lightning arcs outward from the beam, chaining and linking three shadowy dark nightmare silhouettes in bright geometric star-lines. Full-bleed edge to edge, no text, no letters, no numbers, no logos, no UI, no card frames, no borders, no watermarks."
+    },
+    {
+      "id": "nightlight",
+      "stem": "upgrade_nightlight",
+      "kind": "weapon",
+      "name": "Meteor Shower",
+      "baseName": "Nightlight",
+      "aspect_ratio": "3:4",
+      "prompt": "Museum-grade thick impasto oil painting on canvas in Van Gogh's Starry Night dream aesthetic, expressive swirling directional oil brushstrokes with luminous sculptural paint ridges, rich palette of Prussian blue, ultramarine, deep cobalt night sky, luminous cadmium gold, warm pastel peach-amber, soft aqua starlight, and antique brass with no flat black. Vertical 3:4 full-bleed portrait composition with the bold focal subject filling the upper-middle 70 percent and calmer swirling midnight-blue brushwork near the bottom edge. Subject: a whimsical ornate antique brass-and-etched-glass star-projector carbine topped with a glowing domed spinning star-carousel lantern crown pierced with tiny star cutouts, spraying a dazzling arcing shower of bright pastel-gold, warm peach, and starlight-aqua shooting stars with glowing impasto ribbon tails bursting like celestial fireworks across the swirling starry midnight sky. Full-bleed edge to edge, no text, no letters, no numbers, no logos, no UI, no card frames, no borders, no watermarks."
+    },
+    {
+      "id": "toy",
+      "stem": "upgrade_toy",
+      "kind": "weapon",
+      "name": "Clockwork Supernova",
+      "baseName": "Favorite Toy",
+      "aspect_ratio": "3:4",
+      "prompt": "Museum-grade thick impasto oil painting on canvas in Van Gogh's Starry Night dream aesthetic, expressive swirling directional oil brushstrokes with luminous sculptural paint ridges, rich palette of Prussian blue, ultramarine, deep cobalt night sky, warm hammered brass, glowing cadmium yellow, bright tangerine ember-amber, and painted vintage tin-blue accents with no flat black. Vertical 3:4 full-bleed portrait composition with the bold focal subject filling the upper-middle 70 percent and calmer swirling deep blue brushwork near the bottom edge. Subject: a chunky charming vintage brass-and-painted-tin toy star-cannon mortar featuring an oversized gleaming golden butterfly wind-up key on its side and a flared star-notched mortar crown, blasting a blazing golden-orange supernova firework comet into the starry sky while three glowing bouncing miniature clockwork star-bombs scatter and burst in swirling colorful amber-and-gold sparks around it. Full-bleed edge to edge, no text, no letters, no numbers, no logos, no UI, no card frames, no borders, no watermarks."
+    },
+    {
+      "id": "mirror",
+      "stem": "upgrade_mirror",
+      "kind": "weapon",
+      "name": "Kaleidoscope Sovereign",
+      "baseName": "Mirror",
+      "aspect_ratio": "3:4",
+      "prompt": "Museum-grade thick impasto oil painting on canvas in Van Gogh's Starry Night dream aesthetic, expressive swirling directional oil brushstrokes with luminous sculptural paint ridges, rich palette of Prussian blue, ultramarine, deep cobalt night sky, luminous silver-cyan, radiant violet-amethyst, ivory starlight, and antique brass filigree with no flat black. Vertical 3:4 full-bleed portrait composition with the bold focal subject filling the upper-middle 70 percent and calmer swirling deep indigo-violet brushwork near the bottom edge. Subject: an ornate luminous antique silver-and-brass prism hand-mirror held aloft and flanked by two floating counter-orbiting triangular silver mirror shards; from its gleaming crystal face shoots a razor-bright cyan-white-and-violet prismatic laser beam that strikes floating glowing glass diamond portals suspended in the starry night and forks cleanly into five dazzling zigzagging reflected starlight beams bouncing across the sky. Full-bleed edge to edge, no text, no letters, no numbers, no logos, no UI, no card frames, no borders, no watermarks."
+    },
+    {
+      "id": "sight",
+      "stem": "upgrade_sight",
+      "kind": "spell",
+      "name": "All-Seeing Zenith",
+      "baseName": "Lucid Sight",
+      "aspect_ratio": "3:4",
+      "prompt": "Museum-grade thick impasto oil painting on canvas in Van Gogh's Starry Night dream aesthetic, expressive swirling directional oil brushstrokes with luminous sculptural paint ridges, rich palette of Prussian blue, ultramarine, deep cobalt night sky, radiant cadmium yellow, hammered antique gold, warm amber sunbursts, and subtle pale cyan starlight with no flat black. Vertical 3:4 full-bleed portrait composition with the colossal focal subject dominating the upper-middle 70 percent and calmer swirling deep cobalt mist near the bottom edge. Subject: a colossal, majestic glowing golden celestial eye filling the swirling starry night sky, its radiant iris framed by a second concentric outer golden iris ring, counter-rotating antique brass celestial astrolabe rings without numerals, and blazing sunburst light-spokes shining downward to freeze small shadowy dark nightmare silhouettes far below amidst suspended floating golden time-motes. Full-bleed edge to edge, no text, no letters, no numbers, no Roman numerals, no logos, no UI, no card frames, no borders, no watermarks."
+    },
+    {
+      "id": "embrace",
+      "stem": "upgrade_embrace",
+      "kind": "spell",
+      "name": "Astral Chorus",
+      "baseName": "Embrace",
+      "aspect_ratio": "3:4",
+      "prompt": "Museum-grade thick impasto oil painting on canvas in Van Gogh's Starry Night dream aesthetic, expressive swirling directional oil brushstrokes with luminous sculptural paint ridges, rich palette of Prussian blue, ultramarine, deep cobalt night sky, luminous golden-ivory starlight, warm rose-gold peach, pale violet, and cadmium yellow with no flat black. Vertical 3:4 full-bleed portrait composition with the soaring focal subject filling the upper-middle 70 percent and calmer swirling deep cobalt brushwork near the bottom edge. Subject: TWO distinct pairs of graceful luminous golden-ivory starlight arms rising simultaneously from swirling radiant clouds beneath a soaring triple-arched starburst cathedral halo and spiraling golden constellation ribbons; the twin pairs of glowing ethereal arms gently lift, cradle, and dissolve two dark shadowy nightmare silhouettes into a warm supernova bloom of swirling golden starlight petals and healing luminous sparks. Full-bleed edge to edge, no text, no letters, no numbers, no logos, no UI, no card frames, no borders, no watermarks."
+    },
+    {
+      "id": "angel",
+      "stem": "upgrade_angel",
+      "kind": "spell",
+      "name": "Seraph of the Tempest",
+      "baseName": "Guardian Angel",
+      "aspect_ratio": "3:4",
+      "prompt": "Museum-grade thick impasto oil painting on canvas in Van Gogh's Starry Night dream aesthetic, expressive swirling directional oil brushstrokes with luminous sculptural paint ridges, rich palette of Prussian blue, ultramarine, deep cobalt storm sky, radiant hammered gold, luminous cadmium yellow, and blazing electric-cyan white-gold lightning with no flat black. Vertical 3:4 full-bleed portrait composition with the towering focal subject filling the upper-middle 70 percent and calmer fractured indigo stone near the bottom edge. Subject: a towering, majestic six-winged golden seraph guardian angel crowned with a blazing concentric storm-halo slamming heroically down onto cracked midnight stone inside a blinding vertical golden light pillar and shockwave crater, while jagged crackling white-gold and electric-cyan chain lightning bolts arc far outward across the starry storm sky to strike shadowy dark nightmare figures standing outside the shockwave ring. Full-bleed edge to edge, no text, no letters, no numbers, no logos, no UI, no card frames, no borders, no watermarks."
+    },
+    {
+      "id": "stand",
+      "stem": "upgrade_stand",
+      "kind": "spell",
+      "name": "Sovereign Bastion",
+      "baseName": "Stand Tall",
+      "aspect_ratio": "3:4",
+      "prompt": "Museum-grade thick impasto oil painting on canvas in Van Gogh's Starry Night dream aesthetic, expressive swirling directional oil brushstrokes with luminous sculptural paint ridges, rich palette of Prussian blue, ultramarine, deep cobalt night sky, radiant hammered antique gold, blazing cadmium yellow, warm amber, and contrasting incoming crimson-ember sparks with no flat black. Vertical 3:4 full-bleed portrait composition with the bold focal subject filling the upper-middle 70 percent and calmer glowing sanctuary floor strokes near the bottom edge. Subject: a fearless silhouetted figure in a flowing dark-blue trench coat and brimmed fedora standing resolute and unyielding at the center of dual concentric blazing golden shockwave domes and a symmetrical ring of eight towering erupting vertical golden light-spears rising from a glowing circular celestial sigil on the ground; incoming crimson-ember nightmare bolts shatter harmlessly into bright sparks against the outer golden bastion shield. Full-bleed edge to edge, no text, no letters, no numbers, no logos, no UI, no card frames, no borders, no watermarks."
+    },
+    {
+      "id": "blanket",
+      "stem": "upgrade_blanket",
+      "kind": "spell",
+      "name": "Starlit Cocoon",
+      "baseName": "Weighted Blanket",
+      "aspect_ratio": "3:4",
+      "prompt": "Museum-grade thick impasto oil painting on canvas in Van Gogh's Starry Night dream aesthetic, expressive swirling directional oil brushstrokes with luminous sculptural paint ridges, rich palette of Prussian blue, ultramarine, deep cobalt storm sky, luminous hearth-gold, warm cadmium amber, soft sky-blue starlight, and stitched indigo-gold cloth with no flat black. Vertical 3:4 full-bleed portrait composition with the glowing focal subject filling the upper-middle 70 percent and calmer swirling deep cobalt brushwork near the bottom edge. Subject: a lush, radiant hand-stitched star-embroidered patchwork quilt and celestial woven cloak billowing and wrapping like a protective glowing golden-and-indigo cocoon around a calm serene silhouetted figure; warm concentric ripples of hearth-gold and soft cyan starlight waves pulse rhythmically outward from the quilt cocoon, pushing back and freezing shadowy dark nightmare silhouettes swirling in the outer starry storm. Full-bleed edge to edge, no text, no letters, no numbers, no logos, no UI, no card frames, no borders, no watermarks."
+    },
+    {
+      "id": "collapse",
+      "stem": "upgrade_collapse",
+      "kind": "spell",
+      "name": "Event Horizon",
+      "baseName": "Collapse",
+      "aspect_ratio": "3:4",
+      "prompt": "Museum-grade thick impasto oil painting on canvas in Van Gogh's Starry Night dream aesthetic, expressive swirling directional oil brushstrokes with luminous sculptural paint ridges, rich palette of Prussian blue, ultramarine, deep abyssal indigo, blazing cadmium yellow, luminous hammered gold, radiant royal violet, and incandescent starlight white with no flat black except the dramatic singularity core itself. Vertical 3:4 full-bleed portrait composition with the colossal focal singularity filling the upper-middle 70 percent and calmer swirling indigo-violet brushwork near the bottom edge. Subject: a dramatic pitch-black celestial singularity black-hole sphere suspended in the starry sky, encircled by a tilted blazing Van Gogh golden-and-violet starry accretion disk and luminous double-ring supernova shockwave; immense swirling gravitational eddies violently pull glowing cosmic stardust, painted debris shards, and small shadowy nightmare silhouettes inward toward the horizon as a brilliant golden double-ring explosion erupts around it. Full-bleed edge to edge, no text, no letters, no numbers, no logos, no UI, no card frames, no borders, no watermarks."
+    }
+  ]
+}

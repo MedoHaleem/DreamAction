@@ -1,0 +1,16 @@
+{
+  "id": "7a9c9851-45eb-49ad-8c1f-4dc0eaf19e7d",
+  "title": "The Stoker",
+  "duration_s": 133.32,
+  "sound_prompt": "This is a heavy, ominous, and relentless gothic orchestral dark fantasy boss theme composed in C minor at 100 BPM with a modern, high-fidelity cinematic production. The track is purely instrumental with no sung words, maintaining an intense, unyielding battle energy with wordless male choral chants embedded in the arrangement. The instrumentation is driven by massive cinematic percussion featuring crushing anvil strikes, relentless taiko drums, and deep orchestral hits mimicking a furnace engine, underpinned by growling low brass swells, hammered low-register piano octaves, and a tragic, desperate solo violin melody soaring above the dark foundation. The structure is relentlessly driving and uniform in intensity, launching immediately at full force with no long intro and looping seamlessly without breakdown or fade. The production is clean, punchy, and polished, featuring a focused, centered mix with controlled low-end dynamics and natural hall reverb that leaves ample sonic headroom.",
+  "lyrics": "[Instrumental]",
+  "op_type": "lyria__generate_song",
+  "conversation_id": "2df9d7c2-5d70-4275-8dd2-01a36051dac4",
+  "source_clip_id": null,
+  "created_at": "2026-12-25T20:43:08.553853Z",
+  "privacy": "unlisted",
+  "wav_url": "https://media.flowmusic.app/clips/7a9c9851-45eb-49ad-8c1f-4dc0eaf19e7d.wav",
+  "audio_url": "https://media.flowmusic.app/clips/7a9c9851-45eb-49ad-8c1f-4dc0eaf19e7d.m4a",
+  "image_url": "https://media.flowmusic.app/assets/3d3ba02e-7e93-5c32-8f75-95edd9e2a211.jpg",
+  "web_url": "https://www.flowmusic.app/song/7a9c9851-45eb-49ad-8c1f-4dc0eaf19e7d"
+}

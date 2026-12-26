@@ -1,0 +1,57 @@
+{
+  "size": { "wide": 275.3, "high": 400, "deep": 86 },
+  "zero": "On the ground midway between the feet, below the middle of the side view's outline. Front is +z, its own left +x. Sizes without the cross and the strings.",
+  "parts": {
+    "skull": {
+      "colour": "C.porcelain", "on": "neck",
+      "rows [up, half width, front, back]": [[339, 4, 33, 28], [342, 9, 36.2, 25.5], [346, 13, 37.7, 19], [350, 15.5, 38.5, 12], [353, 16.8, 38.5, 0], [360, 18.7, 38.5, -7.7], [368, 20.3, 37.5, -11.8], [375, 20.8, 39, -12.5], [380, 20.7, 39, -12], [386, 19.5, 37, -10], [390, 17.5, 34.3, -7.7], [395, 13.5, 30, -3.5], [398, 8.5, 24, 2], [400, 0, 13, 13]]
+    },
+    "hole": { "side": [-25.5, 7.5], "up": [374.4, 398], "front": [18, 38], "colour": "C.amber, lit weak", "on": "skull", "edge": "a ring of porcelain, a ring of wood inside it, splinters over the light" },
+    "eyes": { "pair": true, "side": [4.6, 15.2], "up": [366, 370], "colour": "C.dark, a faint threat in the middle, narrowed", "on": "skull" },
+    "cracks": { "wide": 1.1, "colour": "C.dark", "on": "skull and jaw: grooves of their own, over the crown, under both eyes and at the corners of the mouth" },
+    "nose": { "side": [-4.2, 4.2], "up": [355, 369], "front": [37, 42.3], "on": "skull" },
+    "jaw": { "side": [-7.4, 7.4], "up": [338.5, 349], "front": [27, 40], "colour": "C.porcelain", "on": "skull, a bone of its own" },
+    "ears": { "pair": true, "side": [19.5, 23.5], "up": [358, 373], "front": [2.5, 11], "on": "skull" },
+    "neck": { "side": [-10, 10], "up": [322, 356], "front": [-1, 20], "colour": "C.wood", "on": "torso" },
+    "scarf": { "side": [-20, 20], "up": [316, 340], "front": [-11, 30], "colour": "C.scarf", "on": "torso", "tail in front": { "side": [3, 22], "up": [268, 320] }, "tail behind": { "side": [3, 14], "up": [283, 330] } },
+    "waistcoat": {
+      "colour": "C.plum", "on": "pelvis",
+      "rows [up, half width, front, back]": [[242, 31.5, 36.5, -14.5], [250, 29, 36, -10.3], [258, 26.2, 36, -8.3], [265, 25, 36.5, -8.5], [270, 25.5, 37, -9], [280, 28.5, 37, -11.5], [290, 30.5, 36, -15], [300, 30, 34, -16.3], [310, 28, 31, -15.7], [320, 28.5, 27, -13], [326, 31, 23, -10.5]],
+      "lapels": "from the scarf to 285 up", "buttons": 4, "pockets": 2,
+      "hem": "points at 9 cm to each side reach 228 up, the sides 242, the back 234"
+    },
+    "chest plate": { "side": [-19.5, 19.5], "up": [273, 315], "front": [30, 40.5], "colour": "C.silver, with a rim, a ridge, a crack and rivets", "on": "waistcoat" },
+    "pelvis": { "side": [-14, 14], "up": [198, 245], "front": [-6, 16], "colour": "C.wood", "on": "thighs" },
+    "skirt": {
+      "colour": "C.plum", "on": "pelvis",
+      "rows [up, half width, front, back]": [[242, 30, 34.5, -12.5], [230, 37, 36, -17], [210, 45.5, 36.5, -23], [196, 46.5, 36.5, -27], [170, 49, 34.5, -28.5], [155, 53, 33, -30], [140, 56.5, 32, -34.3], [124, 59.5, 31, -37.7], [100, 60, 30, -40.5], [70, 60, 28, -43], [48, 59, 28, -42]],
+      "strips": 12, "short strips over them": 12,
+      "from front to back: angle at the waist, angle at the hem on its left, on its right (0 ahead, 180 behind), tip on its left, on its right": [[3, 34, 38, 55, 38, 55, 142, 150], [30, 64, 50, 72, 50, 72, 110, 124], [60, 93, 70, 88, 70, 88, 96, 108], [88, 122, 96, 112, 113, 132, 106, 75], [117, 151, 132, 152, 139, 158, 78, 62], [146, 182, 156, 182, 160, 182, 48, 64]],
+      "upper layer": "short strips from the waist to 205, 160, 195, 150, 190 and 145 up"
+    },
+    "shoulder ball": { "pair": true, "round": true, "centre": [42, 313, 4.5], "radius": 11.8, "colour": "C.silver", "on": "the socket at 36.5, 308.5" },
+    "upper arm": { "pair": true, "from": [42, 313, 4.5], "to": [76, 264, 5], "half": 7.5, "colour": "C.wood, silver collars", "on": "shoulder ball" },
+    "elbow": { "pair": true, "centre": [76, 264, 5], "radius": 7.2, "long": 17, "colour": "C.silver", "on": "upper arm" },
+    "forearm": { "pair": true, "from": [76, 264, 5], "to": [116.5, 223.5, 16], "half": 6.2, "plates": 10, "colour": "C.wood, C.silver", "on": "elbow" },
+    "hand": { "pair": true, "from": [116.5, 223.5, 16], "to": [137.4, 178, 26], "palm": 22.2, "fingers": { "members": 3, "fore": [10.6, 8.6, 7.4], "middle": [10.6, 9.7, 8.2], "ring": [9.4, 9.2, 7.9], "little": [9.4, 6.6, 6] }, "thumb": { "members": 3, "long": [9, 7.8, 6.6], "side": [114.5, 121.9], "up": [195.8, 219.4] }, "colour": "C.porcelain, tips lit threat", "on": "forearm" },
+    "thigh": { "pair": true, "colour": "C.wood", "on": "knee", "rows [up, side, half width, front, half depth]": [[133, 19.7, 10.3, 4, 10], [160, 19.7, 10.6, 5, 11], [185, 19, 10, 5, 11], [202, 18, 8, 4, 9]] },
+    "knee": { "pair": true, "centre": [20, 122, 3], "radius": 11, "side": [9.3, 31.3], "cap in front": 17.5, "colour": "C.silver", "on": "shin" },
+    "shin": { "pair": true, "colour": "C.wood, C.silver in front and at the sides", "on": "ankle", "rows [up, side, side, front, front]": [[36, 11, 25.7, -14, 3.5], [55, 11, 27, -13, 5.7], [70, 9.7, 29.3, -15, 7.7], [85, 8.3, 32.3, -17, 9.7], [100, 8, 32.3, -13.7, 12.3], [109, 11, 30, -10, 12.5]] },
+    "ankle": { "pair": true, "centre": [18.5, 29.5, -6.5], "radius": 7.7, "side": [9.3, 27.3], "colour": "C.silver", "on": "foot" },
+    "foot": { "pair": true, "side": [8.7, 35.5], "up": [0, 25], "front": [-17.5, 35.5], "colour": "C.wood", "on": "ground" },
+    "strings": { "red": 9, "pale": 5, "colour": "C.string, C.silk", "on": "cross", "pale ones": "beside the red ones of the wrists, the knees and the head, 13 cm away on the cross and tied to the same joint; four more hold the cross itself and go up into the clouds" },
+    "cross": { "wide": 260, "up": 635, "arms": 4, "scrolls": "a volute at each end and four in the middle", "colour": "C.brass", "on": "the sky: from the card only, no view shows it" }
+  },
+  "settled": [
+    "Light and dark are painted on, as on the card: pale above, nearly black below, a pale edge at each side. Porcelain and silver shine a little by themselves, so that they read against the night; wood and cloth do not.",
+    "At rest the hands are 1.25 times as large as painted here, after the long hands of the card. As modelled they have the measured size.",
+    "The hole is on its right side, as front and back show. The side view repeats it on the left: left out.",
+    "The hole is larger than painted (33 x 24 cm against 14 x 12) and open to the front: it is the weak spot and has to be aimed at from 10 m. Its light is not in the views.",
+    "The side view draws the arm hanging lower than the front view (elbow 253 against 264, wrist 195 against 222): the front view counts, the depth of the wrist comes from the side.",
+    "The top view shows the arms bent forward and the head too large: not used.",
+    "The feet reach 35.5 cm to the side at the toes and 9 at the heel: they are turned a little outwards.",
+    "The fingertips and the eyes carry ember light in an attack; in the views they are white and black.",
+    "The outline at 6 cm tolerance is still off where the painted strips are narrower or torn otherwise (front and back 62-122 up, side 63-150 up) and at the short strips (193-211 up on one side). The thumbs are 2 to 6 cm further in than painted.",
+    "The cross and the strings are only on the card. In the resting shape they hang above it, and they are left out when it is measured."
+  ]
+}

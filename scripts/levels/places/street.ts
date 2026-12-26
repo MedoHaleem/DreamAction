@@ -1,0 +1,22 @@
+import type { Mood } from "../mood";
+import type { Place } from "../things";
+import { streetSet } from "./street-houses";
+import { createStreet } from "./street-moving";
+
+/** The Erased Street: teal and grey-green on bare canvas. The houses are in `street-houses.ts`, the white in `street-canvas.ts`, what moves in `street-moving.ts`. */
+const mood: Mood = {
+  air: "#2f6a6c", haze: { clear: 13, each: 0.016, most: 0.72 }, below: "#3a3a54", above: "#3f5876", moon: "#6d86a4", from: [-0.55, 0.74, -0.35],
+  sky: {
+    low: "#37707a", high: "#15295a", pale: "#8fc0b8", dark: "#0e1c46", whirls: 0.9, whirl: "#a9d2cb", stars: 30, star: "#ffe098",
+    moon: { heading: 0.95, up: 0.4, size: 0.085, color: "#ffd96b", ring: "#e6c273", full: false },
+  },
+};
+
+export const place: Place = {
+  mood,
+  build() {
+    const { mesh, lamps, shades } = streetSet();
+    return { mesh, lamps, shades, bounds: [-34, 112, -20, 232] };
+  },
+  create: createStreet,
+};

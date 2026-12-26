@@ -1,0 +1,46 @@
+{
+  "size": { "wide": 191, "high": 600, "deep": 237 },
+  "zero": "The middle of the cut at the water: 513 px across in the front view, 524 px in the side view; 0.617 cm to a pixel. Side runs to its own left, front to where its nose points.",
+  "parts": {
+    "neck, middle line": {
+      "colour": "petrol", "on": "water",
+      "rows [up, side, front]": [[0, 1, 0], [30, -4, 10], [59, -10, 24], [89, -15, 33], [119, -18, 37], [148, -20, 37], [178, -19, 31], [207, -14, 23], [237, -7, 9], [267, -2, -9], [296, 2, -25], [326, 3, -37], [356, 2, -44], [385, 1, -42], [415, 1, -44], [444, 0, -42], [474, 0, -31], [490, 0, -14]]
+    },
+    "neck, girth with scales": {
+      "colour": "petrol, scales in four teals", "on": "water",
+      "rows [up, half across, half deep, square to the line]": [[0, 76, 67], [30, 73, 69], [59, 71, 63], [89, 68, 64], [119, 66, 61], [148, 65, 60], [178, 64, 57], [207, 63, 54], [237, 62, 50], [267, 60, 49], [296, 58, 46], [326, 56, 44], [356, 55, 45], [385, 53, 45], [415, 51, 42], [444, 49, 42], [474, 45, 36]]
+    },
+    "belly plates": { "colour": "grey green", "on": "neck", "half across": "0.6 of the neck's", "wraps": "0.45 of its depth, seen from the side", "joints up": [452, 428, 402, 375, 353, 336, 315, 297, 278, 256, 231, 202, 151, 89, 33] },
+    "scales": { "colour": "petrol to teal", "on": "neck", "long": [36, 54], "across": "8 around flanks and back", "thick": 6, "shape": "six corners, flat, one tone each, a dark groove above and a worn edge at the tail; one in six is chipped" },
+    "crest, points": { "colour": "ember red, bright above and dark below", "on": "back", "rows [front, up]": [[-57, 502], [-85, 483], [-82, 462], [-105, 432], [-113, 410], [-116, 368], [-107, 325], [-100, 295], [-80, 247], [-65, 223], [-58, 196], [-50, 153], [-48, 134], [-63, 102], [-85, 63], [-93, 38]] },
+    "side crests, points": { "pair": false, "colour": "as the crest", "on": "corner of the back, 0.36 of the way round to the belly", "rows [up, off the skin on its left, on its right]": [[430, 26, 36], [408, 38, 42], [367, 46, 42], [325, 34, 28], [299, 34, 26], [187, 28, 36], [158, 30, 38], [138, 34, 41], [108, 42, 38], [80, 34, 54], [59, 28, 55], [30, 40, 55]] },
+    "skull": { "colour": "teal, lighter above", "on": "neck", "rows [front, lip half across, lip up, cheek half across, cheek up, crown up]": [[122, 10, 483, 14, 489, 499], [110, 20, 478, 23, 487, 504], [86, 24, 482, 27, 490, 510], [64, 31, 486, 34, 493, 525], [40, 37, 485, 42, 493, 536], [14, 38, 477, 46, 491, 537], [-12, 34, 466, 45, 484, 529], [-36, 25, 462, 36, 480, 517]] },
+    "crown's point": { "colour": "teal", "on": "skull", "front": 22, "up": 544 },
+    "eyes": { "pair": true, "colour": "ember", "on": "skull", "side": [24, 38], "up": [502, 511], "front": [49, 70] },
+    "jaw": { "colour": "teal", "on": "skull, joint at 0, 476, 20", "open": "23 degrees in the portrait", "rows [front, half across, lip up, keel up]": [[107, 13, 441, 429], [99, 18, 442, 425], [84, 22, 445, 429], [68, 27, 453, 437], [50, 34, 468, 446], [30, 41, 482, 449], [8, 40, 484, 455]] },
+    "chin spikes": { "pair": true, "colour": "teal", "on": "jaw", "rows [side, up, front]": [[18, 425, 98], [20, 421, 85]] },
+    "teeth": { "colour": "bone", "on": "lips", "above": 16, "below": 16, "long": [6, 16] },
+    "upper horns": { "pair": true, "colour": "black green", "on": "skull", "rows [side, up, front, radius]": [[24, 530, 20, 11.5], [33, 538, 6, 11], [42, 547, -10, 10], [50, 553, -34, 8.5], [55, 560, -56, 7], [60, 574, -74, 5], [77, 599.5, -94, 0.5]] },
+    "lower horns": { "pair": true, "colour": "black green", "on": "skull", "rows [side, up, front, radius]": [[40, 521, 12, 12], [50, 526, -6, 10.5], [60, 528, -25, 9], [70, 527, -50, 7], [78, 532, -68, 5.5], [83, 542, -80, 3.6], [89, 559, -94, 0.5]] },
+    "frills": { "pair": true, "colour": "red skin, teal ribs", "on": "cheeks", "ribs [side, up, front] root to point": [[[44, 498, 14], [84, 514, -52]], [[45, 487, 14], [88, 485, -49]], [[44, 477, 16], [76, 458, -28]], [[40, 468, 20], [61, 444, -5]]] },
+    "pouch": { "colour": "amber, brightest low in front", "on": "throat", "side": [-37, 37], "up": [380, 466], "front": [-11, 85] },
+    "lids of the pouch": { "pair": true, "colour": "brown green #454a36, hem #646a50", "on": "pouch", "off the pouch": 3, "as modelled": "half their size, hidden inside the pouch" },
+    "scratches": { "colour": "a value darker than the plate", "on": "belly plates 5, 11 and 13 from the head", "where": "two strokes side by side on each, 27 and 36 long, 2 wide" },
+    "skin of the throat": { "colour": "hide at its sides, belly plates in the middle", "on": "jaw's underside at 42 in front, down to the neck's first plate 50 below the head's joint", "half across": 37, "as modelled": "8 facets around in 4 rows; its front goes with the jaw, its end with the neck" }
+  },
+  "settled": [
+    "Front and back views show a crest at each flank from 299 to 430 and from 26 to 187 cm up; the side view shows only the one down the back. They are built, on the corner of the back, where the side view hides most of them behind the scales and in front of the crest. The two sides differ, as in the front view.",
+    "Front view and three-quarter view count more teeth than the side view: the front view's are used.",
+    "The front view hides how the neck enters the skull. Its line is led on from the side view into the back of the skull, and plates of the nape cover the joint.",
+    "Below the cut there is nothing in the pictures. The body goes on for 8 m below the water in the girth of its foot, because its attacks bring it up. As modelled it is kept small inside the foot, so no flat view shows it.",
+    "Creatures.json says ember-red spines, and ember is the colour of danger: they are dull red at ease and glow only while it warns; then the crest also stands off up to a quarter further.",
+    "In the pictures the pouch is always bare and amber. In a fight amber means that a shot counts, so while it does not, two lids of dull hide are shut over it.",
+    "The portrait stands upright. In a fight it stoops, with the joint of its head 3.3 m up and 1.5 m in front, so that he sees its face from where he stands.",
+    "The pictures do not show its other end. For the attack `coil` it has a tail that thins over 5 m and ends in two torn blades of the frills' red.",
+    "Scales, brows and snout are a fifth lighter and greener than in the pictures, and what lies on top of its head keeps light of its own: in the level its face stood before a sky of the same value.",
+    "Its throat is closed under the jaw, where the pictures only show shadow behind the pouch.",
+    "The pictures show it unhurt. At the first mark on its bar it loses its upper left horn and at the second its lower right one, to a splintered stump, and three torn scales each time bare flesh with an ember crack. These wounds are modelled folded to a fiftieth of their size inside the hide, so no flat view shows them.",
+    "The hind part for `coil` is drawn 1.36 times as broad and 1.08 times as high as the neck, so that it fills the 2.4 m that hurt.",
+    "At its widest it is 1 to 3 cm wider than the pictures, at the points of single fins."
+  ]
+}

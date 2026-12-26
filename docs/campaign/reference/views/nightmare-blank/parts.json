@@ -1,0 +1,33 @@
+{
+  "size": { "wide": 87.7, "high": 190, "deep": 41 },
+  "parts": {
+    "head": { "colour": "bare canvas", "on": "neck", "rows [up, half width, back, front]": [[163, 6.6, -4, 13.3], [169, 7.8, -5.3, 14.6], [175, 9.5, -8.2, 15.2], [181, 9.4, -8.5, 14.6], [187, 7.1, -6, 11.8], [190, 3, -2, 8]], "chin": "162 up, from 9 to 13.3 forward" },
+    "neck": { "colour": "bare canvas", "on": "torso", "rows [up, half width, back, front]": [[152, 8.5, -9.5, 7.5], [157, 6.6, -7.5, 6.4], [166, 6.2, -5, 6]] },
+    "torso": { "colour": "bare canvas, teal over the left shoulder", "on": "legs", "rows [up, half width, back, front]": [[84, 5, -7, 5], [90, 9.5, -11, 9], [96, 15, -13.4, 13], [101, 16.5, -13, 14.6], [107, 15.5, -11, 15.4], [114, 14.4, -9.6, 15.9], [121, 15.2, -11.2, 15.9], [129, 16.7, -12.3, 16.8], [137, 18.2, -14, 16.9], [149, 19.4, -14.2, 10.8], [154, 17.6, -11.8, 7.8], [158, 12.6, -10, 6.4], [162, 6, -7.4, 5.6]] },
+    "left arm": { "colour": "teal down to 103, then canvas", "on": "torso", "rows [up, side, side, front, front]": [[151, 14, 25.2, -9, 5], [145, 13.5, 27.7, -10, 5.4], [139, 16.5, 27.9, -10, 5], [133, 17.8, 29.2, -10, 4.4], [127, 19.2, 30.6, -11, 2.5], [121, 21.4, 31.2, -11.6, 1], [115, 23, 33.8, -12.3, 0], [109, 24.3, 35.7, -9, 2.5], [103, 26.2, 36.3, -6, 4], [97, 28.7, 36.9, -2.6, 5.8], [91, 31.2, 36.9, 0.6, 7.2]] },
+    "right arm": { "colour": "bare canvas", "on": "torso", "as": "the left one, elbow 5 and wrist 4 further forward; ends in the brush's handle at 92 up" },
+    "left hand": { "colour": "bare canvas", "on": "left arm", "palm": { "side": [30.3, 39], "up": [78, 91] }, "thumb tip [side, up]": [29.2, 76.5], "finger tips [side, up]": [[34.7, 68.7], [31.5, 70]] },
+    "brush": {
+      "on": "right arm", "wide": 19, "thick": 4.4, "turned": "40 degrees, its flat between forward and outward", "leans": "11 degrees outward and 14 forward",
+      "handle": { "colour": "wood", "up": [84.5, 92.5], "wide": "7 at the wrist, 18 at the ferrule" }, "ferrule": { "colour": "iron", "up": [78.5, 84.5] },
+      "bristles": { "colour": "straw", "up": [64, 78.5] }, "paint": { "colour": "thick white", "up": [63, 74], "edge": "ragged above and below" }
+    },
+    "patch": { "colour": "amber, glowing", "on": "torso", "side": [3, 11], "up": [139.5, 148.5], "proud": 0.6, "frame": 0.8 },
+    "legs": {
+      "pair": true, "colour": "bare canvas", "on": "ground",
+      "rows [up, side, side, front, front]": [[103, 9, 14.8, -6, 7], [98, 5, 17, -12.6, 12.4], [92, 2, 17.9, -13.6, 11.8], [85, 0.9, 17.9, -12, 10.8], [79, 1.8, 18.2, -10.4, 10], [73, 2.7, 17.9, -10.1, 9], [67, 2.7, 17.6, -9.5, 8.3], [61, 3.4, 16.3, -8.8, 7.6], [55, 4.3, 16.3, -8.5, 6.4], [49, 5.6, 16.3, -10.7, 4.5], [43, 5.3, 17.3, -12.9, 2.6], [37, 4.6, 17.9, -13.9, 1.6], [31, 5.6, 16.7, -12.9, 1], [25, 6.5, 16.3, -12.3, 0], [19, 7.2, 15.4, -11.7, -0.6], [13, 7.2, 14.8, -11.4, -0.3]]
+    },
+    "threads": { "pair": true, "colour": "bare canvas", "on": "legs", "up": [0, 15], "count": 9, "side": [6, 16.5], "front": [-13.5, 1.5] },
+    "charcoal": { "colour": "black", "on": "all of it", "thick": 0.5, "where": "collar bones, lower edge of the chest, ribs, groin, along arms and thighs, across the knees; the ends run past the corners by 2 to 4" }
+  },
+  "settled": [
+    "Zero is under the head's middle in the front view (4.4 right of the outline's middle) and 4 behind the outline's middle in the side view, which faces right: compare it with --mirror.",
+    "Front, side and back all show the brush flat. It cannot face three ways: it is 19 wide and turned by 40 degrees, so that it is about 16 wide from the front and from the side.",
+    "The side view hides the left arm but for a teal elbow behind the back: its elbow stands 5 further back than the right one's.",
+    "The back view is a mirror of the front one, and its patch cannot be seen: not measured apart.",
+    "The hand has a thumb and two fingers, as the words say; the front view draws a fourth tip behind them.",
+    "The tips of the bristles carry a few drops that burn ember while it attacks. No picture has them: ember is what hurts, and nothing else on it could say so.",
+    "The threads at 0 to 10 up are more and lie a few cm wider than painted, so that the leg ends read as frayed from afar. Seen only at a tolerance of 2.5; at 3 % of its height nothing is out.",
+    "The boards of its movements were not painted when it was built: its acts follow the blueprint."
+  ]
+}

@@ -1,0 +1,41 @@
+{
+  "size": { "wide": 110.4, "high": 94.6, "deep": 80.2 },
+  "parts": {
+    "case": { "side": [-37.6, 37.6], "up": [22.6, 68.4], "front": [-27, 27], "colour": "leather #7a4426, frame strips 5 wide, 0.8 proud", "on": "arms" },
+    "lid": {
+      "up": [68.4, 91], "front": [-28, 28], "colour": "leather, one shade lighter", "on": "hinges at up 68.4, front -27; as modelled it stands open 9 degrees, its front edge at 77",
+      "rows, shut [above the rim, half deep]": [[0, 27.4], [6.6, 27.4], [12.6, 26], [16.6, 20.5], [18.3, 9]],
+      "crown": "2.9 higher in the middle than at the ends"
+    },
+    "brass corners": { "pair": true, "side": [28, 38.4], "up": [58.4, 68.4], "colour": "old brass #75602f", "on": "case, all 8; and 4 of 9.5 x 8.7 on the lid" },
+    "straps": { "pair": true, "side": [16.6, 21.4], "colour": "dark leather #35302f", "on": "case and lid, 0.9 proud; buckles at up 54, 5.8 wide; loose ends down to 38" },
+    "hinges": { "pair": true, "side": [14.2, 23.8], "up": [64, 73.6], "on": "back" },
+    "lock": { "side": [-7, 7], "up": [50.7, 64.7], "front": [27, 30.1], "colour": "dark brass ring, its whole disc amber #ffb02e, dark keyhole", "on": "case" },
+    "hasp": { "side": [-4.6, 4.6], "up": [78, 81.3], "colour": "dull brass #5f4c2a; its tongue 4.9 wide down to 72.1", "on": "lid" },
+    "rag, front": { "side": [8, 20.8], "up": [55.5, 70], "colour": "black-blue cloth #26303d", "on": "rim" },
+    "rags, sides": { "pair": true, "side": [36, 44], "up": [58, 70], "front": [6, 20], "on": "rim" },
+    "front arms": {
+      "pair": true, "colour": "shirt #d8d4cf", "on": "ground",
+      "joints [side, up, front]": { "shoulder": [36, 44, 17], "elbow": [48, 27.4, 30], "wrist": [44.2, 7.5, 28] },
+      "rows [up, side, side]": [[48, 30, 42.9], [42, 32, 46.4], [36, 36, 50], [30, 39.3, 53.2], [24, 41.6, 53.6], [16, 40.2, 53.2], [12, 41.3, 51.6], [8, 41.1, 50]]
+    },
+    "back arms": {
+      "pair": true, "colour": "shirt, in the shade of the case", "on": "ground",
+      "joints [side, up, front]": { "shoulder": [27, 34, -16], "elbow": [25.5, 20, -32], "wrist": [19.5, 7.5, -33] },
+      "rows [up, side, side]": [[20, 19.1, 30.8], [16, 18, 30.3], [12, 16.8, 28.9], [8, 14.6, 23.8]]
+    },
+    "gloves": { "pair": true, "colour": "#3b3237", "on": "ground", "up": [0, 7.5], "front hand across": [39.5, 55], "back hand across": [13.9, 27.9] }
+  },
+  "settled": [
+    "Nobody was there to say yes to the list: the views and creatures.json decide.",
+    "The side view repeats the front's width (75 cm deep), but the words say wider than deep, and the three-quarter view shows a narrow end: 54 cm deep. For measuring, the side view is squeezed across to 54 / 75.5.",
+    "The side view shows four arms on one side again, as if there were eight: exactly four. The wide pair of the front view is the front pair, the narrow pair in the shade of the case the back pair; the back view agrees.",
+    "The three-quarter view has a fifth arm, in the middle of the front: left out.",
+    "In the side view the back arms leave the case at its bottom corners instead of half-way up its wall, and no arm stands in the middle.",
+    "The side view shows one hinge standing out behind; the back view has two, at the straps. Two, as at the back.",
+    "Shut, the lid is pulled 5 cm down over the rim like a hat, and the hasp's tongue covers the lock like a shield; it stays there up to 9 degrees open. No view shows it: it is the rule of the creature (its lid protects the lock).",
+    "The lock is 14 cm wide where the views show 10, and its disc is amber as a whole, not the keyhole alone: it is the one thing to aim at and must be seen from 5 m. The front rag moved outwards to leave it free.",
+    "Side view, squeezed, 10 places left, all because it repeats the front (see above). Missing 1-23 up at -22.5..-10 and 10..22 across: its inner arms. Missing 21-51 up at 27..38 and 32-45 up at -37..-30: its sleeves half-way up both edges; ours leave the case where the front and back views have them. Extra 3-31 up at -30..-23 and 8-29 up at 21..30, missing 0-6 up at 32..39: our arms and hands stand where the four joints are.",
+    "Side view: extra 51-62 up at -31..-27 is the lock and the rag, which it leaves out on the front wall. Missing 68-72 up at 3..18 is the gap under the lid, open at the front only, because the lid turns about hinges at the back. Missing 86-93 up at 19..26: for the same reason the back of the lid is the lower one."
+  ]
+}

@@ -1,0 +1,109 @@
+{
+ "size": {
+  "wide": 351,
+  "high": 360,
+  "deep": 351
+ },
+ "parts": {
+  "plinth": {
+   "across flats": 262,
+   "up": [
+    0,
+    13
+   ],
+   "colour": "L.walnut"
+  },
+  "body": {
+   "across flats": 254,
+   "up": [
+    13,
+    275
+   ],
+   "colour": "L.walnut"
+  },
+  "window": {
+   "side": [
+    -29,
+    29
+   ],
+   "up": [
+    103,
+    218
+   ],
+   "on": "body"
+  },
+  "shelf": {
+   "side": [
+    -44,
+    44
+   ],
+   "up": [
+    96,
+    101
+   ],
+   "on": "body"
+  },
+  "awning": {
+   "rows [up, half across flats]": [
+    [
+     224,
+     175.5
+    ],
+    [
+     248,
+     175.5
+    ],
+    [
+     276,
+     126
+    ]
+   ],
+   "stripes a side": 6,
+   "colour": "L.crimson, L.ivory"
+  },
+  "cornice": {
+   "up": [
+    274,
+    290
+   ],
+   "across flats": 262
+  },
+  "dome": {
+   "rows [up, radius]": [
+    [
+     288,
+     124
+    ],
+    [
+     308,
+     105
+    ],
+    [
+     326,
+     68
+    ],
+    [
+     335,
+     30
+    ],
+    [
+     338,
+     8
+    ]
+   ],
+   "colour": "L.steel"
+  },
+  "ball": {
+   "up": [
+    342,
+    360
+   ],
+   "radius": 9,
+   "colour": "L.gilt"
+  }
+ },
+ "settled": [
+  "He bumps into a round post of 138 cm radius, a little inside the awning, which is above his hat.",
+  "Read off the flat views with compare-views.py; the list was not put to the user before building."
+ ]
+}

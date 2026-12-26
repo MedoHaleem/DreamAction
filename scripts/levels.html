@@ -1,0 +1,418 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Arena levels</title>
+    <style>
+      html, body { margin: 0; height: 100%; overflow: hidden; background: #0a1030; color: #f4ead0; font: 600 16px/1.4 system-ui, sans-serif; }
+      #level, canvas { position: fixed; inset: 0; width: 100%; height: 100%; }
+      #level > div:not([data-part="veil"]):not([data-part="upgrade"]) { pointer-events: none; }
+      [data-part="cross"], [data-part="mark"] { position: fixed; left: 50%; top: 50%; width: 0; height: 0; }
+      [data-part="cross"] i { position: absolute; width: 2px; height: 8px; margin: -4px -1px; background: #fff6dc; box-shadow: 0 0 3px #000a; transform: rotate(var(--a)) translateY(-11px); transition: transform 90ms; }
+      [data-part="cross"][data-aim] i { transform: rotate(var(--a)) translateY(-6px); }
+      [data-part="cross"]::after { content: ""; position: absolute; width: 3px; height: 3px; margin: -1.5px; border-radius: 50%; background: #fff6dc; }
+      [data-part="mark"] { opacity: 0; color: #fff6dc; }
+      [data-part="mark"][data-kind="weak"] { color: #ffb02e; }
+      [data-part="mark"][data-kind="fall"] { color: #ff5a30; }
+      [data-part="mark"] i { position: absolute; width: 3px; height: 11px; margin: -5.5px -1.5px; background: currentColor; transform: rotate(var(--a)) translateY(-17px); }
+      [data-part="threat"] { position: fixed; left: 50%; top: 50%; width: 0; height: 0; }
+      [data-part="threat"]::before { content: ""; position: absolute; left: -26px; top: -118px; width: 52px; height: 26px; background: #ff4a22; clip-path: polygon(50% 0, 100% 100%, 50% 62%, 0 100%); }
+      [data-part="threat"][hidden] { display: none; }
+      [data-part="sting"] { position: fixed; inset: 0; opacity: 0; background: radial-gradient(closest-corner, #0000 45%, #c3260f); }
+      [data-part="health"] { position: fixed; left: 28px; bottom: 28px; width: 240px; height: 12px; border: 2px solid #f4ead0; background: #0a103099; }
+      [data-part="health"]::after { content: ""; display: block; height: 100%; width: 100%; background: #ffd75e; transform-origin: left; transform: scaleX(var(--full, 1)); transition: transform 120ms; }
+      [data-part="dive-bar"] { position: fixed; left: 28px; bottom: 52px; width: 244px; display: grid; gap: 3px; }
+      [data-part="dive-bar"] .dive-label { font-size: 10px; line-height: 1; letter-spacing: 0.14em; text-transform: uppercase; color: #cfefff; text-shadow: 0 1px 3px #000; transition: color 140ms, opacity 140ms; }
+      [data-part="dive-bar"] .dive-track { position: relative; width: 240px; height: 9px; border: 2px solid #f4ead0; background: #0a103099; transition: border-color 140ms, box-shadow 140ms; }
+      [data-part="dive-bar"] .dive-track::after { content: ""; position: absolute; inset: 0; background: linear-gradient(to right, #0000 calc(50% - 1px), #f4ead0 0 calc(50% + 1px), #0000 0); pointer-events: none; }
+      [data-part="dive-fill"] { display: block; height: 100%; width: 100%; background: linear-gradient(90deg, #56c8f5, #9ef0ff); transition: width 60ms linear, background 140ms; }
+      [data-part="dive-bar"][data-state="ready"] .dive-track { box-shadow: 0 0 10px #7ce8ff55; }
+      [data-part="dive-bar"][data-state="active"] .dive-label { color: #fff6dc; text-shadow: 0 0 10px #7ce8ff, 0 1px 3px #000; }
+      [data-part="dive-bar"][data-state="active"] .dive-track { border-color: #fff6dc; animation: divePulse 0.45s ease-in-out infinite alternate; }
+      [data-part="dive-bar"][data-state="active"] [data-part="dive-fill"] { background: linear-gradient(90deg, #7ce8ff, #fff6dc); }
+      [data-part="dive-bar"][data-state="charging"] .dive-label { color: #9aa4c8; opacity: 0.78; }
+      [data-part="dive-bar"][data-state="charging"] .dive-track { border-color: #8c96b8; box-shadow: none; }
+      [data-part="dive-bar"][data-state="charging"] [data-part="dive-fill"] { background: #5c74a8; }
+      @keyframes divePulse { from { box-shadow: 0 0 10px #7ce8ff88; } to { box-shadow: 0 0 18px #7ce8ffdd, inset 0 0 8px #fff6dc66; } }
+      [data-part="arms"] { position: fixed; right: 28px; bottom: 24px; display: grid; justify-items: end; gap: 16px; }
+      /* The rounds themselves: `scripts/arena/hud/ammo.ts`. */
+      [data-part="shots"] { position: relative; width: 250px; height: 108px; }
+      [data-part="weapons"] { display: grid; justify-items: end; gap: 4px; font-size: 14px; padding: 8px 10px 8px 26px; border-radius: 10px 4px 4px 10px; background: linear-gradient(to right, #0a103000, #0a1030a8 34%, #0a1030d8); text-shadow: 0 1px 3px #000, 0 0 8px #0a1030cc; }
+      [data-part="weapons"] span { padding: 2px 6px; border-right: 3px solid #0000; color: #d9dff3; opacity: 0.82; transition: opacity 140ms, border-color 140ms, color 140ms; }
+      [data-part="weapons"] span[data-upgraded] { color: #ffe896; opacity: 0.86; border-color: #ffd75e70; }
+      /* The painted flame marks whatever has awakened. */
+      .awake, [data-part="weapons"] span[data-upgraded]::before, .cards figure[data-upgraded]::after {
+        content: ""; display: inline-block; width: 11px; height: 20px; background: url("arena/hud/art/flame-1.webp") center / 100% 100% no-repeat;
+        filter: drop-shadow(0 0 4px #ff9a2e); transform-origin: 50% 100%; animation: awake 1.1s ease-in-out infinite;
+      }
+      .awake { margin: 0 8px; vertical-align: -2px; }
+      .awake:last-child { animation-delay: -0.6s; }
+      [data-part="weapons"] span[data-upgraded]::before { margin-right: 7px; vertical-align: -3px; }
+      [data-part="weapons"] span:nth-child(even)::before { animation-delay: -0.45s; }
+      @keyframes awake {
+        0%, 100% { transform: skewX(0deg) scale(1, 1); }
+        22% { transform: skewX(-7deg) scale(0.94, 1.09); }
+        41% { transform: skewX(5deg) scale(1.05, 0.93); }
+        63% { transform: skewX(-3deg) scale(0.97, 1.05); }
+        82% { transform: skewX(8deg) scale(1.03, 0.97); }
+      }
+      [data-part="weapons"] span[data-held] { border-color: #ffd75e; background: #0a1030a0; opacity: 1; }
+      [data-part="weapons"] span[data-held][data-upgraded] { border-color: #fff3b8; background: linear-gradient(90deg, #0a1030b8, #2c2440d0); box-shadow: inset 0 0 12px #ffd75e30; color: #fff6dc; }
+      [data-part="weapons"] span i { font-style: normal; font-weight: 400; }
+      [data-part="hand"] { position: fixed; left: 50%; bottom: 18px; transform: translateX(-50%); display: grid; justify-items: center; gap: 8px; }
+      /* Lucidity: `scripts/arena/hud/candles.ts` draws on a sheet that reaches over the cards. */
+      [data-part="candles"] { position: relative; width: 190px; height: 80px; }
+      .cards { display: flex; gap: 10px; }
+      .cards figure { position: relative; margin: 0; width: 74px; height: 99px; border: 2px solid #59628c; border-radius: 6px; overflow: hidden; background: #16204a; transition: transform 120ms, border-color 120ms, box-shadow 140ms; }
+      .cards img { width: 100%; height: 100%; object-fit: cover; opacity: 0.35; filter: saturate(0.4); transition: opacity 120ms; }
+      .cards figure[data-ready] { border-color: #ffd75e; }
+      .cards figure[data-ready] img { opacity: 1; filter: none; }
+      .cards figure[data-upgraded] { border-color: #ffe27a; box-shadow: 0 0 0 1px #ffd75e99, 0 0 14px #ffd75e55, inset 0 0 0 2px #fff3b888; }
+      .cards figure[data-upgraded]::after { position: absolute; right: 5px; top: 5px; width: 15px; height: 27px; filter: drop-shadow(0 0 2px #0a1030) drop-shadow(0 0 6px #ff9a2e); }
+      .cards figure:nth-child(even)::after { animation-delay: -0.7s; }
+      .cards figure[data-on] { transform: translateY(-14px); border-color: #fff6dc; box-shadow: 0 0 22px #ffd75e; }
+      .cards figure[data-on][data-upgraded] { box-shadow: 0 0 0 2px #fff6dc, 0 0 28px #ffd75e, 0 0 42px #ffb02e88; }
+      .cards kbd { position: absolute; left: 4px; top: 4px; padding: 0 6px; border: 0; background: #0a1030d0; }
+      @media (max-width: 1140px) {
+        .cards { gap: 6px; }
+        .cards figure { width: 52px; height: 70px; }
+        .cards figcaption { display: none; }
+        [data-part="health"] { width: 180px; }
+        [data-part="dive-bar"] { width: 184px; }
+        [data-part="dive-bar"] .dive-track { width: 180px; }
+      }
+      @media (max-width: 860px) {
+        [data-part="health"], [data-part="arms"] { bottom: 128px; }
+        [data-part="dive-bar"] { bottom: 152px; }
+      }
+      .cards figcaption { position: absolute; left: 0; right: 0; bottom: 0; padding: 2px 0; background: #0a1030d0; font-size: 10px; line-height: 1.2; text-align: center; }
+      [data-part="trail"][hidden], [data-part="boss"][hidden] { display: none; }
+      [data-part="boss"] { position: fixed; left: 50%; top: 18px; width: min(620px, 70vw); transform: translateX(-50%); display: grid; justify-items: center; gap: 5px; font-size: 18px; text-shadow: 0 1px 4px #000; }
+      [data-part="boss"][data-titled] { color: #0000; text-shadow: none; }
+      [data-part="boss"] i { position: relative; display: block; width: 100%; height: 12px; border: 2px solid #f4ead0; background: #0a1030b0; }
+      [data-part="boss"] i::before { content: ""; position: absolute; inset: 0; background: #ff4a22; transform-origin: left; transform: scaleX(var(--full, 1)); transition: transform 140ms; }
+      [data-part="hand"][data-bound] .cards figure:not([data-card="blanket"]) { border-color: #ff4a22; }
+      [data-part="hand"][data-bound] .cards figure:not([data-card="blanket"]) img { opacity: 0.2; filter: grayscale(1); }
+      [data-part="skip"] { display: none; position: fixed; right: 28px; bottom: 28px; opacity: 0.75; text-shadow: 0 1px 4px #000; z-index: 3; }
+      #level[data-scene] [data-part="skip"] { display: block; }
+      #level[data-scene] :is([data-part="cross"], [data-part="health"], [data-part="dive-bar"], [data-part="arms"], [data-part="trail"], [data-part="hand"], [data-part="boss"], [data-part="threat"], [data-part="mark"], [data-part="banner"], [data-part="says"]) { visibility: hidden; }
+      [data-part="banner"] { position: fixed; left: 0; right: 0; top: 7%; display: grid; justify-items: center; gap: 6px; opacity: 0; pointer-events: none; text-shadow: 0 2px 10px #0a1030, 0 1px 3px #000; }
+      [data-part="banner"] b { font-size: clamp(28px, 3.4vw, 46px); }
+      [data-part="banner"] span { font-size: 20px; }
+      [data-part="veil"] { position: fixed; inset: 0; display: grid; place-content: safe center; justify-items: center; gap: 18px; padding: 16px; overflow: auto; background: #0a1030b8; text-align: center; z-index: 8; }
+      [data-part="veil"][hidden] { display: none; }
+
+      /* ---------- 3-Card Section-Transition Upgrade Picker ---------- */
+      [data-part="upgrade"] {
+        position: fixed; inset: 0; z-index: 6;
+        display: grid; place-content: safe center; justify-items: center; gap: 22px;
+        padding: 28px 24px; overflow: auto;
+        background:
+          radial-gradient(ellipse 75% 58% at 50% 42%, rgba(38, 60, 138, 0.34), rgba(7, 11, 34, 0.78) 76%),
+          rgba(8, 12, 36, 0.56);
+        backdrop-filter: blur(6px) saturate(1.22);
+        -webkit-backdrop-filter: blur(6px) saturate(1.22);
+        opacity: 1; transition: opacity 260ms ease;
+      }
+      [data-part="upgrade"][hidden] { display: none; }
+      [data-part="upgrade"][data-closing] { opacity: 0; pointer-events: none; }
+      .upgrade-head {
+        display: grid; justify-items: center; gap: 6px; text-align: center;
+        animation: upgradeFadeDown 360ms cubic-bezier(0.2, 0.85, 0.25, 1) both;
+      }
+      .upgrade-kicker {
+        display: inline-flex; align-items: center; gap: 12px;
+        font-size: 12px; letter-spacing: 0.24em; text-transform: uppercase;
+        color: #ffd75e; text-shadow: 0 0 12px rgba(255, 215, 94, 0.45);
+      }
+      .upgrade-kicker::before, .upgrade-kicker::after {
+        content: ""; width: 42px; height: 1px;
+        background: linear-gradient(90deg, transparent, #ffd75e, transparent);
+      }
+      .upgrade-head h2 {
+        margin: 0; font-size: clamp(24px, 3vw, 38px); line-height: 1.15; letter-spacing: 0.01em;
+        color: #fff6dc;
+        text-shadow: 0 2px 16px rgba(10, 16, 48, 0.95), 0 0 24px rgba(255, 215, 94, 0.35);
+      }
+      .upgrade-head p {
+        margin: 0; font-size: 15px; font-weight: 400; color: #c9d2f2;
+        text-shadow: 0 1px 6px rgba(0, 0, 0, 0.85);
+      }
+      .upgrade-cards {
+        display: flex; flex-wrap: wrap; justify-content: center; align-items: stretch;
+        gap: clamp(16px, 2.2vw, 28px); max-width: 980px; width: 100%;
+      }
+      .upgrade-card {
+        position: relative;
+        flex: 0 1 272px; width: clamp(236px, 24vw, 276px); min-height: 392px;
+        display: flex; flex-direction: column; gap: 10px;
+        padding: 14px 15px 16px; box-sizing: border-box;
+        text-align: left; font: inherit; color: #f4ead0; cursor: pointer;
+        border-radius: 14px;
+        border: 2px solid rgba(255, 215, 94, 0.58);
+        background:
+          radial-gradient(circle at 50% 0%, rgba(255, 215, 94, 0.14), transparent 56%),
+          linear-gradient(168deg, #1b2a66 0%, #111b47 52%, #0a102e 100%);
+        box-shadow:
+          0 16px 36px rgba(4, 7, 22, 0.65),
+          0 0 0 1px rgba(10, 16, 48, 0.9),
+          inset 0 0 0 1px rgba(255, 232, 150, 0.18);
+        overflow: hidden;
+        transition: transform 200ms cubic-bezier(0.2, 0.85, 0.25, 1), border-color 200ms, box-shadow 220ms, opacity 220ms;
+        animation: cardDeal 460ms cubic-bezier(0.18, 0.88, 0.24, 1.06) calc(var(--i, 0) * 90ms) both;
+      }
+      .upgrade-card[data-kind="spell"] {
+        border-color: rgba(124, 232, 255, 0.54);
+        background:
+          radial-gradient(circle at 50% 0%, rgba(124, 232, 255, 0.16), transparent 56%),
+          linear-gradient(168deg, #162c68 0%, #0f1b48 52%, #090f2d 100%);
+      }
+      .upgrade-card::before {
+        content: ""; position: absolute; inset: 5px; border-radius: 9px; pointer-events: none;
+        border: 1px solid rgba(255, 215, 94, 0.26);
+      }
+      .upgrade-card[data-kind="spell"]::before {
+        border-color: rgba(154, 234, 255, 0.24);
+      }
+      .upgrade-card::after {
+        content: ""; position: absolute; inset: -40% -70%; pointer-events: none;
+        background: linear-gradient(115deg, transparent 40%, rgba(255, 240, 180, 0.22) 50%, transparent 60%);
+        transform: translateX(-65%); transition: transform 520ms ease;
+      }
+      .upgrade-card:hover, .upgrade-card:focus-visible {
+        transform: translateY(-14px) scale(1.04);
+        border-color: #ffe996;
+        box-shadow:
+          0 24px 48px rgba(3, 6, 20, 0.78),
+          0 0 28px rgba(255, 215, 94, 0.48),
+          inset 0 0 22px rgba(255, 215, 94, 0.18);
+        outline: none;
+      }
+      .upgrade-card[data-kind="spell"]:hover, .upgrade-card[data-kind="spell"]:focus-visible {
+        border-color: #b4f3ff;
+        box-shadow:
+          0 24px 48px rgba(3, 6, 20, 0.78),
+          0 0 28px rgba(124, 232, 255, 0.46),
+          0 0 14px rgba(255, 215, 94, 0.34),
+          inset 0 0 22px rgba(124, 232, 255, 0.16);
+      }
+      .upgrade-card:hover::after, .upgrade-card:focus-visible::after {
+        transform: translateX(65%);
+      }
+      .upgrade-card[data-chosen] {
+        border-color: #fff6dc;
+        animation: cardChosen 460ms ease forwards;
+        pointer-events: none;
+      }
+      .upgrade-card[data-dim] {
+        opacity: 0.24; transform: translateY(10px) scale(0.95); pointer-events: none;
+      }
+      .upgrade-top {
+        display: flex; align-items: center; justify-content: space-between; gap: 8px;
+      }
+      .upgrade-pill {
+        font-size: 10px; font-weight: 700; letter-spacing: 0.14em; text-transform: uppercase;
+        padding: 3px 9px; border-radius: 999px;
+        background: rgba(255, 176, 46, 0.18); border: 1px solid rgba(255, 215, 94, 0.65); color: #ffd75e;
+      }
+      .upgrade-card[data-kind="spell"] .upgrade-pill {
+        background: rgba(124, 232, 255, 0.15); border-color: rgba(124, 232, 255, 0.65); color: #9ef0ff;
+      }
+      .upgrade-key {
+        display: inline-grid; place-items: center; min-width: 24px; height: 24px; padding: 0 6px;
+        border-radius: 6px; font-size: 12px; font-weight: 700;
+        background: rgba(8, 13, 38, 0.85); border: 1px solid rgba(255, 215, 94, 0.65); color: #fff2b8;
+        box-shadow: 0 2px 6px rgba(0, 0, 0, 0.45);
+      }
+      .upgrade-art {
+        position: relative; width: 100%; height: 152px; border-radius: 8px; overflow: hidden;
+        border: 1.5px solid rgba(255, 215, 94, 0.72);
+        background: #0d1538;
+        box-shadow: 0 0 18px rgba(255, 215, 94, 0.22), inset 0 0 14px rgba(0, 0, 0, 0.55);
+      }
+      .upgrade-card[data-kind="spell"] .upgrade-art {
+        border-color: rgba(146, 236, 255, 0.7);
+        box-shadow: 0 0 18px rgba(124, 232, 255, 0.24), inset 0 0 14px rgba(0, 0, 0, 0.55);
+      }
+      .upgrade-art img {
+        display: block; width: 100%; height: 100%; object-fit: cover; object-position: center 22%;
+        transition: transform 280ms ease;
+      }
+      .upgrade-card:hover .upgrade-art img { transform: scale(1.06); }
+      .upgrade-art::after {
+        content: ""; position: absolute; inset: 0; pointer-events: none;
+        box-shadow: inset 0 0 0 1px rgba(255, 246, 220, 0.28), inset 0 -22px 24px rgba(10, 16, 46, 0.65);
+      }
+      .upgrade-body {
+        display: flex; flex-direction: column; gap: 4px; flex: 1;
+      }
+      .upgrade-base {
+        font-size: 11px; letter-spacing: 0.14em; text-transform: uppercase;
+        color: #9ba8d6; font-weight: 600;
+      }
+      .upgrade-title {
+        margin: 0; font-size: 20px; line-height: 1.18; font-weight: 700;
+        color: #ffe896; text-shadow: 0 1px 10px rgba(255, 176, 46, 0.35);
+      }
+      .upgrade-card[data-kind="spell"] .upgrade-title {
+        color: #fff3c4; text-shadow: 0 1px 12px rgba(124, 232, 255, 0.4);
+      }
+      .upgrade-tagline {
+        margin: 2px 0 4px; font-size: 13px; font-style: italic; font-weight: 500;
+        color: #ffd778; line-height: 1.3;
+      }
+      .upgrade-card[data-kind="spell"] .upgrade-tagline { color: #a8ecff; }
+      .upgrade-detail {
+        margin: 0; font-size: 13px; font-weight: 400; line-height: 1.45; color: #e5e8f6;
+      }
+      .upgrade-foot {
+        margin-top: auto; padding-top: 8px;
+        display: flex; align-items: center; justify-content: center; gap: 6px;
+        border-top: 1px solid rgba(255, 215, 94, 0.18);
+        font-size: 11px; letter-spacing: 0.18em; text-transform: uppercase;
+        color: #ffd75e; opacity: 0.85;
+      }
+      .upgrade-card:hover .upgrade-foot { opacity: 1; color: #fff6dc; }
+      .upgrade-hint {
+        font-size: 13px; font-weight: 400; color: #b8c2e6; letter-spacing: 0.02em;
+        text-shadow: 0 1px 4px rgba(0, 0, 0, 0.8);
+      }
+      @keyframes upgradeFadeDown {
+        from { opacity: 0; transform: translateY(-14px); }
+        to { opacity: 1; transform: translateY(0); }
+      }
+      @keyframes cardDeal {
+        from { opacity: 0; transform: translateY(36px) scale(0.92); }
+        to { opacity: 1; transform: translateY(0) scale(1); }
+      }
+      @keyframes cardChosen {
+        0% { transform: translateY(-14px) scale(1.04); box-shadow: 0 0 36px rgba(255, 215, 94, 0.7); }
+        45% { transform: translateY(-20px) scale(1.08); box-shadow: 0 0 64px #fff3b8, 0 0 96px rgba(255, 196, 60, 0.85), inset 0 0 36px rgba(255, 246, 220, 0.45); }
+        100% { transform: translateY(-26px) scale(1.02); opacity: 0; box-shadow: 0 0 80px rgba(255, 215, 94, 0.9); }
+      }
+      @media (max-width: 840px) {
+        .upgrade-card { width: 220px; min-height: 340px; padding: 11px 12px 13px; }
+        .upgrade-art { height: 118px; }
+        .upgrade-title { font-size: 17px; }
+      }
+      h1 { margin: 0; font-size: 34px; }
+      p { margin: 0; font-weight: 400; }
+      kbd { padding: 1px 7px; border: 1px solid #f4ead080; border-radius: 4px; font: inherit; }
+      button { padding: 12px 38px; border: 0; background: #ffd75e; color: #16204a; font: inherit; font-size: 18px; cursor: pointer; }
+      .choices { display: flex; flex-wrap: wrap; gap: 14px; justify-content: center; }
+      button[hidden], .choices a[hidden] { display: none; }
+      /* Until the level stands, there is nothing to begin. */
+      button:disabled, .choices:has(:disabled) ~ * { visibility: hidden; }
+      #level[data-failed] [data-part="veil"] > :not(h1, [data-part="about"], :last-child), #level[data-failed] [data-part="arms"], #level[data-failed] [data-part="hand"] { display: none; }
+      #level[data-failed] [data-part="veil"] > :last-child { visibility: visible; }
+      .choices a { padding: 12px 38px; background: #ffd75e; color: #16204a; font-size: 18px; text-decoration: none; }
+      .choices a:not([hidden]) + button { background: #2a3768; color: #f4ead0; }
+      a { color: #ffd75e; }
+      button:focus-visible, a:focus-visible { outline: 3px solid #fff6dc; outline-offset: 3px; }
+          [data-part="boss"] i u { position: absolute; top: 0; bottom: 0; width: 2px; margin-left: -1px; background: #f4ead0; }
+      [data-part="trail"] { position: fixed; left: 50%; top: 20px; transform: translateX(-50%); display: flex; gap: 5px; }
+      [data-part="trail"] i { width: 58px; height: 6px; background: linear-gradient(to right, #ffd75e calc(var(--full, 0) * 100%), #0a1030a0 0); box-shadow: 0 0 0 1px #f4ead080; }
+      [data-part="says"] { position: fixed; left: 0; right: 0; bottom: 252px; text-align: center; font-size: 19px; opacity: 0; text-shadow: 0 1px 4px #000, 0 0 12px #0a1030; }
+      [data-part="black"] { position: fixed; inset: 0; background: #05081c; opacity: 0; }
+      [data-part="parts"] { display: flex; flex-wrap: wrap; gap: 8px; justify-content: center; max-width: 900px; }
+      [data-part="parts"] button { padding: 7px 14px; font-size: 14px; background: #2a3768; color: #f4ead0; }
+      [data-part="menu"] { min-height: 100%; box-sizing: border-box; padding: 40px 5vw; display: grid; gap: 26px; align-content: start; }
+      [data-part="menu"] ol { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: repeat(auto-fill, minmax(330px, 1fr)); gap: 22px; }
+      [data-part="menu"] li a { display: grid; color: #f4ead0; text-decoration: none; background: #16204a; }
+      [data-part="menu"] li a:hover { outline: 3px solid #ffd75e; }
+      [data-part="menu"] img { width: 100%; aspect-ratio: 16 / 9; object-fit: cover; }
+      [data-part="menu"] li b { font-size: 21px; padding: 12px 16px 0; }
+      [data-part="menu"] li span { font-weight: 400; padding: 4px 16px 14px; }
+      body[data-menu] { overflow: auto; }
+      body[data-menu] #level, body:not([data-menu]) [data-part="menu"] { display: none; }
+    </style>
+  </head>
+  <body>
+    <!-- Development page: the linear levels of the arena prototype, see docs/arena/levels/BLUEPRINT.md. Not part of the build. -->
+    <main data-part="menu">
+      <h1>Eight nights</h1>
+      <ol></ol>
+      <p>The first seven take three to five minutes each. The Hushed Opera is an extended challenge. A fall begins the part again, not the level. <a href="levels-workshop.html">Look at the nightmares one by one</a></p>
+    </main>
+    <div id="level">
+      <div data-part="black"></div>
+      <div data-part="sting"></div>
+      <div data-part="cross"><i style="--a: 0deg"></i><i style="--a: 90deg"></i><i style="--a: 180deg"></i><i style="--a: 270deg"></i></div>
+      <div data-part="mark"><i style="--a: 45deg"></i><i style="--a: 135deg"></i><i style="--a: 225deg"></i><i style="--a: 315deg"></i></div>
+      <div data-part="threat" hidden></div>
+      <div data-part="threat" hidden></div>
+      <div data-part="threat" hidden></div>
+      <div data-part="dive-bar" data-state="ready"><span class="dive-label">Bullet Time</span><div class="dive-track"><i data-part="dive-fill"></i></div></div>
+      <div data-part="health"></div>
+      <div data-part="arms">
+      <div data-part="weapons">
+        <span data-weapon="lamplighter"><kbd>1</kbd> Lamplighter</span><span data-weapon="crescent"><kbd>2</kbd> Crescent</span><span data-weapon="telescope"><kbd>3</kbd> Telescope</span><span data-weapon="nightlight"><kbd>4</kbd> Nightlight</span><span data-weapon="toy"><kbd>5</kbd> Favorite Toy</span><span data-weapon="mirror"><kbd>6</kbd> Mirror</span>
+      </div>
+      <div data-part="shots"></div>
+      </div>
+      <div data-part="trail"></div>
+      <div data-part="banner"></div>
+      <div data-part="says"></div>
+      <div data-part="boss" hidden><b></b><i></i></div>
+      <div data-part="skip"><kbd>Space</kbd> Skip</div>
+      <div data-part="hand">
+        <div data-part="candles"></div>
+        <div class="cards">
+          <figure data-card="sight"><img src="../assets/cards-raw/ability_challenge_0.jpg" alt="" /><kbd>Q</kbd><figcaption>Lucid Sight</figcaption></figure>
+          <figure data-card="embrace"><img src="../assets/cards-raw/ability_embrace_0.jpg" alt="" /><kbd>E</kbd><figcaption>Embrace</figcaption></figure>
+          <figure data-card="angel"><img src="../assets/cards-raw/ally_angel_0.jpg" alt="" /><kbd>F</kbd><figcaption>Guardian Angel</figcaption></figure>
+          <figure data-card="stand"><img src="../assets/cards-raw/ability_fight_0.jpg" alt="" /><kbd>C</kbd><figcaption>Stand Tall</figcaption></figure>
+          <figure data-card="blanket"><img src="../assets/expansion-raw/ally_blanket.jpg" alt="" /><kbd>G</kbd><figcaption>Weighted Blanket</figcaption></figure>
+          <figure data-card="collapse"><img src="../assets/cards-raw/ability_collapse_0.jpg" alt="" /><kbd>V</kbd><figcaption>Collapse</figcaption></figure>
+        </div>
+      </div>
+      <div data-part="upgrade" hidden role="dialog" aria-modal="true" aria-labelledby="upgrade-heading">
+        <div class="upgrade-head">
+          <span class="upgrade-kicker" data-upgrade="kicker">Section Awakening</span>
+          <h2 id="upgrade-heading" data-upgrade="heading">Choose an Awakening</h2>
+          <p data-upgrade="sub"></p>
+        </div>
+        <div class="upgrade-cards" data-upgrade="cards"></div>
+        <p class="upgrade-hint">Click a card or press <kbd>1</kbd> <kbd>2</kbd> <kbd>3</kbd> to awaken</p>
+      </div>
+      <div data-part="veil">
+        <h1>Loading</h1>
+        <p data-part="about"></p>
+        <p><kbd>W</kbd> <kbd>A</kbd> <kbd>S</kbd> <kbd>D</kbd> move &nbsp; mouse looks &nbsp; left button shoots &nbsp; right button aims</p>
+        <p><kbd>Shift</kbd> sprint &nbsp; <kbd>Space</kbd> dive &nbsp; <kbd>R</kbd> reload &nbsp; <kbd>1</kbd>–<kbd>6</kbd> or the wheel change weapons &nbsp; <kbd>Esc</kbd> pause</p>
+        <p><kbd>Q</kbd> Lucid Sight (1) &nbsp; <kbd>C</kbd> Stand Tall (1) &nbsp; <kbd>E</kbd> Embrace (2) &nbsp; <kbd>G</kbd> Weighted Blanket (2) &nbsp; <kbd>F</kbd> Guardian Angel (3) &nbsp; <kbd>V</kbd> Collapse (3). The number is how many candles a card blows out. Shots that hit light them again.</p>
+        <p>Amber is where to shoot. Red hurts. Run at a gap that is marked in gold and he leaps it.</p>
+        <div class="choices"><a data-part="next" hidden></a><button data-part="go-on" type="button" disabled>Begin</button></div>
+        <p>Or begin with a part:</p>
+        <div data-part="parts"></div>
+        <p><a href="levels.html">All eight nights</a></p>
+      </div>
+    </div>
+    <script type="module">
+      const asked = new URLSearchParams(location.search);
+      const name = asked.get("level");
+      const trial = asked.get("trial");
+      const { LEVELS } = await import("../src/levels/index.ts");
+      if (trial || (name && Object.hasOwn(LEVELS, name))) {
+        const last = trial ? 0 : LEVELS[name].parts.length - 1;
+        const part = Math.max(0, Math.min(last, Math.floor(Number(asked.get("part") ?? 0)) || 0));
+        const root = document.getElementById("level");
+        try {
+          const { openLevel } = await import("./levels/page.ts");
+          await openLevel(root, { level: trial ? { who: trial, count: Number(asked.get("count") ?? 1), only: asked.get("only") } : name, part, grey: asked.has("grey") });
+          if (!matchMedia("(any-pointer: fine)").matches) root.querySelector('[data-part="about"]').textContent += " It is played with a keyboard and a mouse.";
+        } catch (error) {
+          root.dataset.failed = "";
+          root.querySelector("h1").textContent = "This night does not open";
+          root.querySelector('[data-part="about"]').textContent = error instanceof Error ? error.message : String(error);
+          throw error;
+        }
+      } else {
+        document.body.dataset.menu = "";
+        document.querySelector('[data-part="menu"] ol').innerHTML = Object.values(LEVELS).map((level) =>
+          `<li><a href="?level=${level.name}"><img src="../docs/arena/levels/page/${level.name}-game-1.jpg" alt="" onerror="this.style.display='none'" /><b>${level.title}</b><span>${level.about}</span></a></li>`).join("");
+      }
+    </script>
+  </body>
+</html>

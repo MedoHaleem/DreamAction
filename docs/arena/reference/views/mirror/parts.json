@@ -1,0 +1,35 @@
+{
+  "axes": "Centimetres on the hand's own axes: along the optical axis (+y), up (+x), left (+z). 0 is the middle of the palm; the weapon's own centerline lies at left -1.2 and its optical axis lies at up 6.4.",
+  "size": { "along": 40.8, "up": 20.7, "left": 10.0 },
+  "parts": {
+    "pommel": { "along": [-10.2, -3.8], "up": [-8.8, -7.0], "thick": 3.3, "colour": "BRASS with SHINE bevels" },
+    "grip": { "along": [-9.6, -1.8], "up": [-7.5, 4.0], "thick": 3.2, "colour": "NAVY with EDGE bevels" },
+    "frame and rear arch": { "along": [-5.2, 2.6], "up": [-0.6, 9.6], "thick": 3.3, "colour": "NAVY with EDGE bevels and golden FLECK stars" },
+    "rear backing mirror": { "along": [1.9, 2.5], "up": 6.4, "radius": 2.2, "sides": 8, "colour": "MIRROR, SILVER and SHEEN facets in BRASS rim" },
+    "guard": { "along": [-1.4, 5.4], "up": [-2.8, 0.8], "thick": 1.1, "colour": "BRASS" },
+    "trigger": { "along": [0.2, 1.9], "up": [-1.6, 0.8], "thick": 0.7, "colour": "SHINE" },
+    "cradle lower spine": { "along": [2.2, 19.8], "up": [0.8, 4.3], "thick": 2.3, "colour": "NAVY and BRASS (steps upward from along 16.6 into the solid underside of the mirror dish)" },
+    "cradle upper rails": { "pair": true, "along": [2.0, 18.6], "up": 7.9, "radius": 3.05, "angles": [30, 150], "colour": "BRASS and BRONZE" },
+    "focal pins": { "pair": true, "along": [[2.3, 3.6], [16.2, 17.6]], "up": 6.4, "radius": 0.45, "colour": "SHINE" },
+    "star-prism crystal": { "along": [5.2, 14.4], "up": 6.4, "radius": 2.05, "points": 4, "colour": "PRISM golden star-octahedron (lit: weak)" },
+    "mirror dish": {
+      "along": [17.4, 22.8], "up": 6.4, "sides": 8, "colour": "NAVY outer shell, BRASS/SHINE bezel, MIRROR/SILVER/SHEEN concave glass",
+      "rows [along, radius]": [[17.4, 2.55], [18.6, 3.15], [20.6, 4.15], [22.3, 4.65], [22.8, 4.65], [22.8, 4.05], [19.6, 1.55]]
+    },
+    "dish shimmer ring": { "along": [19.7, 21.8], "up": 6.4, "radius": 2.75, "sides": 8, "colour": "MIRROR and SHEEN (lit: threat)" },
+    "reflector vanes": {
+      "count": 3, "angles": [90, 210, 330], "along": [21.6, 30.6], "hinge": { "along": 22.2, "radius": 4.35 },
+      "tip radius": 5.2, "max width": 3.7, "colour": "BRASS/SHINE spine and bezel, NAVY backing, MIRROR/SILVER/SHEEN inner panels"
+    },
+    "muzzle burst": { "along": [19.8, 21.8], "up": 6.4, "radius": 1.1, "points": 8, "colour": "PRISM and MIRROR starlight" }
+  },
+  "settled": [
+    "No flat reference views exist for The Mirror; proportions are established directly from card art loc_mirror.jpg (arched silver-and-gold mirrors facing a luminous focal swirl) and the Banisher's right-hand weapon envelope (40.8 cm total length, 20.7 cm total height, 10.0 cm width across the reflector vanes).",
+    "One-handed pistol focus matching the Lamplighter's palm origin (0, 0, 0), centerline left -1.2 cm, slim grip/guard width <= 3.3 cm so the fingers wrap cleanly, and trigger within along 0.2..1.9, up -1.6..0.8.",
+    "Optical centerline is set at up 6.4 cm with MIRROR_MUZZLE at [0.064, 0.306, -0.012] m (front focal plane of the 3 reflector vanes) and MIRROR_SUPPORT = null.",
+    "The three cradle struts sit at 270 deg (lower spine) and 30/150 deg (upper-flank brass rails), interleaved by 60 deg with the three articulated reflector vanes at 90/210/330 deg so the spinning golden star-prism crystal is cleanly visible from the top and both sides.",
+    "The star-prism crystal is a 4-fold symmetric faceted golden octahedron with equatorial star facets (lit: weak) so continuous idle spin and 90-degree fire surges return seamlessly to the idle pose.",
+    "Each reflector vane pivots around its exact tangent axis at the octagonal dish rim so all three flare radially outward symmetrically on fire (0.28s) and open wide with a subtle kaleidoscopic sweep during reload (1.20s) while the dim prism drops and a fresh glowing prism rises into the cradle.",
+    "A prismatic starlight burst hides inside the concave mirror dish at rest (along 19.8..21.8 cm, radius 1.1 cm) and expands past the vane tips on frame 1 of fire while undoing BLEND."
+  ]
+}

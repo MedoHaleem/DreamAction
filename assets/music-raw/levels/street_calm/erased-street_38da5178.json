@@ -1,0 +1,16 @@
+{
+  "id": "38da5178-166f-48f6-86d0-ff801eadadcb",
+  "title": "Erased Street",
+  "duration_s": 195.648,
+  "sound_prompt": "This is an ominous, dark, and atmospheric cinematic piece composed in E minor at 60 BPM with a clean, spacious, and polished production. The piece is purely instrumental with no vocals, creating a tense, eerie, and nightmare-like mood. The arrangement is built around a sparse, brittle upright piano playing detached, falling notes punctuated by sudden pauses, answered by a frail solo violin with minimal vibrato, icy high string harmonics, and a hollow, resonant low drone. Solo piano and solo violin carry the lead dialogue throughout with no drum groove or percussion. The structure maintains a steady dynamic level and persistent tension from beginning to end without big drops or dramatic fades, designed for seamless looping. The production is clean, polished, and focused, featuring an open, centered mix that leaves ample room for sound effects with subtle natural room reverb adding chilling depth.",
+  "lyrics": "[Instrumental]",
+  "op_type": "lyria__generate_song",
+  "conversation_id": "6b3f718d-daa7-4eac-8b71-0433c3b73fea",
+  "source_clip_id": null,
+  "created_at": "2026-12-25T20:43:09.724491Z",
+  "privacy": "unlisted",
+  "wav_url": "https://media.flowmusic.app/clips/38da5178-166f-48f6-86d0-ff801eadadcb.wav",
+  "audio_url": "https://media.flowmusic.app/clips/38da5178-166f-48f6-86d0-ff801eadadcb.m4a",
+  "image_url": "https://media.flowmusic.app/assets/6d9b5b3d-d80b-58ba-ac2d-e0d1bd0f77fb.jpg",
+  "web_url": "https://www.flowmusic.app/song/38da5178-166f-48f6-86d0-ff801eadadcb"
+}

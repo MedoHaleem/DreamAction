@@ -1,0 +1,16 @@
+{
+  "id": "af8ce42c-374c-43cf-af74-c354e2d266f4",
+  "title": "Leviathan",
+  "duration_s": 167.14666666666668,
+  "sound_prompt": "This is an epic, tragic, and relentless dark fantasy gothic orchestral battle piece composed in A minor at 96 BPM with a modern, polished, high-fidelity production, containing no vocals. The arrangement is built around surging low orchestral strings and heavy brass swells that evoke crashing waves, massive orchestral percussion with thunderous taiko and timpani hits, rumbling piano figures rolling in the deepest sub-bass octaves, and a dark, atmospheric wordless choir. Soaring above the storm, an expressive, lamenting solo violin plays poignant melodic phrases full of tragic drama. The track maintains a relentlessly full, driving intensity from the opening measure through each section, designed to loop cleanly without dynamic drops or fade-outs. The production is clean, polished, and balanced, featuring a focused, centered mix with controlled low frequencies that leaves ample headroom for game sound effects while preserving deep cinematic hall reverb.",
+  "lyrics": "[Instrumental]",
+  "op_type": "lyria__generate_song",
+  "conversation_id": "4d98eda8-90d6-48f6-99d8-2d6d5fb6b240",
+  "source_clip_id": null,
+  "created_at": "2026-12-25T20:45:17.968967Z",
+  "privacy": "unlisted",
+  "wav_url": "https://media.flowmusic.app/clips/af8ce42c-374c-43cf-af74-c354e2d266f4.wav",
+  "audio_url": "https://media.flowmusic.app/clips/af8ce42c-374c-43cf-af74-c354e2d266f4.m4a",
+  "image_url": "https://media.flowmusic.app/assets/759d22dd-6ef9-5eee-a5d9-c268a4b09b15.jpg",
+  "web_url": "https://www.flowmusic.app/song/af8ce42c-374c-43cf-af74-c354e2d266f4"
+}

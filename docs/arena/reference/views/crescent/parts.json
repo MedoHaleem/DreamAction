@@ -1,0 +1,28 @@
+{
+  "axes": "Centimetres on the hand's own axes: along the barrel (+y), up (+x), left (+z). 0 is the middle of the palm; the shotgun's own middle lies at left -1.2. side.png is seen from the shotgun's right, 0.095 cm to a pixel; pixel 294, 136 of it is along 0, up 0.",
+  "size": { "along": 63.0, "up": 16.7, "left": 10.0 },
+  "parts": {
+    "buttplate": { "along": [-24.9, -22.9], "up": [-6.9, 3.3], "thick": 3.4, "colour": "BRASS" },
+    "stock and grip": { "along": [-23.4, -0.8], "up": [-6.9, 5.4], "thick": 3.4, "colour": "STEEL" },
+    "receiver": { "along": [-2.1, 5.5], "up": [0.4, 7.8], "thick": 5.2, "colour": "STEEL" },
+    "hammer": { "along": [-0.8, 2.3], "up": [5.8, 7.9], "thick": 1.4, "colour": "SHINE" },
+    "guard": { "along": [-1.5, 6.2], "up": [-2.7, 0.8], "thick": 1.4, "colour": "BRASS" },
+    "trigger": { "along": [0.1, 1.9], "up": [-1.7, 0.8], "thick": 0.9, "colour": "SHINE" },
+    "breechblock": { "along": [4.9, 11.1], "up": [-0.3, 8.35], "thick": 9.6, "colour": "BRASS" },
+    "twin barrels": { "pair": true, "along": [11.2, 31.0], "up": 5.65, "left_offset": 2.15, "radius": 2.25, "sides": 8, "colour": "STEEL" },
+    "forend": { "along": [11.3, 30.2], "up": [-0.85, 3.5], "thick": 6.4, "colour": "STEEL" },
+    "muzzle collar": { "pair": true, "along": [30.6, 32.6], "up": 5.65, "left_offset": 2.15, "radius": 2.38, "sides": 8, "colour": "BRASS" },
+    "crescent horns": { "pair": true, "along": [31.8, 38.1], "up": [1.45, 9.75], "left_offset": 4.4, "thick": 1.2, "colour": "SHINE (lit weak)" },
+    "shells": { "count": 2, "along": [11.4, 16.4], "up": 5.65, "left_offset": 2.15, "radius": 1.2, "colour": "GLASS" },
+    "muzzle bursts": { "count": 2, "along": [28.0, 29.8], "up": 5.65, "left_offset": 2.15, "radius": 0.9, "colour": "GLASS" }
+  },
+  "settled": [
+    "Scale is 0.095 cm per pixel so total length is 63.0 cm and height is 16.7 cm; at that scale the pistol-grip neck sits at palm origin 0,0,0 and the trigger lands at along 0.1..1.9, up -1.7..0.8, matching the banisher's hand pose used for the Lamplighter.",
+    "The reference sheet provides a flat side view and a three-quarter view; widths across left (+z) are taken from the three-quarter view: 3.4 cm at the grip/stock, flaring to 5.2 cm at the receiver and 9.6 cm across the brass breechblock to house twin 4.5 cm diameter barrels centered at MID ± 2.15 cm.",
+    "The twin crescent moon horns flank the outer sides of the left and right muzzle collars at MID ± 4.4 cm, opening forward (+y) so they overlap into one crescent silhouette from the side and frame both bores in three-quarter view.",
+    "The break-action pivot sits at the bottom-front knuckle of the standing brass breechblock (along 11.0, up 0.3, left MID) so the twin barrels, forend, muzzle collar and crescent horns tilt downward cleanly (+0.72 rad about +z) with full clearance in front of the standing breech face.",
+    "Starry night swirls on the barrels are suggested with faceted indigo/teal-blue bands and raised golden star flecks on the receiver and barrel flanks, staying cleanly inside the triangle budget.",
+    "Twin golden starlight shells sit inside the rear chambers at rest and fly in one after the other during reload; twin small starlight bursts sit hidden inside the bores at rest and expand immediately on frame 1 of fire (undoing BLEND) past the crescent horns.",
+    "The twin crescent horns are lit as weak spots so they glow warmly at idle, dim when the action breaks open, step up as each shell seats, flare bright on lock-in and firing, and flicker dim on empty."
+  ]
+}

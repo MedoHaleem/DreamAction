@@ -1,0 +1,16 @@
+{
+  "size": { "wide": 173, "high": 280, "deep": 103 },
+  "parts": {
+    "clawed boots and soles": { "pair": true, "side": [12, 54], "up": [0, 23], "front": [-23, 38], "colour": "violet, ink, brass", "on": "ground" },
+    "jointed wooden shanks with brass pistons": { "pair": true, "side": [16, 50], "up": [13, 77], "front": [-19, 20], "colour": "violet, plum, brass", "on": "boots" },
+    "plinth and mouldings": { "side": [-68, 68], "up": [63, 79], "front": [-40, 45], "colour": "violet, brass", "on": "legs" },
+    "cabinet, side pilasters and rear bellows": { "side": [-64, 64], "up": [75, 169], "front": [-45, 41], "colour": "violet, plum, wine, bronze", "on": "plinth" },
+    "keyboard and moving jaw": { "side": [-54, 54], "up": [80, 112], "front": [29, 58], "colour": "ink, ivory, ember, brass", "on": "cabinet" },
+    "pointed arch and crest": { "rows [up, side, side, front, front]": [[113,-52,52,31,42],[150,-44,44,31,42],[182,0,0,31,42]], "colour": "brass, plum", "on": "cabinet" },
+    "amber rose and petal bezel": { "side": [-25, 25], "up": [113, 163], "front": [36, 51], "colour": "amber, brass, wine", "on": "arch" },
+    "central flue, collars and mouth": { "side": [-13, 13], "up": [152, 280], "front": [-20, 8], "colour": "brass, bronze, ember", "on": "cabinet" },
+    "inner pipes": { "pair": true, "rows [up, side, side, front, front]": [[154,9,34,-20,8],[259,25,50,-20,8]], "colour": "brass, bronze, ember", "on": "cabinet" },
+    "outer pipes": { "pair": true, "rows [up, side, side, front, front]": [[154,31,55,-20,8],[239,61,87,-20,8]], "colour": "brass, bronze, ember", "on": "cabinet" }
+  },
+  "settled": ["Approved 2.8 m silhouette fallback after gflow stopped. No front, side or back view for comparison. Widths, depths, joints and open pipe profiles set by design."]
+}

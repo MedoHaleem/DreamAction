@@ -1,0 +1,16 @@
+{
+  "id": "ce001c4c-4a9a-44b8-96bb-db8f934950bd",
+  "title": "Pendulum Tower",
+  "duration_s": 128.16,
+  "sound_prompt": "This is an atmospheric, dark cinematic instrumental piece composed in G minor at 60 BPM with a clean, polished, and spacious production. The track is purely instrumental with no vocals and maintains a grave, haunting, and tense mood throughout. The arrangement is led by an intimate solo piano articulating steady, ticking quarter notes like a slow pendulum, complemented by a mournful solo violin playing a grave baroque lament. A resonant deep cello provides low-end harmonic weight beneath the duet, punctuated occasionally by a distant, low tolling bell echoing across a far cathedral acoustic space. The structure is steady and cyclic without drum grooves or dynamic build-ups, designed to loop seamlessly. The production is clean, polished, and high-fidelity, featuring a focused, centered mix with spacious reverb that leaves ample sonic room for sound effects.",
+  "lyrics": "[Instrumental]",
+  "op_type": "lyria__generate_song",
+  "conversation_id": "3e908fc2-1578-4d74-b7f7-dd3633d58259",
+  "source_clip_id": null,
+  "created_at": "2026-12-25T20:44:33.207418Z",
+  "privacy": "unlisted",
+  "wav_url": "https://media.flowmusic.app/clips/ce001c4c-4a9a-44b8-96bb-db8f934950bd.wav",
+  "audio_url": "https://media.flowmusic.app/clips/ce001c4c-4a9a-44b8-96bb-db8f934950bd.m4a",
+  "image_url": "https://media.flowmusic.app/assets/9ae89688-02df-5d07-933c-f57d31347cb8.jpg",
+  "web_url": "https://www.flowmusic.app/song/ce001c4c-4a9a-44b8-96bb-db8f934950bd"
+}

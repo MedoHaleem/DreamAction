@@ -1,0 +1,16 @@
+{
+  "id": "a531c443-a499-40e0-82fe-72b241e470be",
+  "title": "The Wrong Name",
+  "duration_s": 161.28,
+  "sound_prompt": "This is an ominous, tragic, and relentless dark fantasy gothic orchestral boss battle piece composed in 3/4 time in B minor at 108 BPM, with modern, polished, and high-fidelity production. The piece is purely instrumental with no vocals or sung words, maintaining an intense, unhinged, and unyielding energy from the first bar to the last. The instrumentation features aggressive, dissonant stabbing grand piano chords accented in three, shrieking and sliding orchestral violins, low brass clusters from tubas and bass trombones, and pounding, irregular orchestral percussion driven by taikos and heavy timpani. The dynamic structure is relentless and loop-ready, locking into a full-force battle intensity throughout with no dynamic breaks or fades. The production is clean, modern, and polished, featuring a focused, centered mix with crisp transient definition and controlled spatial depth that leaves clear headroom for sound effects.",
+  "lyrics": "[Instrumental]",
+  "op_type": "lyria__generate_song",
+  "conversation_id": "111be60f-9bb2-44f3-ad05-0db10fe39806",
+  "source_clip_id": null,
+  "created_at": "2026-12-25T20:43:51.623192Z",
+  "privacy": "unlisted",
+  "wav_url": "https://media.flowmusic.app/clips/a531c443-a499-40e0-82fe-72b241e470be.wav",
+  "audio_url": "https://media.flowmusic.app/clips/a531c443-a499-40e0-82fe-72b241e470be.m4a",
+  "image_url": null,
+  "web_url": "https://www.flowmusic.app/song/a531c443-a499-40e0-82fe-72b241e470be"
+}

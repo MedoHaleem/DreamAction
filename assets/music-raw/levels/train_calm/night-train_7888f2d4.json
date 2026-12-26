@@ -1,0 +1,16 @@
+{
+  "id": "7888f2d4-47b4-457e-bb5f-9f4f3c0b1ff3",
+  "title": "Night Train",
+  "duration_s": 142.02666666666667,
+  "sound_prompt": "This is a dark, atmospheric cinematic piece composed in 4/4 time in C minor at a steady 70 BPM with a modern, polished production, evoking a nocturnal journey through eerie darkness. The arrangement is purely instrumental with no vocals, maintaining a steady, continuous dynamic level throughout. The piece is led by an expressive solo violin singing a long, aching, melancholic melody and a solitary piano playing a rolling, repetitive left-hand ostinato that mimics train wheels over rail joints. Beneath them, low sustained cellos breathe subtle harmonic warmth while distant bowed-metal textures provide occasional eerie high-frequency accents, entirely free of drum grooves or percussion beats. The piece moves seamlessly with no dramatic builds, drops, or fades, designed to loop indefinitely. The production is clean, polished, and high-fidelity, featuring a focused, centered mix with controlled reverb and ample dynamic headroom to leave space for ambient sound effects.",
+  "lyrics": "[Instrumental]",
+  "op_type": "lyria__generate_song",
+  "conversation_id": "f2b42676-a6c5-49ad-acdd-4eaa3c415767",
+  "source_clip_id": null,
+  "created_at": "2026-12-25T20:43:07.315193Z",
+  "privacy": "unlisted",
+  "wav_url": "https://media.flowmusic.app/clips/7888f2d4-47b4-457e-bb5f-9f4f3c0b1ff3.wav",
+  "audio_url": "https://media.flowmusic.app/clips/7888f2d4-47b4-457e-bb5f-9f4f3c0b1ff3.m4a",
+  "image_url": "https://media.flowmusic.app/assets/c093df4b-e0cb-58be-9322-ab52470574c2.jpg",
+  "web_url": "https://www.flowmusic.app/song/7888f2d4-47b4-457e-bb5f-9f4f3c0b1ff3"
+}

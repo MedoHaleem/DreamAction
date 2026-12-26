@@ -1,0 +1,27 @@
+{
+  "thing": "a stray dog drawn in charcoal and come to life: a thin long-legged hound built only of thick black charcoal strokes like bent bars, an open ribcage of exactly five curved strokes on each side through which one can see, a long pointed snout with two open jaws, two upright pointed ears, two ember-red eyes, a thin raised tail; scraps of torn white canvas hang from its back and neck; inside the ribcage hangs one tangled ball that glows amber; exactly four legs, designed as a stylised low-poly 3D game model with big crisp flat facets and hand-painted oil brushwork",
+  "height": 1.05,
+  "person": false,
+  "page": "white",
+  "solid": false,
+  "project": "b6ff895f-4044-48a5-b6dd-953a66767000",
+  "model": "nano2",
+  "views": {
+    "front": {
+      "from": "words",
+      "prompt": "Orthographic front view of a stray dog drawn in charcoal and come to life: a thin long-legged hound built only of thick black charcoal strokes like bent bars, an open ribcage of exactly five curved strokes on each side through which one can see, a long pointed snout with two open jaws, two upright pointed ears, two ember-red eyes, a thin raised tail; scraps of torn white canvas hang from its back and neck; inside the ribcage hangs one tangled ball that glows amber; exactly four legs, designed as a stylised low-poly 3D game model with big crisp flat facets and hand-painted oil brushwork. Seen square-on from the front. Perfectly flat technical elevation: orthographic, no perspective, no foreshortening, parallel lines stay parallel. Plain white background, one even colour to every edge, flat colours, no shadows. One single subject, centred, nothing cropped. No text, no letters, no numbers, no arrows, no logos, no watermark."
+    },
+    "side": {
+      "from": "front.jpg",
+      "prompt": "Orthographic side view of a stray dog drawn in charcoal and come to life: a thin long-legged hound built only of thick black charcoal strokes like bent bars, an open ribcage of exactly five curved strokes on each side through which one can see, a long pointed snout with two open jaws, two upright pointed ears, two ember-red eyes, a thin raised tail; scraps of torn white canvas hang from its back and neck; inside the ribcage hangs one tangled ball that glows amber; exactly four legs, designed as a stylised low-poly 3D game model with big crisp flat facets and hand-painted oil brushwork. Seen square-on from the side, turned exactly 90 degrees: its front points to the left edge of the picture and nothing of its front face is visible. Perfectly flat technical elevation: orthographic, no perspective, no foreshortening, parallel lines stay parallel. The same object as in the reference image, with the same parts, sizes and colours; add no part that the reference does not have. Plain white background, one even colour to every edge, flat colours, no shadows. One single subject, centred, nothing cropped. No text, no letters, no numbers, no arrows, no logos, no watermark."
+    },
+    "back": {
+      "from": "front.jpg",
+      "prompt": "Orthographic back view of a stray dog drawn in charcoal and come to life: a thin long-legged hound built only of thick black charcoal strokes like bent bars, an open ribcage of exactly five curved strokes on each side through which one can see, a long pointed snout with two open jaws, two upright pointed ears, two ember-red eyes, a thin raised tail; scraps of torn white canvas hang from its back and neck; inside the ribcage hangs one tangled ball that glows amber; exactly four legs, designed as a stylised low-poly 3D game model with big crisp flat facets and hand-painted oil brushwork. Seen square-on from behind, turned exactly 180 degrees. Perfectly flat technical elevation: orthographic, no perspective, no foreshortening, parallel lines stay parallel. The same object as in the reference image, with the same parts, sizes and colours; add no part that the reference does not have. Plain white background, one even colour to every edge, flat colours, no shadows. One single subject, centred, nothing cropped. No text, no letters, no numbers, no arrows, no logos, no watermark."
+    },
+    "three-quarter": {
+      "from": "front.jpg",
+      "prompt": "Three-quarter view of a stray dog drawn in charcoal and come to life: a thin long-legged hound built only of thick black charcoal strokes like bent bars, an open ribcage of exactly five curved strokes on each side through which one can see, a long pointed snout with two open jaws, two upright pointed ears, two ember-red eyes, a thin raised tail; scraps of torn white canvas hang from its back and neck; inside the ribcage hangs one tangled ball that glows amber; exactly four legs, designed as a stylised low-poly 3D game model with big crisp flat facets and hand-painted oil brushwork. Seen from its front left corner and slightly above. The same object as in the reference image, with the same parts, sizes and colours; add no part that the reference does not have. Plain white background, one even colour to every edge, flat colours, no shadows. One single subject, centred, nothing cropped. No text, no letters, no numbers, no arrows, no logos, no watermark."
+    }
+  }
+}

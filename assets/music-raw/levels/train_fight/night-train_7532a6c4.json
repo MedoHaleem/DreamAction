@@ -1,0 +1,16 @@
+{
+  "id": "7532a6c4-74b1-40c7-8f79-bbe90710ce6f",
+  "title": "Night Train",
+  "duration_s": 140.74666666666667,
+  "sound_prompt": "Transform the melancholic modern classical piece into intense, dark cinematic combat music by accelerating the piano into a relentlessly driving, piston-like ostinato and replacing the lush sustained strings with urgent, sharp staccato violins and driving rhythmic cellos, while adding heavy, thunderous low cinematic percussion hitting on the beat. Keep the original melodic theme and musical key intact with the lead violin and piano carrying the primary melody at full, unyielding energy throughout, maintaining a steady, aggressive momentum from start to finish with a clean mix designed for seamless looping and clear headroom.",
+  "lyrics": "[Instrumental]",
+  "op_type": "lyria__generate_song",
+  "conversation_id": "f2b42676-a6c5-49ad-acdd-4eaa3c415767",
+  "source_clip_id": null,
+  "created_at": "2026-12-25T20:46:16.741374Z",
+  "privacy": "unlisted",
+  "wav_url": "https://media.flowmusic.app/clips/7532a6c4-74b1-40c7-8f79-bbe90710ce6f.wav",
+  "audio_url": "https://media.flowmusic.app/clips/7532a6c4-74b1-40c7-8f79-bbe90710ce6f.m4a",
+  "image_url": "https://media.flowmusic.app/assets/2a2a609f-8c32-5537-bbd5-5ae2d44cd506.jpg",
+  "web_url": "https://www.flowmusic.app/song/7532a6c4-74b1-40c7-8f79-bbe90710ce6f"
+}

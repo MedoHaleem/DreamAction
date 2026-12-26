@@ -1,0 +1,54 @@
+{
+  "size": {
+    "wide": 206,
+    "high": 320,
+    "deep": 190
+  },
+  "parts": {
+    "drum": {
+      "radius": 62,
+      "front": [
+        -64,
+        58
+      ],
+      "up": "axle 162 of 240",
+      "colour": "L.brass",
+      "on": "yoke"
+    },
+    "lens": {
+      "radius": 41,
+      "front": [
+        56,
+        71
+      ],
+      "on": "drum"
+    },
+    "chimney": {
+      "radius": 17,
+      "on": "drum"
+    },
+    "yoke": {
+      "side": [
+        -76,
+        76
+      ],
+      "on": "stand"
+    },
+    "stand": {
+      "radius": 70,
+      "up": [
+        0,
+        78
+      ],
+      "colour": "L.iron",
+      "on": "ground"
+    }
+  },
+  "settled": [
+    "The list was not put to the user before building: the level was asked for as a whole.",
+    "The numbers of drum, lens, yoke and stand are those of the view at 240 cm; the level draws it a quarter larger.",
+    "Measured with compare-views.py at 240 cm: as wide as the front view to 0.4 cm. What is left out of tolerance is the feet, the lines that the tool sees inside the drum, and the two clamping screws, which are left out.",
+    "The feet stand at 0, 120 and 240 degrees; the view shows the same foot in front and from the side.",
+    "The iron is the level's own blue black, not the view's green grey."
+  ]
+}

@@ -1,0 +1,153 @@
+{
+  "size": {
+    "wide": 324,
+    "high": 460,
+    "deep": 176
+  },
+  "about": "Centimetres. side: to its own left, which is right in the front view. front: the way it looks (+z). Built to match the dark swirling-void box colossus in docs/campaign/reference/views/nightmare-wrongname/{front,side,back}.jpg.",
+  "parts": {
+    "head (swirling void-flame cowl and tendrils)": {
+      "on": "head joint at [0, 348, 24]",
+      "side": [-38, 96],
+      "up": [340, 460],
+      "front": [-64, 78],
+      "detail": "Hunched-forward faceless dark midnight-purple swirling flame cowl (side -38..38, up 340..428, front 10..78) with a deep hollow vertical black void slit down the front (side -11..11, up 355..412, front 64..79) and swept-back ragged violet flame tendrils streaming upward to 460 cm, backward to -64 cm, and trailing to its left (+96 cm) as in front.jpg and back.jpg.",
+      "colour": "midnight purple #241b3d to bruised violet #4b3872, abyssal void #090612 inside slit"
+    },
+    "pelvis and waist": {
+      "on": "hips [0, 198, -2] and belly [0, 232, 0]",
+      "side": [-50, 50],
+      "up": [194, 258],
+      "front": [-44, 38],
+      "colour": "layered dark charcoal-indigo and bruised-slate medicine boxes with pale cyan-mint highlights and subtle ember crevices"
+    },
+    "chest sides": {
+      "pair": true,
+      "on": "chest [0, 265, 0]",
+      "side": [24, 62],
+      "up": [256, 346],
+      "front": [-54, 42],
+      "colour": "densely stacked tilted dark indigo-violet boxes with pale cyan-mint upper/outer facets"
+    },
+    "open chest cavity": {
+      "on": "chest",
+      "side": [-28, 28],
+      "up": [262, 336],
+      "front": [-32, 40],
+      "colour": "ragged dark hollow recess with torn dark box walls and warm amber floor glow"
+    },
+    "bottle": {
+      "on": "open chest cavity",
+      "side": [-12, 12],
+      "up": [274, 326],
+      "front of its middle": 22,
+      "colour": "glowing amber glass #ffb02e / #a04e14 with pale cap"
+    },
+    "label": {
+      "on": "chest, pinned crookedly at upper left of chest opening [32, 342, 43]",
+      "size [side, up]": [32, 38],
+      "colour": "tattered weathered pale parchment #e5d8bc with faded dark name and angry red scratched-out strokes"
+    },
+    "neck and collar boxes": {
+      "on": "chest",
+      "side": [-58, 58],
+      "up": [334, 368],
+      "front": [-34, 42],
+      "colour": "tilted dark bruised-indigo boxes framing the base of the void head"
+    },
+    "back hump (hunch)": {
+      "pair": true,
+      "on": "chest",
+      "side": [6, 74],
+      "up": [284, 392],
+      "front": [-90, -24],
+      "colour": "jagged towering pile of tilted dark medicine boxes bristling off the upper back (matching side.jpg back profile)"
+    },
+    "shoulders (pads)": {
+      "pair": true,
+      "on": "pad joint [68, 346, 0]",
+      "side": [48, 102],
+      "up": [314, 388],
+      "front": [-48, 44],
+      "colour": "bristling cluster of tilted dark indigo and pale cyan-mint boxes"
+    },
+    "upper arms": {
+      "pair": true,
+      "on": "arm joint [88, 336, 2]",
+      "side": [72, 128],
+      "up": [244, 338],
+      "front": [-26, 26],
+      "colour": "overlapping tilted dark indigo boxes with cold cyan-mint outer faces"
+    },
+    "forearms": {
+      "pair": true,
+      "on": "fore elbow joint [116, 244, 4]",
+      "side": [104, 150],
+      "up": [150, 246],
+      "front": [-24, 26],
+      "colour": "gaunt layered dark boxes tapering toward the wrists"
+    },
+    "hands (palms and five clawed fingers)": {
+      "pair": true,
+      "on": "hand wrist joint [136, 152, 8]",
+      "side": [104, 160],
+      "up": [68, 154],
+      "front": [-18, 32],
+      "detail": "Skeletal box-palm (up 118..154) with 4 long splayed articulated claw fingers arching down to 68 cm and 1 inward-curving opposable claw thumb.",
+      "colour": "dark slate-indigo knuckles with cold pale cyan-grey upper facets and dark sharp claw tips"
+    },
+    "thighs": {
+      "pair": true,
+      "on": "thigh hip joint [42, 198, 0]",
+      "side": [20, 94],
+      "up": [112, 200],
+      "front": [-32, 34],
+      "colour": "angled overlapping dark medicine boxes with curled pale cyan prescription slips"
+    },
+    "shins": {
+      "pair": true,
+      "on": "shin knee joint [66, 114, 2]",
+      "side": [38, 118],
+      "up": [48, 116],
+      "front": [-36, 38],
+      "colour": "cascading widening cluster of tilted dark medicine boxes"
+    },
+    "feet (cascading box-pile base)": {
+      "pair": true,
+      "on": "foot ankle joint [84, 52, 2]",
+      "side": [26, 144],
+      "up": [0, 56],
+      "front": [-46, 56],
+      "colour": "wide jagged heap of tumbled dark indigo and pale cyan-mint boxes flaring to the ground with curled prescription slips"
+    },
+    "prescription paper slips": {
+      "on": "thighs, shins, feet, shoulders, chest",
+      "colour": "curled cold pale-cyan/mint paper ribbons #9fcac4 peeling off the boxes"
+    },
+    "embers and cracks": {
+      "on": "recessed inner frame and phase-break cracks",
+      "colour": "deep smouldering ember red #ff421a hidden in dark crevices at rest, flaring brightly before blows"
+    }
+  },
+  "colours": {
+    "box_dark": "#26213d",
+    "box_mid": "#3f385c",
+    "box_slate": "#545275",
+    "box_cyan": "#97c7c2",
+    "box_cyan_bright": "#c3e4df",
+    "head_core": "#1b1433",
+    "head_wisp": "#47356e",
+    "head_void": "#07040e",
+    "paper_slip": "#a3d1ca",
+    "label": "#e6dabf",
+    "ember": "#ff421a",
+    "amber": "#ffb02e"
+  },
+  "settled": [
+    "Side view (side.jpg): shows the true hunched forward head, deep bristling back hump (-90 cm), torso thickness (~105 cm), and hanging clawed arm, but strides the legs widely front-to-back (320 cm deep, repeating the front stance width as a stride). In neutral standing pose the feet stand aligned side-by-side (~102 cm deep each, total model depth ~176 cm from head/feet front to back hump).",
+    "Three-quarter view (three-quarter.jpg): repeated the front view almost identically; front, side, and back agree cleanly and govern all dimensions.",
+    "Head wisps sweep asymmetrically toward its own left (+side in front.jpg, -side mirrored in back.jpg) and backward (-front in side.jpg), reaching 460 cm high.",
+    "Prescription label sits pinned crookedly on the upper left chest beside the amber chest bottle cavity (keeping the dark swirling void-flame head pure as in the original concept art while preserving The Wrong Name's label beat).",
+    "Back view (back.jpg): gflow kept the curled floating paper slips on the inner thigh and outer ankle on the same image side as front.jpg instead of mirroring them, producing small slip-only diffs in compare-views pair on back; the body itself matches within tolerance."
+  ]
+}

@@ -1,0 +1,68 @@
+{
+ "size": {
+  "wide": 202,
+  "high": 214,
+  "deep": 86
+ },
+ "parts": {
+  "frame": {
+   "side": [
+    -94,
+    94
+   ],
+   "up": [
+    13,
+    178
+   ],
+   "front": [
+    -38,
+    38
+   ],
+   "colour": "L.gilt"
+  },
+  "castors": {
+   "pair": true,
+   "up": [
+    0,
+    11
+   ]
+  },
+  "clothes": {
+   "up": [
+    55,
+    176
+   ],
+   "every": 27,
+   "from the uprights": 39
+  },
+  "hats": {
+   "up": [
+    182,
+    214
+   ],
+   "side": [
+    [
+     -64,
+     -12
+    ],
+    [
+     27,
+     79
+    ]
+   ]
+  },
+  "hatbox": {
+   "up": [
+    27,
+    52
+   ],
+   "radius": 21.5,
+   "colour": "L.scarlet"
+  }
+ },
+ "settled": [
+  "The side view shows a rail with four ends; this one is flat, 86 cm deep.",
+  "In the level it is 312 cm long instead of 188, with more clothes on it, so that it hides him.",
+  "Read off the flat views with compare-views.py; the list was not put to the user before building."
+ ]
+}

@@ -1,0 +1,94 @@
+import { clamp, flatGap, near, type Pose, type Spot, turnTo, type World } from "../world";
+import { inFrame, ROUND, SPINE, TERRACE, TERRACE_LONG, YARD, YARD_ENDS } from "./street-plan";
+
+/**
+ * The white: bare canvas that comes on behind him and takes the street out of the world. Its front is so many metres along
+ * the spine of the level; over the terrace it also closes in from both sides, and in the end around the round square.
+ */
+export interface White {
+  /** Metres along the spine. Everything behind is bare. */
+  front: number;
+  /** How fast it comes on just now. */
+  speed: number;
+  /** How far from the middle of the terrace it stands to both sides. */
+  sides: number;
+  /** How far from the middle of the round square. */
+  ring: number;
+  /** Seconds until it leaps, or null. */
+  gathers: number | null;
+  runs: boolean;
+  /** Seconds he has now been in it. */
+  inside: number;
+}
+/** Metres, metres a second and seconds. `behind` is how far off it is as a part begins, and `starts` how long it then waits. */
+export const WHITE = { behind: 8.5, starts: 3, bite: 6, creeps: 1.2, follows: 3.4, hurries: 7, leaps: 4.5, runs: 4.4, gathers: 0.7, sides: [7, 4], ring: [12.2, 9] } as const;
+
+const LEGS = SPINE.slice(1).reduce<{ from: Spot; s: number; long: number; turn: number }[]>((list, to, i) => {
+  const from = SPINE[i]!;
+  const last = list.at(-1);
+  return [...list, { from, s: last ? last.s + last.long : 0, long: flatGap(from, to), turn: Math.atan2(to.x - from.x, to.z - from.z) }];
+}, []);
+/** Metres along the spine of the place on it that is nearest. */
+export function alongSpine(at: { x: number; z: number }): number {
+  let [best, least] = [0, Infinity];
+  for (const { from, s, long, turn } of LEGS) {
+    const { side, forth } = inFrame({ x: from.x, z: from.z, turn }, at);
+    const k = clamp(forth, 0, long);
+    const far = Math.hypot(side, forth - k);
+    if (far < least) [best, least] = [s + k, far];
+  }
+  return best;
+}
+const legAt = (s: number): (typeof LEGS)[number] => LEGS.find((leg) => s <= leg.s + leg.long) ?? LEGS.at(-1)!;
+/** A place on the spine. It turns through a corner over six metres, and so does the front of the white. */
+export function onSpine(s: number): Pose {
+  const { from, s: start, turn } = legAt(s);
+  const forth = s - start;
+  const before = legAt(s - 3).turn;
+  const bend = LEGS.find((leg) => Math.abs(leg.s - s) < 3 && leg.s > 0);
+  const turned = bend ? before + turnTo(before, legAt(s + 3).turn) * clamp((s + 3 - bend.s) / 6, 0, 1) : turn;
+  return { x: from.x + Math.sin(turn) * forth, y: 0, z: from.z + Math.cos(turn) * forth, turn: turned };
+}
+
+/** Metres by which a place lies outside the white; below 0 it lies in it. */
+export function clearOf(white: White, at: { x: number; z: number }): number {
+  const { front, sides, ring } = white;
+  const s = alongSpine(at);
+  // Far from its front the spine alone tells; near it, it is a straight line across the street, as it is drawn.
+  const behind = Math.abs(s - front) > 9 ? s - front : inFrame(onSpine(front), at).forth;
+  const { side, forth } = inFrame(TERRACE, at);
+  const beside = sides < WHITE.sides[0] && forth > 0 && forth < TERRACE_LONG && inFrame(YARD, at).forth > YARD_ENDS ? sides - Math.abs(side) : Infinity;
+  const around = forth >= TERRACE_LONG && flatGap(at, ROUND) < ROUND.r + 1 ? ring - flatGap(at, ROUND) : Infinity;
+  return Math.min(behind, beside, around);
+}
+
+/** One step of it. `far` is how far it may come at all, `waits` whether a fight holds it. */
+export function moveWhite(w: World, white: White, dt: number, { far, waits, runTo }: { far: number; waits: boolean; runTo: number }): void {
+  const s = alongSpine(w.hero);
+  const say = (what: string, { x, y, z }: Spot): void => void w.events.push({ kind: "own", what, x, y, z });
+  if (white.gathers !== null && (white.gathers -= dt) <= 0) {
+    white.gathers = null;
+    white.runs = true;
+    white.front = Math.max(white.front, s - WHITE.leaps);
+    say("white-leaps", onSpine(white.front));
+  }
+  if (white.runs && (s > runTo || w.hero.leap)) white.runs = false;
+  const gap = s - white.front;
+  const wish = white.runs ? WHITE.runs : waits || white.gathers !== null ? 0 : gap > 20 ? WHITE.hurries : gap > 11 ? WHITE.follows : WHITE.creeps;
+  white.speed = near(white.speed, wish, 0.15, dt);
+  white.front = Math.max(white.front, Math.min(far, white.front + white.speed * dt));
+}
+
+/** Drains him while he stands in it. It is no blow: nothing makes him safe from it. */
+export function bite(w: World, white: White, dt: number): void {
+  const { hero } = w;
+  if (w.won !== null || clearOf(white, hero) > 0) {
+    white.inside = 0;
+    return;
+  }
+  const lost = Math.min(hero.health, WHITE.bite * dt);
+  hero.health -= lost;
+  w.lostHealth += lost;
+  if (Math.floor(white.inside) !== Math.floor(white.inside + dt) || white.inside === 0) w.events.push({ kind: "own", what: "white-bites", x: hero.x, y: hero.y, z: hero.z });
+  white.inside += dt;
+}

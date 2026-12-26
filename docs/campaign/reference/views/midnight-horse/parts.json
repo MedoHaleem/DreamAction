@@ -1,0 +1,132 @@
+{
+  "size": {
+    "wide": 77,
+    "high": 274,
+    "deep": 237
+  },
+  "parts": {
+    "pole": {
+      "radius": 4.3,
+      "up": [
+        0,
+        340
+      ],
+      "colour": "L.brass",
+      "on": "ground"
+    },
+    "body": {
+      "rows [front, up, half high, half wide]": [
+        [
+          79,
+          133,
+          35,
+          29
+        ],
+        [
+          0,
+          156,
+          38,
+          40
+        ],
+        [
+          -86,
+          161,
+          33,
+          35
+        ]
+      ],
+      "colour": "T.horse",
+      "on": "pole"
+    },
+    "neck and head": {
+      "front": [
+        55,
+        132
+      ],
+      "up": [
+        174,
+        299
+      ],
+      "on": "body"
+    },
+    "ears": {
+      "pair": true,
+      "front": [
+        79,
+        92
+      ],
+      "up": [
+        275,
+        299
+      ],
+      "on": "neck and head"
+    },
+    "front legs": {
+      "pair": true,
+      "front": [
+        53,
+        128
+      ],
+      "up": [
+        74,
+        154
+      ],
+      "on": "body"
+    },
+    "rear legs": {
+      "pair": true,
+      "front": [
+        -91,
+        -45
+      ],
+      "up": [
+        25,
+        154
+      ],
+      "on": "body"
+    },
+    "mane": {
+      "front": [
+        21,
+        101
+      ],
+      "up": [
+        183,
+        284
+      ],
+      "colour": "L.gilt",
+      "on": "neck and head"
+    },
+    "tail": {
+      "front": [
+        -162,
+        -98
+      ],
+      "up": [
+        100,
+        194
+      ],
+      "colour": "L.gilt",
+      "on": "body"
+    },
+    "saddle and cloth": {
+      "front": [
+        -58,
+        24
+      ],
+      "up": [
+        132,
+        210
+      ],
+      "colour": "T.candy, T.leather",
+      "on": "body"
+    }
+  },
+  "settled": [
+    "The list was not put to the user before building: the level was asked for as a whole.",
+    "The pole touches the edge of the picture, so compare-views.py refuses the view: sizes are read from pixels, 1024 px = 340 cm, and were judged by eye beside a flat drawing of the model.",
+    "In the level it is drawn at 0.8 of this size (1024 px = 272 cm), so that six of them fit the ring.",
+    "The worn paint of the view is left out; every second horse is crimson with silver.",
+    "The pole is longer than in the view: it reaches the roof."
+  ]
+}

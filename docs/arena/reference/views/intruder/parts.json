@@ -1,0 +1,48 @@
+{
+  "size": { "wide": 83.4, "high": 195, "deep": 50.7 },
+  "zero": "On the ground below the middle of the outline. The lowest point of the cloth is 10 up, the tip of the hood 205: add 10 to what compare-views.py prints.",
+  "parts": {
+    "trunk": {
+      "colour": "C.cloth, lighter on the shoulders", "on": "robe",
+      "rows [up, half width, front, back]": [[116, 14.6, 13.2, -10.2], [124, 14.4, 13.4, -10.3], [131, 13.9, 13.3, -10.6], [141, 15.4, 14.3, -11.6], [152, 18, 14.6, -12.8], [161, 20.5, 13.4, -13.4], [168, 19, 10.4, -12.2], [173.8, 11.4, 3, -9.6]]
+    },
+    "neck": { "up": [169, 183], "side": [-10, 10], "colour": "C.hollow in front, C.dark behind", "on": "trunk" },
+    "sash": { "up": [109.5, 127], "side": [-17, 17], "colour": "C.light on its upper edge", "on": "trunk", "slope": "0.42 up for each cm to its own left" },
+    "hood": {
+      "colour": "C.cloth, its rim C.light", "on": "neck",
+      "outline, front [up, half width]": [[205, 0], [200.6, 7.3], [189.6, 11], [177.6, 14.2], [173.8, 11.6], [165.4, 0]],
+      "outline, side [up, front]": [[205, -1.7], [204.8, 8.3], [197.8, 21.4], [186, 16.8], [176.6, 15.4], [165.4, 14.2], [173.4, -10.8], [178.2, -11.4], [191.4, -6.1], [199.8, -9]],
+      "opening [up, half width]": [[195.8, 0], [193.8, 5.4], [185.4, 8.2], [177, 10.2], [168, 0]]
+    },
+    "eyes": { "pair": true, "side": [1.9, 6], "up": [186.3, 189], "front": [11.4, 12.1], "colour": "C.ember, lit threat", "on": "hood" },
+    "crack": { "side": [-9, 8.6], "up": [128, 158.4], "front": [13, 17.6], "colour": "C.amber, lit weak, on a dark rim", "on": "trunk", "heart": { "side": [-5.6, 4.6], "up": [136.8, 153.4] } },
+    "arms": {
+      "pair": true, "colour": "C.cloth", "on": "trunk",
+      "rows [up, side, front, half width, half depth]": [[173, 14.4, -4, 4.4, 5], [167.6, 19.6, -4.6, 7.4, 8], [160, 20.8, -6, 6.8, 8.6], [150, 23.4, -8.6, 5.4, 6.8], [139, 27.4, -9.2, 5.2, 5.2], [129.5, 30.8, -7.2, 6.3, 6], [123.5, 32, -6.6, 5.9, 6], [114, 34.4, -3.6, 4.3, 5], [101.4, 37.3, 1.2, 3, 3.9]]
+    },
+    "hands": {
+      "pair": true, "colour": "C.cloth, tips C.lining", "on": "arms",
+      "rows [up, side, front, half width, half depth]": [[101.4, 37.3, 1.2, 3, 3.9], [95, 38, 3, 3.7, 5], [87.6, 39, 3.8, 2.4, 5.2]],
+      "finger tips [side, up, front]": [[33.6, 73.6, -2], [32.8, 73.2, 4], [31.2, 77.6, 9.8]], "thumb tip": [29.4, 83.6, 8.4]
+    },
+    "robe": {
+      "colour": "C.cloth, pleats by turns C.light and C.dark, C.lining inside", "on": "trunk",
+      "rows [up, half width, front, back]": [[122, 14.4, 13.2, -10.2], [112, 16.6, 14.4, -11.6], [103, 18.2, 15.6, -13], [90, 20.6, 17.4, -15.2], [78, 23, 18.6, -17.4], [67, 25.6, 20, -19.4], [56, 28, 22, -22], [34, 30.6, 25.2, -25.6]],
+      "hem": "34 up at each point, 50.5 up halfway between two"
+    },
+    "cloth points": { "count": 5, "up": [10, 47], "tips [degrees round from the front, up]": [[0, 10], [72, 18.5], [144, 13], [216, 11], [288, 17]], "colour": "C.cloth", "on": "robe" }
+  },
+  "settled": [
+    "Five cloth points as asked for, where the sheet paints seven: below 48 up no view can match the reference, and pair lists places there. They stand 72 degrees apart, one straight ahead, so that front, side and back each keep their outermost points.",
+    "The crack is half as wide as on the sheet: its heart 10 wide where the sheet's is 20, with its splinters 18 where the sheet's is 28. Its middle is lowered from 152 to 145 and it stands up to 3.2 proud of the breast.",
+    "The veins of the crack are thicker than half of the sheet's, or they would vanish at 8 m.",
+    "Cloth is lighter than on the sheet, because the arena is dark: base #46306c with facets from #261a40 to #8d74ba, darker towards the hem, so that it stands out from the violet floor. The inside of the hood is #0e0a18, not black.",
+    "The eyes are about a third larger than on the sheet, to be seen from 8 m, and redder (#ff2408), because orange was painted as amber, the colour of the weak spot.",
+    "The sheet's wound folds are two sloping folds at the waist and twenty pleats that wind round the robe.",
+    "The sheet shows no neck. One was added so that the hood does not come off when the head bows.",
+    "Which shoulder a flinch throws back depends on the creature's seed, because an act is not told where the shot came from.",
+    "The slash brings both arms down in front, as the task says, and ends with its left arm across the right; on the board one arm stays behind. The breast keeps looking ahead, so that the crack can be hit.",
+    "The apron of the robe ends 6 higher than on the sheet at each point, so that the five points are long enough to be seen.",
+    "A cloth point that would hang through the floor lies on it instead."
+  ]
+}

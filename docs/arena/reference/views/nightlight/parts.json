@@ -1,0 +1,32 @@
+{
+  "axes": "Centimetres on the hand's own axes: along the barrel (+y), up (+x), left (+z). 0 is the middle of the palm; the carbine's own middle lies at left -1.2. Optical/projector barrel and rotating lantern drum axis lies at up 5.6, left -1.2.",
+  "size": { "along": 54.0, "up": 16.4, "left": 7.0 },
+  "parts": {
+    "buttplate": { "along": [-18.5, -16.8], "up": [-6.2, 3.6], "thick": 3.3, "colour": "BRASS" },
+    "stock and grip": { "along": [-17.0, -0.8], "up": [-6.2, 4.9], "thick": 3.3, "colour": "WALNUT" },
+    "rear receiver": { "along": [-2.2, 3.4], "up": [0.3, 8.4], "thick": 4.5, "colour": "STEEL" },
+    "lower cradle": { "along": [2.8, 14.8], "up": [0.4, 2.35], "thick": 5.0, "colour": "STEEL" },
+    "rear bulkhead": { "along": [2.4, 3.8], "up": [1.4, 8.6], "thick": 6.1, "colour": "BRONZE" },
+    "drum axle bearings": { "count": 2, "along": [[3.6, 4.3], [12.1, 12.8]], "up": 5.6, "radius": 1.25, "sides": 6, "colour": "BRONZE" },
+    "front bulkhead": { "along": [12.6, 15.2], "up": [0.8, 8.8], "thick": 6.4, "colour": "BRASS" },
+    "guard": { "along": [-1.8, 5.4], "up": [-2.65, 0.65], "thick": 1.24, "colour": "BRASS" },
+    "trigger": { "along": [0.15, 1.9], "up": [-1.65, 0.75], "thick": 0.8, "colour": "SHINE" },
+    "lantern drum": { "along": [4.1, 12.3], "up": 5.6, "radius": 3.25, "sides": 6, "colour": "BRASS + GLASS (lit weak)" },
+    "starlight bulb": { "along": [5.1, 11.3], "up": 5.6, "radius": 1.85, "sides": 6, "colour": "BRASS + CORE (lit weak)" },
+    "lantern hood": { "along": [3.6, 13.2], "up": [8.5, 10.2], "thick": 7.0, "colour": "BRASS" },
+    "forend": { "along": [14.8, 25.6], "up": [1.0, 4.2], "thick": 4.6, "colour": "STEEL + BRASS" },
+    "projector barrel": { "along": [14.8, 35.5], "up": 5.6, "radius": [1.85, 3.15], "sides": 8, "colour": "STEEL + BRASS" },
+    "projector lens": { "along": [32.1, 33.1], "up": 5.6, "radius": 2.1, "sides": 8, "colour": "GLASS (lit weak)" },
+    "front sight": { "along": [30.8, 34.4], "up": [8.0, 9.5], "thick": 0.7, "colour": "SHINE" },
+    "muzzle burst": { "along": [29.8, 31.4], "up": 5.6, "radius": 0.85, "colour": "GLASS" }
+  },
+  "settled": [
+    "Modeled from measured schematic and the Banisher weapon-sheet palette (matching Lamplighter and Crescent) because no flat gflow reference views were painted; steps 1 and 4 (view painting and compare-views pair) are not run.",
+    "Compact rapid-fire starlight projector carbine sized to 54.0 cm long (-18.5..35.5), 16.4 cm tall (-6.2..10.2), and 7.0 cm wide across the hinged brass lantern hood (left MID ± 3.5 cm).",
+    "Pistol-grip neck sits cleanly at palm origin 0,0,0 with half-thickness 1.65 cm (<= 1.75 cm hand clearance) and curved brass trigger at along 0.15..1.9, up -1.65..0.75, matching the banisher's right-hand pose.",
+    "Left-hand forend support NIGHTLIGHT_SUPPORT sits under the fluted navy-and-brass forend at [0.01, 0.20, -0.012] m (up 1.0, along 20.0, left -1.2 cm); NIGHTLIGHT_MUZZLE sits at the flared octagonal projector lip at [0.056, 0.355, -0.012] m.",
+    "The rotating 6-sided brass filigree shade drum (along 4.1..12.3, radius 3.25 cm) carries genuine 4-pointed star cutouts on all six faces backed by glowing amber-gold starlight panes (lit weak) and spins by two sixths (120 deg) on every rapid-fire shot, never turning backwards across BLEND.",
+    "The hinged brass top lantern hood pivots at the top-rear edge of the lantern bay (along 3.6, up 9.05, left -1.2) and swings upward/backward (-1.35 rad about +z) clear of receiver and drum during reload so the spent bulb exits and a fresh glowing starlight mantle drops in from above before the hood snaps shut.",
+    "The starlight muzzle burst sits hidden behind the projector condenser lens inside the bore at rest (along 29.8..31.4, radius 0.85 cm) and expands immediately on frame 1 of fire (undoing BLEND) past the 35.5 cm projector lip."
+  ]
+}

@@ -1,0 +1,27 @@
+{
+  "thing": "a walking steamer trunk monster: one old brown leather travelling trunk, wider than deep, with brass corners and two dark leather straps over the domed lid; the lid is hinged at the back and stands open by a hand's breadth at the front with ember-red light and a few rags of cloth in the gap; one round brass lock in the middle of the front glows amber; it walks on exactly four short human arms in white shirt sleeves that come out of the bottom corners, each ending in a dark gloved hand flat on the ground, designed as a stylised low-poly 3D game model with big crisp flat facets and hand-painted oil brushwork",
+  "height": 0.95,
+  "person": false,
+  "page": "white",
+  "solid": false,
+  "project": "b6ff895f-4044-48a5-b6dd-953a66767000",
+  "model": "nano2",
+  "views": {
+    "front": {
+      "from": "words",
+      "prompt": "Orthographic front view of a walking steamer trunk monster: one old brown leather travelling trunk, wider than deep, with brass corners and two dark leather straps over the domed lid; the lid is hinged at the back and stands open by a hand's breadth at the front with ember-red light and a few rags of cloth in the gap; one round brass lock in the middle of the front glows amber; it walks on exactly four short human arms in white shirt sleeves that come out of the bottom corners, each ending in a dark gloved hand flat on the ground, designed as a stylised low-poly 3D game model with big crisp flat facets and hand-painted oil brushwork. Seen square-on from the front. Perfectly flat technical elevation: orthographic, no perspective, no foreshortening, parallel lines stay parallel. Plain white background, one even colour to every edge, flat colours, no shadows. One single subject, centred, nothing cropped. No text, no letters, no numbers, no arrows, no logos, no watermark."
+    },
+    "side": {
+      "from": "front.jpg",
+      "prompt": "Orthographic side view of a walking steamer trunk monster: one old brown leather travelling trunk, wider than deep, with brass corners and two dark leather straps over the domed lid; the lid is hinged at the back and stands open by a hand's breadth at the front with ember-red light and a few rags of cloth in the gap; one round brass lock in the middle of the front glows amber; it walks on exactly four short human arms in white shirt sleeves that come out of the bottom corners, each ending in a dark gloved hand flat on the ground, designed as a stylised low-poly 3D game model with big crisp flat facets and hand-painted oil brushwork. Seen square-on from the side, turned exactly 90 degrees: its front points to the left edge of the picture and nothing of its front face is visible. Perfectly flat technical elevation: orthographic, no perspective, no foreshortening, parallel lines stay parallel. The same object as in the reference image, with the same parts, sizes and colours; add no part that the reference does not have. Plain white background, one even colour to every edge, flat colours, no shadows. One single subject, centred, nothing cropped. No text, no letters, no numbers, no arrows, no logos, no watermark."
+    },
+    "back": {
+      "from": "front.jpg",
+      "prompt": "Orthographic back view of a walking steamer trunk monster: one old brown leather travelling trunk, wider than deep, with brass corners and two dark leather straps over the domed lid; the lid is hinged at the back and stands open by a hand's breadth at the front with ember-red light and a few rags of cloth in the gap; one round brass lock in the middle of the front glows amber; it walks on exactly four short human arms in white shirt sleeves that come out of the bottom corners, each ending in a dark gloved hand flat on the ground, designed as a stylised low-poly 3D game model with big crisp flat facets and hand-painted oil brushwork. Seen square-on from behind, turned exactly 180 degrees. Perfectly flat technical elevation: orthographic, no perspective, no foreshortening, parallel lines stay parallel. The same object as in the reference image, with the same parts, sizes and colours; add no part that the reference does not have. Plain white background, one even colour to every edge, flat colours, no shadows. One single subject, centred, nothing cropped. No text, no letters, no numbers, no arrows, no logos, no watermark."
+    },
+    "three-quarter": {
+      "from": "front.jpg",
+      "prompt": "Three-quarter view of a walking steamer trunk monster: one old brown leather travelling trunk, wider than deep, with brass corners and two dark leather straps over the domed lid; the lid is hinged at the back and stands open by a hand's breadth at the front with ember-red light and a few rags of cloth in the gap; one round brass lock in the middle of the front glows amber; it walks on exactly four short human arms in white shirt sleeves that come out of the bottom corners, each ending in a dark gloved hand flat on the ground, designed as a stylised low-poly 3D game model with big crisp flat facets and hand-painted oil brushwork. Seen from its front left corner and slightly above. The same object as in the reference image, with the same parts, sizes and colours; add no part that the reference does not have. Plain white background, one even colour to every edge, flat colours, no shadows. One single subject, centred, nothing cropped. No text, no letters, no numbers, no arrows, no logos, no watermark."
+    }
+  }
+}

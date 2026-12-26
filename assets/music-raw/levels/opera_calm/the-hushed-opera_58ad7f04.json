@@ -1,0 +1,16 @@
+{
+  "id": "58ad7f04-6a23-4e64-bdea-6a673741679e",
+  "title": "The Hushed Opera",
+  "duration_s": 120.2,
+  "sound_prompt": "This is an unnerving and fragile instrumental nocturnal exploration piece composed in F minor with a steady tempo of 80 BPM in 4/4 time, featuring no vocals. The fragile arrangement is led by a felt piano playing sparse, questioning motifs answered by an intimate muted solo violin, crystalline glass harmonica, delicately plucked concert harp, and distant bowed vibraphone. Delicate silences linger between quiet notes while maintaining a steady dynamic level designed to leave ample acoustic space for ambient game sounds. The track maintains a continuous, seamless ambient loop without distinct intro builds, climaxes, or outro fadeouts. The production is clean, intimate, and high-fidelity, featuring a focused, centered mix with deep, spacious stereo reverb that evokes a vast, empty opera house under night skies.",
+  "lyrics": "[Instrumental]",
+  "op_type": "lyria__generate_song",
+  "conversation_id": "33d992e3-38e7-4d39-a50f-35a3bc4d5a94",
+  "source_clip_id": null,
+  "created_at": "2026-12-25T21:34:02.862301Z",
+  "privacy": "unlisted",
+  "wav_url": "https://media.flowmusic.app/clips/58ad7f04-6a23-4e64-bdea-6a673741679e.wav",
+  "audio_url": "https://media.flowmusic.app/clips/58ad7f04-6a23-4e64-bdea-6a673741679e.m4a",
+  "image_url": null,
+  "web_url": "https://www.flowmusic.app/song/58ad7f04-6a23-4e64-bdea-6a673741679e"
+}

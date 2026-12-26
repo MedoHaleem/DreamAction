@@ -1,0 +1,113 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Six linear nights</title>
+<meta name="claude:search" content="Six linear levels built for a painted third-person shooter: a night train, an erased street, an endless pharmacy, floating roofs, a clock tower and a storm bridge. For each: pictures from the game, its six parts with their length, two new enemies, a boss with six attacks, and the concept painting it came from. Sunflower yellow gallery page with large oil-style pictures.">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Caprasimo&family=Figtree:wght@400;600&display=swap">
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#f4c430,#17235f);--ink:light-dark(#131c52,#fbf3d3);--deep:light-dark(#1d2c7a,#0e1642);--on:#fdf3cf;--hot:light-dark(#b3261e,#ff9d7a);--bar:light-dark(#1d2c7a,#f4c430)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+html{scroll-behavior:smooth}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 Figtree,system-ui,sans-serif;overflow-x:clip}
+header,section,footer{padding:clamp(28px,4vw,60px) max(5vw,16px)}
+header>*,section>*,footer>*{max-width:1240px;margin-inline:auto}
+h1,h2{font:400 clamp(34px,5vw,52px)/1.05 Caprasimo,Georgia,serif;margin-block:0 14px;text-wrap:balance}
+h2{font-size:clamp(30px,4vw,44px)}
+h3{font:600 20px/1.3 Figtree,system-ui,sans-serif;margin-block:34px 12px}
+p{margin:0}
+header p,.idea,footer li{font-size:18px}
+header p span,.idea span{display:block;max-width:68ch}
+header p{margin-bottom:26px}
+nav{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:18px}
+nav a{color:inherit;text-decoration:none;font-weight:600}
+nav img{aspect-ratio:16/9;object-fit:cover;margin-bottom:6px}
+nav span{display:block;font-weight:400;font-size:15px;line-height:1.4}
+nav a:hover b{text-decoration:underline}
+img{display:block;width:100%;height:auto}
+button{display:block;width:100%;padding:0;border:0;background:none;cursor:zoom-in}
+:focus-visible{outline:3px solid var(--hot);outline-offset:3px}
+section:nth-of-type(odd){background:var(--deep);color:var(--on);--hot:#ffb199;--bar:#f4c430}
+.idea{margin-bottom:22px}
+.two,.foes{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px;margin-top:14px}
+.foes{gap:28px;margin-top:0}
+.foes div{display:grid;grid-template-columns:minmax(110px,2fr) 3fr;gap:16px;align-items:center}
+.six{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:14px;font-size:15px;line-height:1.4}
+.six b,.foes b{display:block}
+.six button{margin-bottom:6px}
+.parts{display:flex;gap:4px;padding:0;margin-block:0;list-style:none;font-size:15px;line-height:1.3}
+.parts li{flex:var(--s) 1 0;border-top:12px solid var(--bar);padding-top:6px;overflow-wrap:anywhere}
+.parts b{display:block}
+.parts li:last-child{border-color:var(--hot)}
+footer ul{padding-left:1.2em}
+footer li{margin-bottom:8px;max-width:68ch}
+footer ul{margin-block:0}
+dialog{max-width:none;max-height:none;width:100vw;height:100dvh;border:0;padding:0;background:#080c24;cursor:zoom-out}
+dialog img{width:100%;height:100%;object-fit:contain}
+@media(max-width:760px){nav{grid-template-columns:repeat(2,minmax(0,1fr))}.foes{grid-template-columns:1fr}.six{grid-template-columns:repeat(2,minmax(0,1fr))}.parts{display:grid}.parts li{border-top:0;border-left:12px solid var(--bar);padding:2px 0 2px 10px}}
+@media(prefers-reduced-motion:reduce){html{scroll-behavior:auto}}
+</style>
+</head>
+<body>
+<header>
+<h1>Six linear nights for the banisher</h1>
+<p><span>All six are built and can be played from start to boss. Each takes three to five minutes, brings two nightmares and a boss of its own, and never uses the same idea twice. All pictures are from the game, except those marked as paintings.</span></p>
+<nav id="all"></nav>
+</header>
+<main id="levels"></main>
+<footer>
+<h2>Still to find out by playing</h2>
+<ul>
+<li>The lengths come from a machine player that won all 18 test runs, one of them after a second try. A person who looks around will take longer.</li>
+<li>Nobody has listened to the sounds yet.</li>
+<li>They are played with a keyboard and a mouse. There are no touch controls.</li>
+</ul>
+</footer>
+<dialog id="big"><img alt=""></dialog>
+<script>{
+const LEVELS=[
+{k:"train",n:"The Night Train",line:"Over the roofs of a train that never stops.",idea:"From the platform through the carriages, over the roofs and down into a goods wagon whose floor falls away behind him. At the engine waits the one who shovels.",time:"3:46 to 4:01",
+ parts:[["Platform",19],["Passenger carriage",41],["Roof run",33],["Dining carriage",34],["Goods wagon",29],["Engine",85]],
+ foes:[["conductor","The Conductor","Throws tickets like blades and climbs out of another hatch. A shot at his watch stops his time."],["trunk","The Trunk","Looks like luggage until he is near. Then it rears up, bites and holds him by the coat."]],
+ boss:["stoker","The Stoker",[["slam","Slam","A ring of sparks runs outwards"],["shovel","Shovel","A wide sweep to step back from"],["coals","Coals","Five burning heaps in bows"],["rush","Rush","Ploughs nine metres ahead"],["steam","Steam","Blows out of both sides"],["blaze-left","Blaze","A beam of fire swings across"]]],
+ alt:["The Conductor rises from a glowing roof hatch","A trunk and the Conductor in the wagon that falls apart","The Stoker opens his furnace"]},
+{k:"street",n:"The Erased Street",line:"Somebody is wiping Kamal's street out of the world.",idea:"The street paints itself before his feet and turns to bare canvas behind him. Cover is wiped away stroke by stroke, until one lit coffee house is left.",time:"3:35 to 4:02",
+ parts:[["The white",14],["Parked cars",23],["Small square",40],["Laundry alley",22],["School yard",44],["Coffee house",97]],
+ foes:[["blank","The Blank","An unfinished man with a brush for a hand. His strokes erase cover and slow whoever stands in them."],["hound","The Chalk Hound","Never comes straight. It circles, and leaps when he looks away."]],
+ boss:["chair","The Empty Chair",[["scrape","Scrape","Runs around him and rams"],["stab","Stab","One leg, three times"],["sit","Sit","Leaps up and sits down on him"],["cane","Cane","Two fans of splinters"],["chairs","Chairs","Small chairs snap shut around him"],["sleeves","Sleeves","Both close in from the sides"]]],
+ alt:["The street paints itself ahead of him","The first Blank beside its lamp post","The Empty Chair before the coffee house"]},
+{k:"pharmacy",n:"The Endless Pharmacy",line:"Mariam only came for her tablets.",idea:"The back wall of a small shop slides away and the aisle has no end. One grey figure in the queue is awake, and it only moves when he looks elsewhere.",time:"3:39 to 4:09",
+ parts:[["Street door",4],["Waiting hall",26],["Long aisle",35],["Conveyor store",48],["Cold room",33],["Round counter",83]],
+ foes:[["queuer","The Queuer","A statue while he looks at it, silent and fast when he does not."],["blister","The Blister","A train of tablet packs that runs under the shelves, spits pills and stings."]],
+ boss:["wrongname","The Wrong Name",[["hammer","Hammer","A crack runs straight on"],["swat","Swat","Left arm, then the right"],["boxes","Boxes","Throws its own shoulder"],["collapse","Collapse","Falls apart, rises elsewhere"],["rain","Rain","Boxes from the ceiling"],["label","Label","A red stroke across the hall"]]],
+ alt:["The waiting hall with one figure awake","Two Queuers in the cold room","The Wrong Name behind the round counter"]},
+{k:"rooftops",n:"The Loose Rooftops",line:"The roofs have come loose from their houses.",idea:"Roofs drift past one another in the painted sky. He crosses planks, leaps when two are near, and runs over slabs that break behind him, up to a water tower under a red moon.",time:"3:06 to 3:18",
+ parts:[["Laundry roof",24],["Dish roof",36],["Pigeon loft",15],["Clothes line crossing",31],["Bare pillars",21],["Water tower",66]],
+ foes:[["washing","The Washing","One sheet on the line is not a sheet. It slides along the ropes and wraps him up."],["dish","The Dishwatcher","Sweeps the roof with a red cone and holds a beam on whoever stays in it."]],
+ boss:["cistern","The Cistern",[["stomp","Stomp","Four feet, one after another"],["jets","Jets","Two lines that cross"],["flood","Flood","A wave across the roof"],["squat","Squat","Spins with its pipes out"],["lob","Lob","Four drops that leave puddles"],["gulp","Gulp","Sucks everything towards itself"]]],
+ alt:["The Cistern above him","The wind bursts the pigeon loft open","A Dishwatcher aims under the red moon"]},
+{k:"stairwell",n:"The Clock Tower",line:"Down the inside of the great clock, to its dial.",idea:"The only level that goes down. He leaps behind a pendulum, rides on turning wheels and crosses a hanging stair, to a glass dial lit from below.",time:"3:22 to 3:40",
+ parts:[["Attic door",16],["Broken stair",18],["Wall of clocks",25],["Gear bridge",35],["Hanging stair",28],["The dial",89]],
+ foes:[["cuckoo","The Cuckoo","Calls twice, then dives. If it misses, its beak sticks in the floor."],["winder","The Winder","A swordsman who runs down, turns his back and has to wind himself up."]],
+ boss:["bell","The Toll",[["toll","Toll","Two rings to dive through"],["pound","Pound","Left fist, right fist, both"],["drop","Drop","Comes down like a glass"],["clapper","Clapper","The iron ball on its rope"],["sweep","Sweep","Both arms, once around"],["twelve","Twelve","Clock hands with one gap"]]],
+ alt:["The Toll strikes the dial","On the turning wheels","Above the dial, lit from below"]},
+{k:"bridge",n:"The Storm Bridge",line:"A straight road over the water, and something under it.",idea:"The serpent goes along beside him from the first step. Between them lie stranded cars, one of which walks, waves over the deck and a span that turns with him on it.",time:"3:30 to 4:12",
+ parts:[["Promenade",15],["Stranded cars",38],["Broken gap",20],["Swing span",35],["Sunken deck",33],["Far gate",110]],
+ foes:[["lampeel","The Lamp Eel","Holds a street lamp in its jaws. Shot out, it lies dazed."],["crab","The Car Crab","Wears a car, and rams. Whatever it hits throws it on its back."]],
+ boss:["leviathan","The Leviathan",[["bite","Bite","Strikes at where he stood"],["breath","Breath","Red spray sweeps the deck"],["wave","Wave","A wall of water with one gap"],["spit","Spit","Balls that burn on as oil"],["coil","Coil","Its body falls across the way"],["swallow","Swallow","Breaks up through the planks"]]],
+ alt:["The Leviathan beside the leap","One of the stranded cars wakes","The Leviathan at the far gate"]}];
+const pic=(f,alt)=>`<button type="button" aria-label="Enlarge: ${alt}"><img src="${f}" alt="${alt}" loading="lazy"></button>`;
+document.getElementById("all").innerHTML=LEVELS.map(({k,n,line})=>`<a href="#${k}"><img src="${k}-game-1.jpg" alt=""><b>${n}</b><span>${line}</span></a>`).join("");
+document.getElementById("levels").innerHTML=LEVELS.map(({k,n,idea,time,parts,foes,boss:[who,title,acts],alt})=>`<section id="${k}"><h2>${n}</h2><p class="idea"><span>${idea}</span></p>
+${pic(k+"-game-1.jpg",alt[0])}<div class="two">${pic(k+"-game-2.jpg",alt[1])}${pic(k+"-game-3.jpg",alt[2])}</div>
+<h3>${time} minutes, in six parts</h3><ol class="parts">${parts.map(([a,s])=>`<li style="--s:${Math.max(s,16)}"><b>${a}</b>${s} s</li>`).join("")}</ol>
+<h3>Two new nightmares</h3><div class="foes">${foes.map(([f,a,b])=>`<div>${pic(`foe-${f}-idle.jpg`,a)}<p><b>${a}</b>${b}</p></div>`).join("")}</div>
+<h3>The boss: ${title}, with six attacks</h3><div class="six">${acts.map(([f,a,b])=>`<div>${pic(`foe-${who}-${f}.jpg`,`${title}: ${a}`)}<b>${a}</b>${b}</div>`).join("")}</div>
+<h3>The paintings it came from</h3><div class="two" style="align-items:start">${pic(k+"-play.jpg",`Painting: ${n} in play`)}${pic(k+"-map.jpg",`Painting: the whole of ${n}`)}</div></section>`).join("");
+const big=document.getElementById("big");
+document.addEventListener("click",e=>{const b=e.target.closest("button");if(b){const i=b.firstChild;big.firstChild.src=i.src;big.firstChild.alt=i.alt;big.showModal()}else if(e.target.closest("dialog"))big.close()});
+}</script>
+</body>
+</html>

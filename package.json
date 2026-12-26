@@ -1,0 +1,23 @@
+{
+  "name": "dream-action",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "description": "An action game through eight painted dreams, with the banisher of Lucid Dreaming.",
+  "scripts": {
+    "dev": "vite --config scripts/levels/vite.config.ts",
+    "dev:arena": "vite --config scripts/arena/vite.config.ts",
+    "test": "vitest run",
+    "test:watch": "vitest",
+    "typecheck": "tsc --noEmit && tsc -p scripts/arena --noEmit && tsc -p scripts/levels --noEmit"
+  },
+  "devDependencies": {
+    "@types/three": "0.188.0",
+    "happy-dom": "^21.0.4",
+    "three": "0.188.0",
+    "typescript": "^7.0.2",
+    "vite": "^8.4.4",
+    "vite-plugin-singlefile": "^2.3.4",
+    "vitest": "^4.1.12"
+  }
+}

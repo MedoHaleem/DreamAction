@@ -1,0 +1,44 @@
+{
+  "size": { "wide": 118.9, "high": 300, "deep": 138.8 },
+  "parts": {
+    "body": {
+      "colour": "dark green #2c4a35 to #3f6a42, back teal #1c3638", "on": "ground, out of a hole",
+      "axis [up, side, front]": [[2, 13, -5], [20, 29, -5], [40, 36, -5], [60, 39.5, -4.5], [80, 37, -1.5], [100, 28, 2], [120, 14, 6], [140, 2, 5.5], [160, -5, 2], [180, -6, -2], [200, -4, -4], [220, -2, -4.5]],
+      "half [up, across, deep]": [[20, 35, 37], [60, 34.5, 37], [100, 33, 38], [140, 32.5, 35], [180, 33.5, 33.5], [205, 35, 36.8], [220, 35.5, 37.5]]
+    },
+    "belly": { "colour": "#8a9160 in the middle, #66704c at the edges; the views have #a3a76d to #6f7a52", "on": "body", "from": "under the jaw at up 205", "turns": "winds 36 degrees round to its left on the way down" },
+    "fin": {
+      "colour": "#6e7350 and #4c5a3e", "on": "body, down the back, leaning to its right: 34 degrees at the nape, 49 from the gills to up 120, 31 lower down",
+      "edge in the side view [up, front]": [[239, -44], [225, -49], [218, -54], [204, -54], [197, -54.5], [186, -52.5], [172, -47], [150, -43.5], [133, -39], [120, -39], [108, -45], [98, -48], [90, -51], [80, -53], [60, -57.5], [43, -59], [30, -58], [15, -54]]
+    },
+    "skull": {
+      "colour": "#55804a on top, sides as the body", "on": "body; it overlaps the neck like a hood",
+      "half outlines, lip to crown [front: side, up]": { "71": [[8, 281.2], [11.2, 283.8], [10, 287.2], [0, 289.5]], "55": [[20.5, 270], [24.3, 274.5], [21.2, 286.5], [0, 296.8]], "38": [[29.2, 260.5], [33, 267], [29.8, 284.5], [0, 300]], "18": [[35, 247], [38.4, 255], [34.2, 279], [0, 298]], "-5": [[35.2, 238.5], [39.2, 247], [37, 270], [0, 289.2]], "-40": [[32, 224], [37.4, 228], [33.8, 232], [0, 236]] }
+    },
+    "lower jaw": {
+      "colour": "as the body, lip tan #b08a5e, inside maroon #4a1712", "on": "skull, hinge at up 245, front 12",
+      "rows [front, half at lip, lip up, keel up]": [[69, 8.5, 220.8, 215.5], [62, 17.2, 223.2, 212.2], [48, 25.5, 230.2, 212.8], [33, 32, 237.8, 207.5], [18, 35.8, 244.8, 202]]
+    },
+    "lantern": {
+      "colour": "rusty iron #3a2626, panes ember with a lighter core", "on": "hangs from the palate at front 56.5", "sides": 6,
+      "rows [up, radius]": [[226, 12], [227, 16.2], [229, 16.2], [230, 13], [257, 18.5], [259.8, 22.2], [267.5, 9.8], [271.8, 6.6]], "hook": 279
+    },
+    "eyes": { "pair": true, "colour": "milky #c9ccc4", "on": "skull", "side": 23.6, "up": 281.2, "front": 47.8, "radius": 5.6 },
+    "nostrils": { "pair": true, "on": "skull", "side": 7, "up": 287, "front": 70.7 },
+    "gills": {
+      "pair": true, "colour": "amber in a dark orange rim", "on": "sides of the neck",
+      "slits, front end to back end [front, up]": [[[30, 208], [2, 225]], [[28.5, 198.5], [-2, 215]], [[26.5, 188.5], [-4.5, 202]]], "thick": 6.5
+    }
+  },
+  "settled": [
+    "Nobody was there to say yes to this list: it was settled by the builder, by the blueprint and by creatures.json.",
+    "Front, side and back views: the stub of body that lies on the ground beside it (up 0 to 62, side -72 to 3 in the front view, and the same stub repeated in the side view, front 21 to 72) is left out. creatures.json has the body rise straight up and end in a clean horizontal cut, and in play it comes out of a hole in the deck. This is all that compare-views still finds beyond 9 cm, and the reason why the model is narrower than the views.",
+    "The front view shows the fin up to 9 cm beyond its right side and the side view 12 to 23 cm behind its back. Both hold: it leans to its right and is 7 to 18 cm longer than either view alone would have it, so that both outlines are met within 9 cm.",
+    "The side view shows a gap between lantern and throat, the front view a dark throat: the throat is closed behind the lantern.",
+    "Pores, scars, barnacles, warts, a cracked pane and the flame on the panes are not in the views. They add no more than 3 cm to its outline.",
+    "The green is painted about a fifth lighter than the views, because the night of the levels darkens it. The belly is painted darker and greener than they have it, so that the gills stay the brightest thing on the neck.",
+    "The gills begin 4 to 6 cm further round towards the belly than in the side view, and are thicker: in play one mostly stands in front of it.",
+    "The neck ends lower in front than behind, under the hood, so that it never comes up through the floor of the mouth; loose skin between jaw and neck closes the throat when the head looks at the sky.",
+    "In play its foot stands at side 0 instead of 16, over the middle of its hole, and up to 2.3 m of tail follow below the floor."
+  ]
+}

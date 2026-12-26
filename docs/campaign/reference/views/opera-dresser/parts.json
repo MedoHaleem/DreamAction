@@ -1,0 +1,72 @@
+{
+ "size": {
+  "wide": 163,
+  "high": 209,
+  "deep": 122
+ },
+ "parts": {
+  "drawers": {
+   "pair": true,
+   "side": [
+    32.7,
+    77.9
+   ],
+   "up": [
+    0,
+    88
+   ],
+   "front": [
+    1,
+    59
+   ],
+   "colour": "L.oak"
+  },
+  "top": {
+   "side": [
+    -81.4,
+    81.4
+   ],
+   "up": [
+    88.5,
+    94.5
+   ],
+   "front": [
+    0,
+    66
+   ],
+   "colour": "L.pine"
+  },
+  "mirror": {
+   "side": [
+    -39,
+    39
+   ],
+   "up": [
+    94.5,
+    209
+   ],
+   "front": [
+    1,
+    9
+   ],
+   "bulbs": 26,
+   "colour": "L.pine"
+  },
+  "stool": {
+   "up": [
+    0,
+    62
+   ],
+   "radius": 23.5,
+   "front": [
+    74.5,
+    121.5
+   ],
+   "colour": "L.crimson, L.oak"
+  }
+ },
+ "settled": [
+  "Flowers in a vase, a brush and a note are added and stand outside the reference's outline.",
+  "Read off the flat views with compare-views.py; the list was not put to the user before building."
+ ]
+}

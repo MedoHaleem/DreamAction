@@ -1,0 +1,575 @@
+import { canSprint, DIVE, DIVE_BAR, diveDirection, diveHeight, divePaceOf, divePhase, diveSpeed, STEP, stepDiveBar, TUNE } from "../arena/fight";
+import { paceOf, slowOf, SPELLS, UPGRADED_SPELLS } from "../arena/spells";
+import { rollUpgradeChoices, type UpgradeId, UPGRADES } from "../arena/upgrades";
+import { SWITCH, WEAPON_NAMES, type WeaponName, weaponStats } from "../arena/weapons";
+import { cast, moveCards } from "./cards";
+import { FOES } from "./foes";
+import { carry, castRay, footing, isSteady, pushOut, walk } from "./ground";
+import { detonateCluster, fell, gain, isAloft, shoot } from "./hits";
+import { isMeeting, ordersIn, startMeeting, stepMeeting } from "./meet";
+import {
+  alongPath, type Arrival, type Banisher, type Beat, type Bolt, chance, type Change, clamp, type Cluster, flatGap, floorAt, type Foe, headingTo, heal, hurt, inZone, isSafe, type Level, moodOf, near, type Orders,
+  pathAt, shove, tell, turnTo, type World, type Zone,
+} from "./world";
+
+/** A level at play: `createWorld` sets it up, `advance` lets it go on by one step. */
+
+/** Seconds and points that belong to levels alone. */
+export const RULES = {
+  hero: { tall: 1.75, soft: 5, falls: 15, abyss: 9 },
+  /** What a new part gives back. */
+  part: { heals: 40, stars: 1 },
+  gifts: { heart: 30, star: 1, reach: 1.1 },
+  /** Without a way to him for so long, a nightmare comes out again where it first did, or near him. */
+  lost: 9,
+} as const;
+
+function change(w: World, { adds = [], removes = [] }: Change = {}): void {
+  for (const id of adds) w.off.delete(id);
+  for (const id of removes) w.off.add(id);
+}
+
+export interface Start {
+  seed?: number;
+  part?: number;
+  /** He fell after he had met the boss: the scene is a short one this time. */
+  met?: boolean;
+  /** Straight to the scene in which he meets the boss, for trying it out. */
+  meet?: boolean;
+  /** Upgrades already earned before this part (preserved across part retries). */
+  upgrades?: Iterable<UpgradeId>;
+  /** Skip section-transition upgrade offers (for baseline un-upgraded pacing tests). */
+  skipUpgradeOffer?: boolean;
+}
+/** A level from the start of one of its parts on: that is where he goes on when he falls. */
+export function createWorld<Own>(level: Level<Own>, { seed = 1, part: from = 0, met = false, meet = false, upgrades, skipUpgradeOffer = false }: Start = {}): World<Own> {
+  const last = meet && level.meeting ? level.beats.findIndex(({ id }) => id === level.meeting!.beat) : -1;
+  const part = last < 0 ? from : level.beats[last]!.part;
+  const s = last >= 0 ? (level.beats[last]!.at ?? alongPath(level, level.meeting!.hero)) + 0.1 : part === 0 ? 0 : level.parts[part]!.at + 0.6;
+  const at = pathAt(level, s);
+  const owned = new Set<UpgradeId>(upgrades ?? []);
+  const rounds = Object.fromEntries(WEAPON_NAMES.map((name) => [name, weaponStats(name, owned.has(name)).shots])) as Record<WeaponName, number>;
+  const w: World<Own> = {
+    level, floors: level.floors, walls: level.walls, off: new Set(level.off), movers: {},
+    foes: [], bolts: [], zones: [], time: 0, dream: 0, s, most: s, part: -1, beats: {}, flags: new Set(), taken: new Set(),
+    felled: 0, fired: 0, landed: 0, lostHealth: 0, over: false, won: null, events: [], luck: seed >>> 0, ids: 1,
+    sight: null, embrace: null, angel: null, stand: null, blanket: null, collapse: null,
+    upgrades: owned, pendingChoices: null, ...(skipUpgradeOffer ? { skipUpgradeOffer: true } : {}), sanctuary: null, clusters: [],
+    meet: null, met, own: undefined as Own,
+    hero: {
+      x: at.x, y: at.y, z: at.z, was: { x: at.x, y: at.y, z: at.z }, vx: 0, vz: 0, vy: 0, on: null, yaw: at.heading, pitch: 0, aiming: false, sprinting: false, diving: null, diveBar: DIVE_BAR.max, health: TUNE.hero.health,
+      weapon: "lamplighter", shots: rounds.lamplighter, rounds, drawing: 0,
+      cool: 0, reloading: 0, dodging: null, dodgeWait: 0, step: "back", dx: 0, dz: 0, safe: 0, lucidity: part === 0 ? 1 : 2, casting: null, tangled: 0, bound: 0,
+      leap: null, steady: { x: at.x, y: at.y, z: at.z, yaw: at.heading }, aired: 0, fellFrom: at.y, kx: 0, kz: 0, slowed: 1, snared: 0,
+      hand: "right", nightlightShots: 0,
+    },
+  };
+  for (const [name, pose] of Object.entries(level.movers ?? {})) w.movers[name] = { now: { ...pose }, was: { ...pose } };
+  for (const [index, beat] of level.beats.entries()) {
+    const past = beat.part < part || index < last;
+    w.beats[beat.id] = { begun: past ? 0 : null, done: past ? 0 : null, queue: past ? [] : [...(beat.comes ?? [])] };
+    if (!past) continue;
+    change(w, beat.first);
+    change(w, beat.then);
+    if (beat.until && typeof beat.until === "object" && "flag" in beat.until) w.flags.add(beat.until.flag);
+  }
+  w.part = part;
+  if (level.rules) w.own = level.rules.create(w);
+  const under = footing(w, w.hero, 1);
+  if (under) [w.hero.y, w.hero.on] = [under.y, under.floor];
+  w.hero.was = { x: w.hero.x, y: w.hero.y, z: w.hero.z };
+  w.events.push({ kind: "part", part });
+  return w;
+}
+
+/** Directly grant an upgrade (updates magazine capacity & refills if currently held). */
+export function grantUpgrade(w: World, id: UpgradeId): boolean {
+  const def = UPGRADES[id];
+  if (!def || w.upgrades.has(id)) return false;
+  w.upgrades.add(id);
+  if (def.kind === "weapon") {
+    const weapon = def.target as WeaponName;
+    const maxShots = weaponStats(weapon, true).shots;
+    w.hero.rounds[weapon] = maxShots;
+    if (w.hero.weapon === weapon) {
+      w.hero.shots = maxShots;
+      w.hero.reloading = 0;
+    }
+  }
+  w.events.push({ kind: "upgrade-chosen", id });
+  return true;
+}
+
+/** Choose one of the pending section-transition upgrade cards and resume combat. */
+export function chooseUpgrade(w: World, id: UpgradeId): boolean {
+  if (!w.pendingChoices || !w.pendingChoices.includes(id)) return false;
+  if (!grantUpgrade(w, id)) return false;
+  w.pendingChoices = null;
+  return true;
+}
+
+// ---------- The banisher ----------
+
+function moveHero(w: World, orders: Orders): void {
+  const { hero } = w;
+  const { hero: own, dodge } = TUNE;
+  hero.was = { x: hero.x, y: hero.y, z: hero.z };
+  carry(w, hero);
+  hero.yaw = orders.yaw;
+  hero.pitch = orders.pitch;
+  hero.aiming = orders.aim && !hero.leap;
+  const { weapon: next } = orders;
+  if (next && next !== hero.weapon) {
+    hero.rounds[hero.weapon] = hero.shots;
+    [hero.weapon, hero.shots] = [next, hero.rounds[next]];
+    // What he was loading stays unloaded.
+    [hero.reloading, hero.cool, hero.drawing] = [0, 0, SWITCH];
+    w.events.push({ kind: "switch", weapon: next });
+  }
+  const gun = weaponStats(hero.weapon, w.upgrades.has(hero.weapon));
+  for (const clock of ["drawing", "cool", "safe", "dodgeWait", "tangled", "bound", "snared"] as const) hero[clock] = Math.max(0, hero[clock] - STEP);
+  if (hero.reloading > 0) {
+    const blanketBoost = w.blanket ? (w.blanket.upgraded ? UPGRADED_SPELLS.blanket.reloadBoost : SPELLS.blanket.reloadBoost) : 1;
+    const sightBoost = w.sight?.upgraded ? UPGRADED_SPELLS.sight.reloadBoost : 1;
+    hero.reloading = Math.max(0, hero.reloading - STEP * blanketBoost * sightBoost);
+    if (hero.reloading === 0) {
+      hero.shots = gun.shots;
+      w.events.push({ kind: "loaded" });
+    }
+  }
+  const [sin, cos] = [Math.sin(hero.yaw), Math.cos(hero.yaw)];
+  const size = Math.hypot(orders.ahead, orders.right);
+  const [forth, right] = size > 1e-6 ? [orders.ahead / size, orders.right / size] : [0, 0];
+  const [wx, wz] = [sin * forth - cos * right, cos * forth + sin * right];
+  if ((orders.dodge || orders.dive) && !hero.diving && hero.dodgeWait === 0 && !hero.leap && hero.on) {
+    const { dx, dz, step } = diveDirection(orders.ahead, orders.right, hero.yaw);
+    const slowMo = hero.diveBar >= DIVE_BAR.cost - 1e-9;
+    hero.diving = { t: 0, dx, dz, step, launchYaw: hero.yaw, y: 0, phase: "launch", slowMo, drained: 0 };
+    hero.dodging = 0;
+    hero.step = step === "forward" ? "back" : step;
+    [hero.dx, hero.dz] = [dx, dz];
+    hero.reloading = 0;
+    hero.sprinting = false;
+    w.events.push({ kind: "dive", step, x: hero.x, y: hero.y, z: hero.z, slowMo });
+    if (hero.snared > 0) w.events.push({ kind: "freed" });
+    hero.snared = 0;
+  }
+  hero.sprinting = canSprint(hero, orders, Boolean(hero.leap || !hero.on || hero.snared > 0));
+  if (hero.leap) {
+    leapOn(w);
+    stepDiveBar(hero);
+  } else {
+    if (hero.diving) {
+      const prevPhase = hero.diving.phase;
+      hero.diving.t += STEP;
+      const t = hero.diving.t;
+      hero.diving.phase = divePhase(t);
+      hero.diving.y = hero.on ? diveHeight(t) : 0;
+      const speed = diveSpeed(t - STEP / 2);
+      [hero.vx, hero.vz] = [hero.diving.dx * speed, hero.diving.dz * speed];
+      hero.dodging = t;
+      if (prevPhase !== "slide" && hero.diving.phase === "slide" && hero.on) {
+        w.events.push({ kind: "diveLand", x: hero.x, y: hero.y, z: hero.z, slowMo: Boolean(hero.diving.slowMo) });
+      }
+      stepDiveBar(hero);
+      if (t >= DIVE.total) [hero.diving, hero.dodging, hero.dodgeWait] = [null, null, dodge.wait];
+    } else {
+      stepDiveBar(hero);
+      const top = hero.aiming ? own.aimed : hero.sprinting ? own.sprint : own.run;
+      const speed = hero.snared > 0 ? 0 : Math.min(1, size) * top * hero.slowed;
+      const quick = !hero.on ? 0.25 : hero.sprinting && Math.hypot(hero.vx, hero.vz) < speed ? own.sprintQuick : own.quick; // in the air there is little to push against
+      hero.vx = near(hero.vx, wx * speed, quick);
+      hero.vz = near(hero.vz, wz * speed, quick);
+    }
+    const aired = hero.on === null;
+    const [y, vy] = [hero.y, hero.vy];
+    walk(w, hero, hero.vx + hero.kx, hero.vz + hero.kz, own.radius, RULES.hero.tall, STEP, true);
+    [hero.kx, hero.kz] = [near(hero.kx, 0, 0.09), near(hero.kz, 0, 0.09)];
+    fallOn(w, aired, y, vy);
+    takeOff(w);
+    if (!hero.on) hero.sprinting = false;
+  }
+  hero.slowed = 1;
+  if (!hero.leap) {
+    for (const foe of w.foes) {
+      const { tune } = FOES[foe.who];
+      if ((hero.diving && hero.diving.t <= DIVE.slide) || isAloft(foe) || tune.ghost || hero.y > foe.y + tune.tall || foe.y > hero.y + RULES.hero.tall + 0.3) continue;
+      const [dx, dz] = [hero.x - foe.x, hero.z - foe.z];
+      const gap = Math.hypot(dx, dz);
+      const least = own.radius + tune.radius;
+      if (gap >= least) continue;
+      // Not over an edge: he gives way only where there is ground.
+      const k = (least - gap) / (gap || 1);
+      walk(w, hero, ((gap ? dx * k : least) / STEP) * 0.5, ((dz * k) / STEP) * 0.5, own.radius, RULES.hero.tall, STEP);
+    }
+  }
+
+  if (orders.cast) {
+    cast(w, orders.cast, orders);
+    if (hero.casting) hero.sprinting = false;
+  }
+  const load = (): void => {
+    hero.reloading = gun.reload;
+    hero.sprinting = false;
+    w.events.push({ kind: "reload" });
+  };
+  if (hero.drawing > 0) return;
+  if (!hero.diving && orders.reload && hero.reloading === 0 && hero.shots < gun.shots) load();
+  // One with a single shot is loaded again as soon as the last one is out.
+  if (!hero.diving && gun.shots === 1 && hero.shots === 0 && hero.reloading === 0 && hero.cool === 0) load();
+  if (!orders.fire || hero.cool > 0 || hero.reloading > 0) return;
+  if (hero.shots === 0) {
+    if (!hero.diving) load();
+    return;
+  }
+  hero.shots--;
+  const inSanctuary =
+    w.sanctuary !== null &&
+    Math.hypot(hero.x - w.sanctuary.x, hero.z - w.sanctuary.z) <= w.sanctuary.radius &&
+    Math.abs(hero.y - w.sanctuary.y) <= 2.5;
+  hero.cool = gun.every * (inSanctuary ? UPGRADED_SPELLS.stand.sanctuaryCoolScale : 1);
+  shoot(w, orders.eye);
+  if (hero.shots === 0) w.events.push({ kind: "empty" });
+}
+
+function takeOff(w: World): void {
+  const { hero } = w;
+  if (!hero.on || hero.dodging !== null || hero.snared > 0) return;
+  for (const leap of w.level.leaps ?? []) {
+    if (leap.id !== undefined && w.off.has(leap.id)) continue;
+    const { from, to } = leap;
+    if (Math.abs(hero.y - from.y) > 1.2) continue;
+    const way = headingTo(from, to);
+    const [dx, dz] = [hero.x - from.x, hero.z - from.z];
+    const [on, aside] = [dx * Math.sin(way) + dz * Math.cos(way), dx * Math.cos(way) - dz * Math.sin(way)];
+    const fast = hero.vx * Math.sin(way) + hero.vz * Math.cos(way);
+    if (on < -0.55 || on > 1.2 || Math.abs(aside) > (leap.wide ?? 1) || fast < 2.2) continue;
+    hero.leap = { over: { ...leap, from: { x: hero.x, y: hero.y, z: hero.z } }, t: 0, lasts: leap.lasts ?? 0.7 };
+    hero.on = null;
+    hero.sprinting = false;
+    w.events.push({ kind: "leap" });
+    return;
+  }
+}
+function leapOn(w: World): void {
+  const { hero } = w;
+  const { over, lasts } = hero.leap!;
+  const t = (hero.leap!.t += STEP);
+  const k = Math.min(1, t / lasts);
+  const { from, to, high = 0.9 } = over;
+  [hero.vx, hero.vz] = [(to.x - from.x) / lasts, (to.z - from.z) / lasts];
+  [hero.x, hero.y, hero.z] = [from.x + (to.x - from.x) * k, from.y + (to.y - from.y) * k + high * 4 * k * (1 - k), from.z + (to.z - from.z) * k];
+  if (k < 1) return;
+  hero.leap = null;
+  const under = footing(w, hero, 1.2);
+  [hero.on, hero.vy, hero.fellFrom, hero.aired] = [under?.floor ?? null, 0, hero.y, 0];
+  if (under) hero.y = under.y;
+  // He keeps to his feet, and not to all of his speed.
+  [hero.vx, hero.vz] = [hero.vx * 0.5, hero.vz * 0.5];
+  w.events.push({ kind: "landed", hard: false });
+}
+function fallOn(w: World, aired: boolean, y: number, vy: number): void {
+  const { hero } = w;
+  if (hero.on) {
+    if (aired) {
+      const drop = hero.fellFrom - hero.y;
+      w.events.push({ kind: "landed", hard: drop > 3 });
+      if (drop > RULES.hero.soft) hurt(w, Math.min(30, (drop - RULES.hero.soft) * 6), hero);
+      void vy;
+    }
+    [hero.aired, hero.fellFrom] = [0, hero.y];
+    if (!w.foes.some((foe) => foe.mood === "lunge" && flatGap(foe, hero) < 2) && isSteady(w, hero)) hero.steady = { x: hero.x, y: hero.y, z: hero.z, yaw: hero.yaw };
+    return;
+  }
+  if (!aired) hero.fellFrom = y;
+  hero.aired += STEP;
+  if (hero.fellFrom - hero.y < (w.level.abyss ?? RULES.hero.abyss)) return;
+  // The dream does not let him fall for ever: it sets him back, and that costs something.
+  const { steady } = hero;
+  Object.assign(hero, { x: steady.x, y: steady.y, z: steady.z, vx: 0, vz: 0, vy: 0, kx: 0, kz: 0, dodging: null, diving: null, sprinting: false, leap: null, aired: 0, fellFrom: steady.y, was: { x: steady.x, y: steady.y, z: steady.z } });
+  hero.on = footing(w, hero, 1)?.floor ?? null;
+  // Once the night is won nothing hurts him any more, not even the edge.
+  if (w.won === null) {
+    hero.health = Math.max(0, hero.health - RULES.hero.falls);
+    w.lostHealth += RULES.hero.falls;
+  }
+  hero.safe = 1.5;
+  w.events.push({ kind: "fell" });
+}
+
+// ---------- Nightmares and what they throw ----------
+
+export function bring(w: World, one: Arrival, beat: string): Foe {
+  const kind = FOES[one.who];
+  const y = one.y ?? floorAt(w, { x: one.x, y: w.hero.y + 1, z: one.z }, 3);
+  const at = { x: one.x, y, z: one.z };
+  const foe: Foe = {
+    ...at, id: w.ids++, who: one.who, was: { ...at }, home: { ...at }, vy: 0, on: null, heading: one.heading ?? headingTo(at, w.hero), health: kind.tune.health, mood: "rise", t: 0, attack: null, at: 0,
+    vx: 0, vz: 0, kx: 0, kz: 0, side: chance(w) < 0.5 ? 1 : -1, struck: false, rests: 0, way: 0, pace: { ahead: 0, left: 0 }, beat, lost: 0, own: {},
+  };
+  foe.on = footing(w, foe, 1)?.floor ?? null;
+  kind.starts?.(w, foe, one.own ?? {});
+  w.foes.push(foe);
+  tell(w, "rise", foe);
+  return foe;
+}
+
+export function moveFoe(w: World, foe: Foe, dt: number): void {
+  const { tune, think, boss } = FOES[foe.who];
+  // A scene that moves the boss has said where he was.
+  if (!(boss && w.meet?.plan.place)) foe.was = { x: foe.x, y: foe.y, z: foe.z };
+  if (!tune.flies && !tune.rooted) carry(w, foe);
+  foe.t += dt;
+  if (foe.attack !== null) foe.at += dt;
+  if (foe.mood === "held") return;
+  // In the scene he only arrives, and does what the scene tells him.
+  if (w.meet && boss && (w.meet.plan.doing || foe.mood !== "rise")) {
+    [foe.vx, foe.vz, foe.vy] = [0, 0, 0];
+    foe.pace = { ahead: 0, left: 0 };
+    return;
+  }
+  think(w, foe, dt);
+  if (!w.foes.includes(foe)) return;
+  const [sin, cos] = [Math.sin(foe.heading), Math.cos(foe.heading)];
+  const before = { x: foe.x, z: foe.z };
+  if (!tune.rooted) {
+    const [vx, vz] = [foe.vx + foe.kx, foe.vz + foe.kz];
+    if (tune.flies) {
+      foe.x += vx * dt;
+      foe.z += vz * dt;
+      foe.y += foe.vy * dt;
+      if (!tune.ghost) pushOut(w, foe, tune.radius, tune.tall);
+    } else walk(w, foe, vx, vz, tune.radius, tune.tall, dt);
+    [foe.kx, foe.kz] = [near(foe.kx, 0, 0.06, dt), near(foe.kz, 0, 0.06, dt)];
+  }
+  const [mx, mz] = dt > 0 ? [(foe.x - before.x) / dt - foe.kx, (foe.z - before.z) / dt - foe.kz] : [0, 0];
+  foe.pace = { ahead: mx * sin + mz * cos, left: mx * cos - mz * sin };
+  foe.way += foe.pace.ahead * dt;
+  if (!tune.rooted && !tune.ghost && foe.mood !== "rise") {
+    for (const other of w.foes) {
+      const { tune: its, boss: big } = FOES[other.who];
+      if (other === foe || other.mood === "rise" || its.ghost || Math.abs(other.y - foe.y) > 1.5) continue;
+      const [ox, oz] = [foe.x - other.x, foe.z - other.z];
+      const apart = Math.hypot(ox, oz);
+      const least = tune.radius + its.radius + 0.15;
+      if (apart >= least || apart === 0 || (tune.heavy && !its.heavy) || (boss && !big)) continue;
+      const k = ((least - apart) / apart) * 0.5 / Math.max(dt, 1e-4);
+      if (tune.flies) [foe.x, foe.z] = [foe.x + ox * k * dt, foe.z + oz * k * dt];
+      else if (foe.on) walk(w, foe, ox * k, oz * k, tune.radius, tune.tall, dt);
+    }
+  }
+  if (boss || tune.rooted) return;
+  if (foe.y < Math.min(foe.home.y, w.hero.y) - 9) return fell(w, foe, false, "away");
+  // Whoever cannot come to him for long comes out again where he can be met.
+  const stuck = foe.mood === "chase" && (foe.lost > 0 || (Math.hypot(foe.pace.ahead, foe.pace.left) < 0.2 && flatGap(foe, w.hero) > tune.near + 1.5));
+  foe.lost = stuck ? foe.lost + dt : 0;
+  if (foe.mood === "chase" && flatGap(foe, w.hero) > 30) foe.lost += dt;
+  if (foe.lost < RULES.lost) return;
+  const on = flatGap(foe.home, w.hero) > 16 ? pathAt(w.level, w.s + 5) : foe.home;
+  Object.assign(foe, { x: on.x, y: on.y, z: on.z, was: { x: on.x, y: on.y, z: on.z }, vy: 0, lost: 0 });
+  foe.on = footing(w, foe, 1)?.floor ?? null;
+  moodOf(foe, "rise");
+  tell(w, "rise", foe);
+}
+
+function moveBolt(w: World, bolt: Bolt, dt: number): boolean {
+  const { hero } = w;
+  bolt.was = { x: bolt.x, y: bolt.y, z: bolt.z };
+  bolt.t += dt;
+  if (bolt.homes) {
+    const [flat, up] = [Math.hypot(bolt.vx, bolt.vz), Math.hypot(bolt.vx, bolt.vy, bolt.vz)];
+    const way = Math.atan2(bolt.vx, bolt.vz);
+    const to = way + clamp(turnTo(way, headingTo(bolt, hero)), -bolt.homes * dt, bolt.homes * dt);
+    [bolt.vx, bolt.vz] = [Math.sin(to) * flat, Math.cos(to) * flat];
+    bolt.vy = near(bolt.vy, clamp((hero.y + 1.1 - bolt.y) * 2, -up, up), 0.2, dt);
+  }
+  bolt.vy -= bolt.weight * dt;
+  const far = Math.hypot(bolt.vx, bolt.vy, bolt.vz) * dt;
+  let ends = bolt.t >= bolt.lasts;
+  if (!bolt.ghost && far > 1e-6) {
+    const { far: free, what } = castRay(w, [bolt.x, bolt.y, bolt.z], [(bolt.vx * dt) / far, (bolt.vy * dt) / far, (bolt.vz * dt) / far], far + bolt.r * 0.5);
+    if (what) {
+      const k = clamp((free - bolt.r * 0.5) / far, 0, 1);
+      [bolt.x, bolt.y, bolt.z] = [bolt.x + bolt.vx * dt * k, bolt.y + bolt.vy * dt * k, bolt.z + bolt.vz * dt * k];
+      ends = true;
+    }
+  }
+  if (!ends) [bolt.x, bolt.y, bolt.z] = [bolt.x + bolt.vx * dt, bolt.y + bolt.vy * dt, bolt.z + bolt.vz * dt];
+  const high = clamp(bolt.y, hero.y + 0.3, hero.y + 1.65);
+  if (Math.hypot(bolt.x - hero.x, bolt.y - high, bolt.z - hero.z) < bolt.r + 0.28 && !isSafe(hero)) {
+    hurt(w, bolt.damage, bolt, bolt.push);
+    ends = true;
+  }
+  if (!ends) return true;
+  w.events.push({ kind: "bolt", bolt: bolt.kind, what: "burst", x: bolt.x, y: bolt.y, z: bolt.z });
+  if (bolt.leaves) {
+    const y = floorAt(w, bolt, 0.5);
+    if (bolt.y - y < 1.5) w.zones.push({ ...bolt.leaves, id: w.ids++, t: 0, hit: null, x: bolt.x, y, z: bolt.z });
+  }
+  return false;
+}
+
+function moveZone(w: World, zone: Zone, dt: number): boolean {
+  const { hero } = w;
+  const was = zone.t;
+  zone.t += dt;
+  if (was < zone.warn && zone.t >= zone.warn) w.events.push({ kind: "zone", zone: zone.kind, x: zone.x, y: zone.y, z: zone.z });
+  if (zone.t < zone.warn) return true;
+  zone.x += (zone.vx ?? 0) * dt;
+  zone.z += (zone.vz ?? 0) * dt;
+  if (zone.grows && zone.r !== undefined) {
+    zone.r += zone.grows * dt;
+    if (zone.inner !== undefined) zone.inner += zone.grows * dt;
+  }
+  if (zone.hit !== null) zone.hit += dt;
+  if (inZone(zone, hero, 0.15)) {
+    if (zone.slows !== undefined && hero.on && hero.dodging === null) hero.slowed = Math.min(hero.slowed, zone.slows);
+    if (zone.damage > 0 && (zone.hit === null || (zone.every !== null && zone.hit >= zone.every)) && hurt(w, zone.damage, zone, zone.push ?? 0)) zone.hit = 0;
+  }
+  return zone.t < zone.warn + zone.lasts;
+}
+
+// ---------- The way through ----------
+
+const isDone = (w: World, beat: Beat): boolean => {
+  const { queue, begun } = w.beats[beat.id]!;
+  const { until } = beat;
+  if (until === "now") return true;
+  if (until && "seconds" in until) return w.time - begun! >= until.seconds;
+  if (until && "reach" in until) return w.s >= until.reach;
+  if (until && "flag" in until) return w.flags.has(until.flag);
+  return queue.length === 0 && !w.foes.some((foe) => foe.beat === beat.id);
+};
+
+function moveBeats(w: World): void {
+  const { level, hero } = w;
+  if (!hero.leap) w.s = alongPath(level, hero, w.s);
+  w.most = Math.max(w.most, w.s);
+  const next = level.parts[w.part + 1];
+  if (next && w.s >= next.at && level.beats.every(({ part, id, until }) => part > w.part || w.beats[id]!.done !== null || (until !== undefined && until !== "now"))) {
+    w.part++;
+    heal(w, RULES.part.heals);
+    gain(w, RULES.part.stars);
+    w.hero.diveBar = DIVE_BAR.max;
+    w.events.push({ kind: "part", part: w.part });
+    if (!w.skipUpgradeOffer) {
+      const choices = rollUpgradeChoices(w.upgrades, () => chance(w), 3);
+      if (choices.length > 0) {
+        w.pendingChoices = choices;
+        w.events.push({ kind: "upgrade-offer", choices, part: w.part });
+      }
+    }
+  }
+  for (const beat of level.beats) {
+    const state = w.beats[beat.id]!;
+    if (state.done !== null) continue;
+    if (state.begun === null) {
+      const may = (beat.at === undefined || w.s >= beat.at) && (beat.after === undefined || w.beats[beat.after]!.done !== null) && beat.part <= w.part;
+      // Whoever still has an upgrade to choose does that first, and then meets the boss.
+      if (!may || (w.pendingChoices !== null && level.meeting?.beat === beat.id)) continue;
+      state.begun = w.time;
+      change(w, beat.first);
+      const scene = level.meeting?.beat === beat.id;
+      w.events.push({ kind: "beat", beat: beat.id, says: scene ? null : (beat.says ?? null) });
+      if (scene) startMeeting(w);
+    }
+    if (isMeeting(w, beat.id)) continue;
+    const here = w.foes.filter((foe) => foe.beat === beat.id).length;
+    let room = (beat.most ?? 5) - here;
+    for (const one of [...state.queue]) {
+      if (room <= 0) break;
+      if (w.time - state.begun < (one.after ?? 0) || here > (one.left ?? Infinity)) continue;
+      state.queue.splice(state.queue.indexOf(one), 1);
+      bring(w, one, beat.id);
+      room--;
+    }
+    if (!isDone(w, beat)) continue;
+    state.done = w.time;
+    change(w, beat.then);
+    w.events.push({ kind: "done", beat: beat.id });
+  }
+  for (const [index, gift] of (level.gifts ?? []).entries()) {
+    if (w.taken.has(index) || Math.hypot(gift.x - hero.x, gift.y - hero.y, gift.z - hero.z) > RULES.gifts.reach) continue;
+    if (gift.what === "heart" ? hero.health >= TUNE.hero.health : hero.lucidity >= SPELLS.stars) continue;
+    w.taken.add(index);
+    if (gift.what === "heart") heal(w, RULES.gifts.heart);
+    else gain(w, RULES.gifts.star);
+    w.events.push({ kind: "gift", what: gift.what, index, x: gift.x, y: gift.y, z: gift.z });
+  }
+}
+/** How long the end is looked at once the last beat is done. */
+const endsAfter = (w: World): number => Math.max(3, ...w.level.beats.filter(({ part }) => part === w.level.parts.length - 1).flatMap(({ comes = [] }) => comes.map(({ who }) => FOES[who].boss?.ends ?? 0)));
+
+function moveCluster(w: World, cluster: Cluster): boolean {
+  cluster.t += STEP;
+  cluster.vy -= 14 * STEP;
+  const speed = Math.hypot(cluster.vx, cluster.vy, cluster.vz);
+  const stepDist = speed * STEP;
+  if (stepDist > 1e-6) {
+    const { far, what } = castRay(w, [cluster.x, cluster.y, cluster.z], [cluster.vx / speed, cluster.vy / speed, cluster.vz / speed], stepDist + 0.12);
+    if (what) {
+      const k = clamp((far - 0.12) / stepDist, 0, 1);
+      cluster.x += cluster.vx * STEP * k;
+      cluster.y += cluster.vy * STEP * k;
+      cluster.z += cluster.vz * STEP * k;
+      cluster.vx *= -0.4;
+      cluster.vz *= -0.4;
+    } else {
+      cluster.x += cluster.vx * STEP;
+      cluster.y += cluster.vy * STEP;
+      cluster.z += cluster.vz * STEP;
+    }
+  }
+  const floor = floorAt(w, cluster, 0.6);
+  if (cluster.y < floor + 0.12) {
+    cluster.y = floor + 0.12;
+    cluster.vy = Math.abs(cluster.vy) * 0.45;
+    cluster.vx *= 0.7;
+    cluster.vz *= 0.7;
+  }
+  if (cluster.t < cluster.fuse) return true;
+  detonateCluster(w, cluster);
+  return false;
+}
+
+/** One step of the level. */
+export function advance(w: World, orders: Orders): void {
+  if (w.over) return;
+  if (w.pendingChoices !== null) {
+    if (orders.chooseUpgrade) chooseUpgrade(w, orders.chooseUpgrade);
+    return;
+  }
+  if (w.meet) {
+    stepMeeting(w);
+    // Also in the step in which it ends: he looks where the scene has turned him, not where he looked before it.
+    orders = ordersIn(w, orders);
+  }
+  w.time += STEP;
+  const dt = STEP * (paceOf(w) / divePaceOf(w.hero.diving));
+  w.dream += dt;
+  for (const mover of Object.values(w.movers)) mover.was = { ...mover.now };
+  w.level.rules?.step(w, dt);
+  moveHero(w, orders);
+  moveCards(w);
+  if (w.clusters.length > 0) w.clusters = w.clusters.filter((cluster) => moveCluster(w, cluster));
+  for (const foe of [...w.foes]) if (w.foes.includes(foe)) moveFoe(w, foe, dt * slowOf(w, foe));
+  w.bolts = w.bolts.filter((bolt) => moveBolt(w, bolt, dt));
+  w.zones = w.zones.filter((zone) => moveZone(w, zone, dt));
+  moveBeats(w);
+  if (w.won === null && w.level.beats.every(({ id }) => w.beats[id]!.done !== null)) {
+    w.won = 0;
+    [w.bolts, w.zones] = [[], []];
+    for (const foe of [...w.foes]) fell(w, foe, false, "away");
+  }
+  if (w.won !== null && w.hero.health > 0) {
+    if ((w.won += STEP) < endsAfter(w)) return;
+    w.over = true;
+    w.events.push({ kind: "won" });
+    return;
+  }
+  if (w.hero.health > 0) return;
+  w.over = true;
+  w.events.push({ kind: "over" });
+}
+export type { Banisher };
+export { shove };

@@ -1,0 +1,88 @@
+{
+ "size": {
+  "wide": 336,
+  "high": 420,
+  "deep": 336
+ },
+ "parts": {
+  "drop": {
+   "rows [up, radius]": [
+    [
+     0,
+     0
+    ],
+    [
+     10,
+     9
+    ],
+    [
+     25,
+     4
+    ],
+    [
+     29,
+     0
+    ]
+   ],
+   "colour": "L.glass"
+  },
+  "lower hoop": {
+   "up": [
+    115,
+    126
+   ],
+   "radius": 153,
+   "lamps": 12,
+   "lamps at": 160,
+   "colour": "L.brass"
+  },
+  "middle hoop": {
+   "up": [
+    218,
+    229
+   ],
+   "radius": 82,
+   "lamps": 8,
+   "lamps at": 90,
+   "colour": "L.brass"
+  },
+  "upper hoop": {
+   "up": [
+    335,
+    343
+   ],
+   "radius": 35,
+   "colour": "L.brass"
+  },
+  "canopy": {
+   "up": [
+    354,
+    372
+   ],
+   "radius": 18,
+   "colour": "L.gilt"
+  },
+  "chain": {
+   "up": [
+    372,
+    420
+   ]
+  },
+  "basket of beads": {
+   "up": [
+    31,
+    115
+   ],
+   "radius": [
+    10,
+    153
+   ],
+   "colour": "L.glass"
+  }
+ },
+ "settled": [
+  "The top view shows 12 and 6 lamps, the front fits 12 and 8: 12 and 8 built.",
+  "The side view repeats the front.",
+  "Read off the flat views with compare-views.py; the list was not put to the user before building."
+ ]
+}

@@ -1,0 +1,373 @@
+{
+  "scale": "Metres around the middle of the dial. Measured on ../clock/front.png: the ring's teeth reach 163 pixels from the middle and their roots 153.5, so 8.15 pixels are 1 m when the dial is 40 m wide; 1 m here is 12.5 cm of the 5 m creature in ../clock/parts.json. Angles go clockwise from twelve as he sees it; front is towards him.",
+  "size": {
+    "wide": 40,
+    "wide with the great wheels": 53.3,
+    "wide with the ribbons": 65.5,
+    "deep": 11.2,
+    "rim wide when open": 52
+  },
+  "parts": {
+    "rim": {
+      "radius [tooth, root, inside]": [
+        20,
+        18.75,
+        17.65
+      ],
+      "front": [
+        -1.76,
+        1.3
+      ],
+      "teeth": 60,
+      "leaves": 12,
+      "rivets": 48,
+      "colour": "BRASS",
+      "on": "dial, turns around it"
+    },
+    "dial": {
+      "radius [outside, inside]": [
+        17.5,
+        13
+      ],
+      "front": [
+        -1,
+        1.6
+      ],
+      "band": [
+        13.65,
+        16.95
+      ],
+      "leaves": 12,
+      "colour": "BRASS, band BAND",
+      "on": "nothing: it keeps still and carries the hours"
+    },
+    "figures": {
+      "radius": [
+        13.8,
+        16.9
+      ],
+      "high": 2.8,
+      "stroke": [
+        0.32,
+        0.53
+      ],
+      "front": 1.52,
+      "count": 12,
+      "colour": "BONE, lit EMBER",
+      "on": "dial's band"
+    },
+    "minutes": {
+      "radius": [
+        17,
+        17.4
+      ],
+      "every fifth": [
+        16.75,
+        17.75
+      ],
+      "count": 60,
+      "colour": "BONE",
+      "on": "dial's outer edge"
+    },
+    "iris blades": {
+      "radius": [
+        2.4,
+        13.6
+      ],
+      "half wide": [
+        0.1,
+        2.9
+      ],
+      "front": [
+        -2.7,
+        -1.22
+      ],
+      "count": 12,
+      "colour": "STEEL_BLUE",
+      "on": "dial's leaves, each turns about its hinge",
+      "hinge": 13.3,
+      "swing open, degrees": 49,
+      "ember edge": "0.27 of the half width"
+    },
+    "middle ring": {
+      "radius [tooth, root, inside]": [
+        11.4,
+        10.4,
+        8.7
+      ],
+      "front": [
+        0.6,
+        3
+      ],
+      "teeth": 72,
+      "leaves": 8,
+      "arms": 8,
+      "colour": "BRASS",
+      "arms reach in to": 6.4
+    },
+    "inner ring": {
+      "radius [tooth, root, inside]": [
+        7.7,
+        6.9,
+        5.6
+      ],
+      "front": [
+        2,
+        4.3
+      ],
+      "teeth": 48,
+      "leaves": 6,
+      "arms": 6,
+      "colour": "BRASS",
+      "arms reach in to": 2.8,
+      "rivets": 6
+    },
+    "small wheels": {
+      "over the middle ring": {
+        "teeth": 10,
+        "count": 3,
+        "radius": 1.52,
+        "from the middle": 8.82,
+        "front": [
+          3.12,
+          4.12
+        ],
+        "on": "teeth of the inner ring"
+      },
+      "beside the dial": {
+        "teeth": 9,
+        "count": 3,
+        "radius": 1.36,
+        "from the middle": 12.26,
+        "front": [
+          1.72,
+          2.52
+        ],
+        "on": "teeth of the middle ring"
+      },
+      "colour": "BRASS"
+    },
+    "great wheels": {
+      "teeth": [
+        18,
+        14,
+        22
+      ],
+      "radius": [
+        5.8,
+        4.5,
+        7.1
+      ],
+      "from the middle": [
+        25.2,
+        23.9,
+        26.5
+      ],
+      "front": [
+        -1.5,
+        0.3
+      ],
+      "count": 3,
+      "colour": "BRASS",
+      "on": "teeth of the rim"
+    },
+    "heart": {
+      "side": [
+        -5.4,
+        5.4
+      ],
+      "up": [
+        -4.9,
+        4.9
+      ],
+      "front": [
+        0.9,
+        5.6
+      ],
+      "colour": "BLACK, cracks EMBER",
+      "on": "inner ring",
+      "cut": "18 round, 4 deep, a table in front"
+    },
+    "long hand": {
+      "long": 20.8,
+      "tail": 4.4,
+      "wide": 2.1,
+      "front": 7.1,
+      "colour": "SILVER",
+      "on": "cap",
+      "tail weight, half wide": 0.82,
+      "ridge": 0.46
+    },
+    "short hand": {
+      "long": 13.5,
+      "tail": 0.9,
+      "wide": 3.9,
+      "front": 6.4,
+      "colour": "SILVER",
+      "on": "cap, its tail ends inside it",
+      "ridge": 0.46
+    },
+    "hub": {
+      "radius": 3.9,
+      "front": [
+        -3.4,
+        -1.5
+      ],
+      "colour": "IRON"
+    },
+    "ribbons": {
+      "count": 8,
+      "side": [
+        -33,
+        32
+      ],
+      "up": [
+        -26.2,
+        15.4
+      ],
+      "front": [
+        -5.8,
+        5.5
+      ],
+      "colour": "crimson, in the shader",
+      "across the dial at": "77 and 71 degrees, 258 and 254 degrees: between II and III, and VIII and IX"
+    },
+    "storm": {
+      "radius [at eight, at eleven, at midnight]": [
+        34.3,
+        40.6,
+        49
+      ],
+      "whorls": 24,
+      "front": -15,
+      "colour": "PAINT in clock.ts: crimson around the clock, violet outside, rose and gold at dawn"
+    },
+    "cap": {
+      "radius [washer, groove, step, bolt]": [
+        1.5,
+        0.96,
+        0.86,
+        0.44
+      ],
+      "front [washer, step, bolt]": [
+        7.7,
+        8.16,
+        8.5
+      ],
+      "colour": "SILVER"
+    },
+    "open": {
+      "outwards [iris, inner, middle, dial, rim]": [
+        3.2,
+        2.2,
+        2.2,
+        3.4,
+        6
+      ],
+      "towards him [inner, middle]": [
+        2.6,
+        1.6
+      ],
+      "lean of the rings, degrees [middle, inner]": [
+        11,
+        -11
+      ],
+      "share of the 1.05 s that each has [iris, hands, inner, middle, dial, rim]": [
+        [
+          0,
+          0.46
+        ],
+        [
+          0.02,
+          0.4
+        ],
+        [
+          0.06,
+          0.66
+        ],
+        [
+          0.2,
+          0.72
+        ],
+        [
+          0.34,
+          0.84
+        ],
+        [
+          0.46,
+          1
+        ]
+      ],
+      "hands lifted off the heart": 8.1,
+      "fire behind the rings, radius": 20
+    },
+    "black sun": {
+      "radius": 5.2,
+      "from the middle": 31,
+      "at, degrees": 38,
+      "front": -15,
+      "colour": "black, a red ring around it; gold at dawn",
+      "from": "soon after ten o'clock"
+    },
+    "bank of cloud": {
+      "side": [
+        -86,
+        86
+      ],
+      "tops [middle, at 30, at 80]": [
+        -18.8,
+        -14.6,
+        -18.1
+      ],
+      "front": 13,
+      "whorls": 24,
+      "flatter than wide": 0.42,
+      "colour": "as the storm"
+    },
+    "stumps": {
+      "radius": [
+        17.7,
+        18.6
+      ],
+      "front": [
+        -0.9,
+        0.6
+      ],
+      "count": 3,
+      "colour": "BRASS, glows as it breaks",
+      "on": "rim, hidden inside the leaves that break off"
+    },
+    "birds": {
+      "count": 22,
+      "wings": [
+        2.6,
+        3.7
+      ],
+      "from the middle": [
+        17,
+        29
+      ],
+      "colour": "black"
+    }
+  },
+  "settled": [
+    "The views' outer ring (250, 229 and 190 cm) is cut in two: a rim whose teeth turn, and a dial that keeps still, or the hours could not be read.",
+    "60 teeth and not 36 to 40 on the rim: seen eight times as big, the creature's teeth would look like battlements.",
+    "The middle ring is 11.4 m and not 12.9, the inner 7.7 and not 8.5: that makes room for the figures and for wheels that really run in the teeth.",
+    "Roman figures instead of the creature's plain wedges, IIII as on real clocks. The feet of all of them point to the middle.",
+    "The long hand is 20.8 m and not 24, the short one 13.5 and not 15.6: the short one ends where the figures begin. The short one is twice as wide.",
+    "No scythe and no cloth under the dial's middle: a third long silver thing could be taken for a hand, and both would hang behind the floor's edge.",
+    "Three great wheels at the rim are not in the views; they are from the card, whose clock is a heap of wheels.",
+    "Its back is closed but plain: no camera of the arena can get behind it.",
+    "Four ribbons cross the dial in front, as in the views, but only between II and III and between VIII and IX, so that no hour is hidden. The other four hang behind it.",
+    "Twelve blades instead of four arms: closed they are the dark ground behind the heart, open they turn about their hinges like the iris of a camera.",
+    "The rings are a step darker from the rim inwards, which the views do not show: from the arena all brass in one tone could not be told apart.",
+    "The short hand has no weight at its tail: with two tails the hands made a star over the heart.",
+    "Opening is not in the views: ring after ring goes outwards from the heart and stays a ring, the iris behind them turns out of the way, and fire is drawn into the middle. Leaning further they covered the heart.",
+    "The hands lift 8.1 m off the heart as it opens: with the cap before it the naked heart could not be seen. They drop back when it bursts.",
+    "The black sun is from the painted key picture, there at the upper left; here a great wheel stands there, so it is at the upper right.",
+    "A low bank of cloud hides the clock's feet: standing on the edge of the floor it looked like a thing of 5 m.",
+    "Birds are twice as big as crows, or the painter would swallow them.",
+    "After the victory three leaves of the rim and the great wheel at its upper left fall, and five leaves and the wheel at its lower right drift away."
+  ]
+}

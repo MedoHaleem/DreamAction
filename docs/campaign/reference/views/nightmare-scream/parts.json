@@ -1,0 +1,40 @@
+{
+  "size": { "wide": 487.2, "high": 560.8, "deep": 259.8 },
+  "parts": {
+    "velvet robe, one sheet with its folds": {
+      "side": [-243.4,243.5], "up": [0,281], "front": [-127.3,132.5], "colour": "wine velvet", "on": "ground",
+      "rows of the body under the folds [up, half width, half depth]": [[0,240,124],[4.5,243.6,128],[12,239,126.5],[26,226,120],[50,212,110],[110,188,95],[165,181,87],[202,182,85],[231,194,75],[253,188,64],[273,113,46],[281,30,25]]
+    },
+    "ember seams of the robe": { "pair": true, "side": [55,120.3], "up": [55,198.1], "front": [73.3,97.4], "colour": "ember", "on": "robe" },
+    "shoulder scrolls": { "pair": true, "side": [76,216], "up": [178,289], "front": [-30,85], "colour": "violet and tarnished brass", "on": "robe" },
+    "neck and collar bones": { "side": [-70.3,70.3], "up": [194,398.9], "front": [-26.3,85], "colour": "lilac ivory", "on": "robe" },
+    "throat jewel": { "side": [-10,10], "up": [276,305], "front": [63,81], "colour": "amber", "on": "neck" },
+    "upper streamer": { "side": [-40,68], "up": [299,344], "front": [13,74], "colour": "violet silver", "on": "neck" },
+    "middle streamer": { "side": [-186,45], "up": [207,304], "front": [7,111], "colour": "silver", "on": "neck" },
+    "lower streamer": { "side": [-105,180], "up": [214,328], "front": [14,108], "colour": "pale amethyst", "on": "neck" },
+    "silver shoulder crest": { "side": [25,188], "up": [247,424], "front": [13,57], "colour": "violet silver", "on": "hair mantle" },
+    "face, with ears, nose, lips and chin": { "side": [-53.5,53.5], "up": [350.8,509.6], "front": [-35,71.4], "colour": "pale lilac ivory, wine lips", "on": "neck" },
+    "upper teeth": { "side": [-12.2,12.2], "up": [392.6,400.1], "front": [41.2,50.8], "colour": "bone", "on": "face" },
+    "tongue": { "side": [-6.9,6.9], "up": [373.5,378.1], "front": [21.7,47.9], "colour": "soot and wine", "on": "face" },
+    "lash lines and lashes": { "side": [-36.6,36.6], "up": [433.5,450.8], "front": [39.8,51.7], "colour": "ink", "on": "face" },
+    "brows": { "side": [-40.6,40.5], "up": [449.7,468.2], "front": [29.5,55.5], "colour": "ink violet", "on": "face" },
+    "gold cracks": { "side": [-32.7,35.4], "up": [360.2,486.3], "front": [21.4,59.5], "colour": "gold, glowing with the notes", "on": "face" },
+    "swept-back hair and loose locks": { "side": [-70,70], "up": [348.1,529], "front": [-78.6,49.3], "colour": "dark violet", "on": "face" },
+    "hair mantle": { "side": [-130,130], "up": [264,523], "front": [-106,3], "colour": "dark violet", "on": "neck" },
+    "crown curls": { "side": [-157,187], "up": [381,560], "front": [-72,41], "colour": "violet wood", "on": "head" },
+    "shoulder flames": { "side": [-190,190], "up": [277,452], "front": [-64,47], "colour": "aubergine and brass", "on": "hair mantle" },
+    "left return curl in the picture": { "side": [-189,-78], "up": [270,328], "front": [10,50], "colour": "violet and aubergine", "on": "shoulder flames" },
+    "ember seams of the hair": { "pair": true, "side": [73,121.3], "up": [429.7,447.2], "front": [3.6,12.5], "colour": "ember", "on": "crown curls" }
+  },
+  "settled": [
+    "Width and silhouette from front.jpg, 560 cm at 950 picture pixels. The robe hem and paired shoulders use the average of the two sides. The hair retains the asymmetric crown and sweeping locks.",
+    "Only the front was painted. Following the approved fallback, depth, rear folds, and movement are by eye from the card and the front. Side, back and three-quarter reference comparisons unavailable.",
+    "The amber throat stone and eyelids are in relief and the three silver trails stand clear of the cloth so they stay readable in motion. The base is continuous under the folds.",
+    "The trails keep their front silhouette but their depth is reduced by 38% and their silver darkened so that they frame the throat jewel without covering it in three-quarter view.",
+    "2026-12-26: the user found the old face ugly and asked for five passes to make it attractive. It is now one sculpted surface (scream-face.ts), on purpose more beautiful than the card: closed smoky eyes, wine lips, a finer jaw. Do not go back to the card's mask.",
+    "Her lips are parted at rest, nearly shut on the breath before a note, and widest on the note. The gold cracks mend the porcelain and glow with the notes. They are not in the card.",
+    "The resting head tilts 3.4 degrees back. Two loose locks replace the four side locks.",
+    "2026-12-26: the user asked for the robe in the same smooth finish as the face. It is one sheet (scream-robe.ts): scoops below the throat, folds drawn across from both shoulders as in front.jpg, plain falls at the sides and behind. The mass of hair at the back was smoothed with it, and ends in tips at 211 cm.",
+    "2026-12-26: the user asked for better attack animation and at least a dozen new effects. Each attack has its own staging (scream-acts.ts) with joints for skirt, shoulders and the two sides of the hair; the light is in scream-air.ts, its timing in scream-effects.ts. Pearl, violet, pink and ice are her voice; ember is only for what hurts. Timings and hurting areas stayed as they were."
+  ]
+}

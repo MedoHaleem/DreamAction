@@ -1,0 +1,46 @@
+{
+  "size": { "wide": 48.5, "high": 105, "deep": 107.3 },
+  "parts": {
+    "neck": { "colour": "charcoal #37363c, flat facets in three values", "on": "chest", "axis [up, front]": [[66, 27], [85, 37]], "half [across, deep]": [[8, 9.5], [6.6, 6.8]] },
+    "head": {
+      "colour": "black charcoal #151416 to #434147, only the ridge of the brow and the bridge #5a575c, nose black", "on": "neck",
+      "rows [front, top, half at top, widest up, half, bottom, half at bottom]": [[36, 91, 3.5, 86, 6.2, 78, 4.5], [40, 94, 4.3, 87, 7.8, 77.5, 5.5], [46, 94.5, 4.4, 88, 8, 80, 6], [50.5, 92, 4, 87, 7, 80.5, 5], [54, 88.5, 2.8, 85, 4.6, 80, 4], [60, 85.8, 2.4, 83.6, 3.7, 79.5, 3.2], [63.5, 84.3, 2, 82.5, 3, 79.8, 2.2]]
+    },
+    "jaw": { "on": "head, hinge at up 79, front 42", "rows, open as painted [front, top, bottom, half]": [[39, 80, 76, 5.5], [45, 78, 74, 5], [51, 75, 71, 3.8], [55.5, 72.6, 69.8, 2.6]] },
+    "teeth": { "colour": "#8d8a86", "on": "both jaws: two fangs and five small ones to a side" },
+    "eyes": { "pair": true, "side": [3.2, 6.6], "up": [86.8, 90], "front": [48, 51.5], "colour": "ember #ff4a22, the only red on it" },
+    "ears": { "pair": true, "colour": "charcoal, a notch torn out of its left one", "on": "head", "rows [up, side, side]": [[90, 3.1, 8.9], [97, 3.6, 8.2], [105, 4.6, 4.6]], "front": [36.6, 44] },
+    "spine": { "up": [68, 73], "front": [-22, 21], "on": "chest and hips", "knobs": "eight vertebrae, bare between the two cloths" },
+    "ribs": {
+      "pair": true, "colour": "charcoal, warm brown where the tangle shines on them", "on": "spine", "count": "five to a side, each a tapered stroke 2.2 to 2.8 wide with a point",
+      "outside": { "half across": 12.4, "front": [-6, 21.6], "up": [38.6, 69.4], "widest at front": [19, 13, 7, 1, -5] },
+      "tips [side, up, front]": [[1.8, 39.2, 13.4], [6.8, 53.4, 14.2], [7, 52.6, 6.6], [4.6, 45.4, 4.6], [1.8, 38.6, 6.4]]
+    },
+    "tangle": { "side": [-6.5, 6.5], "up": [41.5, 54.5], "front": [4.8, 17.8], "colour": "amber #ffb02e, wound with a little darker thread", "on": "a brown cord from the spine" },
+    "front legs": {
+      "pair": true, "colour": "charcoal", "on": "ground",
+      "joints [side, up, front]": { "shoulder": [12, 68, 22], "elbow": [13.1, 38.6, 20.5], "wrist": [12.8, 10.5, 20] },
+      "rows [up, side, side]": [[54, 9.9, 16.5], [36, 10.4, 16.4], [20, 11.3, 15.1], [12, 11, 14.5], [2, 11, 17.9]]
+    },
+    "hind legs": {
+      "pair": true, "colour": "charcoal", "on": "ground",
+      "joints, from the middle of the hips [side, up, front]": { "hip": [8, 61, -17], "knee": [10.5, 38.5, -12.5], "hock": [13.5, 24.3, -26], "ankle": [15.2, 6, -24.5] },
+      "half thick": { "thigh": 3.3, "knee": 3, "shin": 2.1, "foot": 1.8 }
+    },
+    "paws": { "colour": "charcoal, three toes cut into the front", "on": "ground", "up": [0, 5], "long": 7.4, "wide": 6.8 },
+    "tail": { "colour": "charcoal, a point at the end", "on": "hips", "line [up, front]": [[69.4, -22], [76, -37], [82.8, -45], [100.8, -51]], "half thick": [2.4, 1.9, 1.6, 0.2] },
+    "scarf": { "colour": "canvas #d8d5ca", "on": "neck", "up": [64, 75], "tatters": "one, down to 56, outside its left leg" },
+    "cloth on the back": { "colour": "canvas, folds in #a8a59c", "on": "spine", "front": [-28, 24], "bare": "the spine from 4 to -9", "left": "ends at 69, with one tatter at the shoulder (up 58); long on the rump (up 39)", "right": "one long torn strip from the withers, out to 19, down to 40" },
+    "rag on the tail": { "up": [56, 80], "front": [-41, -36], "on": "second bend of the tail" }
+  },
+  "settled": [
+    "Nobody was there to say yes to the list: the views and creatures.json decide.",
+    "The painted stance is a pose and not the shape: hind quarters swung 9.5 cm to its left, left front paw 4 ahead and right one 4 behind, left hind paw 9 behind and right one 9 ahead. The model is built straight; the idle stands as painted, and the views are measured on the idle at 0 s.",
+    "The side view repeats the cage of the front view, five strokes from the front edge and five from the back edge, which makes ten to a side. The words say exactly five. They stand evenly along the side, 6 cm apart, so that all five can be counted at the size of the game; the second and third are short, the others close round the tangle in a ring, so that it lies open from both sides.",
+    "The tangle is painted 4.8 in radius with its middle at 50; it is 6.5 at 48, with less thread than painted, because it is the target and was a few points of the picture at twelve metres.",
+    "The scarf is painted with tatters down to 42 before its front legs; there they hung over the tangle in nearly every movement. One is left, short, and further out.",
+    "The front view shows the hind legs beside the front legs as in a slanting view; the back view agrees on where they stand, and so does the idle.",
+    "Left by compare-views, side: extra 39-63 up at 8..19 across (the last rib is widest at -5, 5 cm behind the painted cage, for the air between the five) and 45-47 at -6..-3 (the larger tangle and the first rib); missing 42-64 at -27..-18 (the tatters of the scarf, see above, and the shoulder, painted 4 cm further forward than the front leg allows); missing 51-60 at 34..39 and extra 54-62 at 20..24 (tips and front edge of the rump cloth, which flutters); extra 61-67 at -8..-4 and missing 64-68 at 16..19 (cloth of the back, which now ends higher over the ribs).",
+    "Left by compare-views, front and back: missing 95-104 up at 13..18 across (the tail sways in the idle, and its curve is painted differently in the two views); missing 51-61 at -18..-16 or extra at 20..26 (the long strip on its right, which flutters); extra 46-51 at -14..-10 (ribs by the three-quarter view, where the front view has a gap)."
+  ]
+}

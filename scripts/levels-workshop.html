@@ -1,0 +1,34 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Nightmare workshop</title>
+    <style>
+      html, body { margin: 0; height: 100%; overflow: hidden; background: #0a1030; color: #f4ead0; font: 600 15px/1.4 system-ui, sans-serif; }
+      canvas { position: fixed; inset: 0; width: 100%; height: 100%; touch-action: none; cursor: grab; }
+      #bar { position: fixed; left: 0; right: 0; bottom: 0; padding: 14px 18px; display: flex; flex-wrap: wrap; gap: 8px 14px; align-items: center; background: #0a1030d0; }
+      #acts { display: flex; flex-wrap: wrap; gap: 6px; }
+      button, select { padding: 7px 13px; border: 1px solid #f4ead060; background: #16204a; color: inherit; font: inherit; cursor: pointer; }
+      button[aria-pressed="true"] { background: #ffd75e; color: #16204a; }
+      :focus-visible { outline: 3px solid #fff6dc; outline-offset: 2px; }
+      #say { margin-left: auto; font-weight: 400; }
+    </style>
+  </head>
+  <body>
+    <!-- Development page: the arena's nightmares and their movements, see docs/arena/PLAN.md. Not part of the build. -->
+    <div id="workshop">
+      <div id="bar">
+        <select id="who" aria-label="Nightmare"></select>
+        <div id="acts"></div>
+        <label><input id="slow" type="checkbox" /> Slow</label>
+        <label><input id="crowd" type="checkbox" /> Twelve</label>
+        <span id="say"></span>
+      </div>
+    </div>
+    <script type="module">
+      import { openWorkshop } from "./levels/workshop.ts";
+      await openWorkshop(document.getElementById("workshop"));
+    </script>
+  </body>
+</html>

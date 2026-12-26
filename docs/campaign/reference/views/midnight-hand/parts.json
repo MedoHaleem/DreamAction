@@ -1,0 +1,48 @@
+{
+  "size": {
+    "palm wide": 860,
+    "palm long": 860
+  },
+  "parts": {
+    "palm": {
+      "radius": 430,
+      "up": [
+        -250,
+        0
+      ],
+      "colour": "T.limewood",
+      "on": "arm"
+    },
+    "fingers": {
+      "count": 4,
+      "radius": 72,
+      "long": [
+        392,
+        523,
+        581,
+        508
+      ],
+      "joints": 3,
+      "colour": "T.limewood, T.limewoodDark",
+      "on": "palm"
+    },
+    "thumb": {
+      "radius": 70,
+      "long": 409,
+      "on": "palm"
+    },
+    "arm": {
+      "radius": 195,
+      "on": "void"
+    },
+    "strings": {
+      "each": "fingertip"
+    }
+  },
+  "settled": [
+    "The list was not put to the user before building: the level was asked for as a whole.",
+    "The strings touch the edge of the picture, so compare-views.py refuses the view: widths are read from pixels, 385 px of palm = 860 cm.",
+    "The palm is a round floor, as the rules need it, and not the long palm of the view. Fingers are two thirds as long as the view's and curl up, to hold him. Mounds at the knuckles and the thumb give it the outline of a hand.",
+    "The arm comes from below."
+  ]
+}

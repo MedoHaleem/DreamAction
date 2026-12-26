@@ -1,0 +1,32 @@
+{
+  "size": { "wide": 152.2, "high": 210, "deep": 108.5 },
+  "axes": "Centimetres. Zero is the point on the floor below the middle of the rope; side runs to its own left, which is right in the front view; front is where its eyes look, which is left in the side view. Up 0 is the lowest tip of its hem.",
+  "parts": {
+    "rope": { "side": [-70, 70], "up": [186.8, 189.3], "front": [-1.3, 1.3], "colour": "hemp #a8906a, turns of #7d6848", "on": "shoulder pegs" },
+    "shoulder pegs": { "pair": true, "rows [up, side, side, front, front]": [[180, 47.5, 54.5, -4.5, 5.2], [190, 48.5, 55.5, -4.5, 5.2], [200, 50, 56.4, -4.5, 5.2], [210, 51.6, 57.8, -4.5, 5.2]], "colour": "wood #b08350, dark side #7f5a35, spring #6c7078", "on": "rope" },
+    "sheet": {
+      "rows [up, side, side, back, front]": [[184, -57, 57, -2, 2], [175, -55.8, 55.8, -12, 14], [162, -54.6, 54.6, -24, 24], [145, -54, 54, -33.2, 31], [120, -50, 50, -38.5, 35], [100, -47, 47, -41.6, 39], [80, -45.7, 45.7, -45, 44.4], [60, -47.1, 47.1, -47.9, 47.2], [45, -48.8, 48.8, -49.3, 49.3], [25, -50.9, 50.9, -51.8, 51.8], [0, -53.4, 53.4, -53.9, 52.5]],
+      "top edge between the pegs [side, up]": [[-57, 184], [-40, 183], [-20, 177], [0, 176], [20, 177], [40, 183], [57, 184]],
+      "hem in front [side, up]": [[-53.5, 0.7], [-44, 13], [-37.3, 24], [-28, 13.8], [-26, 13], [-20, 18.6], [-9.7, 17.5], [-4, 30], [0, 16], [7.6, 0], [18, 9], [26.7, 23], [40, 15], [46.8, 13], [53.5, 0.7]],
+      "hem behind [side, up]": [[-47, 13], [-42, 1], [-26, 11.5], [-16.6, 0], [-2.8, 3], [0, 6], [15, 7], [27, 10.5], [43.3, 1.5], [47, 13]],
+      "slits for the sleeves [up, half as deep as open]": [[180, 0], [150, 9], [110, 13], [90, 11], [72, 0]],
+      "colour": "white #dfe5ec, shade #b9c2d3, deep shade #8b93ac, stripes #a9bce0, inside #6d7391"
+    },
+    "head": {
+      "rows [up, side, side, back, front]": [[178.2, -5, 5, 18, 34], [175.5, -12.5, 12.5, 10, 41.5], [170, -17.2, 17.2, 8, 46.6], [162, -20, 20, 8, 51.8], [153.5, -21, 21, 8, 54], [141.5, -20.5, 20.5, 10, 53.6], [134.5, -18.3, 18.3, 15, 51.4], [128.5, -13.6, 13.6, 22, 48.2], [125.2, -7, 7, 31, 44.5]],
+      "colour": "as the sheet, without stripes", "on": "sheet"
+    },
+    "eyes": { "pair": true, "side": [3, 12.6], "up": [141, 152.5], "front": [47, 52], "colour": "#2a0a0c, point #ff4a22, 2.3 times as wide before it strikes", "on": "head" },
+    "sleeves": {
+      "pair": true, "rows [up of the middle, side of the middle, front of the middle, radius]": [[152, 50, -1, 9], [140, 53, -2, 10], [120, 56, -2.5, 10.2], [100, 59, -2.5, 9.7], [88, 60.8, -2, 9.4], [73, 63, 2, 9.4], [58, 64.8, 5.5, 9.6], [44.5, 66, 8.5, 9.8]],
+      "colour": "red #c23a34 and white #e4dfdf, eight of each round it; inside #5a1216", "on": "sheet"
+    },
+    "chest peg": { "middle [side, up, front]": [12.5, 106.7, 41], "long": 40, "wide": 14, "deep": 9, "tilt": "39 degrees, its open end to its left and up; leaning with the sheet", "colour": "amber #ffb02e", "on": "sheet" }
+  },
+  "settled": [
+    "The rope runs out of all pictures. The words ask for a short piece: it ends at 70 on both sides, torn, and is measured against copies of the views without the rest of it.",
+    "The side view repeats the front's hem tip for tip. The sheet hangs round it as a bell, as deep as it is wide at the bottom, and every side has a hem of its own of the same kind: tips to 0, notches to 13-30.",
+    "In front the edge of the sheet goes on behind the sleeves; the sleeves come out of slits at the sides, as the side and the three-quarter view show.",
+    "The back view shows the head as a bulge in the back of the sheet, 53 high, though in the side view the back is flat from 180 to 145. The side view decides: behind there is only a shallow dent of shade."
+  ]
+}

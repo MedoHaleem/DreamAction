@@ -1,0 +1,16 @@
+{
+  "id": "c46ce1ff-8fee-43d9-81dc-815224276884",
+  "title": "Silent Scream",
+  "duration_s": 120.16,
+  "sound_prompt": "This is a tragic and terrifying dark orchestral opera and final boss battle score composed in 4/4 time in F minor at 120 BPM with a clean, polished, and powerful studio production. The track is purely instrumental with no vocals or sung words, driven by a dramatic, wordless soaring high choir that surges alongside a thunderous pipe organ and an aggressive, virtuosic solo violin lament. The instrumental arrangement features cascading grand piano octaves, driving orchestral strings, heavy brass swells, and relentless, pounding orchestral bass drums punctuated by choked, sudden percussive accents. The piece begins at full force immediately and maintains high combat intensity across two minutes of continuous, loopable combat music. The production is clean, polished, and high-fidelity, featuring a focused, centered mix with exceptional low-end clarity and deep reverberation that enhances the cathedral-like nightmare atmosphere.",
+  "lyrics": "[Instrumental]",
+  "op_type": "lyria__generate_song",
+  "conversation_id": "fa9da34a-6b7f-422f-8a57-36a9024e5b5a",
+  "source_clip_id": null,
+  "created_at": "2026-12-25T21:34:03.392557Z",
+  "privacy": "unlisted",
+  "wav_url": "https://media.flowmusic.app/clips/c46ce1ff-8fee-43d9-81dc-815224276884.wav",
+  "audio_url": "https://media.flowmusic.app/clips/c46ce1ff-8fee-43d9-81dc-815224276884.m4a",
+  "image_url": null,
+  "web_url": "https://www.flowmusic.app/song/c46ce1ff-8fee-43d9-81dc-815224276884"
+}

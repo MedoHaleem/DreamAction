@@ -1,0 +1,136 @@
+import { expect, test } from "vitest";
+import { advance, bring, createWorld } from "../play";
+import { flatGap, moodOf, STAND, STEP } from "../world";
+import { liesAt, midnight, type MidnightOwn } from "./midnight";
+import { BENCH, DOMINO, DOMINOES, GALLERY, HAND, handAt, HORSES, horseAt, JACK, JACKS, LIMELIGHTS, limelightAt, LIT, PAPER, PAPERS, PENDULUMS, pendulumAt, POLES, QUAY, RING, STAGE, WALK, Y } from "./midnight-plan";
+
+type Midnight = ReturnType<typeof createWorld> & { own: MidnightOwn };
+const opened = (part: number): Midnight => createWorld(midnight, { part }) as Midnight;
+const steps = (w: Midnight, seconds: number, each?: () => void): void => {
+  for (let i = 0; i < seconds / STEP; i++) {
+    each?.();
+    advance(w, STAND);
+  }
+};
+/** As if this beat had just begun; its last player never comes, so it does not end by itself. */
+function playing(w: Midnight, beat: string): void {
+  Object.assign(w.beats[beat]!, { begun: w.time, done: null, queue: [{ who: "teeth", x: 0, z: 0, after: 9999 }] });
+}
+
+test("a box warns, strikes along its lane once, and hits a nightmare harder than him", () => {
+  const w = opened(2);
+  const { x, z } = JACKS[0];
+  playing(w, "b-jacks");
+  const [he, foe] = [{ x: x + 5, z }, bring(w, { who: "winder", x: x + 8, y: Y.bench, z }, "b-jacks")];
+  moodOf(foe, "chase");
+  const before = foe.health;
+  const stay = (): void => void (Object.assign(w.hero, { ...he, y: Y.bench }), Object.assign(foe, { x: x + 8, z }));
+  steps(w, 0.2, stay);
+  const lane = w.zones.find(({ kind }) => kind === "jack")!;
+  expect(lane.warn).toBeGreaterThanOrEqual(0.6);
+  steps(w, JACK.warn - 0.4, stay);
+  expect([w.hero.health, foe.health]).toEqual([100, before]);
+  steps(w, 0.6, stay);
+  expect(w.hero.health).toBe(100 - JACK.damage);
+  expect(foe.health).toBe(before - JACK.foes);
+});
+
+test("he can stand on the bench where no box reaches, and the lanes stay on it", () => {
+  for (const { x, z, turn, reach } of JACKS) {
+    const end = { x: x + Math.sin(turn) * (JACK.r + reach), z: z + Math.cos(turn) * (JACK.r + reach) };
+    expect(Math.abs(end.x - BENCH.x)).toBeLessThanOrEqual(BENCH.hw);
+    expect(Math.abs(end.z - BENCH.z)).toBeLessThanOrEqual(BENCH.hd);
+  }
+  expect(Math.abs(JACKS[0].z - JACKS[2].z)).toBeGreaterThan(2 * JACK.hw + 2.6);
+});
+
+test("whoever stands in the limelight feels every shot twice, and only there", () => {
+  const w = opened(0);
+  playing(w, "b-limelight");
+  const foe = bring(w, { who: "teeth", x: 6, z: -130 }, "b-limelight");
+  moodOf(foe, "chase");
+  Object.assign(foe, limelightAt(0, w.dream));
+  advance(w, STAND);
+  expect(foe.guard).toBe(LIT);
+  Object.assign(foe, { x: 3, z: -136 });
+  advance(w, STAND);
+  expect(foe.guard).toBeUndefined();
+  for (let t = 0; t < 60; t += 0.5) {
+    const at = limelightAt(0, t);
+    expect(Math.abs(at.x - STAGE.x) + LIMELIGHTS[0].r).toBeLessThan(STAGE.hw);
+    expect(Math.abs(at.z - STAGE.z) + LIMELIGHTS[0].r).toBeLessThan(STAGE.hd);
+  }
+});
+
+test("three volleys tear a paper screen, and there is a way past each that still stands", () => {
+  const w = opened(2);
+  const { id, x, z } = PAPERS[0];
+  const volley = (): void => {
+    w.fired++;
+    w.events.push({ kind: "shot", from: [x - 4, 4.4, z], to: [x, 4.4, z], hit: null, more: [] } as never);
+    midnight.rules!.step!(w as never, STEP);
+    w.events.length = 0;
+  };
+  for (let i = 1; i < PAPER.stands; i++) volley();
+  expect(w.off.has(id)).toBe(false);
+  volley();
+  expect(w.off.has(id)).toBe(true);
+  for (const paper of PAPERS) expect(Math.max(...[-1, 1].map((s) => GALLERY.hd - s * (paper.z - GALLERY.z) - paper.hw))).toBeGreaterThan(2.6);
+});
+
+test("the horses gallop only after a warning, and leave room inside their ring and outside it", () => {
+  const w = opened(3);
+  playing(w, "b-gallop");
+  const at = horseAt(0, w.own.turned + 0.05);
+  const stay = (): void => void Object.assign(w.hero, { x: at.x, y: Y.carousel, z: at.z });
+  steps(w, HORSES.warn * 0.5, stay);
+  expect(w.hero.health).toBe(100);
+  steps(w, 6, stay);
+  expect(w.hero.health).toBeLessThan(100);
+  expect(HORSES.r - HORSES.reach - RING.drum).toBeGreaterThan(2.6);
+  expect(RING.poles - HORSES.r - HORSES.reach).toBeGreaterThan(2.6);
+  expect(POLES).toHaveLength(10);
+});
+
+test("the hand waits for him, carries him over the void, and lies at the quay for whoever begins there", () => {
+  const w = opened(3);
+  steps(w, 1);
+  expect(w.own.ride).toBeNull();
+  playing(w, "b-hand");
+  Object.assign(w.hero, { ...HAND.from });
+  steps(w, HAND.seconds / 2 + 0.7);
+  expect(w.hero.y).toBeGreaterThan(HAND.from.y + 1);
+  expect(flatGap(w.hero, w.movers.hand!.now)).toBeLessThan(HAND.r);
+  steps(w, HAND.seconds / 2 + 0.5);
+  expect(w.hero.y).toBeCloseTo(HAND.to.y, 1);
+  expect(HAND.to.x - HAND.r).toBeLessThanOrEqual(QUAY.x + QUAY.hw + 0.4);
+  expect(opened(4).movers.hand!.now).toEqual(handAt(HAND.seconds));
+});
+
+test("the dominoes lie down one after another and make one bridge without a gap to leap", () => {
+  const w = opened(4);
+  Object.assign(w.beats["b-quay"]!, { begun: 0, done: 0, queue: [] });
+  playing(w, "b-dominoes");
+  Object.assign(w.hero, { x: QUAY.x, y: Y.quay, z: QUAY.z });
+  expect(w.off.has("stone")).toBe(false);
+  steps(w, liesAt(4) - 0.1);
+  expect(w.off.has("stone")).toBe(true);
+  expect(DOMINOES.map(({ id }) => w.off.has(id))).toEqual(DOMINOES.map((_, i) => i >= 4));
+  steps(w, 6 * DOMINO.beat + 0.3);
+  expect(DOMINOES.some(({ id }) => w.off.has(id))).toBe(false);
+  DOMINOES.slice(1).forEach((one, i) => expect(flatGap(one, DOMINOES[i]!)).toBeLessThan(DOMINO.long));
+});
+
+test("each pendulum leaves the way free long enough to pass, and none swings with its neighbour", () => {
+  for (const plan of PENDULUMS) {
+    let [free, best] = [0, 0];
+    for (let t = 0; t < plan.period * 2; t += STEP) {
+      free = Math.abs(pendulumAt(plan, t).aside) > plan.hw + 0.32 ? free + STEP : 0;
+      best = Math.max(best, free);
+    }
+    // At his run he crosses the depth of a bob in far less.
+    expect(best).toBeGreaterThan(((plan.hd + 0.32) * 2) / 4.8 + 0.4);
+  }
+  expect(new Set(PENDULUMS.slice(0, 3).map(({ phase }) => phase)).size).toBe(3);
+  expect(WALK.r1 - WALK.r0).toBeGreaterThan(2.6);
+});

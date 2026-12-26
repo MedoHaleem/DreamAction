@@ -1,0 +1,45 @@
+{
+  "size": { "wide": 81.2, "high": 180, "deep": 44.4 },
+  "parts": {
+    "head": {
+      "colour": "pale grey, worn", "on": "neck", "bones": "two halves that part at the crack, hinged at the back",
+      "rows [up, half width, back, front]": [[148.5, 1.6, 13.5, 17.4], [150.5, 4.4, 10.5, 18.8], [153, 6.6, 7, 20], [157.5, 9.3, 1.5, 21.4], [162, 10.7, -3.2, 22.2], [166.5, 11.2, -4.9, 21.9], [171, 10.7, -4.9, 20.9], [175, 9.3, -3.3, 18.9], [178, 6.6, -0.6, 15.6], [180, 2.4, 4, 10]]
+    },
+    "crack": {
+      "colour": "ember, glowing", "on": "head", "from": "the crown, 4 behind the front, to the chin",
+      "edges [up, its right, its left]": [[148.5, 0.1, 0.3], [150.5, -0.1, 0.9], [153, -0.1, 1.5], [157.5, -1.1, 0.5], [162, -0.9, 0.9], [166.5, 0.4, 2.7], [171, -0.7, 1.9], [175, -1.5, 0.9], [178, -0.4, 1.2], [180, -0.3, 1.3]]
+    },
+    "neck": { "colour": "dark grey", "on": "coat", "rows [up, half width, back, front]": [[146, 6, -2, 9], [160, 5.4, -1.5, 9.5]] },
+    "collar": { "colour": "grey", "on": "coat", "stands": "to 159 behind and 157 at the sides, open in front down to 146", "half width at the top": 9.4 },
+    "coat": {
+      "colour": "grey, light where it is worn", "on": "shoulders", "laps": "its left half over the right, edge 0.7 to its right", "slit": "open in front below 68.5; at the hem from 3.2 to its right to 6.2 to its left",
+      "hem": { "sides": 27.5, "front": 31, "back": 26 },
+      "rows [up, half width, back, front]": [[28, 28, -22.2, 21.8], [52, 25.1, -19.4, 20.6], [76, 22.6, -17.4, 19.6], [100, 21.4, -16.6, 18.5], [110, 20.8, -17.1, 18], [118, 21, -17.7, 17.4], [126, 21.4, -17.8, 16.7], [133, 22.3, -17.1, 15.9], [138.5, 24.4, -16.4, 14.4], [143, 26.2, -15.5, 13], [146.5, 22.9, -13.9, 10.9], [150.5, 18, -11.2, 8.3], [154.5, 13, -8, 6.4]]
+    },
+    "ticket": { "colour": "amber paper, glowing, torn at the lower edge", "on": "coat", "side": [0.6, 14.2], "up": [113.8, 130.7], "front": [16, 20.7], "curls": "its lower edge stands 4 off the coat", "behind": "a darker patch, 0.8 larger below" },
+    "sleeves": {
+      "pair": true, "colour": "as the coat, darker on the inner side", "on": "coat",
+      "rows [up, side, side, back, front]": [[64, 26.8, 40, -2, 11], [70, 26.6, 39.4, -2.9, 10.2], [80, 26.2, 37.9, -4.3, 8.4], [90, 25.3, 36.1, -6.3, 6], [97, 24.6, 35.3, -7.9, 4], [101, 24.2, 35, -8.3, 3.4], [106, 23.2, 33.5, -8.4, 3.9], [114, 22, 31.6, -8.6, 5], [124, 21.6, 30.2, -8.8, 6.4], [131, 19.5, 29.4, -8.6, 6.8], [136, 18, 28.6, -8, 6]],
+      "joints [side, up, front]": { "shoulder": [22.5, 135, -1], "elbow": [29.6, 100, -2.2], "wrist": [34, 63, 4.7] }
+    },
+    "hands": {
+      "pair": true, "colour": "pale grey, bony", "on": "sleeves", "palm": "faces the body",
+      "knuckles [side, up, front]": [[38.2, 51.8, 11.6], [38.4, 51.4, 8.6], [38.2, 51.6, 5.6], [37.8, 52.6, 2.8]],
+      "finger tips [side, up, front]": [[32.6, 38.5, 12.4], [32, 35.8, 9], [32.4, 36.8, 5.4], [33.4, 40, 1.8]],
+      "thumb [side, up, front]": [[31.5, 58, 9.4], [28.8, 52, 12.8], [27.4, 46.5, 13.6]]
+    },
+    "trousers": {
+      "pair": true, "colour": "dark grey", "on": "shoes", "joints [side, up, front]": { "hip": [9.5, 88, -1.5], "knee": [10, 47.5, -0.6], "ankle": [10.2, 8.5, -1] },
+      "rows [up, side, side, back, front]": [[8.6, 3.1, 16.4, -9.2, 7.6], [11, 3.1, 16.9, -9, 7.2], [15, 3.4, 16.8, -8.7, 5.7], [25, 3.4, 16.9, -8.4, 6.3], [38, 3, 16.8, -8.6, 6.8], [47.5, 2.6, 16.8, -8.8, 7.2], [57, 2.2, 17, -9, 7.4], [70, 1.5, 17.6, -10, 8], [88, 0.5, 17, -11, 8]]
+    },
+    "shoes": { "pair": true, "colour": "grey, dark sole", "on": "ground", "side": [4, 22.1], "front": [-8.1, 19.2], "high": 9, "sole": 1.6, "turned": "24 degrees outwards" }
+  },
+  "settled": [
+    "Zero is the middle of the outline in the front view, and in the side view the middle between hem and hem; the side view faces left, so its sign is turned.",
+    "creatures.json puts the ticket in the middle of the chest; front and three-quarter view both pin it over the left breast, its inner edge on the middle: there it is.",
+    "The crack is drawn a quarter wider than in the front view, or it would not be seen at 15 m. Its halves open when it attacks, which no picture shows.",
+    "Front view: the soles are 4 wide at the inner edge, side view 27 long: the shoes stand turned outwards by 24 degrees.",
+    "Sizes that no view shows: the lining and the neck under the collar are by eye.",
+    "The side view shows the space behind the curled ticket as filled, 116-125 up: here the paper stands free of the coat, so compare-views calls 2.6 cm of it missing."
+  ]
+}

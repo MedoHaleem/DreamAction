@@ -1,0 +1,16 @@
+{
+  "id": "9dd66a35-c8c0-48f5-b7ef-2ec0b555d17c",
+  "title": "Dark Water",
+  "duration_s": 206.96,
+  "sound_prompt": "Transform the arrangement into relentless dark cinematic combat music by replacing the electronic beat and soft pads with huge thundering storm taiko drums, slashing staccato violins, surging cellos, and pounding low-octave piano, keeping the core melody and key unchanged while piano and solo violin share the foreground lead contour across the entire track at a constant driving combat intensity suitable for looping with no quiet breaks or fades.",
+  "lyrics": "[Instrumental]",
+  "op_type": "lyria__generate_song",
+  "conversation_id": "b35e48c7-091f-48b0-9609-96e1a59daeeb",
+  "source_clip_id": null,
+  "created_at": "2026-12-25T20:47:14.003421Z",
+  "privacy": "unlisted",
+  "wav_url": "https://media.flowmusic.app/clips/9dd66a35-c8c0-48f5-b7ef-2ec0b555d17c.wav",
+  "audio_url": "https://media.flowmusic.app/clips/9dd66a35-c8c0-48f5-b7ef-2ec0b555d17c.m4a",
+  "image_url": "https://media.flowmusic.app/assets/bd06a77e-c8d2-545a-8366-9f55aabb626b.jpg",
+  "web_url": "https://www.flowmusic.app/song/9dd66a35-c8c0-48f5-b7ef-2ec0b555d17c"
+}

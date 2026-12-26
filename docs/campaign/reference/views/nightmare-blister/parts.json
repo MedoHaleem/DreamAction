@@ -1,0 +1,42 @@
+{
+  "size": { "wide": 95.1, "high": 70.1, "deep": 200.5 },
+  "parts": {
+    "packs": {
+      "count": "five, one behind the other, 28 apart; zero is the ground under the middle of the first",
+      "side": [-13.6, 13.6], "up": [53.4, 60], "front": "[-14, 14], then 28 further back each time",
+      "rows [up, half across, half along]": [[53.4, 11.6, 12], [54.6, 12.8, 13.2], [56.4, 12.8, 13.2], [57, 13.6, 13.9], [59, 13.6, 13.9], [60, 12.9, 13.2]],
+      "colour": "silver #9aa0a6, light #c3c8cb, dark #6a7077; corners cut by 2.6, a raised seam 1.6 wide along the middle", "on": "hinges"
+    },
+    "domes": { "count": "four on each pack", "side": [6.8, -6.8], "front": "6.8 before and behind the middle of its pack", "rows [up, radius]": [[60, 3.5], [62.2, 3.4], [63, 2.6]], "socket": "a ring of light foil, radius 4.4", "colour": "red #b5322e, top #d25a4c", "on": "packs" },
+    "hinges": { "count": "four, across the gap between two packs", "up": 56, "radius": 1.9, "side": [-13, 13], "colour": "dark silver" },
+    "legs": {
+      "count": "ten: a pair to each pack", "pair": true, "colour": "glass #a9bdbd with a pale edge, hubs #7f878c, needles #6f767c", "on": "ground",
+      "joints [side, up]": { "hip": [14, 52.5], "knee": [33, 64], "hub": [43, 20.5], "point": [47.5, 0] },
+      "half thick": { "collar": 3.15, "thigh": 2.5, "knee": 3.35, "barrel": 2.5, "hub": 1.55, "needle": 0.7 },
+      "marks": "the dark plunger half way down the barrel, its rod as a dark core above it, and three printed bands on the outer half below it"
+    },
+    "bottle": {
+      "colour": "brown glass #7a3d12, dark #371708; amber #ffb02e in one closed window on each flank, framed #a4530f, and in a small patch on the brow", "on": "first pack",
+      "axis up": 55.2, "rows [front, radius]": [[14, 13.6], [15.4, 14.8], [37.2, 14.8], [41.5, 13.2], [44.6, 10.2], [46.4, 7.2], [48, 6.6]],
+      "liquid": "the upper edge of the window stands 4.5 above the axis; the window lies between 18.5 and 34.5 in front, its lower corners cut"
+    },
+    "cap": { "colour": "white #d8d6cd, ribs #aeb0ab", "front": [47.2, 55.6], "radius": 7.9, "ribs": 24, "lid": "a disc, radius 6.7, hinged at its upper edge", "on": "neck of the bottle" },
+    "eyes": { "pair": true, "middle [side, up]": [9.8, 63], "wide": 6.9, "high": 4.1, "colour": "ember #ff4a22 with a hot middle, in a socket of dark glass under a slanting brow", "on": "shoulders of the bottle" },
+    "tail": {
+      "colour": "hub light silver, needle dark steel", "on": "fifth pack",
+      "line [up, front]": [[56, -126], [56.4, -132.7], [58.4, -139.3], [63.7, -143.4], [67.7, -142.8], [70, -138]], "half thick": [1.9, 1.7, 1, 0.85, 0.6, 0.1]
+    }
+  },
+  "settled": [
+    "Nobody was there to say yes to the list: the views and creatures.json decide.",
+    "Length: the side view shows five packs of 12 cm with one dome in a row, 122 cm in all. The words say about two metres, five packs, four domes on each. The front and back view show packs 28 wide with two domes side by side; so a pack is 28 long as well, with two rows, and the whole 199.5 cm. Heights, the bottle and the tail are the side view's.",
+    "The front and the back view are seen from above, the cap in the front view at the same time straight on. No camera sees that. Widths are read there at the bottle's own size (29.6 cm across, as in the side view); heights only in the side view.",
+    "The front, back and three-quarter views show four pairs of legs, the first three domes rows of two packs; the side view shows three legs and four more that are pasted in from the front view. The words say one pair to each pack, ten in all.",
+    "The side view has the knees at 39 cm, below the hips; the front, back and three-quarter views have them above the hips and out to the side. The three agree, and only so does it stand like something with many legs: knees at 64, so that they stand above the domes and the needles are steep.",
+    "The cap is shut in the front view and an open ring with a glow in the three-quarter view: it has a lid, which opens to spit.",
+    "The curved needle of the tail unbends for the sting; as modelled it is curled as in the side view.",
+    "Measured with pair: the raw front, side and back views stay out of tolerance everywhere for the reasons above. Against the side view with its packs stretched from 61.7 to 140 cm, 51 to 70 cm up, the bottle, the cap and the packs lie within 2.1 cm (measured again after the critic: still so). Left are the second row of domes, the legs (another number of them, other places) and the hook of the tail, which lies 4 cm further back since the whole is 200 cm long.",
+    "The eyes are larger than painted and the glass of the legs is thicker, so that both can be read from 9 m.",
+    "The liquid does not fill the bottle as it does in the side view: a closed window can be read as the place to aim at, and the rest as brown glass."
+  ]
+}

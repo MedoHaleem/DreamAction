@@ -1,0 +1,16 @@
+{
+  "id": "6c00e5ef-0e31-41f8-b141-1043ff96bd98",
+  "title": "Iron Cadence",
+  "duration_s": 120.2,
+  "sound_prompt": "Transform the slow melancholic orchestral theme into a relentless, exhilarating cinematic battle ostinato in F minor at double-time 160 BPM in 4/4 time, featuring a razor-sharp solo violin driving the primary motif over hammering rhythmic piano chords, racing spiccato low cellos and double basses, aggressive orchestral brass stabs, driving marching snare drums, and precise dry metronome-like woodblock ticks, maintaining continuous high tension and clean acoustic space for game sound effects across a two-minute loop without intro, outro, or fading.",
+  "lyrics": "[Instrumental]",
+  "op_type": "lyria__generate_song",
+  "conversation_id": "33d992e3-38e7-4d39-a50f-35a3bc4d5a94",
+  "source_clip_id": null,
+  "created_at": "2026-12-25T21:34:42.435074Z",
+  "privacy": "unlisted",
+  "wav_url": "https://media.flowmusic.app/clips/6c00e5ef-0e31-41f8-b141-1043ff96bd98.wav",
+  "audio_url": "https://media.flowmusic.app/clips/6c00e5ef-0e31-41f8-b141-1043ff96bd98.m4a",
+  "image_url": "https://media.flowmusic.app/assets/62dd85b4-aa8f-595b-a9a2-db5b9ebfe1c1.jpg",
+  "web_url": "https://www.flowmusic.app/song/6c00e5ef-0e31-41f8-b141-1043ff96bd98"
+}

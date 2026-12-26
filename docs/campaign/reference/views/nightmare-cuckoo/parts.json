@@ -1,0 +1,33 @@
+{
+  "size": { "wide": 122.6, "high": 90, "deep": 87.5 },
+  "axes": "Zero is the lower end of the spring, which hangs straight down. `s` runs out along the wing from its shoulder, in the plane of its blades, which is upright and swept back by 43 degrees: side = 14.6 + 0.731 s, front = -7.6 - 0.682 s.",
+  "parts": {
+    "body": { "colour": "dark carved wood, eight sides", "on": "nothing: it flies", "rows [up, half wide, front, back]": [[21.5, 5, 5, -6], [24.9, 10.4, 10.5, -13], [30, 13.8, 14, -16.3], [36, 14.8, 15, -14], [42.5, 15.1, 15.4, -11.2], [46.3, 14.7, 14.8, -9.7], [50.3, 11.6, 13.6, -6.8]] },
+    "head": { "colour": "the same wood", "on": "body", "joint": [0, 51.5, 2], "rows [up, half wide, front, back]": [[51.2, 10.2, 12.8, -5.8], [56.5, 12.5, 17, -8], [62, 12.2, 19.2, -8.2], [67, 11.7, 18.8, -7.6], [70.5, 9.6, 15.5, -5.8]] },
+    "eyes": { "pair": true, "colour": "ember, lit as a threat, in a dark socket", "on": "head", "side": 8.4, "up": 62.4, "front": 14, "radius": 1.9, "socket": 2.9 },
+    "beak": { "colour": "brass, lighter than the blades", "on": "head", "rows [front, up of ridge, half wide, up of its edge, up of underside]": [[17, 63.3, 4.4, 57.2, 54.4], [26.5, 61, 3.2, 56, 53.9], [32, 56.7, 1.6, 54, 53], [35.2, 52, 0, 52, 52]] },
+    "roof": { "colour": "lighter wood, four courses of shingles", "on": "head", "ridge": { "up": 86.9, "front": [-5.4, 18.5] }, "eaves": { "side": 18.8, "up": [64.4, 69], "front": [-12.7, 21.5] }, "courses end at [side, up]": [[6.3, 81.9], [10.9, 77.5], [15.3, 72.5], [18.8, 69]] },
+    "gear": { "colour": "amber, lit as the weak spot; twelve teeth", "on": "body", "middle": [0, 36.7, 15.4], "radius": 8.9, "root of its teeth": 7.2, "hole": 3.1 },
+    "spring": { "colour": "steel", "on": "body", "radius": 3.5, "wire": 0.5, "up": [0, 22.5], "turns": 6.5 },
+    "shoulder plate": { "pair": true, "colour": "brass, darker", "on": "body", "middle [side, up, front]": [13.2, 46.6, -5], "wide": 10.4, "high": 12.4 },
+    "wing cover": { "pair": true, "colour": "brass, light rim", "on": "body", "corners [side, up]": { "arm": [[13.4, 53.4], [9.9, 50], [11.2, 45.6], [15.6, 44], [23.8, 52.4], [19.3, 55]], "hand": [[30.3, 71.5], [20.9, 64.4], [19.3, 54.2], [23.8, 52.7], [26.9, 63.5]] } },
+    "wing blades": { "pair": true, "colour": "brass", "on": "wing cover", "corners [side, up]": {
+      "1": [[54.3, 90], [52.8, 77.9], [33.8, 59.8], [25.5, 58.2], [27, 68]], "2": [[61.3, 75.6], [55.8, 64.4], [32.6, 54.7], [23.8, 54.2], [30, 64]],
+      "3": [[60.6, 59.3], [53.3, 51.1], [28.4, 49.7], [22.8, 51.7], [30, 58]], "4": [[52.8, 44.3], [43.3, 39.7], [23.8, 47.5], [20.3, 50.5], [29.4, 53]],
+      "5": [[39.1, 33.9], [31.3, 33.7], [18.8, 46.2], [18, 50], [26, 51]], "6": [[27.2, 29.9], [21.3, 31.6], [15, 43.4], [14.8, 46.4], [22, 49]] } },
+    "tail blades": { "pair": true, "colour": "brass, darker", "on": "body", "from, to [side, up, front], half wide": { "inner": [[3.7, 22.8, -14], [9.5, 6.6, -36.5], 4.4], "outer": [[7.9, 24.4, -12], [18.9, 11, -26.5], 5.6] } }
+  },
+  "settled": [
+    "The pictures show six blades in each wing where the words say five, and four in the tail where they say three: the pictures decide.",
+    "The side view is drawn 1.15 times as large as the front one; its numbers are brought to the front's size. What is left is up to 2 cm in height at the tips.",
+    "The side view shows the wing as long as the front one: both are true when it is swept back by 43 degrees, and that is how it stands as modelled.",
+    "Left in the side view, lowest two blades of the wing (30 to 45 cm up, 10 to 21 cm behind the middle): they stand up to 4 cm further back than painted. The front view fixes how far out they are, and one flat wing cannot meet both.",
+    "Left in the side view, root of the wing (32 to 50 cm up, 1 to 10 cm behind the middle) and between its cover and the uppermost blades (53 to 64 cm up, 7 to 10 cm behind): the picture closes these gaps, in the model the sky shows through between wing and back. The wing beats, and closed it would cut into the body.",
+    "Left in the side view, inner blade of the tail (4 to 9 cm up, 16 to 20 cm behind the middle): painted broader from the side than the front and back views leave room for.",
+    "The point of the beak hangs to 47 in the front view and to 52 in the side view: 52, because there its outline is free.",
+    "In the side view the far end of the gable looks out in front of the near one, as if seen from a little ahead: its eaves run to 21.5, the middle of the two.",
+    "The arm of the wing cover is broader at its root than painted in the front view, and runs on into the body, where a fixed plate and a round housing cover its joint: painted, it lies broad on the flank from the side and is narrow from the front. So no sky shows as the wing beats.",
+    "The gear is painted a little redder than the amber of the pictures, and the brass a little duller: the game's light turns both yellower.",
+    "The beak opens, the roof is a lid on a hinge at its back, and a dark ball lies in the neck: no picture shows them, its calls need them."
+  ]
+}

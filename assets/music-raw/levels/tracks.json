@@ -1,0 +1,119 @@
+{
+  "note": "Prompts for scripts/generate-campaign-audio.mjs --set levels (Flow Music, Lyria 4). `from` re-makes another track as a cover, so a level's fight keeps the melody of its calm.",
+  "items": [
+    {
+      "key": "train_calm",
+      "prompt": "Dark, atmospheric, cinematic music for exploring a nightmare. 70 BPM, 4/4, C minor. Night train through violet darkness that never stops. A lonely solo violin sings a long, aching melody over a slow left-hand piano ostinato that rolls like wheels over rail joints; low cellos breathe underneath, a distant bowed-metal whistle now and then. Solo piano and solo violin lead all the way through; no drum groove. Instrumental only, no sung words. Steady level from the first bar to the last: no long intro, no silent break, no ending, no fade. Clear mix that leaves room for sound effects. Loops continuously."
+    },
+    {
+      "key": "train_fight",
+      "from": "train_calm",
+      "strength": 0.6,
+      "prompt": "Turn it into dark cinematic combat music with the same melody and key: faster piano ostinato driving like pistons, urgent staccato violins and cellos, heavy low drums on the beat. Piano and violin stay in the lead. Tense, driving, at full energy from the first bar to the last. Instrumental only, no sung words. Steady level from the first bar to the last: no long intro, no silent break, no ending, no fade. Clear mix that leaves room for sound effects. Loops continuously."
+    },
+    {
+      "key": "train_boss",
+      "prompt": "Epic dark fantasy boss battle music, gothic orchestral, tragic, ominous and relentless, in the manner of a grim action role-playing game. 100 BPM, 4/4, C minor. The Stoker, a giant of coal and fire who feeds an endless train. Crushing, heavy: anvil blows and huge drums like a furnace engine, growling low brass, hammered bass piano octaves, a men's wordless choir chanting darkly, and a desperate solo violin rising above it. Full force from the first bar. Instrumental only, no sung words. Steady level from the first bar to the last: no long intro, no silent break, no ending, no fade. Clear mix that leaves room for sound effects. Loops continuously."
+    },
+    {
+      "key": "street_calm",
+      "prompt": "Dark, atmospheric, cinematic music for exploring a nightmare. 60 BPM, 4/4, E minor. An empty street that is being wiped out of the world. Bare, brittle upright piano playing a few falling notes with holes in the phrase, as if notes had been erased; a frail solo violin with little vibrato answers, fading into icy string harmonics and a hollow low drone. Solo piano and solo violin lead all the way through; no drum groove. Instrumental only, no sung words. Steady level from the first bar to the last: no long intro, no silent break, no ending, no fade. Clear mix that leaves room for sound effects. Loops continuously."
+    },
+    {
+      "key": "street_fight",
+      "from": "street_calm",
+      "strength": 0.6,
+      "prompt": "Turn it into dark cinematic combat music with the same melody and key: stabbing piano octaves, scraping aggressive violins, dry frame drums and a menacing low brass pulse. Piano and violin stay in the lead. Tense, driving, at full energy from the first bar to the last. Instrumental only, no sung words. Steady level from the first bar to the last: no long intro, no silent break, no ending, no fade. Clear mix that leaves room for sound effects. Loops continuously.",
+      "take": "b928abd7"
+    },
+    {
+      "key": "street_boss",
+      "prompt": "Epic dark fantasy boss battle music, gothic orchestral, tragic, ominous and relentless, in the manner of a grim action role-playing game. 84 BPM, 4/4, E minor. The Empty Chair, a chair on spider legs wearing the coat of a man who is gone. Tragic and terrifying: a mournful piano theme, a grieving solo violin, then great waves of strings, a wordless funeral choir and slow, crushing drums. Grief that has turned into a monster. Full force from the first bar. Instrumental only, no sung words. Steady level from the first bar to the last: no long intro, no silent break, no ending, no fade. Clear mix that leaves room for sound effects. Loops continuously."
+    },
+    {
+      "key": "pharmacy_calm",
+      "prompt": "Dark, atmospheric, cinematic music for exploring a nightmare. 66 BPM, 3/4, B minor. A pharmacy at night that goes on for ever, where nobody calls the number. A cold, hypnotic slow piano waltz figure that repeats a little wrongly, glassy high violin harmonics like buzzing tubes, a solo violin sliding uneasily between notes, deep soft double bass. Solo piano and solo violin lead all the way through; no drum groove. Instrumental only, no sung words. Steady level from the first bar to the last: no long intro, no silent break, no ending, no fade. Clear mix that leaves room for sound effects. Loops continuously."
+    },
+    {
+      "key": "pharmacy_fight",
+      "from": "pharmacy_calm",
+      "strength": 0.6,
+      "prompt": "Turn it into dark cinematic combat music with the same melody and key: the waltz turns frantic: hammered piano, shrieking sliding violins, clattering glass-like percussion and deep drums. Piano and violin stay in the lead. Tense, driving, at full energy from the first bar to the last. Instrumental only, no sung words. Steady level from the first bar to the last: no long intro, no silent break, no ending, no fade. Clear mix that leaves room for sound effects. Loops continuously."
+    },
+    {
+      "key": "pharmacy_boss",
+      "prompt": "Epic dark fantasy boss battle music, gothic orchestral, tragic, ominous and relentless, in the manner of a grim action role-playing game. 108 BPM, 3/4, B minor. The Wrong Name, a giant of medicine boxes whose name has been scratched out. Unhinged and grand: a dissonant stabbing piano in three, violins that slide and shriek, a wordless whispering and wailing choir, low brass clusters, pounding irregular drums. Full force from the first bar. Instrumental only, no sung words. Steady level from the first bar to the last: no long intro, no silent break, no ending, no fade. Clear mix that leaves room for sound effects. Loops continuously."
+    },
+    {
+      "key": "rooftops_calm",
+      "prompt": "Dark, atmospheric, cinematic music for exploring a nightmare. 72 BPM, 6/8, F sharp minor. Rooftops that have come loose and drift under a red moon. A soaring, sorrowful solo violin over wide, slowly climbing piano arpeggios, airy strings that swell like wind, dark low drone far below; dizzy, beautiful and dangerous. Solo piano and solo violin lead all the way through; no drum groove. Instrumental only, no sung words. Steady level from the first bar to the last: no long intro, no silent break, no ending, no fade. Clear mix that leaves room for sound effects. Loops continuously."
+    },
+    {
+      "key": "rooftops_fight",
+      "from": "rooftops_calm",
+      "strength": 0.6,
+      "prompt": "Turn it into dark cinematic combat music with the same melody and key: galloping piano arpeggios, a fierce virtuoso violin, storming strings and big rolling drums. Piano and violin stay in the lead. Tense, driving, at full energy from the first bar to the last. Instrumental only, no sung words. Steady level from the first bar to the last: no long intro, no silent break, no ending, no fade. Clear mix that leaves room for sound effects. Loops continuously."
+    },
+    {
+      "key": "rooftops_boss",
+      "prompt": "Epic dark fantasy boss battle music, gothic orchestral, tragic, ominous and relentless, in the manner of a grim action role-playing game. 92 BPM, 6/8, F sharp minor. The Cistern, a water tower that walks beneath a red moon. Colossal and majestic: slow giant steps in bass drum and low brass, cascading piano like falling water, a soaring tragic solo violin over full strings, a wordless choir swelling like a flood. Full force from the first bar. Instrumental only, no sung words. Steady level from the first bar to the last: no long intro, no silent break, no ending, no fade. Clear mix that leaves room for sound effects. Loops continuously."
+    },
+    {
+      "key": "stairwell_calm",
+      "prompt": "Dark, atmospheric, cinematic music for exploring a nightmare. 60 BPM, 4/4, G minor. Down the inside of a colossal clock tower by candlelight. A quiet piano ticks one note a second like a great pendulum, a solo violin plays a grave baroque lament above it, deep cello, a far cathedral reverb, now and then one low tolling bell. Solo piano and solo violin lead all the way through; no drum groove. Instrumental only, no sung words. Steady level from the first bar to the last: no long intro, no silent break, no ending, no fade. Clear mix that leaves room for sound effects. Loops continuously."
+    },
+    {
+      "key": "stairwell_fight",
+      "from": "stairwell_calm",
+      "strength": 0.6,
+      "prompt": "Turn it into dark cinematic combat music with the same melody and key: racing clockwork piano, furious baroque violin runs, ticking percussion, anvils and heavy drums. Piano and violin stay in the lead. Tense, driving, at full energy from the first bar to the last. Instrumental only, no sung words. Steady level from the first bar to the last: no long intro, no silent break, no ending, no fade. Clear mix that leaves room for sound effects. Loops continuously."
+    },
+    {
+      "key": "stairwell_boss",
+      "prompt": "Epic dark fantasy boss battle music, gothic orchestral, tragic, ominous and relentless, in the manner of a grim action role-playing game. 120 BPM, 4/4, G minor. The Toll, a cathedral bell with arms of stone, on the dial of a great clock. Gothic and relentless: huge tolling church bells, pipe organ, a full wordless Latin-style choir, furious baroque violins, hammered piano and thunderous drums. Sacred music gone wrong. Full force from the first bar. Instrumental only, no sung words. Steady level from the first bar to the last: no long intro, no silent break, no ending, no fade. Clear mix that leaves room for sound effects. Loops continuously."
+    },
+    {
+      "key": "bridge_calm",
+      "prompt": "Dark, atmospheric, cinematic music for exploring a nightmare. 64 BPM, 4/4, A minor. An old iron bridge in a storm, with something huge swimming alongside. Deep rolling piano in the lowest octaves like black water, a solo violin crying a mournful sea lament, dark cello waves that rise and sink, distant thunder-like bass drum. Solo piano and solo violin lead all the way through; no drum groove. Instrumental only, no sung words. Steady level from the first bar to the last: no long intro, no silent break, no ending, no fade. Clear mix that leaves room for sound effects. Loops continuously.",
+      "take": "0d642206"
+    },
+    {
+      "key": "bridge_fight",
+      "from": "bridge_calm",
+      "strength": 0.6,
+      "prompt": "Turn it into dark cinematic combat music with the same melody and key: thundering low piano, slashing violins, surging cellos and huge storm drums. Piano and violin stay in the lead. Tense, driving, at full energy from the first bar to the last. Instrumental only, no sung words. Steady level from the first bar to the last: no long intro, no silent break, no ending, no fade. Clear mix that leaves room for sound effects. Loops continuously."
+    },
+    {
+      "key": "bridge_boss",
+      "prompt": "Epic dark fantasy boss battle music, gothic orchestral, tragic, ominous and relentless, in the manner of a grim action role-playing game. 96 BPM, 4/4, A minor. The Leviathan, a sea serpent as long as the river, in a storm. Vast and overwhelming: surging low strings and brass like waves breaking, thunderous drums, a dark wordless choir, rolling piano in the deepest octaves, and a lamenting solo violin fighting the storm. Full force from the first bar. Instrumental only, no sung words. Steady level from the first bar to the last: no long intro, no silent break, no ending, no fade. Clear mix that leaves room for sound effects. Loops continuously."
+    },
+    {
+      "key": "midnight_calm",
+      "prompt": "Dark, atmospheric, cinematic music for exploring a nightmare. 68 BPM, 3/4, D minor. A causeway of puppet stages leading to a giant clock, shortly before midnight. A delicate, sinister piano waltz slightly out of tune, a solo violin playing a ghostly dance as if pulled by strings, pizzicato cello, a faint music box, cold string pad. Solo piano and solo violin lead all the way through; no drum groove. Instrumental only, no sung words. Steady level from the first bar to the last: no long intro, no silent break, no ending, no fade. Clear mix that leaves room for sound effects. Loops continuously."
+    },
+    {
+      "key": "midnight_fight",
+      "from": "midnight_calm",
+      "strength": 0.6,
+      "prompt": "Turn it into dark cinematic combat music with the same melody and key: a mad driving waltz: hammering piano, wild, spinning solo violin, col legno strings and heavy drums on beat one. Piano and violin stay in the lead. Tense, driving, at full energy from the first bar to the last. Instrumental only, no sung words. Steady level from the first bar to the last: no long intro, no silent break, no ending, no fade. Clear mix that leaves room for sound effects. Loops continuously."
+    },
+    {
+      "key": "opera_calm",
+      "prompt": "The Hushed Opera. Original seamless nocturnal exploration music, 80 BPM 4/4 F minor. In an empty opera house under a violet sea of stars a felt piano plays a fragile questioning motif answered by a muted solo violin, glass harmonica, soft plucked harp and distant bowed vibraphone. Unnerving intimate silences between notes but steady level, no intro or ending, no fades, no vocals, leave space for game sounds. Two minutes."
+    },
+    {
+      "key": "opera_fight",
+      "from": "opera_calm",
+      "strength": 0.6,
+      "prompt": "Turn this theme into a relentless original battle ostinato in F minor, double time 160 BPM 4/4. Give the motif to razor sharp solo violin over hammering piano, racing low strings, brass stabs and marching snare with dry metronome ticks. From the first bar to the last, exhilarating, tense, clean space for game effects. Instrumental, no intro, no outro or fades. Continuous two minute combat loop."
+    },
+    {
+      "key": "opera_boss",
+      "prompt": "Silent Scream, original final boss score for a nightmare opera. 120 BPM, 4/4 F minor. A tragic soaring wordless high choir surges against a great pipe organ and an enraged solo violin, cascading grand piano octaves, pounding orchestral bass drums and choked sudden accents. A huge and terrifying lament. Full force immediately, clear instrumental mix for combat, no sung words, no ending or fade, two minutes of continuous loopable music."
+    },
+    {
+      "key": "midnight_boss",
+      "prompt": "Epic dark fantasy boss battle music, gothic orchestral, tragic, ominous and relentless, in the manner of a grim action role-playing game. 126 BPM, fast 3/4 waltz, D minor. The Marionette, a giant dancing puppet at the stroke of midnight, the last boss of all. A grand, tragic, deranged waltz: virtuoso solo violin, thundering piano, a broken music box, full strings, a wordless choir, heavy drums on beat one. Elegant, cruel and heartbreaking. Full force from the first bar. Instrumental only, no sung words. Steady level from the first bar to the last: no long intro, no silent break, no ending, no fade. Clear mix that leaves room for sound effects. Loops continuously."
+    }
+  ]
+}

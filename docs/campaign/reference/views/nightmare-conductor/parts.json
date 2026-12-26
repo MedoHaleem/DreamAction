@@ -1,0 +1,33 @@
+{
+  "size": { "wide": 125.6, "high": 220, "deep": 60 },
+  "parts": {
+    "shoes": { "pair": true, "colour": "black leather", "on": "ground", "side": [5.5, 39], "up": [0, 14], "front": [-10.6, 20], "turned out": "49 degrees; 40 long, 9 wide; toe 4.5 high, instep 13" },
+    "trouser legs": { "pair": true, "colour": "black cloth", "on": "shoes", "rows [up, side, side, front, front]": [[12.5, 5.2, 15.7, -10.8, 0.9], [25, 5.8, 15.2, -9.9, 0.7], [44, 5.6, 15.4, -9.6, 0.6]] },
+    "coat skirt": { "colour": "dark violet", "on": "trouser legs", "rows [up, half width, back, front]": [[42, 25.7, -21.3, 17.8], [60, 24, -19.5, 16.8], [80, 21.4, -17.3, 16], [100, 18.8, -15.1, 14.9], [120, 16.4, -13.2, 14.2]], "hem": "44.5 up at the sides, 41 in the middle", "hangs on": "22 strands of 3 links" },
+    "coat bodice": { "colour": "dark violet", "on": "coat skirt", "rows [up, half width, back, front]": [[120, 16.4, -13.2, 14.2], [130, 18, -14.3, 14.4], [148, 21.3, -17.2, 13.8], [158, 24, -16.5, 12.9], [165, 28.6, -14.3, 12.1], [171, 14, -11.9, 11.7]] },
+    "collar": { "colour": "dark violet, lining nearly black", "on": "coat bodice", "rows [up, half width, back, front]": [[170, 13.8, -11.9, 11.7], [180.5, 15.5, -12.8, 15.6]], "open": "in front, 4 at the foot and 8 at the top" },
+    "left sleeve": { "colour": "dark violet", "on": "coat bodice", "rows [up, side, side, front, front]": [[64.5, 37.6, 51.5, -6.3, 7.2], [80, 35.2, 48.4, -8.5, 5], [100, 32.3, 43.6, -11.3, 2], [113, 29.8, 40.5, -12, 0.4], [130, 25.6, 36.6, -12.5, 2.5], [150, 21.3, 31.9, -12, 4.6], [165, 20, 28.6, -8, 1]] },
+    "right sleeve": { "colour": "dark violet", "on": "coat bodice", "as": "the left one, elbow 4 cm and wrist 20 cm further forward" },
+    "left hand": { "colour": "pale skin", "on": "left sleeve", "side": [40.7, 56.5], "up": [44, 65], "front": [-5.8, 10.2] },
+    "tickets": { "count": 4, "colour": "cream", "on": "left hand", "side": [33.7, 65.5], "up": [28, 55], "front": [-4.5, 16.7], "each": "9 wide, 25.5 long, spread from -26 to 32 degrees; two notches at each end" },
+    "ticket punch": { "colour": "iron", "on": "right sleeve", "side": [-60, -32], "up": [19, 65], "front": [16, 38.5], "bolt": [-44.8, 40.5], "thick": 7, "jaws": "ends squared, at rest 0.25 rad open" },
+    "watch": { "colour": "amber face, brass rim", "on": "coat bodice", "side": [-10.4, 10.4], "up": [131, 152], "front": [12.6, 20], "ring above": [152, 159] },
+    "buttons": { "count": 6, "colour": "brass", "on": "coat bodice", "at [side, up]": [[-11, 157], [10.8, 157], [-7, 128.7], [7, 128.7], [-5.8, 115.4], [5.8, 115.4]], "radius": 1.6 },
+    "lantern base": { "colour": "brass", "on": "collar", "rows [up, radius]": [[170, 8.5], [177, 9.6], [180, 9.6], [185, 6], [185.5, 6.9], [188.3, 6.9]] },
+    "lantern glass": { "colour": "ember red in rings, a flame of 7 by 10 at 193 up", "on": "lantern base", "rows [up, radius]": [[188.3, 6.2], [192, 7.9], [195.5, 8.4], [199, 8], [203, 6.6], [205.5, 6.7]] },
+    "lantern bars": { "count": 4, "colour": "brass", "on": "lantern base", "at the corners [up, side and front]": [[181, 9], [183, 13], [207, 10.5]], "thick": 3.3 },
+    "cap": { "colour": "black", "on": "lantern bars", "band": { "side": [-11.4, 11.4], "up": [204.5, 211], "front": [-10.5, 11.7] }, "crown": { "side": [-15.3, 15.3], "up": [208, 220], "front": [-13, 16.9], "falls": "7.4 from front to back" }, "peak": { "side": [-9, 9], "up": [204.5, 209], "front": [10, 23] } }
+  },
+  "settled": [
+    "Zero is under the middle of the figure in the front view, and 1.5 cm behind the middle of the coat in the side view (524 px of 1024).",
+    "Front and side both show the lantern as two bars with the glass between them: four bars at the corners of a square, as 'one square lantern' says. The bar in the middle of the side and back views would be a fifth one in front of the glass and is left out.",
+    "The side view shows the fan and the punch flat, as the front does. Flat things cannot face both ways: the fan stands turned by 25 degrees, the punch by only 5, so that its open jaws show in play; in the side view both are narrower than painted, and the whole of him is 2 cm narrower in front.",
+    "The right arm hangs further forward than the left one in the side view, and the front view does not contradict it: modelled so.",
+    "The back view has the figure's own right and left as seen from behind; its punch is a mirror image of the front's and is not measured.",
+    "The perforation of the tickets is grey in the pictures; it glows ember here, because ember is what hurts.",
+    "Colours are lighter than painted: he stands in a violet night, and near-black cloth would be a hole in it.",
+    "The biting ends of the punch glow ember, which the pictures do not show: they hurt, and must be found at a glance against his iron and the night.",
+    "At 3 cm the punch, the fan and the inner sides of the shoes are up to 5 cm off in front, side and back: the punch and the fan because they are turned, the shoes because they are turned out by 49 degrees as the top view asks. At 3 percent of his height nothing is off.",
+    "The boards of his movements were not painted when he was built; his acts follow the words of the queue."
+  ]
+}

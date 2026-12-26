@@ -1,0 +1,15 @@
+{
+  "size": { "wide": 118, "high": 140, "deep": 52.4 },
+  "parts": {
+    "porcelain face with dark backing": { "rows [up, side, side, front, front]": [[44,-32,32,-9,22],[62,-42,42,-11,26],[85,-46,46,-12,24],[101,-39,39,-10,19],[108,-23,23,-7,14]], "colour": "ivory, parchment, plum", "on": "air" },
+    "hinged chin and parted lips": { "rows [up, side, side, front, front]": [[25,-8,8,5,17],[34,-21,21,-2,23],[46,-32,32,-9,23]], "colour": "ivory, wine, ink", "on": "face" },
+    "black sockets, brows and ember slits": { "pair": true, "side": [6, 41], "up": [63, 88], "front": [4, 26], "colour": "ink, brass, ember", "on": "face" },
+    "faceted nose": { "side": [-8, 8], "up": [52, 80], "front": [22, 35], "colour": "ivory, parchment", "on": "face" },
+    "hairline cracks and red tears": { "side": [-38, 40], "up": [34, 103], "front": [3, 26], "colour": "ink, wine", "on": "face" },
+    "forehead jewel and diamond setting": { "side": [-11, 11], "up": [81, 106], "front": [18, 30], "colour": "amber, brass", "on": "face" },
+    "asymmetric crescent diadem": { "rows [up, side, side, front, front]": [[89,-41,41,-10,9],[105,-51,49,-12,9],[119,-54,53,-12,9],[140,44,44,-7,4]], "colour": "plum, brass, red", "on": "temples" },
+    "ear studs and cords": { "pair": true, "side": [41, 56], "up": [29, 85], "front": [-13, 6], "colour": "brass, bronze", "on": "temples" },
+    "knotted silk tassels": { "pair": true, "side": [39, 59], "up": [0, 34], "front": [-17.4, 7.4], "colour": "wine, red, brass", "on": "cords" }
+  },
+  "settled": ["Approved 1.4 m silhouette fallback after gflow stopped; no flat views or silhouette comparisons available. Height includes tassels, excluding in-game hover. Widths, depths and joints set by design."]
+}

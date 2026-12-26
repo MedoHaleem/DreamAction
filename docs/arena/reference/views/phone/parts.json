@@ -1,0 +1,36 @@
+{
+  "size": { "wide": 75.6, "high": 185.6, "deep": 76.9 },
+  "frames": {
+    "casing": "cm on a base lying flat: x to its left, y up, z forward. The base's middle hangs at [0, 135.2, 6] and the nose is 12 degrees (0.208 rad) down.",
+    "dial": "cm from the casing's [0, 27.2, 15.8], z out of the face, which lies 36 degrees from the base",
+    "handset": "cm from the middle of its top, [0, 220, -1.2], y down"
+  },
+  "parts": {
+    "base, casing": { "rows [up, half width, front, back]": [[0, 30.4, 35.6, -36.5], [11.4, 30.5, 35.3, -36.9], [14.7, 29.6, 26, -36.7], [21.5, 19.5, 8, -32]], "colour": "TEAL, bevel towards LIGHT", "on": "air" },
+    "front wedge, casing": { "rows [up, half width, front, back]": [[11.4, 30.6, 35.5, -5], [17, 28, 30, -5.5], [38.5, 22.8, 0.7, -8], [42.4, 16.5, -4.4, -9]], "colour": "TEAL to LIGHT, its back DEEP", "on": "base" },
+    "cradle cheeks, casing": { "pair": true, "rows [up, side, side, front, back]": [[14, 11, 19.8, -5, -34], [21.5, 11, 19.4, -5.6, -32.2], [42.8, 11, 16.8, -8.4, -25.4]], "colour": "TEAL", "on": "base" },
+    "horns, casing": { "pair": true, "side": [11, 16.8], "front one": [-14.6, -8.7], "rear one": [-27.4, -23.2], "top": [47.2, 46.8], "colour": "LIGHT", "on": "cheeks" },
+    "feet, casing": { "pair": true, "side": [15.6, 26.4], "front": [[20.4, 31.6], [-32.6, -21.4]], "up": [-3, 0.4], "colour": "DEEP", "on": "base" },
+    "dial": { "radius": 17.4, "thick": 3, "holes": "10 of radius 2.35 at 13.6 from the middle, 26.7 degrees apart, the first 60 degrees above its left", "stop": "24 degrees below its left", "colour": "TEAL, edge LIGHT", "on": "front wedge" },
+    "eye": { "radius": 9.6, "bulge": 3, "ball": 17, "pupil": [1.7, 7.3], "lit": "weak", "on": "dial" },
+    "handset": { "side": [-37.8, 37.8], "handle": "11.6 high, 11.2 deep", "cup radius": 10.4, "cup leans": "18 degrees inwards", "bottom": 33.3, "colour": "TEAL, ridge LIGHT", "on": "air, 8 above the horns" },
+    "cord": { "from": "casing [0, 8, -38]", "radius": 4.5, "windings": 46, "big loops": "2 of radius 20.5, between 100 and 50 above the ground", "colour": "DARK and LIGHT", "on": "casing" },
+    "plug": { "long": 16.5, "wide": 10.8, "colour": "TEAL, pins PIN", "on": "cord" }
+  },
+  "settled": [
+    "Scale: measured at 180 cm in all, the casing would be 56 cm wide and not 62. Casing and handset are drawn 1.1 times larger, which gives 61 cm, a middle at 1.54 m and a top at 2.20 m; the cord is pressed to 0.86 m so that it still ends 0.35 m above the ground.",
+    "The plug points another way in each view: the front view is taken, pins to its left. One plug, also where the board's sixth pose shows two.",
+    "The front and side views do not agree on where the cord's loops lie. The front view's heights are taken. The cord swings all the time, so its places are not held to a tolerance.",
+    "Cracks are ember and not gold, because gold is the player's. Gold shows only in the breaks and flames of its death. Their ember is redder (#ff4010) than on the sheet, because a brightly lit orange turned gold.",
+    "The windup is up, white and coiled by 0.36 s of its 0.9 s, so that most of it can be read as a warning.",
+    "Drawn out behind it, the cord swings mostly up and down: round windings looked like a ring from the front and from behind.",
+    "Getting up, the handset first rises beside the casing and then comes in over the top.",
+    "In a whip the cord swings back first and passes beneath the casing on its way forward.",
+    "The sparks between handset and cradle show only while it winds up, rings and dies: in the other acts they would read as a warning.",
+    "Two lids hide under the dial; the pictures show only the upper one, half shut.",
+    "The sixth pose of the board has no eye: the lids shut for a moment instead.",
+    "The eye stands out some 3 cm further than in the side view, so that the weak spot can be seen from the side.",
+    "The phone hangs in the air and plants no feet: moment.way is not used. While it lies staggered its four feet stay where they fell.",
+    "The colours are the sheet's teal, lighter than painted there, so that the facets still show at night."
+  ]
+}

@@ -1,0 +1,77 @@
+{
+  "candle-0": {
+    "w": 101,
+    "h": 170,
+    "wick": 0.441
+  },
+  "candle-1": {
+    "w": 105,
+    "h": 221,
+    "wick": 0.449
+  },
+  "candle-2": {
+    "w": 84,
+    "h": 144,
+    "wick": 0.474
+  },
+  "flame-0": {
+    "w": 61,
+    "h": 137
+  },
+  "flame-1": {
+    "w": 54,
+    "h": 161
+  },
+  "flame-2": {
+    "w": 61,
+    "h": 151
+  },
+  "lamplighter-live": {
+    "w": 120,
+    "h": 241
+  },
+  "lamplighter-spent": {
+    "w": 120,
+    "h": 241
+  },
+  "crescent-live": {
+    "w": 102,
+    "h": 241
+  },
+  "crescent-spent": {
+    "w": 133,
+    "h": 241
+  },
+  "telescope-live": {
+    "w": 91,
+    "h": 442
+  },
+  "telescope-spent": {
+    "w": 91,
+    "h": 442
+  },
+  "nightlight-live": {
+    "w": 165,
+    "h": 241
+  },
+  "nightlight-spent": {
+    "w": 165,
+    "h": 241
+  },
+  "toy-live": {
+    "w": 163,
+    "h": 241
+  },
+  "toy-spent": {
+    "w": 163,
+    "h": 241
+  },
+  "mirror-live": {
+    "w": 109,
+    "h": 241
+  },
+  "mirror-spent": {
+    "w": 105,
+    "h": 241
+  }
+}

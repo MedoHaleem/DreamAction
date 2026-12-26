@@ -1,0 +1,15 @@
+{
+  "size": { "wide": 204, "high": 180, "deep": 113 },
+  "parts": {
+    "rubber rollers with brass hubs and treads": { "pair": true, "side": [22, 61.4], "up": [0, 38], "front": [-19, 19], "colour": "ink, violet, brass", "on": "ground" },
+    "axle and rocker": { "side": [-60, 60], "up": [13, 49], "front": [-14, 14], "colour": "bronze, brass", "on": "rollers" },
+    "lacquer shell": { "side": [-67, 67], "up": [29, 163], "front": [-32, 32], "colour": "violet, plum", "on": "rocker" },
+    "tension ropes and lugs": { "side": [-71, 71], "up": [25, 167], "front": [-35, 35], "colour": "brass, ivory", "on": "shell" },
+    "red and brass hoops with ember seam": { "side": [-72, 72], "up": [24, 168], "front": [-38, 38], "colour": "wine, brass, ember", "on": "shell" },
+    "ivory skin and radial points": { "side": [-61, 61], "up": [35, 157], "front": [33, 37], "colour": "ivory, parchment, wine", "on": "front hoop" },
+    "centre gem in star bezel": { "side": [-18, 18], "up": [78, 114], "front": [37, 46], "colour": "amber, bronze, brass", "on": "skin" },
+    "crossed wooden mallets": { "pair": true, "rows [up, side, side, front, front]": [[64, -44, -31, -57, -36], [115, 19, 27, -57, -36], [166, 84, 92, -57, -36]], "colour": "plum, brass", "on": "rear hoop" },
+    "felt heads and bindings": { "pair": true, "side": [74, 102], "up": [152, 180], "front": [-67, -26], "colour": "wine, red, ivory", "on": "mallets" }
+  },
+  "settled": ["Approved 1.8 m silhouette fallback: gflow stopped before this creature. No front, side or back comparison; widths, depths and joints set by design. The two mallets pass on different planes behind the ivory skin."]
+}

@@ -1,0 +1,93 @@
+{
+ "size": {
+  "wide": 77,
+  "high": 75,
+  "deep": 53,
+  "jaws wide": 61
+ },
+ "frame": "Centimetres. side: its own left is plus. up: from the ground. ahead: from the hinge, which stands 21 behind the middle and 56.6 up. Across, the sheet's numbers are multiplied by 1.5; the lists below hold the sheet's own.",
+ "parts": {
+  "outline of the upper jaw, half [side, ahead]": [
+   [0, 50.5],
+   [7.5, 49],
+   [14.5, 42],
+   [19.8, 28],
+   [18.6, 13],
+   [14.8, 3],
+   [8, -1.5],
+   [0, -2.5]
+  ],
+  "outline of the lower jaw": "the same, 0.93 across and 0.9 ahead",
+  "upper jaw": {
+   "closed": "turned 28 degrees down from the sheet",
+   "lower edge, up": [65.6, 65.2, 63.4, 59.9, 56.3, 55.8, 56.2, 56.2],
+   "top of the band, up": [73.4, 73.2, 71.8, 70.4, 66.8, 64.4, 63.6, 63.6],
+   "highest": 75,
+   "colour": "ivory, shell purple and blue to the back",
+   "on": "hinge"
+  },
+  "lower jaw": {
+   "upper edge, up": [37.6, 38.2, 40, 43.8, 49.5, 54, 56, 56],
+   "foot of the band, up": [30.2, 30.8, 32.2, 35.4, 39.2, 41.4, 41, 41],
+   "lowest": 28.2,
+   "colour": "ivory, darker shell",
+   "on": "legs"
+  },
+  "upper teeth, five each side [gum up, tip up]": [
+   [59.6, 49.4],
+   [58.6, 45.8],
+   [56.6, 50],
+   [54.8, 49.4],
+   [53.6, 50.6]
+  ],
+  "lower teeth, five each side [gum up, tip up]": [
+   [42.6, 49.4],
+   [43.4, 51.6],
+   [45.6, 51],
+   [48.2, 52],
+   [51, 53]
+  ],
+  "throat": {
+   "up": [50, 63.2],
+   "ahead": [4, 9.5],
+   "colour": "ember, lit threat; coals in amber, lit weak"
+  },
+  "middle legs, as built": {
+   "pair": true,
+   "rows [up, side, ahead]": [
+    [35, 24.5, 22],
+    [19.6, 32, 22.3],
+    [0, 29, 22.7]
+   ]
+  },
+  "front legs, as built": {
+   "pair": true,
+   "rows [up, side, ahead]": [
+    [34.5, 17.5, 33],
+    [19.8, 24, 38.5],
+    [0, 20.5, 36.5]
+   ]
+  },
+  "back legs, as built": {
+   "pair": true,
+   "rows [up, side, ahead]": [
+    [35.5, 17.5, 9.2],
+    [19.8, 24, 4.5],
+    [0, 20.5, 7]
+   ]
+  }
+ },
+ "settled": [
+  "The task asks for 75 cm standing and jaws 62 cm wide. On the sheet the jaws are 41 wide at that height, so everything is spread across by 1.5; height and depth are the sheet's.",
+  "75 cm is the height with the jaws shut. With the jaws as open as on the sheet it is 98 cm, and the views are measured at that height. Front and back views were stretched across by 1.5 before pair.",
+  "The legs are as thick as on the sheet, not 1.5 times as thick. The front and back pairs stand in line; the sheet shows the far pair further in, which is perspective.",
+  "The gold of the frame wood is browned, because bright gold is the player's.",
+  "The light gap at the hinge in the front and back views is left out: a web of gum closes it and stretches with the jaws.",
+  "The weak core is three uneven coals. One round spot in the red throat looked like an eye, and the prompt says no eyes.",
+  "One round of the legs is 52 cm of way, about seven a second at 3.8 m/s: legs of 37 cm cannot reach further.",
+  "It flips sideways, over its left or right by its seed, and goes on round the same way to stand up.",
+  "Teeth are blocks that end flat, of uneven length, with one long tooth on each side above, as on the sheet's front view.",
+  "The web behind the teeth is lit threat, so that the crouch glows from the side and from behind too. It is dark red at rest.",
+  "Each plane of the shell has one shade, as on the sheet."
+ ]
+}

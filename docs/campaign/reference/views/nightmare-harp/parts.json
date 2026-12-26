@@ -1,0 +1,12 @@
+{
+  "size": { "wide": 135, "high": 220, "deep": 41.5 },
+  "parts": {
+    "scissor blades": { "pair": true, "colour": "steel, ivory and ember", "on": "ground", "rows [up, side, side, front, front]": [[0,46,46,-5,5],[37,17,35,-8,8],[70,0,18,-8,8],[84,-7,7,-9,9]] },
+    "pin and rosette": { "side": [-18,18], "up": [69,105], "front": [-19,22], "colour": "brass, burgundy and amber", "on": "scissor blades" },
+    "soundbox": { "colour": "violet, burgundy and brass", "on": "pin", "rows [up, side, side, front, front]": [[82,-16,13,-14,14],[114,-28,2,-13,13],[179,-58,-37,-10,10],[199,-62,-44,-9,9]] },
+    "pillar": { "colour": "violet and ivory with brass collars", "on": "pin", "rows [up, side, side, front, front]": [[86,-5,12,-10,10],[111,32,48,-10,10],[180,43,59,-10,10],[199,42,62,-11,11]] },
+    "scroll neck": { "side": [-65,70], "up": [168,220], "front": [-12,12], "colour": "violet, brass and burgundy", "on": "pillar and soundbox" },
+    "tuning pins and five strings": { "side": [-29,33], "up": [96,197], "front": [-12,12], "colour": "ivory and brass", "on": "neck and soundbox" }
+  },
+  "settled": ["The reference painter stopped before this enemy. No front, side, back or three-quarter view; no image measurements or comparison. Built to the approved 2.2 m height with a triangular frame and two articulated, splayed blades. Dimensions describe the neutral pose in centimetres."]
+}

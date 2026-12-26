@@ -1,0 +1,39 @@
+{
+  "axes": "Centimetres on the hand's own axes: along the barrel (+y), up (+x), left (+z). 0 is the middle of the palm; the rifle's own middle lies at left -1.2. side.png is seen from the rifle's right, 0.125 cm to a pixel; pixel 743, 81 of it is along 57.3, up 6.46.",
+  "size": { "along": 88.5, "up": 22.25, "left": 6.88 },
+  "parts": {
+    "buttplate": { "along": [-31.2, -28.0], "up": [-10.1, 2.1], "thick": 3.2, "colour": "BRASS" },
+    "stock and forend": { "along": [-29.0, 32.5], "up": [-9.8, 5.5], "thick": 3.3, "colour": "INDIGO with STAR_EDGE bevels, FLECK stars and teal-gold galaxy swirl" },
+    "guard": { "along": [-1.2, 6.8], "up": [-2.35, 1.15], "thick": 1.2, "colour": "BRASS" },
+    "trigger": { "along": [0.6, 2.0], "up": [-1.4, 0.8], "thick": 0.7, "colour": "SHINE" },
+    "receiver": { "along": [-1.5, 19.3], "up": 6.46, "radius": 1.24, "sides": 8, "colour": "BRASS with dark BORE breech recess", "breech": { "along": [2.8, 10.5] } },
+    "bolt": { "along": [-0.8, 10.2], "up": 6.46, "handle": { "along": 1.4, "up": [3.5, 6.46], "left": [-3.1, -1.2] }, "colour": "SHINE and BRASS" },
+    "cartridge": { "along": [4.7, 8.3], "up": 6.46, "radius": 0.85, "colour": "STARLIGHT" },
+    "scope rings": { "pair": true, "along": [[2.5, 4.2], [9.6, 11.4]], "up": [7.3, 11.65], "radius": 1.42, "colour": "BRONZE and BRASS" },
+    "scope": {
+      "along": [-4.9, 17.6], "up": 10.2, "sides": 8, "colour": "BRASS tube with dark LENS",
+      "rows [along, radius]": [[-4.9, 1.6], [-3.7, 1.6], [-2.8, 1.26], [12.8, 1.26], [15.3, 2.08], [17.6, 2.08]]
+    },
+    "rear barrel sleeve": { "along": [19.3, 32.3], "up": 6.46, "radius": 1.96, "sides": 8, "colour": "BRASS" },
+    "barrel collar": { "along": [32.3, 34.0], "up": 6.46, "radius": 2.43, "sides": 8, "colour": "INDIGO and STAR_EDGE" },
+    "front barrel": {
+      "along": [34.0, 47.7], "up": 6.46, "sides": 8, "colour": "BRASS",
+      "rows [along, radius]": [[34.0, 1.97], [47.7, 1.90]]
+    },
+    "muzzle bell": {
+      "along": [47.7, 57.3], "up": 6.46, "sides": 8, "colour": "BRASS with dark BORE",
+      "rows [along, radius]": [[47.7, 1.90], [49.2, 2.77], [54.5, 2.77], [55.3, 3.44], [57.3, 3.44]]
+    },
+    "muzzle star": { "along": [55.6, 57.15], "up": 6.46, "radius": 1.95, "points": 5, "colour": "STAR" },
+    "muzzle burst": { "along": [55.2, 56.8], "up": 6.46, "radius": 1.2, "points": 5, "colour": "STAR" }
+  },
+  "settled": [
+    "Scale is 0.125 cm per pixel (88.5 cm total length, 22.25 cm total height), placing the curved pistol-grip wrist across palm origin (0, 0, 0), the trigger at along 0.6..2.0, up -1.4..0.8, and the barrel axis at up 6.46 cm — closely matching the Lamplighter's grip and barrel placement in the banisher's right hand.",
+    "The sheet has no front, back or top view: stock and forend thickness is chosen as 3.3 cm (half 1.65 cm) so the right hand wraps the wrist cleanly while the octagonal muzzle bell reaches 6.88 cm across.",
+    "Scope mount rings are bronze and brass rather than the sheet's dark indigo collars, matching the assignment's two brass rings while keeping visual contrast against the brighter brass scope tube.",
+    "The starry-night painted texture of the stock and forend is rendered in low-poly facets as deep starry indigo with luminous slate-blue bevels, raised golden star flecks on both sides, and a faceted teal-and-gold galaxy swirl emblem on the buttstock.",
+    "The receiver includes an open upper-right breech recess filled by the brass bolt body at rest; rotating the bolt handle 72 deg upward and sliding rearward 7.5 cm opens the breech cleanly for the glowing starlight cartridge to fly in during reload.",
+    "A hidden muzzle burst star sits inside the dark bore at rest (never protruding past along 57.3 cm) and expands explosively on frame 1 of fire, undoing BLEND so the flash is immediately readable.",
+    "By eye: all bolt-action, firing, and reload timings. No storyboard shows the movements."
+  ]
+}

@@ -1,0 +1,44 @@
+{
+  "axes": "Centimetres on the hand's own axes: along the barrel (+y), up (+x), left (+z). 0 is the middle of the palm; the cannon's own centerline lies at left -1.2.",
+  "size": { "along": 58.0, "up": 18.5, "left": 12.8 },
+  "parts": {
+    "buttplate": { "along": [-21.0, -19.2], "up": [-6.4, 3.0], "thick": 3.3, "colour": "BRASS" },
+    "stock and grip": { "along": [-19.6, -0.5], "up": [-6.3, 4.8], "thick": 3.2, "colour": "WALNUT with GRAIN bevels" },
+    "receiver": { "along": [-2.0, 4.8], "up": [0.4, 8.1], "thick": 4.7, "colour": "STEEL with EDGE bevels, CRIMSON trim and FLECK stars" },
+    "guard": { "along": [-1.4, 5.8], "up": [-2.7, 0.9], "thick": 1.24, "colour": "BRASS" },
+    "trigger": { "along": [0.2, 1.9], "up": [-1.65, 0.75], "thick": 0.8, "colour": "SHINE" },
+    "clockwork drum": {
+      "along": [4.5, 13.8], "up": 6.2, "sides": 8,
+      "rows [along, radius]": [[4.5, 4.5], [5.7, 4.5], [5.8, 4.35], [6.3, 4.52], [7.2, 4.52], [7.3, 4.35], [11.1, 4.35], [11.2, 4.52], [12.1, 4.52], [12.5, 4.6], [13.8, 4.6]],
+      "colour": "STEEL drum with BRASS collars and CRIMSON toy-tin bands"
+    },
+    "breech windows": { "along": [7.3, 11.1], "up": [4.6, 9.8], "left": [-4.4, 3.05], "colour": "STAR (lit weak)" },
+    "feed chute": { "along": [6.5, 11.5], "up": [9.4, 11.4], "thick": 4.4, "colour": "BRASS with dark BORE throat" },
+    "chute hatch": { "along": [6.5, 12.1], "up": [11.35, 12.1], "thick": 4.4, "colour": "SHINE and BRASS" },
+    "star marble": { "along": [7.4, 10.6], "up": 6.2, "radius": 1.65, "sides": 6, "colour": "STAR (glowing amber core)" },
+    "wind-up key": {
+      "along": [4.2, 13.8], "up": [3.1, 9.3], "left": [-9.0, -5.2],
+      "shaft": { "along": 9.0, "up": 6.2, "left": [-8.4, -5.2], "radius": 0.95 },
+      "wings": { "pair": true, "along": [4.2, 13.8], "up": [3.1, 9.3], "left": [-9.0, -7.8] },
+      "colour": "SHINE and BRASS"
+    },
+    "forend": { "along": [13.6, 25.5], "up": [0.4, 3.6], "thick": 4.8, "colour": "WALNUT with GRAIN bevels and BRASS cap" },
+    "bell cannon barrel": {
+      "along": [13.5, 37.0], "up": 6.2, "sides": 8,
+      "rows [along, radius]": [[13.5, 3.25], [15.2, 2.85], [23.0, 2.7], [28.5, 3.15], [32.5, 4.15], [35.0, 5.15], [37.0, 5.45]],
+      "colour": "BRASS and SHINE with dark BORE cavity and raised golden rivets"
+    },
+    "barrel sleeve": { "along": [16.0, 25.0], "up": 6.2, "radius": 3.12, "sides": 8, "colour": "STEEL with CRIMSON trim bands and FLECK stars" },
+    "muzzle burst": { "along": [33.4, 35.0], "up": 6.2, "radius": 1.55, "points": 5, "colour": "STAR" }
+  },
+  "settled": [
+    "No orthographic reference sheet exists for The Favorite Toy; proportions are designed directly from the card theme ('your Favorite Toy' / ally_toy_0.jpg) and the Banisher's arsenal conventions (MID = -1.2 cm, barrel axis at up 6.2 cm, palm grip at 0, 0, 0).",
+    "Total length is 58.0 cm (buttplate -21.0 cm to bell-mouth rim 37.0 cm), height 18.5 cm (-6.4 to +12.1 cm), and width 12.8 cm (+3.84 cm left bell rim to -9.0 cm right wind-up butterfly key).",
+    "The walnut pistol-grip wrist stays <= 3.2 cm thick (half 1.6 cm) below up 2.0 cm across palm origin (0, 0, 0), and the curved brass trigger sits at along 0.2..1.9, up -1.65..0.75 inside the ornate guard, matching the Banisher's right-hand hold.",
+    "The sculpted walnut forend sits beneath the front of the drum and rear barrel (along 13.6..25.5, up 0.4..3.6), giving a clean left-hand support point TOY_SUPPORT at [0.006, 0.20, -0.012] m.",
+    "The oversized brass wind-up butterfly key mounts on the right flank of the clockwork drum (-z) with two open faceted wing loops centered on (along 9.0, up 6.2); rotating around +z by -4*pi during reload winds 2 full turns backward, and +2*pi during fire spins 1 sharp turn forward, both landing cleanly back on idle geometry.",
+    "The top brass feed chute houses a hinged latch (hatch bone, pivoted at along 6.5, up 11.4) that flips open upward (-1.85 rad about +z) during reload so the glowing faceted golden star-marble drops cleanly from above into the illuminated breech cavity before the latch closes and winding begins.",
+    "The hidden double-star muzzle burst sits inside the deep flared bell bore at rest (along 33.4..35.0, radius 1.55 cm, strictly inside the 37.0 cm muzzle rim) and expands past the bell mouth on frame 1 of fire, undoing BLEND.",
+    "By eye: all clockwork wind-up, recoil, hatch, marble drop, and glow timings; steps 1 and 4 of model-3d (painted flat views and pair comparisons) are not applicable without generated views."
+  ]
+}

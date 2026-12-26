@@ -1,0 +1,627 @@
+/**
+ * The rules of a level: the banisher, the nightmares and the way through. No page and no picture, in fixed steps of
+ * `STEP`, so that a whole level can be played by a machine (`pilot.ts`). Headings run from +z towards +x; a positive
+ * pitch looks down; the hero's y is the floor he stands on. Weapons and cards are the arena's own.
+ */
+import type { Bounce, DiveStep, Hero, KindTune, Mark, Mood, Orders as ArenaOrders, V3 } from "../arena/fight";
+import { KINDS, STEP, TUNE } from "../arena/fight";
+import type { Doing, Shape } from "../arena/shape";
+import { type Cast, type Spell, SPELLS, UPGRADED_SPELLS } from "../arena/spells";
+import type { UpgradeId } from "../arena/upgrades";
+import type { WeaponName } from "../arena/weapons";
+import type { Meeting, MeetState } from "./meet";
+import { castRay, type Floor, footing, type Ground, isClear, type Pose, type Spot, type Walker, type Wall } from "./ground";
+
+export { addDiveBar, DIVE, DIVE_BAR, diveDirection, diveHeight, divePaceOf, divePhase, divePostureHeight, diveSpeed, STEP, stepDiveBar } from "../arena/fight";
+export { isClear } from "./ground";
+export interface Orders extends ArenaOrders {
+  /** Select a pending upgrade card offered on a section transition. */
+  chooseUpgrade?: UpgradeId | null;
+}
+/** Nothing pressed. */
+export const STAND: Orders = { ahead: 0, right: 0, yaw: 0, pitch: 0, aim: false, fire: false, reload: false, dodge: false, sprint: false, weapon: null, cast: null, eye: [0, 1.6, -3] };
+export type { DivePhase, DiveState, DiveStep, V3 } from "../arena/fight";
+export type { Floor, FloorBox, FloorRing, Pose, Spot, Wall, WallBox, WallPost } from "./ground";
+
+// ---------- A level, as its blueprint tells it ----------
+
+export const LEVEL_NAMES = ["train", "street", "pharmacy", "rooftops", "stairwell", "bridge", "midnight", "opera"] as const;
+export type LevelName = (typeof LEVEL_NAMES)[number];
+
+export const OLD_FOES = ["intruder", "teeth", "phone", "pursuer"] as const;
+export const NEW_FOES = [
+  "conductor", "trunk", "blank", "hound", "queuer", "blister", "washing", "dish", "cuckoo", "winder", "crab", "lampeel",
+  "stoker", "chair", "wrongname", "cistern", "bell", "leviathan", "marionette",
+  "metronome", "horn", "harp", "drum", "masque", "organ", "scream",
+] as const;
+export type NewFoe = (typeof NEW_FOES)[number];
+export type FoeName = (typeof OLD_FOES)[number] | NewFoe;
+
+/** One nightmare that comes in a beat. It rises where it is told to; without a y, on the floor there. */
+export interface Arrival {
+  who: FoeName;
+  x: number;
+  z: number;
+  /** For places that lie above one another, and for whatever flies: its feet. */
+  y?: number;
+  heading?: number;
+  /** Seconds after the beat began; 0 when left out. */
+  after?: number;
+  /** Not before so few of this beat's are left. */
+  left?: number;
+  /** For its own rules: whatever they understand. */
+  own?: Record<string, unknown>;
+}
+
+/** Floors and walls, by name, that come or go. */
+export interface Change {
+  adds?: readonly string[];
+  removes?: readonly string[];
+}
+
+/**
+ * One idea of a level. It begins when he comes to `at` on the path, or when beat `after` is done, and is over when all of
+ * its nightmares have fallen, unless `until` says otherwise. `first` happens as it begins and `then` as it ends: gates.
+ */
+export interface Beat {
+  id: string;
+  /** 0 to 5. */
+  part: number;
+  at?: number;
+  after?: string;
+  /** What is new here, and in no other beat of the level: for the blueprint and for whoever tests it. */
+  idea: string;
+  /** Shown to the player for a moment as it begins. */
+  says?: string;
+  comes?: readonly Arrival[];
+  /** How many of them may be there at once; 5 when left out. */
+  most?: number;
+  until?: { seconds: number } | { reach: number } | { flag: string } | "now";
+  first?: Change;
+  then?: Change;
+}
+
+/** A gap that he leaps by himself when he runs at it. One way only. */
+export interface Leap {
+  id?: string;
+  from: Spot;
+  to: Spot;
+  /** Half of how wide the take-off is, across the way; 1 when left out. */
+  wide?: number;
+  /** Seconds in the air, 0.7 when left out, and how high above the straight line. */
+  lasts?: number;
+  high?: number;
+}
+export interface Gift extends Spot {
+  /** 30 health, or one star. */
+  what: "heart" | "star";
+}
+export interface PartOf {
+  name: string;
+  /** Metres along the path where it begins. */
+  at: number;
+  /** One line under its name. */
+  line: string;
+}
+
+export interface Level<Own = any> {
+  name: LevelName;
+  title: string;
+  /** Said on the page that chooses a level. */
+  about: string;
+  parts: readonly PartOf[];
+  /** The way through, from the start to the end; corners only. Always on a floor. */
+  path: readonly Spot[];
+  floors: readonly Floor[];
+  walls: readonly Wall[];
+  /** Where movers stand at first. */
+  movers?: Readonly<Record<string, Pose>>;
+  /** Where a mover goes that carries him along the way: corners. */
+  rides?: Readonly<Record<string, readonly Spot[]>>;
+  /** Named floors and walls that are not there at first. */
+  off?: readonly string[];
+  leaps?: readonly Leap[];
+  gifts?: readonly Gift[];
+  beats: readonly Beat[];
+  /** Nightmares that come in no beat, because others call them. */
+  calls?: readonly FoeName[];
+  /** Metres below the last floor under him at which a fall ends; 9 when left out. */
+  abyss?: number;
+  /** What only this level does: moving things, dangers, statuses. `dt` is slower while Lucid Sight lasts. */
+  rules?: {
+    create(w: World<Own>): Own;
+    step(w: World<Own>, dt: number): void;
+  };
+  /** The scene in which he meets the boss. */
+  meeting?: Meeting;
+  /** Helps the machine that plays the level where walking on and fighting is not enough. */
+  pilot?(w: World<Own>, draft: Orders): Orders;
+}
+
+// ---------- Nightmares ----------
+
+export interface FoeTune extends KindTune {
+  /** How tall it stands, for walls, cards and the camera. */
+  tall: number;
+  /** Knows no floor; its rules set `vy`. Walls still hold it, unless it is a `ghost`. */
+  flies?: boolean;
+  ghost?: boolean;
+  /** Stands where it is and is pushed by nobody. */
+  rooted?: boolean;
+  /** No shot makes it flinch or stagger. */
+  heavy?: boolean;
+  /** Attacks from afar: at most one of these attacks at a time, and at most two of the others. */
+  ranged?: boolean;
+}
+/** A ball that a shot can meet, in the world. */
+export interface Volume extends Spot {
+  r: number;
+  weak?: boolean;
+  /** What a hit there counts, 1 when left out; 0 bounces off. */
+  worth?: number;
+}
+export interface Blow {
+  points: number;
+  weak: boolean;
+  by: "shot" | "angel" | "stand" | "collapse";
+  bypasses?: boolean;
+}
+
+/** What there is to know of one kind: numbers, where it can be hit, and how it thinks. */
+export interface FoeKind {
+  tune: FoeTune;
+  /** Measured on its model, one entry for each act. */
+  shapes: Readonly<Record<string, Shape>>;
+  /** Which act its model plays, and how far it is in it. */
+  doing(foe: Foe, w: World): Doing;
+  /** One step of its mind: sets mood, `vx`, `vz` and, for those that fly, `vy`. Moving it is not its business. */
+  think(w: World, foe: Foe, dt: number): void;
+  /** As it arrives, with what its arrival says. */
+  starts?(w: World, foe: Foe, own: Record<string, unknown>): void;
+  /** Points a blow really costs it. It may also answer to the blow here. */
+  takes?(w: World, foe: Foe, blow: Blow, way: V3): number;
+  /** Instead of the measured shape: balls, for whatever is no upright figure. */
+  volumes?(foe: Foe, w: World): readonly Volume[];
+  /** Out of reach of shots, cards and shoulders. */
+  aloft?(foe: Foe): boolean;
+  /** Seconds until it strikes, or null while it is no danger. Without it: its windup. */
+  danger?(foe: Foe): number | null;
+  /** Its last moment. */
+  falls?(w: World, foe: Foe): void;
+  boss?: {
+    title: string;
+    /** Shares of its health at which it changes: marks on its bar. */
+    marks: readonly number[];
+    /** Seconds from its fall until the level is won. */
+    ends: number;
+  };
+}
+
+export interface Foe<Own = any> extends Walker {
+  id: number;
+  who: FoeName;
+  was: Spot;
+  heading: number;
+  health: number;
+  /** For a level: the share of every shot that it feels, 1 when left out. */
+  guard?: number;
+  mood: Mood;
+  /** Seconds in this mood. */
+  t: number;
+  /** An attack that has a name, as bosses have, and the seconds it is in it. Set it with `strikeUp`. */
+  attack: string | null;
+  at: number;
+  vx: number;
+  vz: number;
+  /** A push that wears off. */
+  kx: number;
+  kz: number;
+  side: 1 | -1;
+  /** Whether this attack has already hurt him. */
+  struck: boolean;
+  rests: number;
+  /** Metres it has come along the way it faces, and its own speed to the front and to its left. */
+  way: number;
+  pace: { ahead: number; left: number };
+  /** The beat it belongs to. */
+  beat: string;
+  /** Where it arrived, and seconds for which it has had no way to him. */
+  home: Spot;
+  lost: number;
+  /** What only its own rules know. */
+  own: Own;
+}
+
+/** Something thrown or shot at him. */
+export interface Bolt extends Spot {
+  id: number;
+  /** Its look: the creature that throws it draws it, or the page a plain ember ball. */
+  kind: string;
+  /** Who threw it. */
+  by: number;
+  was: Spot;
+  vx: number;
+  vy: number;
+  vz: number;
+  r: number;
+  damage: number;
+  t: number;
+  lasts: number;
+  /** Metres a second it falls faster each second; 0 flies straight. */
+  weight: number;
+  /** Radians a second by which it turns after him. */
+  homes: number;
+  /** Shots can break it: points it stands. */
+  health: number | null;
+  /** What it leaves where it ends. */
+  leaves: Omit<Zone, "id" | "t" | "x" | "y" | "z" | "hit"> | null;
+  /** Goes through walls and floors. */
+  ghost: boolean;
+  /** Metres a second by which it throws him back. */
+  push: number;
+}
+
+/** A place that hurts whoever stands in it. */
+export interface Zone extends Spot {
+  id: number;
+  kind: string;
+  by: number;
+  /** A circle, or a box with half sizes, turned. A ring hurts only between `inner` and `r`. */
+  r?: number;
+  inner?: number;
+  hw?: number;
+  hd?: number;
+  turn?: number;
+  /** Seconds of warning, and seconds it then lasts. */
+  warn: number;
+  lasts: number;
+  damage: number;
+  /** Seconds between two hurts, or null for only one. */
+  every: number | null;
+  /** How much of his speed is left in it. */
+  slows?: number;
+  /** How high above the floor it reaches: 1.2 when left out. */
+  tall?: number;
+  /** Moves by so much a second; its radius grows by so much a second. */
+  vx?: number;
+  vz?: number;
+  grows?: number;
+  push?: number;
+  t: number;
+  /** Seconds since it last hurt him, or null. */
+  hit: number | null;
+}
+
+// ---------- The banisher ----------
+
+export interface Banisher extends Hero, Walker {
+  was: Spot;
+  /** A leap over a gap. */
+  leap: { over: Leap; t: number; lasts: number } | null;
+  /** The last place that held him, for when he falls. */
+  steady: Spot & { yaw: number };
+  /** Seconds he has been in the air, and how high he was. */
+  aired: number;
+  fellFrom: number;
+  /** A push that wears off. */
+  kx: number;
+  kz: number;
+  /** How much of his speed he has; whatever slows him sets it anew in every step. */
+  slowed: number;
+  /** Seconds for which something holds him where he is; a dodge tears it. */
+  snared: number;
+  /** Alternating barrel hand when dual-wielding Twin Lamplighters. */
+  hand?: "right" | "left";
+  /** Shot counter for upgraded Nightlight Meteor Shower volleys. */
+  nightlightShots?: number;
+}
+
+export interface ResonanceArc {
+  from: V3;
+  to: V3;
+}
+export interface ChainArc {
+  from: V3;
+  to: V3;
+  hop: number;
+}
+export interface Sanctuary {
+  x: number;
+  y: number;
+  z: number;
+  t: number;
+  lasts: number;
+  radius: number;
+}
+export interface Cluster {
+  x: number;
+  y: number;
+  z: number;
+  vx: number;
+  vy: number;
+  vz: number;
+  t: number;
+  fuse: number;
+  radius: number;
+  damage: number;
+}
+
+// ---------- What happens ----------
+
+export type Happening =
+  | ({ kind: "shot"; weapon: WeaponName; from: V3; more: Mark[]; bounces?: Bounce[]; hand?: "right" | "left"; resonance?: ResonanceArc[]; upgraded?: boolean } & Mark)
+  | { kind: "splash"; x: number; y: number; z: number; radius: number }
+  | { kind: "cluster"; x: number; y: number; z: number; radius: number }
+  | { kind: "switch"; weapon: WeaponName }
+  | { kind: "empty" | "reload" | "loaded" | "dodge" | "over" | "won" | "freed" | "leap" | "sight-ends" | "blanket-ends" }
+  | { kind: "dive"; step: DiveStep; x: number; y: number; z: number; slowMo: boolean }
+  | { kind: "diveLand"; x: number; y: number; z: number; slowMo: boolean }
+  | { kind: "landed"; hard: boolean }
+  /** He fell into the depths, and is back where he last stood. */
+  | { kind: "fell" }
+  | { kind: "hurt"; x: number; y: number; z: number; damage: number }
+  | { kind: "rise" | "windup" | "lunge"; who: FoeName; id: number; x: number; y: number; z: number; heading: number }
+  /** A named attack begins, or strikes. */
+  | { kind: "attack"; who: FoeName; id: number; attack: string; blow: boolean; x: number; y: number; z: number }
+  | { kind: "fall"; who: FoeName; id: number; x: number; y: number; z: number; heading: number; way: number; weak: boolean; by: "shot" | "angel" | "embrace" | "stand" | "collapse" | "away" }
+  | { kind: "bolt"; bolt: string; what: "thrown" | "burst" | "broken"; x: number; y: number; z: number }
+  | { kind: "zone"; zone: string; x: number; y: number; z: number }
+  | { kind: "cast"; spell: Spell; x: number; y: number; z: number }
+  | { kind: "fizzle"; spell: Spell; why: "lucidity" | "target" | "busy" | "bound" }
+  | { kind: "land" | "closed" | "collapse-burst"; x: number; y: number; z: number }
+  | { kind: "angel-chain"; chains: ChainArc[] }
+  | { kind: "blanket-pulse"; x: number; y: number; z: number; radius: number }
+  | { kind: "stand-wave"; x: number; y: number; z: number; radius: number }
+  | { kind: "upgrade-offer"; choices: UpgradeId[]; part: number }
+  | { kind: "upgrade-chosen"; id: UpgradeId }
+  | { kind: "gift"; what: Gift["what"]; index: number; x: number; y: number; z: number }
+  | { kind: "part"; part: number }
+  | { kind: "beat"; beat: string; says: string | null }
+  | { kind: "done"; beat: string }
+  /** Whatever only one level or one creature has: heard and seen by its own picture. */
+  | { kind: "own"; what: string; x: number; y: number; z: number; loud?: number };
+
+export interface CastUp extends Cast {
+  y: number;
+}
+export interface AngelUp extends CastUp {
+  chains?: ChainArc[];
+}
+export interface HugUp extends CastUp {
+  id: number;
+  who: FoeName;
+  extraId?: number | null;
+  extra?: { x: number; y: number; z: number; who: FoeName } | null;
+}
+export interface StandUp extends CastUp {
+  secondWave?: boolean;
+}
+export interface BlanketUp extends CastUp {
+  pulseAt?: number;
+}
+export interface CollapseUp extends CastUp {
+  kills: number;
+  bossHit?: boolean;
+  refunded?: boolean;
+  aftershocked?: boolean;
+}
+export interface BeatState {
+  begun: number | null;
+  done: number | null;
+  queue: Arrival[];
+}
+
+export interface World<Own = any> extends Ground {
+  level: Level<Own>;
+  hero: Banisher;
+  foes: Foe[];
+  bolts: Bolt[];
+  zones: Zone[];
+  /** Seconds of his own time, and of the dream's, which Lucid Sight slows. */
+  time: number;
+  dream: number;
+  /** Metres he has come along the path, and the furthest so far. */
+  s: number;
+  most: number;
+  part: number;
+  beats: Record<string, BeatState>;
+  flags: Set<string>;
+  /** Gifts already taken, by their place in the list. */
+  taken: Set<number>;
+  felled: number;
+  fired: number;
+  landed: number;
+  /** Points of health lost so far, for whoever tunes a level. */
+  lostHealth: number;
+  over: boolean;
+  /** Seconds since the last beat was done, or null. */
+  won: number | null;
+  events: Happening[];
+  luck: number;
+  ids: number;
+  sight: CastUp | null;
+  embrace: HugUp | null;
+  angel: AngelUp | null;
+  stand: StandUp | null;
+  blanket: BlanketUp | null;
+  collapse: CollapseUp | null;
+  /** Owned section-transition upgrades. */
+  upgrades: Set<UpgradeId>;
+  /** Pending 3-card upgrade choices pausing combat until chosen. */
+  pendingChoices: UpgradeId[] | null;
+  /** Optional flag (used by baseline level-pacing tests) to skip section-transition upgrade offers. */
+  skipUpgradeOffer?: boolean;
+  /** Lingering golden sanctuary ring from upgraded Stand Tall. */
+  sanctuary: Sanctuary | null;
+  /** Bouncing clockwork sub-munitions from upgraded Favorite Toy. */
+  clusters: Cluster[];
+  /** The scene that is on, or null; and whether he has seen it before and fell afterwards. */
+  meet: MeetState | null;
+  met: boolean;
+  own: Own;
+}
+
+// ---------- For the rules of levels and nightmares ----------
+
+/** Chance that is the same again for the same seed, 0..1. */
+export function chance(w: World): number {
+  w.luck = (w.luck + 0x6d2b79f5) >>> 0;
+  let t = Math.imul(w.luck ^ (w.luck >>> 15), w.luck | 1);
+  t ^= t + Math.imul(t ^ (t >>> 7), t | 61);
+  return ((t ^ (t >>> 14)) >>> 0) / 4294967296;
+}
+export const turnTo = (from: number, to: number): number => Math.atan2(Math.sin(to - from), Math.cos(to - from));
+/** Half of the gap closes in every `half` seconds. */
+export const near = (from: number, to: number, half: number, dt: number = STEP): number => to + (from - to) * 2 ** (-dt / half);
+export const clamp = (v: number, lo: number, hi: number): number => Math.max(lo, Math.min(hi, v));
+export const smooth = (from: number, to: number, v: number): number => {
+  const k = clamp((v - from) / (to - from), 0, 1);
+  return k * k * (3 - 2 * k);
+};
+/** Whether a clock that goes on by `dt` passes a second in this step. */
+export const passes = (t: number, dt: number, when: number): boolean => t < when && t + dt >= when;
+
+export const flatGap = (a: { x: number; z: number }, b: { x: number; z: number }): number => Math.hypot(a.x - b.x, a.z - b.z);
+export const headingTo = (a: { x: number; z: number }, b: { x: number; z: number }): number => Math.atan2(b.x - a.x, b.z - a.z);
+
+/** Hurt by nothing: while he dodges or leaps, and for a moment after a blow. */
+export const isSafe = ({ dodging, safe, leap }: Banisher): boolean => safe > 0 || leap !== null || (dodging !== null && dodging <= TUNE.dodge.safe);
+
+/** Hurts him, unless he is safe. The answer says whether it did. `safe` is how long nothing else hurts him then: less for what burns on. */
+export function hurt(w: World, damage: number, from: { x: number; y?: number; z: number }, push = 0, safe: number = TUNE.hero.safe): boolean {
+  const { hero } = w;
+  if (isSafe(hero) || w.over || w.won !== null) return false;
+  const armor = w.blanket ? (w.blanket.upgraded ? UPGRADED_SPELLS.blanket.armor : SPELLS.blanket.armor) : 1;
+  const dealt = damage * armor;
+  hero.health = Math.max(0, hero.health - dealt);
+  w.lostHealth += dealt;
+  hero.safe = safe;
+  if (push) shove(w, from, push);
+  w.events.push({ kind: "hurt", x: from.x, y: from.y ?? hero.y + 1, z: from.z, damage: dealt });
+  return true;
+}
+/** Throws him away from a place. */
+export function shove(w: World, from: { x: number; z: number }, speed: number): void {
+  const { hero } = w;
+  const way = headingTo(from, hero);
+  [hero.kx, hero.kz] = [Math.sin(way) * speed, Math.cos(way) * speed];
+}
+export function heal(w: World, points: number): void {
+  w.hero.health = Math.min(TUNE.hero.health, w.hero.health + points);
+}
+
+export function moodOf(foe: Foe, mood: Mood): void {
+  [foe.mood, foe.t, foe.struck] = [mood, 0, false];
+}
+const told = (foe: Foe): { who: FoeName; id: number; x: number; y: number; z: number; heading: number } => ({ who: foe.who, id: foe.id, x: foe.x, y: foe.y, z: foe.z, heading: foe.heading });
+export const tell = (w: World, kind: "rise" | "windup" | "lunge", foe: Foe): void => void w.events.push({ kind, ...told(foe) });
+/** Begins an attack that has a name: `attack` is its act, `at` the seconds in it. End it with `strikeUp(w, foe, null)`. */
+export function strikeUp(w: World, foe: Foe, attack: string | null): void {
+  [foe.attack, foe.at, foe.struck] = [attack, 0, false];
+  if (attack !== null) w.events.push({ kind: "attack", attack, blow: false, who: foe.who, id: foe.id, x: foe.x, y: foe.y, z: foe.z });
+}
+/** Says that it strikes now, for sound, dust and shaking; at a place of its own, if it has one. */
+export const blow = (w: World, foe: Foe, at: Spot = foe): void => void w.events.push({ kind: "attack", attack: foe.attack ?? "", blow: true, who: foe.who, id: foe.id, x: at.x, y: at.y, z: at.z });
+
+/** A point of a creature's own metres, in the world: `ahead` of it, to its `left`, and `up`. */
+export const ahead = (foe: { x: number; y: number; z: number; heading: number }, forth: number, left = 0, up = 0): Spot => ({
+  x: foe.x + Math.sin(foe.heading) * forth + Math.cos(foe.heading) * left, y: foe.y + up, z: foe.z + Math.cos(foe.heading) * forth - Math.sin(foe.heading) * left,
+});
+
+/** Whether it sees him: breast to breast, past walls and floors. */
+export const sees = (w: World, a: Spot, b: Spot, up = 1.2): boolean => isClear(w, [a.x, a.y + up, a.z], [b.x, b.y + 1.2, b.z]);
+
+/** Something thrown at him. What is left out is a plain ball that flies straight for four seconds. */
+export function throwBolt(w: World, foe: Foe, from: Spot, way: { vx: number; vy: number; vz: number }, more: Partial<Bolt> & { kind: string; damage: number }): Bolt {
+  const bolt: Bolt = {
+    id: w.ids++, by: foe.id, r: 0.25, t: 0, lasts: 4, weight: 0, homes: 0, health: null, leaves: null, ghost: false, push: 0,
+    ...more, ...way, x: from.x, y: from.y, z: from.z, was: { ...from },
+  };
+  w.bolts.push(bolt);
+  w.events.push({ kind: "bolt", bolt: bolt.kind, what: "thrown", x: from.x, y: from.y, z: from.z });
+  return bolt;
+}
+/** The speed that brings something from one place to another: straight at `speed`, or in a bow that takes `seconds`. */
+export function aimAt(from: Spot, to: Spot, speed: number): { vx: number; vy: number; vz: number } {
+  const [dx, dy, dz] = [to.x - from.x, to.y - from.y, to.z - from.z];
+  const k = speed / (Math.hypot(dx, dy, dz) || 1);
+  return { vx: dx * k, vy: dy * k, vz: dz * k };
+}
+export const lob = (from: Spot, to: Spot, seconds: number, weight: number): { vx: number; vy: number; vz: number } => ({
+  vx: (to.x - from.x) / seconds, vy: (to.y - from.y) / seconds + (weight * seconds) / 2, vz: (to.z - from.z) / seconds,
+});
+/** Where he will be in so many seconds if he goes on as he does; `share` of it, for a fair aim. */
+export const leadOn = ({ hero }: World, seconds: number, share = 0.6): Spot => ({ x: hero.x + hero.vx * seconds * share, y: hero.y, z: hero.z + hero.vz * seconds * share });
+
+/** Lays a danger on the floor. It warns first, and then hurts whoever stands in it. */
+export function layZone(w: World, by: Foe | null, at: Spot, more: Partial<Zone> & { kind: string; warn: number; lasts: number; damage: number }): Zone {
+  const zone: Zone = { id: w.ids++, by: by?.id ?? -1, every: null, ...more, x: at.x, y: at.y, z: at.z, t: 0, hit: null };
+  w.zones.push(zone);
+  return zone;
+}
+/** Whether a place on the floor lies within a zone, `r` more being near enough. */
+export function inZone(zone: Zone, at: Spot, r = 0): boolean {
+  if (at.y > zone.y + (zone.tall ?? 1.2) || at.y < zone.y - 0.8) return false;
+  const [dx, dz] = [at.x - zone.x, at.z - zone.z];
+  if (zone.r !== undefined) {
+    const far = Math.hypot(dx, dz);
+    return far < zone.r + r && far > (zone.inner ?? -9) - r;
+  }
+  const [c, s] = [Math.cos(zone.turn ?? 0), Math.sin(zone.turn ?? 0)];
+  return Math.abs(dx * c - dz * s) < (zone.hw ?? 0) + r && Math.abs(dx * s + dz * c) < (zone.hd ?? 0) + r;
+}
+
+/** The floor under a place, or the place's own height where there is none. */
+export const floorAt = (w: World, at: Spot, up = 0.6): number => footing(w, at, up)?.y ?? at.y;
+/** Metres to the first wall or floor that way. */
+export const roomTo = (w: World, from: Spot, way: V3, range: number): number => castRay(w, [from.x, from.y, from.z], way, range).far;
+
+// ---------- The way through ----------
+
+interface Leg {
+  from: Spot;
+  to: Spot;
+  s: number;
+  long: number;
+}
+const legs = new WeakMap<readonly Spot[], Leg[]>();
+function legsOf(path: readonly Spot[]): Leg[] {
+  let list = legs.get(path);
+  if (!list) {
+    let s = 0;
+    list = path.slice(1).map((to, i) => {
+      const from = path[i]!;
+      const leg = { from, to, s, long: Math.hypot(to.x - from.x, to.y - from.y, to.z - from.z) };
+      s += leg.long;
+      return leg;
+    });
+    legs.set(path, list);
+  }
+  return list;
+}
+export const lengthOf = (level: Level): number => {
+  const last = legsOf(level.path).at(-1)!;
+  return last.s + last.long;
+};
+/** The place so many metres along the path, and which way the path goes there. */
+export function pathAt(level: Level, s: number): Spot & { heading: number } {
+  const list = legsOf(level.path);
+  const { from, to, s: start, long } = list.find((leg) => s <= leg.s + leg.long) ?? list.at(-1)!;
+  const k = clamp((s - start) / (long || 1), 0, 1);
+  return { x: from.x + (to.x - from.x) * k, y: from.y + (to.y - from.y) * k, z: from.z + (to.z - from.z) * k, heading: headingTo(from, to) };
+}
+/** Metres along the path of the place on it that is nearest; only looks `around` metres about `about`, when told. */
+export function alongPath(level: Level, at: Spot, about?: number, around = 14): number {
+  let [best, least] = [about ?? 0, Infinity];
+  for (const { from, to, s, long } of legsOf(level.path)) {
+    if (about !== undefined && (s > about + around || s + long < about - around)) continue;
+    const [dx, dy, dz] = [to.x - from.x, to.y - from.y, to.z - from.z];
+    const k = clamp(((at.x - from.x) * dx + (at.y - from.y) * dy + (at.z - from.z) * dz) / (long * long || 1), 0, 1);
+    const far = Math.hypot(at.x - from.x - dx * k, (at.y - from.y - dy * k) * 1.5, at.z - from.z - dz * k);
+    if (far < least) [best, least] = [s + long * k, far];
+  }
+  return best;
+}
+
+/** Numbers that the arena's own nightmares have in common, to begin a tune from. */
+export const PLAIN: KindTune = { ...KINDS.intruder };
