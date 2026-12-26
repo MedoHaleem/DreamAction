@@ -1,5 +1,5 @@
 import type { Foe, Happening, World } from "../../../src/levels/world";
-import { bossOf, skipMeeting } from "../../../src/levels/meet";
+import { bossOf, type Meeting, skipMeeting } from "../../../src/levels/meet";
 import type { CameraShot } from "../../../src/ui/campaign/town/motion";
 import type { Kit, Scene, Shown, Stage } from "../things";
 import type { Stare } from "./hero";
@@ -42,11 +42,10 @@ export interface Meet {
 export interface Met extends Shown {
   stage(w: World): Stage | null;
 }
-/** Plays it: bars, name, music and cameras are the same for all of them. */
-export function playMeet(kit: Kit, { plan, create }: Meet): Met {
-  const { meeting } = kit.level;
+/** Plays it: bars, name, music and cameras are the same for all of them. `rules` is the scene it is the picture of: a level may have two. */
+export function playMeet(kit: Kit, { plan, create }: Meet, rules: Meeting): Met {
   const own = create(kit);
-  const title = createTitle(kit.root, plan.title, meeting!.lasts, plan.curtain);
+  const title = createTitle(kit.root, plan.title, rules.lasts, plan.curtain);
   let on = false;
   /** Seconds of the fight, for as long as its name still stands there. */
   let fought = Infinity;
@@ -62,6 +61,7 @@ export function playMeet(kit: Kit, { plan, create }: Meet): Met {
   return {
     stage(w) {
       const { meet } = w;
+      if (meet && meet.plan !== rules) return null;
       if (!meet) return fought < NAME.stands + NAME.fades && bossOf(w) ? { staged: null, bossTitled: true } : null;
       return {
         staged: meet.t, song: null, shot: (follow) => plan.shot(meet.t, follow), skip: () => skipMeeting(w),
@@ -71,6 +71,8 @@ export function playMeet(kit: Kit, { plan, create }: Meet): Met {
     happen(event, w) {
       if (event.kind === "rise" && w.meet && event.id === bossOf(w)?.id) return true;
       if (event.kind !== "own" || !event.what.startsWith("meet-")) return;
+      // Its end is told when it is already over.
+      if (w.meet ? w.meet.plan !== rules : !on) return;
       const answered = own.happen?.(event, w);
       if (event.what === "meet-start") kit.release?.();
       if (event.what === "meet-staged") kit.camera?.(w.hero.yaw, w.hero.pitch, true);
@@ -82,7 +84,7 @@ export function playMeet(kit: Kit, { plan, create }: Meet): Met {
     },
     show(scene) {
       const { meet } = scene.w;
-      if (!meet) {
+      if (meet?.plan !== rules) {
         fought += scene.dt;
         return over();
       }

@@ -8,10 +8,11 @@ import { FOES } from "./foes";
 import { carry, castRay, footing, isSteady, pushOut, walk } from "./ground";
 import { fell } from "./blows";
 import { detonateCluster, gain, isAloft, shoot } from "./hits";
-import { isMeeting, ordersIn, startMeeting, stepMeeting } from "./meet";
+import { isMeeting, ordersIn, sceneOf, startMeeting, stepMeeting } from "./meet";
 import {
   alongPath, type Arrival, type Banisher, type Beat, type Bolt, chance, type Change, clamp, type Cluster, flatGap, floorAt, type Foe, headingTo, heal, hurt, inZone, isSafe, type Level, moodOf, near, type Orders,
   pathAt, PINNED, shove, tell, turnTo, type World, type Zone,
+  type Spot,
 } from "./world";
 
 /** A level at play: `createWorld` sets it up, `advance` lets it go on by one step. */
@@ -36,18 +37,21 @@ export interface Start {
   part?: number;
   /** He fell after he had met the boss: the scene is a short one this time. */
   met?: boolean;
+  /** The same for the scene of its second form. */
+  returned?: boolean;
   /** Straight to the scene in which he meets the boss, for trying it out. */
-  meet?: boolean;
+  meet?: boolean | "second";
   /** Upgrades already earned before this part (preserved across part retries). */
   upgrades?: Iterable<UpgradeId>;
   /** Skip section-transition upgrade offers (for baseline un-upgraded pacing tests). */
   skipUpgradeOffer?: boolean;
 }
 /** A level from the start of one of its parts on: that is where he goes on when he falls. */
-export function createWorld<Own>(level: Level<Own>, { seed = 1, part: from = 0, met = false, meet = false, upgrades, skipUpgradeOffer = false }: Start = {}): World<Own> {
-  const last = meet && level.meeting ? level.beats.findIndex(({ id }) => id === level.meeting!.beat) : -1;
+export function createWorld<Own>(level: Level<Own>, { seed = 1, part: from = 0, met = false, returned = false, meet = false, upgrades, skipUpgradeOffer = false }: Start = {}): World<Own> {
+  const scene = meet === "second" ? level.second : meet ? level.meeting : undefined;
+  const last = scene ? level.beats.findIndex(({ id }) => id === scene.beat) : -1;
   const part = last < 0 ? from : level.beats[last]!.part;
-  const s = last >= 0 ? (level.beats[last]!.at ?? alongPath(level, level.meeting!.hero)) + 0.1 : part === 0 ? 0 : level.parts[part]!.at + 0.6;
+  const s = last >= 0 ? (level.beats[last]!.at ?? alongPath(level, scene!.hero)) + 0.1 : part === 0 ? 0 : level.parts[part]!.at + 0.6;
   const at = pathAt(level, s);
   const owned = new Set<UpgradeId>(upgrades ?? []);
   const rounds = Object.fromEntries(WEAPON_NAMES.map((name) => [name, weaponStats(name, owned.has(name)).shots])) as Record<WeaponName, number>;
@@ -57,7 +61,7 @@ export function createWorld<Own>(level: Level<Own>, { seed = 1, part: from = 0, 
     felled: 0, fired: 0, landed: 0, lostHealth: 0, over: false, won: null, events: [], luck: seed >>> 0, ids: 1,
     sight: null, embrace: null, angel: null, stand: null, blanket: null, collapse: null,
     upgrades: owned, pendingChoices: null, ...(skipUpgradeOffer ? { skipUpgradeOffer: true } : {}), sanctuary: null, clusters: [],
-    meet: null, met, own: undefined as Own,
+    meet: null, met, returned, own: undefined as Own,
     hero: {
       x: at.x, y: at.y, z: at.z, was: { x: at.x, y: at.y, z: at.z }, vx: 0, vz: 0, vy: 0, on: null, yaw: at.heading, pitch: 0, aiming: false, sprinting: false, diving: null, diveBar: DIVE_BAR.max, health: HERO.health,
       weapon: "lamplighter", shots: rounds.lamplighter, rounds, drawing: 0,
@@ -404,6 +408,16 @@ const isDone = (w: World, beat: Beat): boolean => {
   return queue.length === 0 && !w.foes.some((foe) => foe.beat === beat.id);
 };
 
+/** Whoever goes straight to the scene of the second form has never fought the first: it arrives broken. */
+function breaksFirst(w: World, at: Spot): Foe | undefined {
+  const arrival = w.level.beats.find(({ id }) => id === w.level.meeting?.beat)?.comes?.[0];
+  if (!arrival) return undefined;
+  const boss = bring(w, { ...arrival, x: at.x, y: at.y, z: at.z }, "");
+  moodOf(boss, "rest");
+  boss.own.between = true;
+  return boss;
+}
+
 function moveBeats(w: World): void {
   const { level, hero } = w;
   if (!hero.leap) w.s = alongPath(level, hero, w.s);
@@ -429,14 +443,14 @@ function moveBeats(w: World): void {
     if (state.begun === null) {
       const may = (beat.at === undefined || w.s >= beat.at) && (beat.after === undefined || w.beats[beat.after]!.done !== null) && beat.part <= w.part;
       // Whoever still has an upgrade to choose does that first, and then meets the boss.
-      if (!may || (w.pendingChoices !== null && level.meeting?.beat === beat.id)) continue;
+      const scene = sceneOf(level, beat.id);
+      if (!may || (w.pendingChoices !== null && scene)) continue;
       state.begun = w.time;
       change(w, beat.first);
-      const broken = beat.turns && w.foes.find(isBetween);
+      const broken = beat.turns && (w.foes.find(isBetween) ?? (scene && breaksFirst(w, beat.turns)));
       if (broken) takeForm(w, broken, beat.turns!, beat.id);
-      const scene = level.meeting?.beat === beat.id;
       w.events.push({ kind: "beat", beat: beat.id, says: scene ? null : (beat.says ?? null) });
-      if (scene) startMeeting(w);
+      if (scene) startMeeting(w, scene);
     }
     if (isMeeting(w, beat.id)) continue;
     const here = w.foes.filter((foe) => foe.beat === beat.id).length;

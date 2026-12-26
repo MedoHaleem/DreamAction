@@ -1,0 +1,36 @@
+{
+  "size": { "wide": 316, "high": 270, "deep": 262 },
+  "parts": {
+    "bellows body": {
+      "colour": "leather #46332d", "on": "rear hips, shoulders",
+      "rows [front, up, half wide, half high]": [[-98, 195, 14, 14], [-85, 199, 30, 32], [-60, 206, 40, 38], [-30, 212, 42, 38], [0, 210, 42, 36], [25, 200, 38, 32], [42, 186, 26, 26]]
+    },
+    "neck": { "colour": "leather", "on": "bellows body", "rows [front, up, radius]": [[42, 186, 24], [64, 160, 13], [78, 143, 8], [93, 126, 6], [108, 113, 6.6]] },
+    "head": { "colour": "sheet #a9adb3", "on": "neck", "rows [front, up, half wide, half deep]": [[106, 117, 8, 8], [113, 101, 16, 14], [122, 85, 20.5, 18], [131, 69, 20, 18], [139, 53, 13, 12], [144, 41, 5, 5]] },
+    "rear thigh": { "pair": true, "colour": "porcelain", "on": "bellows body", "from [side, up, front]": [50, 194, -62], "to": [87, 262, -80], "radius": [9, 6] },
+    "rear knee": { "pair": true, "colour": "wood #c0a98c", "at": [87.2, 262.5, -80], "radius": 7.1 },
+    "rear shank": { "pair": true, "colour": "porcelain", "from [side, up, front]": [87, 262, -80], "to": [135.7, 150, -112], "radius": [6, 5] },
+    "rear hock": { "pair": true, "colour": "wood", "at": [135.7, 150, -112], "radius": 6.6 },
+    "rear cannon": { "pair": true, "colour": "porcelain", "from [side, up, front]": [135.7, 150, -112], "to": [121.5, 16, -92], "radius": [6.5, 4] },
+    "rear foot": { "pair": true, "colour": "wood", "on": "ground", "side": [115, 158], "up": [0, 14] },
+    "shoulder plate": { "pair": true, "colour": "porcelain", "on": "bellows body", "from [side, up, front]": [33, 180, 38], "to": [62, 146, 47], "radius": [15, 8] },
+    "strap": { "pair": true, "colour": "amber on brown", "on": "shoulder plate, upper arm", "at [side, up]": [[53.5, 157], [73, 133]] },
+    "upper arm": { "pair": true, "colour": "porcelain", "from [side, up, front]": [38, 175, 40], "to": [100, 101.7, 62], "radius": [8, 5] },
+    "elbow": { "pair": true, "colour": "wood", "at": [100, 101.7, 62], "radius": 7 },
+    "fore arm": { "pair": true, "colour": "porcelain", "from [side, up, front]": [100, 101.7, 62], "to": [71.3, 18, 86], "radius": [7, 4.5] },
+    "hand": { "pair": true, "colour": "wood", "on": "ground", "side": [41, 103], "up": [0, 16] },
+    "ribs": { "pair": true, "colour": "bone #cdb79c", "on": "bellows body", "side": [16, 40], "up": [102, 172], "front": [-20, 34] },
+    "lantern": { "colour": "amber in wood", "on": "bellows body, by a hook", "side": [-18.5, 18.5], "up": [114, 147], "front": [-9.5, 27.5] },
+    "strips": { "colour": "sheet", "on": "bellows body", "up": [40, 175] }
+  },
+  "settled": [
+    "Since the evening of 2026-12-26 body and limbs follow the other session's model (`sleeper-revealed`), as the user chose; these numbers hold for the head and the mood alone.",
+    "The side view repeats the front's four limbs: its limbs are left out. How far forward each joint stands is ours, so that a pair of arms and a pair of legs carry it.",
+    "The front view has the back 20 cm higher than the side view: 250 lies between them.",
+    "The head hangs straight down in the front view and reaches ahead in the side view. Width is the front's, place the side's.",
+    "Back and three-quarter views are not painted: the painting service refused on 2026-12-26.",
+    "The lantern is 37 wide where the picture has 29: behind the neck it could not be seen, and it is what he shoots at.",
+    "What the comparison still marks lies between the ribs and beside the head: strips and gaps between ribs that hang differently.",
+    "The brief's amber is on the straps and in the lantern alone."
+  ]
+}

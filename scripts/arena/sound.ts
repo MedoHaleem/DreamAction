@@ -3,7 +3,7 @@ import { createNoise, type Sound } from "./noise";
 /** The arena's sounds and music. `sound/effects` holds one file per sound, or several with a number, taken in turn at random. */
 
 const FILES = import.meta.glob<string>("./sound/{effects,music}/*.{mp3,ogg,wav}", { query: "?url", import: "default", eager: true });
-export type Song = "calm" | "fight" | "boss" | "puppet";
+export type Song = "calm" | "fight" | "boss" | "puppet" | "under";
 /** A loop of a page's own. The file goes a little past both its ends, so it closes whatever silence a browser leaves around an MP3. */
 export interface Tune {
   url: string;

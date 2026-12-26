@@ -7,7 +7,7 @@ import { FOES } from "../../src/levels/foes";
 import { isAloft, isMoving } from "../../src/levels/hits";
 import { LEVELS } from "../../src/levels/index";
 import { createPilot, type Pilot, SKILLS, steer } from "../../src/levels/pilot";
-import { doingOf } from "../../src/levels/meet";
+import { doingOf, type Meeting, sceneOf } from "../../src/levels/meet";
 import { advance, chooseUpgrade, createWorld, grantUpgrade, RULES } from "../../src/levels/play";
 import { type Trial, trialOf } from "../../src/levels/trial";
 import { type Bolt, chance, DRAPED, type Foe, type FoeName, type FoeTune, type Happening, headingTo, type LevelName, STAND, STEP, type World, type Zone } from "../../src/levels/world";
@@ -23,7 +23,7 @@ import { createAmmo } from "../arena/hud/ammo";
 import { createCandles } from "../arena/hud/candles";
 import { openGallery } from "../arena/hud/glass";
 import { createShotEffects } from "../arena/shots";
-import { createSounds } from "../arena/sound";
+import { createSounds, type Song } from "../arena/sound";
 import { createAngel } from "../arena/spells/angel";
 import { createBlanket } from "../arena/spells/blanket";
 import { createCollapse } from "../arena/spells/collapse";
@@ -134,6 +134,7 @@ export async function openLevel(root: HTMLElement, { level: name, part: firstPar
   setMood(view, place.mood);
   setSky(view, place.mood.sky);
   const kinds = new Set<FoeName>([...level.beats.flatMap(({ comes = [] }) => comes.map(({ who }) => who)), ...(level.calls ?? [])]);
+  await Promise.all([...kinds].map((who) => CREATURES[who].skin?.load()));
   const herds = new Map<FoeName, Herd>([...kinds].map((who) => [who, createHerd(view, CREATURES[who], FOES[who].boss ? 2 : 12)]));
   const spells: Record<Spell, Raised<SpellView>> = {
     sight: await raise(view, () => createSight(view, root)),
@@ -184,7 +185,7 @@ export async function openLevel(root: HTMLElement, { level: name, part: firstPar
   let moody = 0;
   const drawn = place.create?.(kit);
   const giftCandles = createGiftCandles(kit, Math.max(1, (level.gifts ?? []).filter(({ what }) => what === "star").length));
-  const stageOf = (): Stage | null => met?.stage(w) ?? drawn?.stage?.(w) ?? null;
+  const stageOf = (): Stage | null => met.reduce<Stage | null>((found, one) => found ?? one.stage(w), null) ?? drawn?.stage?.(w) ?? null;
   const scenery: Shown[] = drawn ? [drawn] : [];
   const draws = new Set<string>(drawn?.draws);
   for (const who of kinds) {
@@ -194,8 +195,9 @@ export async function openLevel(root: HTMLElement, { level: name, part: firstPar
     for (const one of effects.draws ?? []) draws.add(one);
   }
   // The scene comes last, so that it has the last word on everything.
-  const met: Met | null = scene_ ? playMeet(kit, scene_.meet) : null;
-  if (met) scenery.push(met);
+  const scenes = [[scene_?.meet, level.meeting], [scene_?.second, level.second]] as const;
+  const met: readonly Met[] = scenes.flatMap(([meet, rules]) => (meet && rules ? [playMeet(kit, meet, rules)] : []));
+  scenery.push(...met);
   takeMood(view);
   await view.warmUp();
   const { canvas } = view;
@@ -325,14 +327,17 @@ export async function openLevel(root: HTMLElement, { level: name, part: firstPar
     showVeil();
   };
   const bossHere = (): Foe | undefined => w.foes.find((foe) => kindOf(foe).boss);
-  let song: "calm" | "fight" | "boss" | null = null;
+  let song: Song | null = null;
+  /** Its second form has a piece of its own where somebody has written one. */
+  const theirs = typeof name === "string" && tunesOf(name).under ? (boss: Foe): Song => (boss.own.form ? "under" : "boss") : (): Song => "boss";
   const music = (override?: "calm" | "fight" | "boss" | null): void => {
-    const next = override !== undefined ? override : w.won !== null ? null : bossHere() && !isBetween(bossHere()!) ? "boss" : w.foes.length > 0 ? "fight" : song === "fight" && lull < 6 ? "fight" : "calm";
+    const boss = bossHere();
+    const next: Song | null = override === "boss" && boss ? theirs(boss) : override !== undefined ? override : w.won !== null ? null : boss && !isBetween(boss) ? theirs(boss) : w.foes.length > 0 ? "fight" : song === "fight" && lull < 6 ? "fight" : "calm";
     if (next !== song) sounds.song((song = next));
   };
   let lull = 0;
   /** Begins the level from one of its parts, or, without one, goes on. After a fall it begins the part again. */
-  const begin = (part?: number, meet = false): void => {
+  const begin = (part?: number, meet: boolean | "second" = false): void => {
     if (part !== undefined || w.over) {
       closeUpgradeModal();
       const at = part ?? (w.won !== null ? 0 : w.part);
@@ -341,8 +346,9 @@ export async function openLevel(root: HTMLElement, { level: name, part: firstPar
       if (retryingPart) tries++;
       else [spent, tries] = [0, 1];
       // Whoever fell to the boss has seen how he arrives, and sees only the end of it.
-      const seen = retryingPart && (w.met || (level.meeting !== undefined && w.meet === null && w.beats[level.meeting.beat]!.begun !== null));
-      w = createWorld(level, { seed: Date.now() % 100_000, part: at, met: seen, meet, upgrades: keepUpgrades });
+      const seen = (scene: Meeting | undefined): boolean => retryingPart && scene !== undefined && w.meet?.plan !== scene && w.beats[scene.beat]!.begun !== null;
+      const [knew, returned] = [seen(level.meeting) || (retryingPart && w.met), seen(level.second) || (retryingPart && w.returned)];
+      w = createWorld(level, { seed: Date.now() % 100_000, part: at, met: knew, returned, meet, upgrades: keepUpgrades });
       [yaw, pitch] = [w.hero.yaw, 0.06];
       if (auto) auto = createPilot(w, auto.skill, Date.now() % 1000);
       [gone, bits, later] = [[], [], []];
@@ -361,12 +367,13 @@ export async function openLevel(root: HTMLElement, { level: name, part: firstPar
   const clockOf = (t: number): string => `${Math.floor(t / 60)}:${String(Math.floor(t % 60)).padStart(2, "0")}`;
   const goOn = find<HTMLButtonElement>("go-on");
   const list = find("parts");
-  const bossButton = (): HTMLButtonElement => {
+  const bossButton = (scene: true | "second"): HTMLButtonElement => {
     const button = document.createElement("button");
     button.type = "button";
-    button.textContent = `Meet ${[...kinds].map((who) => FOES[who].boss?.title).find(Boolean)}`;
+    // What the second form is called the fight itself tells.
+    button.textContent = scene === true ? `Meet ${[...kinds].map((who) => FOES[who].boss?.title).find(Boolean)}` : "Meet what comes after";
     button.addEventListener("click", () => {
-      begin(level.parts.length - 1, true);
+      begin(level.parts.length - 1, scene);
       void grab();
     });
     return button;
@@ -380,7 +387,7 @@ export async function openLevel(root: HTMLElement, { level: name, part: firstPar
       void grab();
     });
     return button;
-  }), ...(level.meeting ? [bossButton()] : []));
+  }), ...(level.meeting ? [bossButton(true)] : []), ...(level.second ? [bossButton("second")] : []));
   const showVeil = (): void => {
     veil.hidden = playing;
     if (playing) return;
@@ -614,7 +621,7 @@ export async function openLevel(root: HTMLElement, { level: name, part: firstPar
           burst([event.x, event.y + 1.4, event.z], 60, GOLD, 7, 0.18, 1.6);
           shake = Math.max(shake, 1.8);
           stop = 0.1;
-        } else {
+        } else if (!w.meet) {
           sounds.play("boss-rise");
           burst([event.x, event.y + 1.4, event.z], 40, AMBER, 5, 0.15, 1.5);
           shake = Math.max(shake, 0.8);
@@ -701,7 +708,7 @@ export async function openLevel(root: HTMLElement, { level: name, part: firstPar
       }
       case "beat":
         // What still stands there from before would lie over the boss's name when his scene is over.
-        if (event.beat === level.meeting?.beat) for (const old of [banner, says]) for (const one of old.getAnimations()) one.cancel();
+        if (sceneOf(level, event.beat)) for (const old of [banner, says]) for (const one of old.getAnimations()) one.cancel();
         if (event.says) tellNow(event.says);
         return;
       case "done":
@@ -1253,6 +1260,7 @@ export async function openLevel(root: HTMLElement, { level: name, part: firstPar
   requestAnimationFrame(tick);
 
   // For trying things out from the console, and for the scripts that film.
+  const pictures = () => (w.meet && w.meet.plan === level.second ? scene_?.second : scene_?.meet);
   Object.assign(window, {
     levels: {
       get w() {
@@ -1279,12 +1287,12 @@ export async function openLevel(root: HTMLElement, { level: name, part: firstPar
         if (seconds <= 0) frame(0);
         return canvas.toDataURL("image/jpeg", 0.9);
       },
-      /** Straight into the scene in which he meets the boss; the camera of any of its seconds. */
-      meet: () => begin(level.parts.length - 1, true),
-      score: () => scene_?.meet.plan.score ?? null,
+      /** Straight into the scene in which he meets the boss, or the second one; the camera of any of its seconds. */
+      meet: (scene: true | "second" = true) => begin(level.parts.length - 1, scene),
+      score: () => pictures()?.plan.score ?? null,
       /** The camera of the last picture. */
       lens: () => lens,
-      shotAt: (t: number, follow: CameraShot) => scene_?.meet.plan.shot(t, follow) ?? null,
+      shotAt: (t: number, follow: CameraShot) => pictures()?.plan.shot(t, follow) ?? null,
       triangles: () => Object.fromEntries([...herds].map(([who, herd]) => [who, herd.triangles])),
       chooseUpgrade(id: UpgradeId): boolean {
         if (upgradeOpen) return pickUpgradeCard(id, true);

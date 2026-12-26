@@ -65,6 +65,10 @@ const LEVELS = {
   opera_calm: { loop: [75, 105], within: [3, 115], lufs: -18 },
   opera_fight: { loop: [75, 105], within: [3, 115], lufs: -18 },
   opera_boss: { loop: [85, 108], within: [2, 117], lufs: -18 },
+  shuttered_calm: { loop: [80, 110], within: [4, 172], lufs: -18 },
+  shuttered_fight: { loop: [80, 110], within: [3, 172], lufs: -18 },
+  shuttered_boss: { loop: [80, 115], within: [5, 163], lufs: -18 },
+  shuttered_under: { loop: [61, 76], within: [70, 152], lufs: -18 },
 };
 const PLAN = set === "levels" ? LEVELS : CAMPAIGN;
 const LEAD = 0.25;

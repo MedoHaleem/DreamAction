@@ -21,7 +21,9 @@ export async function openWorkshop(root: HTMLElement): Promise<void> {
   const view = await createView();
   if (!view) throw new Error("This browser has no WebGL 2");
   view.elsewhere(arenaFloor())(true);
-  const herds = new Map<string, Herd>(Object.entries(CREATURES).filter(([name]) => (asked ?? name) === name).map(([name, creature]) => [name, createHerd(view, creature)]));
+  const shown = Object.entries(CREATURES).filter(([name]) => (asked ?? name) === name);
+  await Promise.all(shown.map(([, { skin }]) => skin?.load()));
+  const herds = new Map<string, Herd>(shown.map(([name, creature]) => [name, createHerd(view, creature)]));
   await view.warmUp();
   root.prepend(view.canvas);
 

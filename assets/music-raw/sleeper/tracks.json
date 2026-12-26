@@ -1,0 +1,49 @@
+{
+  "note": "Raw performances for the boss of the Shuttered House: scores and sounds of its two scenes and its voice. scripts/generate-campaign-audio.mjs --set sleeper makes them (Flow Music, Lyria 4), scripts/levels/meets/sound/sleeper.py cuts them. `voice` leaves out the wish for an instrumental.",
+  "items": [
+    {
+      "key": "meets",
+      "prompt": "Psychological horror film cue, very quiet at first and slowly more unbearable. No beat. A broken music box plays a child's lullaby too slowly, missing notes, over tape hiss and a low rusted industrial drone; bowed cymbals and scraping metal creep in, high string clusters slide upwards, a far air-raid siren swells behind it, and it rises without release into a huge dissonant orchestral shriek of brass, strings and distorted metal. Instrumental only."
+    },
+    {
+      "key": "wakes",
+      "prompt": "Gothic horror film cue for a monster tearing itself out of a wreck. It begins almost silent: one held violin harmonic, slow deep heartbeat, faint wordless women's whispering choir. Cellos crawl upwards in semitones, bone-like col legno rattles, then choir, organ, screaming violins and giant drums break out all at once in grief and terror, and hold one final monstrous dissonant chord. Instrumental only, no words."
+    },
+    {
+      "key": "screams",
+      "voice": true,
+      "prompt": "Horror creature vocal performance, a cappella, one human throat only: long tortured inhuman screams, a woman's shriek that breaks into a low guttural roar, a dying wail that rises and tears, a scream breathed inwards. A dry close field recording of sound effects, not music: no melody, no beat, no instruments, no singing of words. Each sound stands alone, with two seconds of silence between them."
+    },
+    {
+      "key": "wails",
+      "voice": true,
+      "prompt": "Horror voice performance, a cappella, one throat only: sobbing that turns into a scream, a choking death rattle, distorted demonic howls, layered shrieks of a tormented crowd, raw, loud and frightening. A dry close field recording of sound effects, not music: no melody, no beat, no instruments, no singing of words. Each sound stands alone, with two seconds of silence between them."
+    },
+    {
+      "key": "breaths",
+      "voice": true,
+      "prompt": "Horror voice performance, one throat only, very close: a wet rasping sleeper's breath through cloth, slow wheezing inhalations that go on too long, a held breath, a rattling exhalation, a whispered moan, gurgling. A dry close field recording of sound effects, not music: no melody, no beat, no instruments, no singing of words. Each sound stands alone, with two seconds of silence between them."
+    },
+    {
+      "key": "hums",
+      "voice": true,
+      "prompt": "A tired old woman hums a slow broken lullaby to herself in an empty tiled room, a cappella, no words, off key, frail, close and unsettling, long reverb, nothing else to be heard."
+    },
+    {
+      "key": "bones",
+      "prompt": "Horror film foley: bones cracking and joints snapping one after another, wet cartilage twisting, porcelain splints grinding, a neck that turns too far, fingers clacking on stone. A dry close field recording of sound effects, not music: no melody, no beat, no instruments, no singing of words. Each sound stands alone, with two seconds of silence between them."
+    },
+    {
+      "key": "iron",
+      "prompt": "Horror film foley: a rusted iron bed frame dragged screeching over stone, bed springs groaning, long nails pulled out of wood one by one, leather straps snapping, a chain rattling, a heavy iron impact with long echo. A dry close field recording of sound effects, not music: no melody, no beat, no instruments, no singing of words. Each sound stands alone, with two seconds of silence between them."
+    },
+    {
+      "key": "shutters",
+      "prompt": "Horror film foley: heavy wooden window shutters slamming shut one after another in a huge empty stone stairwell, each closer and louder than the one before, with a deep boom and long echo. A dry close field recording of sound effects, not music: no melody, no beat, no instruments, no singing of words. Each sound stands alone, with two seconds of silence between them."
+    },
+    {
+      "key": "siren",
+      "prompt": "A single old hand-cranked air-raid siren far away in fog, slowly rising, wavering, distorted, and slowly dying away, over low rumbling wind. A field recording, no music, no drums, no melody."
+    }
+  ]
+}

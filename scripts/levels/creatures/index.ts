@@ -35,6 +35,7 @@ import * as masque from "./masque";
 import * as metronome from "./metronome";
 import * as organ from "./organ";
 import * as scream from "./scream";
+import * as sleeper from "./shuttered-sleeper";
 import * as tucked from "./tucked";
 import * as warder from "./warder";
 import * as tallow from "./tallow";
@@ -60,6 +61,7 @@ const MADE: Readonly<Record<NewFoe, { creature: Creature; finish?: Finish; effec
   conductor, trunk, blank, hound, queuer, blister, washing, dish, cuckoo, winder, crab, lampeel, tin_hussar,
   stoker, chair, wrongname, cistern, bell, leviathan,
   metronome, horn, harp, drum, masque, organ, scream,
+  sleeper,
   marionette,
   tucked, warder, tallow, eyewall, latchjaw, rocker, wheezer, stitcher, wellwalker, mourner,
   phoropter, sootling, earhorn, locket, clacker, swaddler, cloche, formalin, confessor, crone,

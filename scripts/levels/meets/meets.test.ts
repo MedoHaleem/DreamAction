@@ -1,6 +1,7 @@
 import { execFileSync } from "node:child_process";
 import { describe, expect, it } from "vitest";
 import { weaponStats } from "../../../src/arena/weapons";
+import { tuneOf } from "../../../src/levels/bars";
 import { FOES } from "../../../src/levels/foes";
 import { footing } from "../../../src/levels/ground";
 import { LEVELS } from "../../../src/levels/index";
@@ -14,6 +15,9 @@ import { CREATURES } from "../creatures";
 /** What every scene in which he meets a boss must keep to. LEVEL=<name> tests one alone. */
 
 const NAMES = LEVEL_NAMES.filter((name) => LEVELS[name].meeting && (process.env.LEVEL ?? name).split(",").includes(name));
+/** Each scene of each level: a boss with two forms can have one for the second as well. */
+type Which = "first" | "second";
+const SCENES = NAMES.flatMap((name) => (["first", "second"] as const).filter((which) => which === "first" || LEVELS[name].second).map((which) => [name, which] as const));
 type P3 = readonly number[];
 const far = (a: P3, b: P3): number => Math.hypot(...a.map((v, i) => v - b[i]!));
 const gaze = ({ eye, at }: CameraShot): number[] => {
@@ -27,16 +31,17 @@ const behind = ({ x, y, z }: { x: number; y: number; z: number }, yaw: number, p
   const eye: [number, number, number] = [x - Math.cos(yaw) * 0.62 - f[0]! * 3.1, y + 1.62 - f[1]! * 3.1, z + Math.sin(yaw) * 0.62 - f[2]! * 3.1];
   return { eye, at: [eye[0] + f[0]! * 5, eye[1] + f[1]! * 5, eye[2] + f[2]! * 5], fov: 60 };
 };
-const open = (name: (typeof NAMES)[number], met = false): World => {
-  const w = createWorld(LEVELS[name], { seed: 5, meet: true, met });
+const asked = (which: Which): true | "second" => (which === "second" ? "second" : true);
+const open = (name: (typeof NAMES)[number], which: Which, met = false): World => {
+  const w = createWorld(LEVELS[name], { seed: 5, meet: asked(which), met, returned: met });
   for (let i = 0; !w.meet && i < 300; i++) advance(w, STAND);
   expect(w.meet, "it begins").not.toBeNull();
   return w;
 };
 
-describe.each(NAMES)("he meets the boss of the %s", async (name) => {
-  const { meet: { plan } } = await MEETS[name]!();
-  const meeting = LEVELS[name].meeting!;
+describe.each(SCENES)("he meets the boss of the %s, the %s time", async (name, which) => {
+  const { plan } = (await MEETS[name]!())[which === "second" ? "second" : "meet"]!;
+  const meeting = LEVELS[name][which === "second" ? "second" : "meeting"]!;
   const { lasts, stages, rises, again, hero } = meeting;
   const placed = behind(hero, hero.heading, -0.06);
   const times = (from: number, to: number): number[] => Array.from({ length: Math.max(0, Math.round((to - from) / STEP)) + 1 }, (_, i) => from + i * STEP);
@@ -97,9 +102,9 @@ describe.each(NAMES)("he meets the boss of the %s", async (name) => {
     }
   });
   it("standing on a floor, unhurt, before a boss who plays only acts that he has and waits for the end of it", () => {
-    const w = open(name);
+    const w = open(name, which);
     const health = w.hero.health;
-    const who = LEVELS[name].beats.find(({ id }) => id === meeting.beat)!.comes![0]!.who;
+    const who = LEVELS[name].beats.find(({ id }) => id === LEVELS[name].meeting!.beat)!.comes![0]!.who;
     while (w.meet) {
       const { t } = w.meet;
       advance(w, { ...STAND, ahead: 1, fire: t < lasts - 0.1 });
@@ -112,13 +117,13 @@ describe.each(NAMES)("he meets the boss of the %s", async (name) => {
     expect(w.hero.health).toBe(health);
     expect(footing(w, w.hero, 1), "a floor under him").not.toBeNull();
     const boss = bossOf(w)!;
-    expect(boss.health).toBe(FOES[who].tune.health);
+    expect(boss.health).toBe(which === "second" ? tuneOf(boss).health : FOES[who].tune.health);
     expect(Math.hypot(boss.x - w.hero.x, boss.z - w.hero.z), "with room between them").toBeGreaterThan(5);
     expect(boss.mood).not.toBe("rise");
     expect(w.foes).toHaveLength(1);
   });
   it("only after an upgrade that is still to be chosen", () => {
-    const w = createWorld(LEVELS[name], { seed: 5, meet: true });
+    const w = createWorld(LEVELS[name], { seed: 5, meet: asked(which) });
     w.pendingChoices = ["embrace"] as unknown as typeof w.pendingChoices;
     for (let i = 0; i < 120; i++) advance(w, STAND);
     expect(w.meet).toBeNull();
@@ -128,7 +133,7 @@ describe.each(NAMES)("he meets the boss of the %s", async (name) => {
   });
   it("with his weapon loaded to the full, as many rounds as an upgraded one takes", () => {
     for (const upgrades of [[], ["lamplighter"]] as const) {
-      const w = createWorld(LEVELS[name], { seed: 5, meet: true, upgrades, skipUpgradeOffer: true });
+      const w = createWorld(LEVELS[name], { seed: 5, meet: asked(which), upgrades, skipUpgradeOffer: true });
       w.hero.shots = 1;
       for (let i = 0; !w.meet && i < 300; i++) advance(w, STAND);
       while (w.meet) advance(w, STAND);
@@ -142,21 +147,21 @@ describe.each(NAMES)("he meets the boss of the %s", async (name) => {
       const boss = bossOf(w)!;
       return [w.hero.x, w.hero.y, w.hero.z, w.hero.yaw, boss.x, boss.y, boss.z].map((v) => v.toFixed(1)).join();
     };
-    const whole = end(open(name));
-    const facing = open(name);
+    const whole = end(open(name, which));
+    const facing = open(name, which);
     while (facing.meet && facing.meet.t < 0.7) advance(facing, { ...STAND, yaw: hero.heading + 2 });
     skipMeeting(facing);
     advance(facing, { ...STAND, yaw: hero.heading + 2 });
     expect(facing.hero.yaw, "he faces the boss after a skip, wherever he looked").toBeCloseTo(hero.heading, 5);
     for (const when of [0.7, stages + 0.2, Math.max(0.7, rises + 0.3), lasts - 0.5]) {
-      const w = open(name);
+      const w = open(name, which);
       while (w.meet && w.meet.t < when) advance(w, STAND);
       skipMeeting(w);
       advance(w, STAND);
       expect(w.meet, `skipped at ${when}`).toBeNull();
       expect(end(w)).toBe(whole);
     }
-    const short = open(name, true);
+    const short = open(name, which, true);
     expect(short.meet!.t).toBeGreaterThanOrEqual(again);
     expect(Math.hypot(short.hero.x - hero.x, short.hero.z - hero.z), "in his place from the first picture on").toBeLessThan(0.01);
     expect(end(short)).toBe(whole);

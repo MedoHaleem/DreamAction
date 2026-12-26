@@ -1,0 +1,16 @@
+{
+  "id": "658bd4a2-4f39-4466-8949-6f335586ea87",
+  "title": "Whispering Pipes",
+  "duration_s": 183.488,
+  "sound_prompt": "This is a dark, psychological horror ambient track composed in C sharp minor at 54 BPM in 4/4 time, characterized by a lonely, sick, melancholic, and deeply unsettling mood with a clean, polished studio production. The arrangement is purely instrumental with no vocals, leading throughout with a detuned old upright piano playing a slow, sparse, broken lullaby with long wet decay, answered by a frail solo violin performing eerie bowed harmonics. Beneath these acoustic leads runs a low industrial drone resembling air drawn through rusted pipes, accompanied by subtle tape hiss, distant metallic scrapes, and a muffled, rhythmic heartbeat pulse in place of any traditional drum groove. The track maintains a steady, hypnotic arrangement and uniform dynamic level from start to finish without dramatic breaks or fades, engineered for seamless looping. The production is clean, spacious, and high-fidelity, featuring a focused, centered mix with deep low-end resonance and wide spatial reverb that leaves ample room for ambient textures.",
+  "lyrics": "[Instrumental]",
+  "op_type": "lyria__generate_song",
+  "conversation_id": "e3e0524f-1b1e-47d0-9d8b-dbec40fe87db",
+  "source_clip_id": null,
+  "created_at": "2026-12-26T21:38:11.398461Z",
+  "privacy": "unlisted",
+  "wav_url": "https://media.flowmusic.app/clips/658bd4a2-4f39-4466-8949-6f335586ea87.wav",
+  "audio_url": "https://media.flowmusic.app/clips/658bd4a2-4f39-4466-8949-6f335586ea87.m4a",
+  "image_url": "https://media.flowmusic.app/assets/d38777a4-187f-5ba3-8cd4-82c505851979.jpg",
+  "web_url": "https://www.flowmusic.app/song/658bd4a2-4f39-4466-8949-6f335586ea87"
+}

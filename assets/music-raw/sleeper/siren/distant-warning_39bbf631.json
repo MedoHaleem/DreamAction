@@ -1,0 +1,16 @@
+{
+  "id": "39bbf631-a01e-45f2-9719-02ba9bbb4609",
+  "title": "Distant Warning",
+  "duration_s": 122.34666666666666,
+  "sound_prompt": "This is an atmospheric and eerie ambient soundscape and field recording piece characterized by a desolate, haunting mood with no vocals. The sonic environment is centered entirely on a single vintage, hand-cranked mechanical air-raid siren heard from a distance through dense fog, slowly rising in pitch and volume with realistic mechanical wavering and acoustic distortion before gradually dying away. A constant bed of low rumbling wind provides a deep, textured atmospheric backdrop with natural environmental resonance. The piece contains no melodic instruments, rhythm section, or conventional musical elements, focusing purely on spatial realism and textured environmental sound design. The production is clean and polished with high-fidelity clarity, featuring a focused, centered mix with spacious, distant reverb capturing the vast expanse of the fog-covered environment.",
+  "lyrics": "[Instrumental]",
+  "op_type": "lyria__generate_song",
+  "conversation_id": "9c37571c-dec0-482d-94b9-f96af97e9058",
+  "source_clip_id": null,
+  "created_at": "2026-12-26T21:39:30.953295Z",
+  "privacy": "unlisted",
+  "wav_url": "https://media.flowmusic.app/clips/39bbf631-a01e-45f2-9719-02ba9bbb4609.wav",
+  "audio_url": "https://media.flowmusic.app/clips/39bbf631-a01e-45f2-9719-02ba9bbb4609.m4a",
+  "image_url": "https://media.flowmusic.app/assets/a8108bef-8fdd-5dbf-8732-325178816d38.jpg",
+  "web_url": "https://www.flowmusic.app/song/39bbf631-a01e-45f2-9719-02ba9bbb4609"
+}

@@ -27,6 +27,7 @@ import { masque } from "./masque";
 import { metronome } from "./metronome";
 import { organ } from "./organ";
 import { scream } from "./scream";
+import { sleeper } from "./sleeper";
 import { eyewall } from "./eyewall";
 import { latchjaw } from "./latchjaw";
 import { mourner } from "./mourner";
@@ -54,6 +55,7 @@ export const FOES: Readonly<Record<FoeName, FoeKind>> = {
   conductor, trunk, blank, hound, queuer, blister, washing, dish, cuckoo, winder, crab, lampeel, tin_hussar,
   stoker, chair, wrongname, cistern, bell, leviathan, marionette,
   metronome, horn, harp, drum, masque, organ, scream,
+  sleeper,
   tucked, warder, tallow, eyewall, latchjaw, rocker, wheezer, stitcher, wellwalker, mourner,
   phoropter, sootling, earhorn, locket, clacker, swaddler, cloche, formalin, confessor, crone,
 };

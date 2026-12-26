@@ -1,0 +1,16 @@
+{
+  "id": "ed807170-a31f-4636-8c2a-e0b84c61b5fb",
+  "title": "Whispering Pipes",
+  "duration_s": 183.104,
+  "sound_prompt": "Transform the instrumental track into dark industrial horror combat music while preserving the original melody contour and key, replacing the lo-fi beat and soft instruments with a frantic, hammered prepared piano and aggressive scraping violins taking the lead over distorted industrial metal percussion like struck pipes and clanking chains, a pounding heartbeat kick drum, and a grinding low drone, maintaining relentless panic and full driving energy uniformly from start to finish for seamless looping with no build-ups, breakdowns, or fades.",
+  "lyrics": "[Instrumental]",
+  "op_type": "lyria__generate_song",
+  "conversation_id": "e3e0524f-1b1e-47d0-9d8b-dbec40fe87db",
+  "source_clip_id": null,
+  "created_at": "2026-12-26T21:38:47.523043Z",
+  "privacy": "unlisted",
+  "wav_url": "https://media.flowmusic.app/clips/ed807170-a31f-4636-8c2a-e0b84c61b5fb.wav",
+  "audio_url": "https://media.flowmusic.app/clips/ed807170-a31f-4636-8c2a-e0b84c61b5fb.m4a",
+  "image_url": "https://media.flowmusic.app/assets/91c51c61-7d37-5ee4-b89a-e92da6879d49.jpg",
+  "web_url": "https://www.flowmusic.app/song/ed807170-a31f-4636-8c2a-e0b84c61b5fb"
+}

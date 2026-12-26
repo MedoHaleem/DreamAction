@@ -22,5 +22,9 @@
   "midnight_boss": 91.42837,
   "opera_calm": 75.00551,
   "opera_fight": 75.00002,
-  "opera_boss": 96
+  "opera_boss": 96,
+  "shuttered_calm": 96,
+  "shuttered_fight": 96.00002,
+  "shuttered_boss": 88.42122,
+  "shuttered_under": 69.56544
 }

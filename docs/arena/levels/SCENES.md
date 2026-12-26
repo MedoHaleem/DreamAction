@@ -16,6 +16,10 @@ Each level ends with a boss, and he meets it in a scene of 10 to 16 seconds: the
 | The boss's body and acts | `scripts/levels/creatures/<boss>*.ts`, his rules `src/levels/foes/<boss>.ts` |
 | Music | `scripts/arena/sound/effects/meet-<boss>.mp3`, made by `scripts/levels/meets/sound/<boss>.py` |
 
+## A second scene
+
+A boss that takes a second form on a later beat can have a scene there as well: `second` beside `meeting` in the level, and `second` beside `meet` in the scene's module. The Shuttered House has both. The same rules and tests hold for it. `--second` films it with `levels-meet.mjs`, and the page has a button for it. For whoever goes straight to it, the first form has already been beaten.
+
 ## What every scene keeps to
 
 - The rules in `src/` know nothing of pictures, and the picture is a pure function of the second `t`: stopped, skipped, filmed and repeated it looks the same. No state that adds up from picture to picture.
@@ -33,6 +37,7 @@ Each level ends with a boss, and he meets it in a scene of 10 to 16 seconds: the
     node scripts/levels-meet.mjs <sheet.jpg> <level> --steps=24 --across=6
     node scripts/levels-meet.mjs <sheet.jpg> <level> --page --at=7.1,7.4,7.7 --width=900 --across=2
     node scripts/levels-meet.mjs <sheet.jpg> <level> --video=<film.mp4>
+    node scripts/levels-meet.mjs <sheet.jpg> shuttered --second --page --steps=24 --across=6
 
 The page `scripts/levels.html?level=<level>` has a button that goes straight to the scene.
 

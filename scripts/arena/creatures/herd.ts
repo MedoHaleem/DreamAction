@@ -1,7 +1,7 @@
 import * as THREE from "three";
 import { LIGHT, NOISE, TALK, TILE } from "../../../src/ui/campaign/town/shaders";
 import type { TownView } from "../../../src/ui/campaign/town/view";
-import { type Creature, type Moment, type Part, Rig, strike } from "./rig";
+import { type Creature, type Moment, type Part, Rig, type Skin, strike } from "./rig";
 
 /** Draws all creatures of one kind in two calls: the paint and the dark line around it. The strokes stay on the body. */
 
@@ -14,15 +14,15 @@ const FLAT = `  vec2 q=a.y>max(a.x,a.z)?vQ.xz:a.x>a.z?vQ.zy:vQ.xy;
 `;
 const NONE: More = { strokes: FLAT, thin: "", grow: "", paint: "", threads: "", cracks: "", edge: "", line: "" };
 
-const vertex = (bones: number, { thin, grow }: More): string => /* glsl */ `
+const vertex = (bones: number, { thin, grow }: More, skinned: boolean): string => /* glsl */ `
 precision highp float;precision highp int;precision highp sampler2D;
-in vec3 position,normal,soft;in vec4 color,joint;in vec4 state,burn;
+in vec3 position,normal,soft;in vec4 color,joint;in vec4 state,burn;${skinned ? "in vec2 spot;out vec2 vT;" : ""}
 uniform mat4 uVP;uniform vec3 uEye;uniform float uContour;uniform sampler2D tBones;
 out vec3 vQ,vP,vN,vC;${thin ? "out vec3 vM;" : ""}flat out vec3 vR;flat out vec4 vState,vBurn;flat out vec2 vLit;
 mat4 bone(float i){int x=int(i+.5)*3,y=gl_InstanceID;return transpose(mat4(texelFetch(tBones,ivec2(x,y),0),texelFetch(tBones,ivec2(x+1,y),0),texelFetch(tBones,ivec2(x+2,y),0),vec4(0.,0.,0.,1.)));}
 void main(){mat4 m=bone(joint.x);if(joint.z>0.)m=m*(1.-joint.z)+bone(joint.y)*joint.z;
   vec3 p=(m*vec4(position,1.)).xyz;mat3 r=transpose(inverse(mat3(m)));
-${thin}  vN=normalize(r*normal);vR=normal;if(uContour>0.)p+=normalize(r*soft)*uContour*length(p-uEye)${grow};
+${skinned ? "  vT=spot;\n" : ""}${thin}  vN=normalize(r*normal);vR=normal;if(uContour>0.)p+=normalize(r*soft)*uContour*length(p-uEye)${grow};
   vQ=position;vP=p;vC=color.rgb;vLit=vec2(color.a,joint.w);vState=state;vBurn=burn;gl_Position=uVP*vec4(p,1.);}
 // ${bones} bones
 `;
@@ -33,15 +33,15 @@ float left(vec3 q,vec4 state,vec4 burn){float h=(q.y-burn.x)/(burn.y-burn.x);
   return state.w<=0.?1.:h*.75+.25*vn(vec2(q.x*7.+q.z*5.,q.y*16.))-state.w*1.05;}
 `;
 
-const paint = ({ strokes, paint, threads, cracks, edge }: More): string => /* glsl */ `
+const paint = ({ strokes, paint, threads, cracks, edge }: More, skinned: boolean): string => /* glsl */ `
 precision highp float;precision highp int;precision highp sampler2D;
 ${NOISE}${LIGHT}${TILE}${TALK}${GONE}
 in vec3 vQ,vP,vN,vC;flat in vec3 vR;flat in vec4 vState,vBurn;flat in vec2 vLit;
-uniform sampler2D tRound;uniform float uStroke;uniform vec3 uRight,uUp;${edge ? "uniform float uRim;in vec3 vM;" : ""}
+uniform sampler2D tRound;uniform float uStroke;uniform vec3 uRight,uUp;${edge ? "uniform float uRim;in vec3 vM;" : ""}${skinned ? "\nin vec2 vT;uniform sampler2D tSkin;uniform float uGain;" : ""}
 layout(location=0) out vec4 o0;layout(location=1) out vec4 o1;
 void main(){float rest=left(vQ,vState,vBurn);if(rest<0.)discard;
-${paint}  vec3 V=normalize(uEye-vP),N=normalize(vN),a=abs(vR);float dist=length(uEye-vP);
-${strokes}${threads}  c=shade(alb,N,vP)*feet(vP+vec3(0.,.35,0.));
+${paint}  vec3 V=normalize(uEye-vP),N=normalize(vN)${skinned ? "*(gl_FrontFacing?1.:-1.)" : ""},a=abs(vR);float dist=length(uEye-vP);
+${skinned ? strokes.replace("alb=vC", "alb=min(texture(tSkin,vT).rgb*uGain,vec3(.95))") : strokes}${threads}  c=shade(alb,N,vP)*feet(vP+vec3(0.,.35,0.));
   vec3 key=normalize(uUp*.75-uRight*.55+V*.65);
   c+=alb*vec3(.215,.220,.262)*1.5*pow(.5+.5*dot(N,key),1.6);
   c+=vec3(.085,.150,.330)*pow(1.-max(dot(N,V),0.),3.)*(.35+.65*max(N.y+.3,0.));
@@ -113,7 +113,9 @@ const CONTOUR = 0.0019;
 export function createHerd(view: TownView, creature: Creature, most = 16): Herd {
   const rig = new Rig(creature.bones);
   const geometry = new THREE.InstancedBufferGeometry();
-  const packed = pack(creature, rig, creature.parts());
+  const { skin } = creature;
+  const packed = skin ? skinned(skin.corners()) : pack(creature, rig, creature.parts());
+  const picture = skin && pictureOf(skin);
   for (const [name, [data, size]] of Object.entries(packed.fields)) geometry.setAttribute(name, new THREE.BufferAttribute(data, size));
   const state = new THREE.InstancedBufferAttribute(new Float32Array(most * 4), 4).setUsage(THREE.DynamicDrawUsage);
   const burn = new THREE.InstancedBufferAttribute(new Float32Array(most * 4), 4);
@@ -127,8 +129,8 @@ export function createHerd(view: TownView, creature: Creature, most = 16): Herd 
   const more = creature.rim === undefined ? NONE : MORE;
   const made = [0, CONTOUR].map((contour) => {
     const material = new THREE.RawShaderMaterial({
-      glslVersion: THREE.GLSL3, vertexShader: vertex(creature.bones.length, more), fragmentShader: contour ? line(more) : paint(more), blending: THREE.NoBlending,
-      side: contour ? THREE.BackSide : THREE.FrontSide, uniforms: { ...view.shared, tBones: { value: bones }, uContour: { value: contour }, ...(creature.rim !== undefined && { uRim: { value: creature.rim } }) },
+      glslVersion: THREE.GLSL3, vertexShader: vertex(creature.bones.length, more, Boolean(skin)), fragmentShader: contour ? line(more) : paint(more, Boolean(skin)), blending: THREE.NoBlending,
+      side: contour ? THREE.BackSide : skin ? THREE.DoubleSide : THREE.FrontSide, uniforms: { ...view.shared, tBones: { value: bones }, uContour: { value: contour }, ...(skin && { tSkin: { value: picture }, uGain: { value: skin.gain } }), ...(creature.rim !== undefined && { uRim: { value: creature.rim } }) },
     });
     const mesh = new THREE.Mesh(geometry, material);
     mesh.frustumCulled = false;
@@ -209,6 +211,36 @@ function pack(creature: Creature, rig: Rig, parts: readonly Part[]): { corners: 
       fields.color[0].set([data[i + 6]!, data[i + 7]!, data[i + 8]!, data[i + 11]!], n * 4);
       fields.joint[0].set([rig.at(bone), rig.at(second?.bone ?? bone), second?.share ?? 0, LITS[lit]], n * 4);
     }
+  }
+  return { corners, fields };
+}
+
+/** One picture for all who wear the same skin. */
+const pictures = new Map<Skin, THREE.Texture>();
+function pictureOf(skin: Skin): THREE.Texture {
+  const known = pictures.get(skin);
+  if (known) return known;
+  const texture = new THREE.Texture(skin.picture());
+  pictures.set(skin, texture);
+  texture.flipY = false;
+  texture.colorSpace = THREE.SRGBColorSpace;
+  texture.anisotropy = 8;
+  texture.needsUpdate = true;
+  return texture;
+}
+/** The corners of a skin as the graphics card takes them. */
+function skinned(all: Float32Array): { corners: number; fields: Record<string, [Float32Array, number]> } {
+  const corners = all.length / 15;
+  const field = (size: number): [Float32Array, number] => [new Float32Array(corners * size), size];
+  const fields = { position: field(3), normal: field(3), soft: field(3), color: field(4), joint: field(4), spot: field(2) };
+  for (let n = 0; n < corners; n++) {
+    const at = n * 15;
+    const take = (from: number, size: number): Float32Array => all.subarray(at + from, at + from + size);
+    fields.position[0].set(take(0, 3), n * 3);
+    fields.normal[0].set(take(3, 3), n * 3);
+    fields.soft[0].set(take(6, 3), n * 3);
+    fields.spot[0].set(take(9, 2), n * 2);
+    fields.joint[0].set([...take(11, 3), all[at + 14]! > 0.5 ? LITS.weak : LITS.sculpt], n * 4);
   }
   return { corners, fields };
 }

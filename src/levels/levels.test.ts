@@ -38,7 +38,7 @@ describe.each(NAMES)("%s", (name) => {
     const terrors: readonly string[] = NIGHT_TERRORS;
     const own = [...who].filter((one) => (NEW_FOES as readonly string[]).includes(one) && !terrors.includes(one));
     expect([...who].filter((one) => terrors.includes(one)).length, "terrors of the night among them").toBeGreaterThanOrEqual(2);
-    expect(own.filter((one) => !FOES[one].boss), "nightmares of its own").toHaveLength(name === "opera" ? 6 : 2);
+    expect(own.filter((one) => !FOES[one].boss), "nightmares of its own").toHaveLength(name === "opera" ? 6 : name === "shuttered" ? 0 : 2);
     if (name === "opera") {
       const earlier = Object.values(LEVELS).filter((other) => other !== level);
       expect(long).toBeGreaterThan(Math.max(...earlier.map(lengthOf)));

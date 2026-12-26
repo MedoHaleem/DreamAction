@@ -1,0 +1,26 @@
+{
+  "size": { "wide": 330, "high": 480, "deep": 440 },
+  "parts": {
+    "frame": { "colour": "iron #2f3140", "on": "crutches", "side": [-95, 95], "up": [162, 180], "front": [-150, 130] },
+    "crutches": { "pair": true, "colour": "wood #7a5a42 and iron", "on": "ground", "count": 4, "hip [side, up, front]": [[92, 170, 118], [92, 170, -138]], "knee": [[148, 126, 168], [148, 126, -186]], "foot": [[118, 0, 188], [118, 0, -206]] },
+    "posts": { "pair": true, "colour": "iron", "on": "frame", "count": 4, "side": 90, "front": [122, -142], "up": [170, 462], "radius": 5 },
+    "finials": { "pair": true, "colour": "brass", "on": "posts", "up": [462, 480], "radius": 9 },
+    "canopy rail": { "colour": "iron", "on": "posts", "up": [432, 438] },
+    "valance": { "colour": "mourning cloth #3b3247", "on": "canopy rail", "up": [385, 436] },
+    "curtains": { "colour": "mourning cloth", "on": "canopy rail", "count": 4, "up": [205, 432] },
+    "headboard": { "colour": "iron", "on": "frame, front posts", "front": 126, "arch up": [318, 362], "bars": 7 },
+    "heart": { "colour": "amber", "on": "headboard, behind its bars", "at [side, up, front]": [0, 262, 108], "radius": 25 },
+    "mattress": { "colour": "ticking #8b8790", "on": "frame", "side": [-88, 88], "up": [180, 204], "front": [-142, 92] },
+    "sleeper under the sheet": { "colour": "sheet #b9b8b6", "on": "mattress", "side": [-62, 62], "up": [204, 262], "front": [-136, 86] },
+    "straps": { "colour": "leather #54382c", "on": "the sleeper", "count": 13 },
+    "fingers": { "colour": "pale wood #c9ae8c", "on": "the sheet's edge", "count": 20 },
+    "latches": { "colour": "amber", "on": "frame", "at [side, up, front]": [[102, 180, -10], [-102, 180, -10], [0, 162, -155]] },
+    "springs": { "colour": "iron", "on": "frame", "up": [130, 168], "count": 5 }
+  },
+  "settled": [
+    "Since the evening of 2026-12-26 the bed follows the other session's model (`sleeper-kept`), as the user chose; height, heart and latches are unchanged.",
+    "No picture of it could be painted on 2026-12-26: every size comes from the brief or from the rules, and the user has not agreed to them yet.",
+    "Its front (+z) is the headboard: the heart looks at him from behind its bars.",
+    "It stands 480 high to the balls on its posts, as the brief says; the latches are where the rules have them."
+  ]
+}

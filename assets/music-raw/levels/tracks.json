@@ -114,6 +114,24 @@
     {
       "key": "midnight_boss",
       "prompt": "Epic dark fantasy boss battle music, gothic orchestral, tragic, ominous and relentless, in the manner of a grim action role-playing game. 126 BPM, fast 3/4 waltz, D minor. The Marionette, a giant dancing puppet at the stroke of midnight, the last boss of all. A grand, tragic, deranged waltz: virtuoso solo violin, thundering piano, a broken music box, full strings, a wordless choir, heavy drums on beat one. Elegant, cruel and heartbreaking. Full force from the first bar. Instrumental only, no sung words. Steady level from the first bar to the last: no long intro, no silent break, no ending, no fade. Clear mix that leaves room for sound effects. Loops continuously."
+    },
+    {
+      "key": "shuttered_calm",
+      "prompt": "Dark psychological horror ambient music for exploring a nightmare. 54 BPM, 4/4, C sharp minor. A boarding house without windows that breathes in its sleep. A detuned old upright piano plays a slow, broken lullaby of few notes, slightly out of tune, with long wet decay; a frail solo violin answers with bowed harmonics; underneath, a low industrial drone like air drawn through rusted pipes, tape hiss, distant metal scraping, a muffled heartbeat. Lonely, sick, melancholic and deeply unsettling. Solo piano and solo violin lead all the way through; no drum groove. Instrumental only, no sung words. Steady level from the first bar to the last: no long intro, no silent break, no ending, no fade. Clear mix that leaves room for sound effects. Loops continuously."
+    },
+    {
+      "key": "shuttered_fight",
+      "from": "shuttered_calm",
+      "strength": 0.6,
+      "prompt": "Turn it into dark industrial horror combat music with the same melody and key: hammered prepared piano, scraping aggressive violins, distorted metal percussion like struck pipes and chains, a pounding heartbeat drum and a grinding low drone. Piano and violin stay in the lead. Panicked, driving, at full energy from the first bar to the last. Instrumental only, no sung words. Steady level from the first bar to the last: no long intro, no silent break, no ending, no fade. Clear mix that leaves room for sound effects. Loops continuously."
+    },
+    {
+      "key": "shuttered_boss",
+      "prompt": "Gothic horror boss battle music, orchestral, tragic, diseased and relentless, in the manner of a grim victorian action role-playing game. 76 BPM, 3/4, C sharp minor. The Kept Bed, an iron four-poster on crutches with somebody nailed in under the sheets. A lullaby turned into a funeral waltz: sawing low cellos, a dissonant solo violin, detuned hammered piano, heavy iron-chain percussion and slow giant drums, a wordless women's choir that moans and sighs in and out like breathing. Full force from the first bar. Instrumental only, no sung words. Steady level from the first bar to the last: no long intro, no silent break, no ending, no fade. Clear mix that leaves room for sound effects. Loops continuously."
+    },
+    {
+      "key": "shuttered_under",
+      "prompt": "Frenzied gothic horror boss battle music, second phase, orchestral, savage and despairing, in the manner of a grim victorian action role-playing game. 138 BPM, 6/8, C sharp minor. What slept under the bed has got out: a thing on four splinted limbs, running in the dark. Shrieking violin clusters and glissandi, frantic cello ostinato, a screaming wordless soprano over a full wordless choir, distorted industrial metal hits, wild pounding drums, a broken music box lullaby buried beneath. Full force from the first bar. Instrumental only, no sung words. Steady level from the first bar to the last: no long intro, no silent break, no ending, no fade. Clear mix that leaves room for sound effects. Loops continuously."
     }
   ]
 }

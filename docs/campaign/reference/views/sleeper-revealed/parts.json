@@ -1,0 +1,22 @@
+{
+  "size": { "wide": 260, "high": 270, "deep": 268 },
+  "parts": {
+    "stitched bellows": { "on": "hips and shoulders", "colour": "blackened leather", "folds": 12, "rows [front, up, half wide, half high]": [[-101,192,14,16],[-85,198,32,32],[-55,210,42,46],[-24,214,50,56],[0,209,48,50],[28,200,42,40],[53,186,29,27],[68,178,16,19]] },
+    "dorsal seam": { "on": "bellows", "colour": "waxed thread", "side": [-3,3], "front": [-93,60] },
+    "neck": { "on": "bellows", "colour": "bound leather", "rows [front, up, radius]": [[51,188,19],[68,177,13],[86,143,11],[107,112,9],[115,98,8]], "bands": 7 },
+    "inverted mask": { "on": "neck", "colour": "cracked porcelain", "centre": [0,86,115], "radii": [20,27,14], "nose front": 134, "socket centres": [[-9,81,128],[9,81,128]], "mouth up": 100, "hair tips up": 51 },
+    "hip and rear thigh": { "pair": true, "on": "bellows", "colour": "porcelain", "from": [35,177,-61], "to": [72.4,198,-95], "radius": 11 },
+    "rear shank": { "pair": true, "on": "rear thigh", "colour": "porcelain", "to": [120,96,-124], "radius": 9.8 },
+    "rear splint": { "pair": true, "on": "hock", "colour": "porcelain and wood", "to": [113,19,-108], "radius": 6 },
+    "shoulder and arm": { "pair": true, "on": "bellows", "colour": "porcelain", "from": [42,187,36], "to": [116,108,69], "radius": 11.2, "socket radius": 16 },
+    "forearm": { "pair": true, "on": "elbow", "colour": "porcelain and wood", "to": [78,19,104], "radius": 8 },
+    "bindings": { "on": "splints", "colour": "waxed cord", "positions along bone": [0.23,0.72] },
+    "hands and feet": { "pair": true, "on": "ground", "colour": "pale wood", "up": [0,19], "digits each": 5, "outer tip side": 130, "front limits": [-134,130] },
+    "shoulder buckles": { "pair": true, "on": "shoulder strap", "colour": "brass and amber", "centre": [42,207,46], "width": 16, "height": 14 },
+    "ribs": { "pair": true, "on": "bellows", "colour": "stained bone", "count per side": 3, "side": [9,39], "up": [100,184], "front": [-33,38] },
+    "Rib-Lantern": { "on": "rib hook", "colour": "amber", "centre": [0,129,0], "radii": [23,26,23] },
+    "torn ticking": { "on": "rear seam", "colour": "soot grey", "count": 3, "up": [71,186], "front": [-118,-82], "hem width": 12.6 }
+  },
+  "settled": ["Drawn from the supplied concept. Older front measures 315 cm, with a featureless shrouded head. Use the requested 260 cm and inverted mask; keep the level's 270 cm height.",
+    "The side drawing omits the hanging strips visible from behind. Keep all three instead of cutting them away. Use the front view's open cage with separated ribs rather than solid filling at the sides.", "Older side repeats all front limbs. Use the new left-facing elevation for joint depth, front for widths; posterior silhouette includes the back of the mask. Side outline midpoint sits about 7 cm behind the drawing origin.", "Front hides two rear straps and compresses the pleats in projection; side gives the twelve-fold count. Stroke thickness adds 1.4 cm to the splayed fingertips. Retain exactly two glowing buckles and one lantern."]
+}

@@ -95,6 +95,17 @@ export interface Glow {
   cracks?: number;
 }
 
+/** A body that was modelled elsewhere: corners that hang on two bones each, and a picture for its colours. */
+export interface Skin {
+  /** Fetches both; nothing below may be asked for before that. */
+  load(): Promise<void>;
+  /** Fifteen numbers a corner: place, normal, the way its outline grows, place on the picture, two bones, the share of the second, 1 where it is the weak spot. */
+  corners(): Float32Array;
+  picture(): HTMLImageElement;
+  /** How bright the picture is laid on. */
+  gain: number;
+}
+
 export interface Creature {
   name: string;
   /** From the ground to its highest point as modelled, and the radius of its shadow. */
@@ -102,6 +113,8 @@ export interface Creature {
   shadow: number;
   bones: readonly Bone[];
   parts(): Part[];
+  /** Drawn in place of its parts, which then only measure it. */
+  skin?: Skin;
   acts: Readonly<Record<string, Act>>;
   /** Puts every bone where it is at this moment of `act`. What it does not touch stays as modelled. */
   pose(rig: Rig, act: string, t: number, moment: Moment): void;

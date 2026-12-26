@@ -14,6 +14,8 @@ import { fileURLToPath } from "node:url";
  *
  *   --set levels   the music of the arena's levels instead: assets/music-raw/levels,
  *                  which scripts/build-campaign-music.mjs --set levels finishes
+ *   --set sleeper  the raw performances for the scenes and the voice of the Shuttered House's boss,
+ *                  which scripts/levels/meets/sound/sleeper.py cuts
  *   --only a,b     just these keys
  *   --again        make another take even if one exists
  *   --dry-run      list what would be made
@@ -67,7 +69,7 @@ async function make(item) {
   const common = ["--format", "wav", "--timeout", "420", "-o", dir];
   const argv = item.from
     ? ["--json", "edit", "cover", clipId(item.from), "-i", item.prompt, "--strength", String(item.strength), ...common]
-    : ["--json", "generate", item.prompt, "--instrumental", ...common];
+    : ["--json", "generate", item.prompt, ...(item.voice ? [] : ["--instrumental"]), ...common];
   const { ok, clips, why } = await run(argv);
   console.log(ok ? `made    ${item.key}: ${clips.map((clip) => `${clip.title} (${Math.round(clip.duration_s)} s)`).join(", ")}` : `FAILED  ${item.key}: ${why}`);
   // `fmusic` stores a JSON per clip itself; keep one here if it did not.

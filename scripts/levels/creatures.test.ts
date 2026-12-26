@@ -11,6 +11,8 @@ import { CREATURES } from "./creatures";
 
 const NAMES = NEW_FOES.filter((who) => (process.env.FOE ?? who).split(",").includes(who));
 
+for (const who of NAMES) await CREATURES[who].skin?.load();
+
 /** Lets one fight the machine, and notes its acts, how long each lasted at most, its attacks, and how the fight went. */
 function watch(who: NewFoe, seed: number, count: number): { acts: Map<string, number>; attacks: Set<string>; seconds: number; won: boolean; lost: number } {
   const w = createWorld(trialOf({ who, count }), { seed });

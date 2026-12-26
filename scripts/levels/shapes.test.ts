@@ -53,6 +53,7 @@ function measure(who: NewFoe): Record<string, Shape> {
   return shapes;
 }
 
+for (const who of NAMES) await CREATURES[who].skin?.load();
 const measured = new Map(NAMES.map((who) => [who, measure(who)]));
 if (writes) {
   for (const [who, shapes] of measured) {

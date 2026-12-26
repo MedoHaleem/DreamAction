@@ -4,7 +4,7 @@ import { kindOf } from "./bars";
 import { footing } from "./ground";
 import { fell } from "./blows";
 import { bring, moveFoe } from "./play";
-import { type Foe, moodOf, type Spot, STAND, STEP, type Orders, type World } from "./world";
+import { type Foe, type Level, moodOf, type Spot, STAND, STEP, type Orders, type World } from "./world";
 
 /**
  * How he meets the boss of a level: a scene of some seconds that begins with the boss's beat, takes the controls from him,
@@ -48,14 +48,15 @@ const LEAST = 0.6;
 /** How long the boss waits before his first attack. */
 const BREATH = 1.4;
 
+/** The scene that begins with a beat, if one does. */
+export const sceneOf = ({ meeting, second }: Pick<Level, "meeting" | "second">, beat: string): Meeting | undefined => [meeting, second].find((one) => one?.beat === beat);
 export const isMeeting = (w: World, beat: string): boolean => w.meet?.plan.beat === beat;
 /** What anybody does now, for the picture: in its scene the boss does what the scene says. */
 export const doingOf = (foe: Foe, w: World): Doing => (kindOf(foe).boss && w.meet?.plan.doing?.(w.meet.t, w)) || kindOf(foe).doing(foe, w);
 export const bossOf = (w: World): Foe | undefined => w.foes.find((foe) => kindOf(foe).boss);
 
-export function startMeeting(w: World): void {
-  const plan = w.level.meeting!;
-  w.meet = { plan, t: w.met ? plan.again : 0, staged: false, risen: false, told: 0, skips: false };
+export function startMeeting(w: World, plan: Meeting): void {
+  w.meet = { plan, t: (plan === w.level.second ? w.returned : w.met) ? plan.again : 0, staged: false, risen: false, told: 0, skips: false };
   w.meet.told = (plan.cues ?? []).filter(({ at }) => at < w.meet!.t).length;
   // Whatever was still going on is over.
   [w.bolts, w.zones] = [[], []];
@@ -76,7 +77,7 @@ export function skipMeeting(w: World): void {
 }
 
 function tellOf(w: World, what: string): void {
-  const { x, y, z } = bossOf(w) ?? w.level.meeting!.hero;
+  const { x, y, z } = bossOf(w) ?? w.meet?.plan.hero ?? w.hero;
   w.events.push({ kind: "own", what: `meet-${what}`, x, y, z });
 }
 function setHero(w: World): void {
@@ -128,6 +129,8 @@ function finish(w: World): void {
     for (let i = 0; boss.mood === "rise" && i < 900; i++) moveFoe(w, boss, STEP);
     w.events.length = told;
     if (boss.mood === "rise") moodOf(boss, "chase");
+    // It has shown its new form in the scene.
+    if (boss.own.shows) boss.own.shows = 0;
     if (typeof boss.own.wait === "number") boss.own.wait = Math.max(boss.own.wait, BREATH);
   }
   w.meet = null;

@@ -11,4 +11,5 @@ export const PLACES: Readonly<Record<LevelName, () => Promise<{ place: Place }>>
   bridge: () => import("./bridge"),
   midnight: () => import("./midnight"),
   opera: () => import("./opera"),
+  shuttered: () => import("./shuttered"),
 };

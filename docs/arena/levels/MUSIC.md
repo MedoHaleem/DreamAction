@@ -35,5 +35,13 @@ Every level has three loops of its own in `scripts/levels/music/`: `<level>_calm
 | `opera_calm` | The Hushed Opera | 75.0 s | `58ad7f04-6a23-4e64-bdea-6a673741679e` |
 | `opera_fight` | Iron Cadence | 75.0 s | `6c00e5ef-0e31-41f8-b141-1043ff96bd98` |
 | `opera_boss` | Silent Scream | 96.0 s | `c46ce1ff-8fee-43d9-81dc-815224276884` |
+| `shuttered_calm` | Whispering Pipes | 96.0 s | `658bd4a2-4f39-4466-8949-6f335586ea87` |
+| `shuttered_fight` | Whispering Pipes | 96.0 s | `ed807170-a31f-4636-8c2a-e0b84c61b5fb` |
+| `shuttered_boss` | The Kept Bed | 88.4 s | `57e017f7-f7fe-4124-b528-3a7f138f4d63` |
+| `shuttered_under` | Under The Bed | 69.6 s | `32ee6b7e-8955-4f04-ba67-da241fd3ab68` |
+
+A loop named `<level>_under` takes over from `_boss` as soon as the boss has its second form.
+
+The Kept Bed also has ten recordings of its own (screams, wails, breath, humming, bones, iron, shutters, a siren and two cues): prompts and clips are in `assets/music-raw/sleeper/`, `node scripts/generate-campaign-audio.mjs --set sleeper` makes them, and `python scripts/levels/meets/sound/sleeper.py` cuts them into the sound of both scenes (`meet-kept`, `meet-slept`) and its voice in the fight (`sleeper-*`). It reads the seconds from `src/levels/meets/shuttered.ts`: run it again when those change.
 
 `python scripts/levels/meets/sound/scream.py` cuts the exploration and boss recordings to the 15.6-second reveal. The orchestra falls silent just before the mouth opens and returns when the shock hits.

@@ -14,6 +14,8 @@ const { MOTION: only } = process.env;
 const FRAME = 1 / 60;
 const NAMES = NIGHT_TERRORS.filter((who) => (only ?? who).split(",").includes(who));
 
+for (const who of NAMES) await CREATURES[who].skin?.load();
+
 interface Worst { jolt: number; bone: string; at: number }
 
 describe("how they move", () => {

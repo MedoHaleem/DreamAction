@@ -26,7 +26,7 @@ export type { Floor, FloorBox, FloorRing, Pose, Spot, Wall, WallBox, WallPost } 
 
 // ---------- A level, as its blueprint tells it ----------
 
-export const LEVEL_NAMES = ["train", "street", "pharmacy", "rooftops", "stairwell", "bridge", "midnight", "opera"] as const;
+export const LEVEL_NAMES = ["train", "street", "pharmacy", "rooftops", "stairwell", "bridge", "midnight", "opera", "shuttered"] as const;
 export type LevelName = (typeof LEVEL_NAMES)[number];
 
 export const OLD_FOES = ["intruder", "teeth", "phone", "pursuer"] as const;
@@ -40,6 +40,7 @@ export const NEW_FOES = [
   "conductor", "trunk", "blank", "hound", "queuer", "blister", "washing", "dish", "cuckoo", "winder", "crab", "lampeel", "tin_hussar",
   "stoker", "chair", "wrongname", "cistern", "bell", "leviathan", "marionette",
   "metronome", "horn", "harp", "drum", "masque", "organ", "scream",
+  "sleeper",
   ...NIGHT_TERRORS,
 ] as const;
 export type NewFoe = (typeof NEW_FOES)[number];
@@ -144,6 +145,8 @@ export interface Level<Own = any> {
   };
   /** The scene in which he meets the boss. */
   meeting?: Meeting;
+  /** The scene in which he meets it again in its second form, on the beat that has `turns`. */
+  second?: Meeting;
   /** Helps the machine that plays the level where walking on and fighting is not enough. */
   pilot?(w: World<Own>, draft: Orders): Orders;
 }
@@ -510,6 +513,8 @@ export interface World<Own = any> extends Ground {
   /** The scene that is on, or null; and whether he has seen it before and fell afterwards. */
   meet: MeetState | null;
   met: boolean;
+  /** The same for the scene in which it comes again. */
+  returned: boolean;
   own: Own;
 }
 

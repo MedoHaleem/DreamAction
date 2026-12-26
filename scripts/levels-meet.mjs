@@ -1,8 +1,9 @@
 /**
  * Films the scene in which he meets the boss of a level, in the level itself, and lays the pictures out as one sheet.
  *
- *   node scripts/levels-meet.mjs <file.jpg> <train|street|pharmacy|rooftops|stairwell|bridge> [--from=0 --to=<its end + 1>] [--steps=16] [--across=4] [--width=480]
+ *   node scripts/levels-meet.mjs <file.jpg> <train|street|pharmacy|rooftops|stairwell|bridge|opera|shuttered> [--from=0 --to=<its end + 1>] [--steps=16] [--across=4] [--width=480]
  *        --page          the whole page, with bars, flashes and the name: slower.
+ *        --second        the scene of the boss's second form, where the level has one.
  *        --at=1.2,3.4    pictures of exactly these seconds instead.
  *        --eye=x,y,z --look=x,y,z --fov=45    a camera of your own instead of the scene's.
  *        --video=<file.mp4>   films all of it as well, 30 pictures a second, with its music when there is one. Takes a minute.
@@ -20,7 +21,7 @@ const { positionals: [file, level], values } = parseArgs({
   allowPositionals: true,
   options: {
     from: { type: "string", default: "0" }, to: { type: "string" }, steps: { type: "string", default: "16" }, across: { type: "string", default: "4" }, width: { type: "string", default: "480" }, at: { type: "string" },
-    page: { type: "boolean", default: false }, eye: { type: "string" }, look: { type: "string" }, fov: { type: "string", default: "45" }, video: { type: "string" },
+    page: { type: "boolean", default: false }, second: { type: "boolean", default: false }, eye: { type: "string" }, look: { type: "string" }, fov: { type: "string", default: "45" }, video: { type: "string" },
   },
 });
 if (!file || !level) {
@@ -41,7 +42,7 @@ try {
   }
   const size = values.page ? null : [Math.max(960, width * 2), Math.max(540, high * 2)];
   const lasts = await page.evaluate(`(() => {
-    const L = levels; L.auto("good"); L.film(${size ?? "innerWidth, innerHeight"}); document.querySelector('[data-part="veil"]').hidden = true; L.meet();
+    const L = levels; L.auto("good"); L.film(${size ?? "innerWidth, innerHeight"}); document.querySelector('[data-part="veil"]').hidden = true; L.meet(${values.second ? '"second"' : ""});
     const m = window.meetFilm = { ms: [], jumps: [], last: null, done: 0, t: 0 };
     m.step = () => {
       const a = performance.now(); L.frame(1 / 60); m.ms.push(performance.now() - a); m.t += 1 / 60;
