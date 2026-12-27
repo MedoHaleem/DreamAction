@@ -1,0 +1,81 @@
+{
+  "size": { "wide": 188.6, "high": 210, "deep": 188.3 },
+  "parts": {
+    "posts": {
+      "pair": true,
+      "colour": "C.metalDark",
+      "on": "ground",
+      "side": [87.7, 92.6],
+      "up": [0, 198],
+      "front": [[87.5, 92.4], [-92.0, -87.5]]
+    },
+    "finials": {
+      "pair": true,
+      "colour": "C.brass",
+      "on": "posts",
+      "side": [86.3, 94.0],
+      "up": [198, 210],
+      "front": [[86.1, 94.1], [-93.8, -85.8]]
+    },
+    "canopy rails": {
+      "colour": "C.metalDark",
+      "on": "posts",
+      "side": [-90, 90],
+      "up": [194.6, 197.4],
+      "front": [-90, 90],
+      "thick": 3
+    },
+    "frame": {
+      "colour": "C.metalDark",
+      "on": "posts",
+      "side": [-88, 88],
+      "up": [21.3, 27],
+      "front": [-88, 88]
+    },
+    "footboard": {
+      "colour": "C.metalDark",
+      "on": "frame",
+      "side": [-88, 88],
+      "up": [27, 94.8],
+      "front": [88, 92],
+      "bars": 7,
+      "bar side centres": [-57.8, -38.5, -19.2, 0, 19.2, 38.5, 57.8]
+    },
+    "headboard": {
+      "colour": "C.metalDark",
+      "on": "frame",
+      "side": [-88, 88],
+      "up": [27, 153.6],
+      "front": [-92, -88],
+      "arch [side, up]": [[-88, 134], [-50, 147.3], [0, 153.6], [50, 147.3], [88, 134]],
+      "bars": 7,
+      "bar side centres": [-57.8, -38.5, -19.2, 0, 19.2, 38.5, 57.8]
+    },
+    "mattress": {
+      "colour": "#e9e2c8",
+      "on": "frame",
+      "side": [-86.5, 86.5],
+      "up": [27, 86.8],
+      "front": [-86.5, 86.5]
+    },
+    "pillows": {
+      "pair": true,
+      "colour": "#f2edd8",
+      "on": "mattress",
+      "side": [8, 69],
+      "up": [86, 103.9],
+      "front": [-86, -50]
+    },
+    "straps": {
+      "colour": "C.woodDark with C.brass nails",
+      "on": "mattress",
+      "width": 6,
+      "count": "2 diagonal X-straps across the top sheet + 3 side/cross straps anchored at up 34, 49, 64"
+    }
+  },
+  "settled": [
+    "Front, side, and back views agree within tolerance (front 188.6 cm wide, side 188.3 cm deep, back 188.3 cm wide).",
+    "Front, side, and back views draw the far corner posts inset (~10 cm inward) and ending ~10 cm higher than the near posts (perspective foreshortening). In 3D there are exactly four straight vertical posts at side ±90 cm, front ±90 cm, all resting flat on the ground at up 0 cm.",
+    "Front view places the dark leather X-strap across the footboard face; in 3D (matching dream_shuttered.jpg), run the X-straps and three cross-straps over the top of the pale sheet across the mattress, nailed to the frame rails with brass studs."
+  ]
+}

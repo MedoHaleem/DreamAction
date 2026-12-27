@@ -1,8 +1,8 @@
 import type { StoryLine } from "./story";
 
-/** The people who fill the street. They need nothing from the banisher and nothing depends on them. */
+/** The people who fill the street, and the small talk they make until their own night comes (see `nights.ts`). */
 
-export const TOWNSPERSON_IDS = ["hamada", "umm_karim", "sayed", "salma", "idris"] as const;
+export const TOWNSPERSON_IDS = ["hamada", "umm_karim", "sayed", "salma", "idris", "samira", "esmat"] as const;
 export type TownspersonId = (typeof TOWNSPERSON_IDS)[number];
 
 export interface Townsperson {
@@ -20,7 +20,7 @@ const person = (id: TownspersonId, name: string, chats: readonly (readonly strin
 export const TOWNSPEOPLE: Record<TownspersonId, Townsperson> = {
   hamada: person("hamada", "Hamada", [
     [
-      "Evening, basha! Tea, coffee, or the coffee I only make for people who look as tired as you?",
+      "Still on your feet, basha? Tea, coffee, or the coffee I only make for people who look as tired as you?",
       "Nothing yet. I only drink standing up.",
       "Then we're the same, basha. I'll keep the water hot.",
     ],
@@ -107,6 +107,18 @@ export const TOWNSPEOPLE: Record<TownspersonId, Townsperson> = {
       "I ask her every night. She says it's private.",
     ],
     ["People stand at that rail and tell the river everything. It listens well, because it is always leaving."],
+  ]),
+  samira: person("samira", "Samira", [
+    ["Good evening.", "Good evening. Are you waiting for somebody?", "No. I like it here, where the light stops."],
+    ["You walk quietly. Most men announce themselves.", "It's a habit of the trade.", "Mine was the other way round."],
+    ["The radio's half a tone flat.", "Can you mend it?", "I can stop listening. It's nearly the same."],
+    ["People keep giving me honey. I have nine jars.", "Do you like honey?", "That's what nobody asks."],
+  ]),
+  esmat: person("esmat", "Sitt Esmat", [
+    ["Oh, it's you. Good evening, son.", "Good evening, Sitt Esmat. Is the rent all right?", "The rent's always all right. That isn't what I came over for."],
+    ["It's a simple trade, a lodging house. People come in tired and go out less tired.", "All of them?", "I had one who didn't. I'm still working on him."],
+    ["Cold, by the water. You wouldn't want a blanket?", "I'm not cold.", "No. You weren't cold yesterday either. I'll hold on to it."],
+    ["I count my windows from this side. All dark tonight but one. I don't complain, son. I only count."],
   ]),
 };
 

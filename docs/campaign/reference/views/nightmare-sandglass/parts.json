@@ -1,0 +1,32 @@
+{
+  "size": { "wide": 141, "high": 200, "deep": 57.4 },
+  "axes": "Zero is on the ground under the middle of the round plates. 200 cm are the 935 pixels from the claws to the crown in the front view.",
+  "parts": {
+    "lower plate": { "colour": "brass, lighter on its rim", "on": "legs", "rows [up, radius]": [[79.3, 28.2], [80.3, 29], [83.8, 29], [84.6, 28.4]] },
+    "lower collar": { "colour": "darker brass", "on": "lower plate", "rows [up, radius]": [[84.6, 18.2], [90.6, 18.2]] },
+    "upper collar": { "colour": "darker brass", "on": "glass", "rows [up, radius]": [[157.6, 18.2], [163.6, 18.2]] },
+    "upper plate": { "colour": "brass", "on": "columns", "rows [up, radius]": [[163.4, 28.4], [164.2, 29], [168.9, 29], [170, 28.4]] },
+    "columns": { "count": 4, "colour": "brass", "on": "lower plate", "middles [side, front]": [[19, 19], [19, -19], [-19, 19], [-19, -19]],
+      "rows [up, radius]": [[84.6, 2.6], [88, 1.8], [100, 1.8], [113, 2.6], [120, 2.9], [121.6, 1.7], [124.6, 3], [127.6, 1.7], [129, 2.9], [135, 2.6], [150, 1.7], [158, 1.9], [163.4, 2.8]] },
+    "glass": { "colour": "pale grey green, clear", "on": "lower collar", "sides": 8, "rows [cm from the neck at 124.2, up and down alike, radius at the corners]": [[0, 2.5], [1.6, 3], [7, 7.9], [15, 15.1], [26.5, 18.1], [33.5, 15.2]] },
+    "sand": { "colour": "amber, lit as the weak spot, paler on top", "on": "glass", "full": "up to 26 cm from the neck", "stream": 0.5 },
+    "neck": { "colour": "dark brass, three rings", "on": "upper plate", "rows [up, radius]": [[169, 3.7], [182, 2.9]] },
+    "skull": { "colour": "pale brass", "on": "neck", "rows [front, up of the crown, up of the underside, half wide]": [[-10.6, 194, 186, 4], [-8, 198, 183.5, 7.4], [-3, 200, 182, 9.3], [2, 199.6, 181, 9.3], [6.2, 196, 179.7, 6], [9, 189.9, 179, 4.4], [13.2, 187.9, 177.6, 3.4], [17, 184, 176.2, 2.4], [19, 178.8, 174.7, 1.2], [19.6, 172.9, 172.6, 0.2]],
+      "eye": { "front": 3.2, "up": 191, "radius": 4.7 }, "nostril": { "front": 13, "up": 184, "long": 5 } },
+    "arms": { "pair": true, "colour": "brass", "on": "upper plate", "joints [side, up, front]": { "shoulder": [25.6, 161.5, 0], "elbow": [44.6, 125.9, -2.2], "wrist": [63.2, 93, 0] },
+      "radius": { "shoulder": 3.3, "middle of the upper arm": 2.2, "elbow": 3.4, "under the elbow": 3.4, "at the wrist": 1.7, "ball of the wrist": 2.9 } },
+    "hands": { "pair": true, "colour": "brass", "on": "arms", "palm": { "up": [79.5, 92], "deep": 10, "thick": 4.4 }, "three fingers, outermost at their knuckles [side, up]": [70.7, 71], "three fingers end at [side, up]": [66.5, 62.5], "thumb ends at [side, up]": [58, 71] },
+    "legs": { "pair": true, "colour": "brass", "on": "ground", "joints [side, up, front]": { "hip": [16.5, 79, 0], "knee": [16.5, 49.5, 3], "ankle": [15.4, 9.6, -3] },
+      "radius": { "hip": 5.8, "above the knee": 2.8, "under the knee": 3.8, "at the ankle": 1.7, "ball of the ankle": 2.9 }, "knee pin": { "half long": 5.3, "radius": 3.4 }, "stride": "the left foot 5 further forward, the right one 5 further back" },
+    "feet": { "pair": true, "colour": "brass", "on": "ground", "toes": 3, "long": 24, "spread": 0.52, "claw behind": 7 }
+  },
+  "settled": [
+    "Left in the side view, both legs (0 to 78 cm up): it draws the two of them side by side, 16 cm before and behind the middle, as the front view does. Whoever has them left and right of him cannot have them one behind the other as well: they stand under the plate, one foot 5 cm further forward and one 5 cm further back.",
+    "Left in the side view, hands and fingers: the picture repeats the thumb and the fingers of the far hand beside the near one.",
+    "Front and side both show columns 21 cm from the middle, left and right of the glass and none before it, and the front view shows one behind it. Four columns with none before the glass from any side stand on the corners of a square. There 19 cm is as far out as the plate carries them.",
+    "The glass is as wide from the side as from the front: eight sides, one of them facing each way.",
+    "The pictures show an amber that is nearly orange in the lower bulb: the sand has the amber of all weak spots, and is a little paler on top.",
+    "The glass is painted on its inside alone, so that one looks in from everywhere; what stands behind it is not seen through it.",
+    "The elbow lies 2 cm behind the line from the shoulder to the wrist, though the pictures show it straight: so it knows which way to bend."
+  ]
+}

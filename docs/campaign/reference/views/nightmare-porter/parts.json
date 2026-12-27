@@ -1,0 +1,31 @@
+{
+  "size": { "wide": 165, "high": 240, "deep": 119 },
+  "parts": {
+    "coat": {
+      "colour": "indigo #3f3c66, dark #282545, light #57547f", "on": "legs",
+      "rows [up, half wide, front, back]": [[30, 47.2, 40, -45], [45, 46, 38.5, -43], [63, 44.5, 37, -40], [80, 44.8, 36, -37], [100, 45.5, 34.5, -34], [118, 47, 33, -32], [132, 47, 28, -30], [143, 44, 20, -26], [151, 33, 12, -21], [157, 20, 5, -15], [161, 7, -2, -9]]
+    },
+    "slit in the coat": { "side": [-10, 10], "up": [30, 56], "colour": "dark #171428", "on": "coat, a wedge that closes at up 56" },
+    "collar": { "side": [-19, 19], "up": [111, 156], "front": [-14, 37], "colour": "one shade darker", "on": "coat, open to a V" },
+    "arms": { "pair": true, "colour": "as the coat", "on": "coat", "rows [up, side in, side out, front, back]": [[132, 30, 58, 26, -12], [105, 36, 68, 21, -13], [92, 44, 73.6, 19, -13], [64, 49, 79, 24, -8]] },
+    "cuffs": { "pair": true, "side": [48, 82.2], "up": [42.5, 64], "front": [-7, 27], "colour": "as the coat, lighter rim", "on": "arms" },
+    "hands": { "pair": true, "side": [46.8, 80.4], "up": [1.3, 45], "front": [3, 32], "colour": "iron grey #6d7581, dark #4c525d", "on": "cuffs; four fingers and a thumb that points inwards" },
+    "head": { "side": [-13.5, 13.5], "up": [114, 140], "front": [38, 66], "colour": "#5a5355", "on": "collar; no face" },
+    "cap": { "side": [-19.4, 20], "up": [134, 160.5], "front": [36, 74.4], "colour": "as the coat; peak one shade lighter", "on": "head, tipped 16 degrees forward" },
+    "badge": { "middle": [18, 101.8, 36], "radius": 8.4, "colour": "brass rim, amber #ffb02e", "on": "coat, on his left breast" },
+    "trousers": { "pair": true, "side": [11, 39.4], "up": [19.7, 30], "front": [-17, 15], "colour": "#232039", "on": "boots" },
+    "boots": { "pair": true, "side": [15.2, 38.4], "up": [0, 20], "front": [-14.4, 17], "colour": "#362d30", "on": "ground" },
+    "suitcase 1, lowest": { "side": [-47.2, 48.4], "up": [146, 178], "front": [-28, 25.4], "colour": "leather #74452b, brass corners", "on": "shoulders" },
+    "suitcase 2": { "side": [-36.8, 39.2], "up": [178, 201.5], "front": [-24, 21.5], "colour": "olive leather #4f4334, dull corners", "on": "suitcase 1" },
+    "suitcase 3": { "side": [-33.6, 40.8], "up": [198, 226], "front": [-19, 19], "tilt": "5 degrees, its left end up", "colour": "red leather #653a2c", "on": "suitcase 2" },
+    "suitcase 4, highest": { "side": [-50, 25], "up": [208, 240], "front": [-16, 16.5], "tilt": "12 degrees, its left end up", "colour": "leather #74452b", "on": "suitcase 3" },
+    "straps": { "side": [-26, 27], "up": [148, 233], "colour": "#574c3d, buckles brass at up 162, side -10 and 11", "on": "front and back of the tower, crossed at up 189; each case carries its own piece, so that they go with it" }
+  },
+  "settled": [
+    "side.jpg shows a fifth suitcase that hangs on his back, front -26 to -71, up 45 to 134: front.jpg has none and the words say four in one tower. Left out, with the straps that hold it. `pair` names that place in the side view.",
+    "Front and back view turn suitcases 3 and 4 the same way in the picture, which cannot be: they tilt as in the front view, and the back view shows them mirrored.",
+    "The side view points the fingers inwards and hides the thumb; the front view decides the hands.",
+    "No picture shows his legs above up 30: hips at up 80, knees at 44, under the coat.",
+    "In every suitcase runs a thin seam of ember that no picture shows: it burns only while he heaves or rams."
+  ]
+}

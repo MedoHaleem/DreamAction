@@ -1,0 +1,89 @@
+{
+  "size": { "wide": 369.5, "high": 340.0, "deep": 72.6 },
+  "worldOriginY": 240.0,
+  "parts": {
+    "back mounting yoke": {
+      "bone": "canopyRoot",
+      "colour": "NW.iron / NW.ironLit / NW.brass",
+      "on": "spine rear yoke",
+      "crossbeam": { "side": [-72, 72], "up": [44.2, 57.8], "front": [-37, -31] },
+      "escutcheon": { "side": [-22.7, 22.7], "up": [26.1, 61.2], "front": [-39, -20] },
+      "upper brace": { "side": [-18, 18], "up": [92, 112], "front": [-36, -22] }
+    },
+    "headboard side posts": {
+      "bone": "headboard",
+      "pair": true,
+      "colour": "NW.iron / NW.brass",
+      "on": "back mounting yoke",
+      "side": 72.0,
+      "up": [0.0, 152.0],
+      "front": -34.0,
+      "radius": 2.9,
+      "brass collar up": [149.0, 154.0]
+    },
+    "headboard arch and bars": {
+      "bone": "headboard",
+      "colour": "NW.iron / NW.ironLit",
+      "on": "headboard side posts",
+      "side": [-72, 72],
+      "front": -34.0,
+      "outer arch up": [102.0, 152.4],
+      "inner arch up": [92.0, 142.8],
+      "picket bars side": [0.0, 35.0, -35.0, 53.3, -53.3],
+      "inner stanchions": { "pair": true, "side": 17.5, "up": [57.0, 195.0], "radius": 2.3 }
+    },
+    "rear truss struts": {
+      "bone": "headboard",
+      "pair": true,
+      "colour": "NW.iron",
+      "on": "headboard side posts, back mounting yoke",
+      "front": [-62.0, -34.0],
+      "up": [50.0, 194.0]
+    },
+    "bellows canopy frames": {
+      "bone": "wingL / wingR",
+      "pair": true,
+      "colour": "NW.iron / NW.brass",
+      "on": "headboard side posts, inner stanchions",
+      "innerBottom [side, up, frontFront, frontBack]": [17.5, 194.0, -32.0, -62.0],
+      "outerBottom [side, up, frontFront, frontBack]": [72.0, 152.0, -32.0, -62.0],
+      "innerTop [side, up, frontFront, frontBack]": [118.5, 330.0, -58.0, -88.0],
+      "outerTop [side, up, frontFront, frontBack]": [173.0, 288.0, -58.0, -88.0],
+      "finialTips [side, up]": [[122.5, 338.0], [111.5, 335.0], [182.0, 284.5], [11.0, 196.0]]
+    },
+    "accordion leather bellows": {
+      "bone": "wingL / wingR",
+      "pair": true,
+      "colour": "NW.leather / NW.leatherRidge / NW.leatherDark / NW.thread",
+      "on": "bellows canopy frames",
+      "folds": 14,
+      "pitch": 11.8,
+      "boxDepth": 28.0
+    },
+    "mourning velvet curtains": {
+      "bone": "curtainL / curtainR",
+      "pair": true,
+      "colour": "NW.velvet / NW.velvetLit / NW.velvetDark",
+      "on": "bellows canopy frames outer rail",
+      "side": [74.0, 179.0],
+      "up": [74.0, 290.0],
+      "front": [-84.0, -36.0],
+      "swagPinch [side, up]": [126.0, 224.0]
+    },
+    "tattered linen undersheets": {
+      "bone": "curtainL / curtainR",
+      "pair": true,
+      "colour": "NW.linen / NW.linenLit / NW.linenDark",
+      "on": "mourning velvet curtains",
+      "side": [75.0, 166.0],
+      "up": [4.0, 244.0],
+      "front": [-78.0, -40.0],
+      "lowestTeeth [side, up]": [[99.0, 4.0], [86.0, 9.0], [122.0, 76.0], [140.0, 79.0], [164.0, 74.0]]
+    }
+  },
+  "settled": [
+    "side.jpg failed to render an orthographic side profile and instead repeated the front V-shape with an empty left rail and an edge-on center slice; three-quarter.jpg also repeated the front view nearly flat with rear struts. Both are excluded from silhouette pair checks; true 3D depth (30 cm four-poster wing box depth swept back ~12 deg from the rear mounting yoke for ~68 cm total Z depth) is established from the Stage 3 concept art and brief.",
+    "World Y origin is set to y = 2.40 m (total height 3.40 m spanning y = 2.40..5.80 m) so the headboard side posts (x = +-0.72 m, z = -0.34 m) align directly behind the upper shoulders, the lowest jagged linen teeth reach y = 2.44 m, JOINTS.curtainL/R ([+-1.56, 4.92, -0.44]) sit right along the outer wing curtain swags, and top brass finials reach y = 5.80 m with >30 cm Z clearance behind head and arms.",
+    "Strict DreamAction color grammar: lit = plain on every canopy mesh; zero amber or ember."
+  ]
+}

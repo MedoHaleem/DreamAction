@@ -1,11 +1,13 @@
 import { readFileSync } from "node:fs";
 import * as THREE from "three";
 import { describe, expect, it } from "vitest";
-import { PATIENT_IDS, PATIENT_STORIES, type PatientId } from "../../../game/campaign/story";
+import { NIGHT_STORIES } from "../../../game/campaign/night-stories";
+import { type NeighbourId, nightOf, NIGHTS } from "../../../game/campaign/nights";
+import type { PatientId } from "../../../game/campaign/story";
 import { blackboard, medicineBox, NAME_ROWS, nameRowAt, register, schoolDesk, shadowCustomer, SIGN_HERE, teacherTable } from "./dream-models";
 import { CLASS, COUNTER, DESKS, DREAM_ROOMS, TABLE } from "./dream-rooms";
-import { createDreamSet, DREAM_THINGS, type DreamStaging, dreamShots, LOOK_UP, stageDream, type Thing } from "./dreams";
-import { AT_REST, eyesOf, lookAt } from "./ending";
+import { createDreamSet, DREAM_CUTS, DREAM_MODELS, DREAM_THINGS, type DreamStaging, dreamShots, LOOK_UP, stageDream, type Thing } from "./dreams";
+import { AT_REST, eyesOf, lookAt, type Player } from "./ending";
 import { hex, type PaintMesh, STRIDE } from "./mesh";
 import type { CameraShot } from "./motion";
 import { createRig, pose } from "./pose";
@@ -13,8 +15,9 @@ import { BONES } from "./skeleton";
 
 type Point = readonly [number, number, number];
 const FRAME = 1 / 30;
+const NEIGHBOUR_IDS: readonly NeighbourId[] = NIGHTS.map(({ who }) => who);
 const apart = (a: Point, b: Point): number => Math.hypot(a[0] - b[0], a[1] - b[1], a[2] - b[2]);
-const shotsOf = (patient: PatientId): number[] => Array.from({ length: dreamShots(patient) }, (_, i) => i);
+const shotsOf = (who: NeighbourId): number[] => Array.from({ length: dreamShots(who) }, (_, i) => i);
 
 function bounds({ data }: PaintMesh): { low: number[]; high: number[] } {
   const [low, high] = [[Infinity, Infinity, Infinity], [-Infinity, -Infinity, -Infinity]];
@@ -26,11 +29,11 @@ function bounds({ data }: PaintMesh): { low: number[]; high: number[] } {
 }
 
 /** Where the dreamer's hands hold something, and where the fingertips of a pointing hand are. */
-function hands(patient: PatientId, { cast }: DreamStaging, time: number) {
-  const acting = cast[patient]!;
+function hands(who: Player, { cast }: DreamStaging, time: number) {
+  const acting = cast[who]!;
   const { place, rest, leaving, hands: held, bow } = acting;
   const rig = createRig();
-  pose(rig, place, { time, speed: 0, stride: 0, rest, leaving, talking: 0, look: lookAt(acting, eyesOf(patient)), ...(held && { hands: held }), ...(bow !== undefined && { bow }) });
+  pose(rig, place, { time, speed: 0, stride: 0, rest, leaving, talking: 0, look: lookAt(acting, eyesOf(who)), ...(held && { hands: held }), ...(bow !== undefined && { bow }) });
   const grip = (side: 1 | -1): Point => {
     const at = BONES.indexOf(side > 0 ? "heldL" : "heldR") * 16 + 12;
     return [rig.bones[at]!, rig.bones[at + 1]!, rig.bones[at + 2]!];
@@ -87,53 +90,90 @@ describe("the models of the dreams", () => {
     expect(open).toEqual([]);
   });
 
+  it("builds every registered dream model at the size read off its pictures", () => {
+    for (const who of NEIGHBOUR_IDS) for (const { name, build } of DREAM_MODELS[who]) {
+      const { size } = JSON.parse(readFileSync(`docs/campaign/reference/views/${name}/parts.json`, "utf8")) as { size: Record<"wide" | "high" | "deep", number> };
+      const mesh = build();
+      expect(mesh.data.every(Number.isFinite), `${who}/${name}`).toBe(true);
+      expect(mesh.rounds, `${who}/${name}`).toHaveLength(1);
+      const { low, high } = bounds(mesh);
+      expect(low[1], `${who}/${name}`).toBeCloseTo(0, 3);
+      for (const [k, side] of (["wide", "high", "deep"] as const).entries()) {
+        expect(Math.abs((high[k]! - low[k]!) * 100 - size[side]), `${who}/${name} ${side}`).toBeLessThan(1);
+      }
+    }
+  });
+
   it("keeps everything in the rooms on finite numbers and known brush strokes", () => {
-    for (const patient of PATIENT_IDS) {
-      const { mesh } = DREAM_ROOMS[patient]();
-      expect(mesh.data.every(Number.isFinite)).toBe(true);
+    for (const who of NEIGHBOUR_IDS) {
+      const { mesh } = DREAM_ROOMS[who]();
+      expect(mesh.data.every(Number.isFinite), who).toBe(true);
       // Rounds are kept in a table that belongs to the town; its first entry means none.
-      expect(mesh.rounds).toHaveLength(1);
-      for (const model of Object.values(DREAM_THINGS[patient])) expect(model().rounds).toHaveLength(1);
+      expect(mesh.rounds, who).toHaveLength(1);
+      for (const [name, model] of Object.entries(DREAM_THINGS[who])) {
+        const built = model();
+        expect(built.data.every(Number.isFinite), `${who}/${name}`).toBe(true);
+        expect(built.rounds, `${who}/${name}`).toHaveLength(1);
+      }
     }
   });
 });
 
 describe("the dreams in the town", () => {
   it("have a shot for every line of the answer", () => {
-    for (const patient of PATIENT_IDS) {
-      const { answer } = PATIENT_STORIES[patient].questions.find(({ id }) => id === "dream")!;
-      expect(dreamShots(patient)).toBe(answer.length);
-      expect(stageDream(patient, 99, 1)).toEqual(stageDream(patient, answer.length - 1, 1));
+    for (const who of NEIGHBOUR_IDS) {
+      const { answer } = NIGHT_STORIES[nightOf(who)!.level].questions.find(({ id }) => id === "dream")!;
+      expect(dreamShots(who), who).toBe(answer.length);
+      expect(stageDream(who, 99, 1), who).toEqual(stageDream(who, answer.length - 1, 1));
     }
   });
 
   it("show only things that can be built, each of them once", () => {
-    for (const patient of PATIENT_IDS) for (const index of shotsOf(patient)) for (let t = 0; t < 14; t += 0.1) {
-      const models = stageDream(patient, index, t).things.map(({ model }) => model);
-      expect(new Set(models).size).toBe(models.length);
-      for (const model of models) expect(DREAM_THINGS[patient]).toHaveProperty(model);
+    for (const who of NEIGHBOUR_IDS) for (const index of shotsOf(who)) for (let t = 0; t < 14; t += 0.1) {
+      const models = stageDream(who, index, t).things.map(({ model }) => model);
+      expect(new Set(models).size, `${who} ${index} at ${t.toFixed(1)}`).toBe(models.length);
+      for (const model of models) expect(DREAM_THINGS[who], `${who} ${index}`).toHaveProperty(model);
     }
   });
 
-  it("move without a jump, apart from the look up from the register", () => {
-    for (const patient of PATIENT_IDS) for (const index of shotsOf(patient)) for (const tall of [false, true]) {
-      for (let t = 0; t < 16; t += FRAME) {
-        const [a, b] = [stageDream(patient, index, t, tall), stageDream(patient, index, t + FRAME, tall)];
-        const cut = patient === "kamal" && index === 1 && t < LOOK_UP && t + FRAME >= LOOK_UP;
-        if (!cut) expect(apart(a.camera.eye, b.camera.eye), `${patient} ${index} at ${t.toFixed(2)}`).toBeLessThan(0.06);
-        for (const thing of a.things) {
-          const later = b.things.find(({ model }) => model === thing.model);
-          if (later) expect(apart(thing.at, later.at)).toBeLessThan(0.06);
+  it("move without a jump, apart from registered cuts", () => {
+    for (const who of NEIGHBOUR_IDS) {
+      const cuts = DREAM_CUTS[who];
+      for (const { index, at } of cuts) {
+        expect(index, `${who} cut index`).toBeGreaterThanOrEqual(0);
+        expect(index, `${who} cut index`).toBeLessThan(dreamShots(who));
+        expect(at, `${who} cut at`).toBeGreaterThanOrEqual(0);
+      }
+      for (const index of shotsOf(who)) for (const tall of [false, true]) {
+        for (let t = 0; t < 16; t += FRAME) {
+          const [a, b] = [stageDream(who, index, t, tall), stageDream(who, index, t + FRAME, tall)];
+          const cut = cuts.some((c) => c.index === index && t <= c.at && t + FRAME >= c.at);
+          if (!cut) {
+            expect(apart(a.camera.eye, b.camera.eye), `${who} ${index} at ${t.toFixed(2)}`).toBeLessThan(0.06);
+            for (const thing of a.things) {
+              const later = b.things.find(({ model }) => model === thing.model);
+              if (later) expect(apart(thing.at, later.at), `${who} ${index} ${thing.model} at ${t.toFixed(2)}`).toBeLessThan(0.06);
+            }
+          }
         }
       }
     }
   });
 
   it("come to rest for whoever wants no movement", () => {
-    for (const patient of PATIENT_IDS) for (const index of shotsOf(patient)) {
-      const { camera, cast } = stageDream(patient, index, AT_REST);
-      expect(camera).toEqual(stageDream(patient, index, AT_REST + 1).camera);
-      expect(cast).toEqual(stageDream(patient, index, AT_REST + 1).cast);
+    for (const who of NEIGHBOUR_IDS) for (const index of shotsOf(who)) {
+      const { camera, cast } = stageDream(who, index, AT_REST);
+      expect(camera, `${who} ${index}`).toEqual(stageDream(who, index, AT_REST + 1).camera);
+      expect(cast, `${who} ${index}`).toEqual(stageDream(who, index, AT_REST + 1).cast);
+    }
+  });
+
+  it("keep valid finite cameras across all nine dreams", () => {
+    for (const who of NEIGHBOUR_IDS) for (const index of shotsOf(who)) for (const tall of [false, true]) for (const t of [0, 3, AT_REST]) {
+      const { camera } = stageDream(who, index, t, tall);
+      const where = `${who} ${index} at ${t}, ${tall ? "tall" : "wide"}`;
+      expect([...camera.eye, ...camera.at, camera.fov].every(Number.isFinite), where).toBe(true);
+      expect(apart(camera.eye, camera.at), where).toBeGreaterThan(0.05);
     }
   });
 

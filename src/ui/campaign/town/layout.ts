@@ -1,9 +1,13 @@
-import type { PatientId } from "../../../game/campaign/story";
+import { PATIENT_IDS, type PatientId } from "../../../game/campaign/story";
+import { TOWNSPERSON_IDS } from "../../../game/campaign/townspeople";
 
 /**
  * The riverside town in metres: x runs east, z runs south, y is up. The Nile
  * is in the west; the main street runs from the corniche to the square.
  */
+
+/** Everybody who is ever in the picture. Each of them has a shadow of their own, so the shaders count them too. */
+export const CAST = ["banisher", ...PATIENT_IDS, ...TOWNSPERSON_IDS] as const;
 
 export type Wall = "brick" | "redbrick" | "plaster" | "blue";
 

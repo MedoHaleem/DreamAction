@@ -3,6 +3,7 @@ import { groundY, solidsWith, spotOf } from "../src/ui/campaign/town/layout";
 import { addPerson, type Expression, type PersonFigure } from "../src/ui/campaign/town/people-view";
 import { FACES, type FaceLook, type PersonId } from "../src/ui/campaign/town/people";
 import { hex, type Rgb } from "../src/ui/campaign/town/mesh";
+import type { NeighbourId } from "../src/game/campaign/nights";
 import type { TownspersonId } from "../src/game/campaign/townspeople";
 import { PATIENT_IDS, type PatientId } from "../src/game/campaign/story";
 import { createStrolls, idleLook, isSeated, STROLLS, settlesAt } from "../src/ui/campaign/town/strolls";
@@ -71,8 +72,8 @@ interface Pose {
   cast?: readonly Extra[];
   /** A shot of the ending, counted from 0, so many seconds after it began; without them, once it has come to rest. */
   ending?: [shot: number, seconds?: number];
-  /** A shot of what a patient dreams, in the same way. */
-  dream?: [patient: "mariam" | "kamal", shot: number, seconds?: number];
+  /** A shot of what a neighbour dreams, in the same way. */
+  dream?: [who: NeighbourId, shot: number, seconds?: number];
   /** The dream's room without its people, and with only these of the things in it. */
   only?: readonly string[];
   /** Tries other faces out: any part of a `FaceLook`, with colours as "#rrggbb". */

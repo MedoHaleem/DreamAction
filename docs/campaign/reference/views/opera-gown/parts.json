@@ -1,0 +1,64 @@
+{
+  "size": { "wide": 132.8, "high": 165, "deep": 125.1 },
+  "parts": {
+    "skirt": {
+      "colour": "#6e1726 with gold petal trim #c8a248 and dark under-pleats #3a0c15",
+      "on": "ground",
+      "tiers": 3,
+      "rows [up, radius]": [
+        [0, 62.5],
+        [5, 51.3],
+        [10, 61.5],
+        [15, 59.5],
+        [30, 54.9],
+        [40, 52.1],
+        [55, 49.1],
+        [65, 45.5],
+        [80, 41.1],
+        [90, 35.9],
+        [100, 29.6],
+        [108, 22.1],
+        [112, 16.6]
+      ]
+    },
+    "bodice": {
+      "colour": "#6e1726 with gold piping #c8a248 and rear lacing",
+      "on": "skirt",
+      "rows [up, half side, front, back]": [
+        [112, 16.6, 15.3, -15.5],
+        [125, 11.7, 14.2, -8.7],
+        [135, 14.4, 17.2, -10.6],
+        [145, 16.0, 12.0, -11.7],
+        [153, 10.6, 7.0, -10.3]
+      ]
+    },
+    "collar": {
+      "colour": "#c8a248 antique gold with amber cabochons #d98a2b, hollow inside",
+      "on": "bodice",
+      "rows [up, half side, front, back]": [
+        [153, 10.6, 7.0, -10.3],
+        [158, 8.2, 5.2, -8.5],
+        [165, 6.2, 2.0, -7.0]
+      ]
+    },
+    "sleeves": {
+      "pair": true,
+      "colour": "#6e1726 outside, #2e0810 hollow inside, gold cuff trim #c8a248",
+      "on": "bodice",
+      "front": [-8, 8],
+      "rows [side, low up, high up]": [
+        [16, 137.5, 151.2],
+        [20, 137.5, 151.2],
+        [35, 131.0, 142.7],
+        [50, 115.2, 137.2],
+        [60, 104.8, 134.2],
+        [66.4, 112.0, 126.0]
+      ]
+    }
+  },
+  "settled": [
+    "Front and back views agree within tolerance (0 places > 8.2 cm); back shows corset lacing down the spine.",
+    "In the side view, the near flared sleeve hangs downward alongside the skirt rather than projecting straight out toward the camera; trust front and back for the horizontally spread singing sleeves (side ±16..±66.4 cm, up 104.8..151.2 cm) and side for bodice depth and circular skirt diameter (125.1 cm).",
+    "Completely empty and hollow above the high jewelled collar (165 cm) and inside both flared cuffs: no head, no neck, and no hands."
+  ]
+}

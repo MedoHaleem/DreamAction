@@ -170,7 +170,7 @@ precision highp float;precision highp int;precision highp sampler2D;
 ${NOISE}${LIGHT}${TILE}${TALK}
 in vec3 vQ,vP;in vec2 vWrap;in float vOpen;in vec3 vC,vN;flat in int vPaint;
 uniform sampler2D tRound;uniform float uStroke;uniform vec3 uRight,uUp;
-uniform int uWho;uniform float uAge,uWide,uBrows,uBlink,uMouth,uBrowLift;uniform vec2 uGaze;
+uniform int uWho;uniform float uPale;uniform float uAge,uWide,uBrows,uBlink,uMouth,uBrowLift;uniform vec2 uGaze;
 uniform vec3 uSkin,uBlush,uShadow,uIris,uLine,uBrow,uLip,uStubble;uniform vec4 uFace; // stubble, brow tilt, smile, tired
 layout(location=0) out vec4 o0;layout(location=1) out vec4 o1;
 float S(float a,float b,float x){return smoothstep(a,b,x);}
@@ -207,6 +207,8 @@ void main(){
   // Bright shops would bleach the cloth: strong light is taken back, so colours stay themselves.
   float bright=lum(c)/max(lum(alb),.02);c/=1.+.42*(1.-${face ? ".55" : ".1"}*told)*max(0.,bright-.62);
   c=mix(max(c,0.),HORIZON,air(vP)*.6)*dim(vP); // people fade less than walls, so they can be told apart down the street
+  // A level may take somebody's colour: bare paper is left, and the contour is the pencil.
+  if(uPale>0.){float g=lum(alb);vec3 paper=mix(vec3(.30,.33,.33),vec3(.62,.66,.62),S(.0,.10,g))*(.86+.28*r)*shut;c=mix(c,paper,uPale);}
   o0=vec4(squash(c),1.);o1=vec4(octE(N),1.,mix(s.height,.5,fine));}
 `;
 

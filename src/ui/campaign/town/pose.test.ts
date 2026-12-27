@@ -81,7 +81,7 @@ describe("what the townspeople do", () => {
   };
 
   it.each([
-    ["tray", "L", 1.2], ["phone", "R", 1.29], ["bench", "R", 0.98], ["load", "L", 1.78], ["bags", "L", 0.75], ["bags", "R", 0.75],
+    ["tray", "L", 1.2], ["phone", "R", 1.29], ["bench", "R", 0.98], ["load", "L", 1.78], ["bags", "L", 0.75], ["bags", "R", 0.75], ["blanket", "L", 1.17],
   ] as const)("holds the %s in its place (%s)", (rest, hand, height) => {
     const side = hand === "L" ? 1 : -1;
     for (const walk of [{}, ...(rest === "bench" ? [] : [0, 0.25, 0.5, 0.75].map((stride) => ({ speed: 1, stride })))]) {

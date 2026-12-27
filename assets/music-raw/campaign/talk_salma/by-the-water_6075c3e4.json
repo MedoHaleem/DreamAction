@@ -1,0 +1,16 @@
+{
+  "id": "6075c3e4-5d85-4ac6-9a8b-458deda619e9",
+  "title": "By The Water",
+  "duration_s": 99.264,
+  "sound_prompt": "This is a purely instrumental contemporary chamber-pop piece composed in D minor with a modern, intimate, and subtly humorous character, containing no vocals. The arrangement is built around a gentle, muted electric piano playing delicate chords, light plucked harp accents, and a soft ticking wood block that occasionally syncopates off the beat. A small, thoughtful solo violin carries a clear, simple, and memorable melody with a slightly hesitant, nervous delivery. The dynamic structure remains steady, sparse, and quiet from start to finish, maintaining an even volume designed to sit seamlessly under spoken dialogue without any dramatic builds or swells. The production is clean, polished, and high-fidelity, featuring a focused, centered mix with a dry, intimate acoustic space.",
+  "lyrics": "[Instrumental]",
+  "op_type": "lyria__generate_song",
+  "conversation_id": "65459f9d-7e77-4104-b5cd-60de7d89bfe3",
+  "source_clip_id": null,
+  "created_at": "2026-12-26T22:59:11.087817Z",
+  "privacy": "unlisted",
+  "wav_url": "https://media.flowmusic.app/clips/6075c3e4-5d85-4ac6-9a8b-458deda619e9.wav",
+  "audio_url": "https://media.flowmusic.app/clips/6075c3e4-5d85-4ac6-9a8b-458deda619e9.m4a",
+  "image_url": null,
+  "web_url": "https://www.flowmusic.app/song/6075c3e4-5d85-4ac6-9a8b-458deda619e9"
+}

@@ -1,0 +1,23 @@
+{
+  "thing": "Orthographic front view of an isolated pair of blown-open locomotive boiler-drum wings (no head, no limbs): two large symmetrical half-cylindrical black riveted iron boiler shells tilted outward at 40 degrees like jagged furnace wings, each showing its dark hollow concave inner rim facing forward-up, a capped iron steam nozzle protruding from its outer top, a curved segmented copper steam pipe arcing out its lower flank, joined at the middle by a dark iron dorsal yoke bracket. Square-on front technical elevation. Same black riveted iron, dark rust patches, tarnished brass, copper pipes, bright glowing amber core/orbs, and glowing ember-red heat accents, designed as a stylised low-poly 3D game model with big crisp flat facets and hand-painted oil brushwork. Plain light green background, one even colour to every edge, flat colours, no shadows. One single isolated subject, centred, nothing cropped. No text, no letters, no numbers, no arrows, no watermark.",
+  "height": 1.55,
+  "person": false,
+  "page": "light green",
+  "solid": false,
+  "project": "b6ff895f-4044-48a5-b6dd-953a66767000",
+  "model": "nano2",
+  "views": {
+    "front": {
+      "from": "words",
+      "prompt": "Orthographic front view of an isolated pair of blown-open locomotive boiler-drum wings (no head, no limbs): two large symmetrical half-cylindrical black riveted iron boiler shells tilted outward at 40 degrees like jagged furnace wings, each showing its dark hollow concave inner rim facing forward-up, a capped iron steam nozzle protruding from its outer top, a curved segmented copper steam pipe arcing out its lower flank, joined at the middle by a dark iron dorsal yoke bracket. Square-on front technical elevation. Same black riveted iron, dark rust patches, tarnished brass, copper pipes, bright glowing amber core/orbs, and glowing ember-red heat accents, designed as a stylised low-poly 3D game model with big crisp flat facets and hand-painted oil brushwork. Plain light green background, one even colour to every edge, flat colours, no shadows. One single isolated subject, centred, nothing cropped. No text, no letters, no numbers, no arrows, no watermark."
+    },
+    "side": {
+      "from": "front.jpg",
+      "prompt": "Pure 90-degree orthographic LEFT-FACING SIDE PROFILE technical elevation of the isolated blown-open iron boiler-drum wing assembly from the reference image, rotated 90 degrees so the mounting yoke is on the LEFT and the curved riveted boiler drum shell flares backward and upward toward the RIGHT edge with its capped steam nozzle on top-right and curved copper pipe looping underneath. Zero perspective. Same black riveted iron, dark rust patches, tarnished brass, copper pipes, bright glowing amber core/orbs, and glowing ember-red heat accents, designed as a stylised low-poly 3D game model with big crisp flat facets and hand-painted oil brushwork. Plain light green background, one even colour to every edge, flat colours, no shadows. One single isolated subject, centred, nothing cropped. No text, no letters, no numbers, no arrows, no watermark."
+    },
+    "back": {
+      "from": "front.jpg",
+      "prompt": "Orthographic back view, turned 180 degrees from the reference image, of the isolated twin blown-open iron boiler-drum wings: both curved riveted iron drum backs splayed symmetrically outward with rust patches and capped outer nozzles, curved segmented copper pipes along both lower flanks, and central iron dorsal yoke with two short diagonal copper mounting struts. Zero perspective. Same black riveted iron, dark rust patches, tarnished brass, copper pipes, bright glowing amber core/orbs, and glowing ember-red heat accents, designed as a stylised low-poly 3D game model with big crisp flat facets and hand-painted oil brushwork. Plain light green background, one even colour to every edge, flat colours, no shadows. One single isolated subject, centred, nothing cropped. No text, no letters, no numbers, no arrows, no watermark."
+    }
+  }
+}

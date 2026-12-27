@@ -30,6 +30,13 @@ const CAMPAIGN = {
   town: { loop: [62, 76], within: [8, 165], lufs: -22 },
   talk_mariam: { loop: [33, 43], within: [6, 125], lufs: -23 },
   talk_kamal: { loop: [44, 54], within: [2, 216], lufs: -23 },
+  talk_sayed: { loop: [36, 56], within: [4, 90], lufs: -23 },
+  talk_umm_karim: { loop: [30, 80], within: [4, 161], lufs: -23 },
+  talk_salma: { loop: [36, 56], within: [4, 90], lufs: -23 },
+  talk_idris: { loop: [36, 56], within: [4, 148], lufs: -23 },
+  talk_hamada: { loop: [36, 66], within: [4, 78], lufs: -23 },
+  talk_samira: { loop: [30, 80], within: [4, 136], lufs: -23 },
+  talk_esmat: { loop: [30, 80], within: [4, 162], lufs: -23 },
   ending: { loop: [58, 72], within: [2, 170], lufs: -20 },
   ...Object.fromEntries(
     ["mariam", "kamal"].flatMap((who) => ["core", "bright", "dark", "fear"].map((mood) => [`${who}_${mood}`, { loop: [40, 50], within: [6, who === "mariam" ? (mood === "fear" ? 92 : 122) : 214], lufs: -21 }])),

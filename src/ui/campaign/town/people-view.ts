@@ -29,6 +29,8 @@ export interface PersonFigure {
 const FEATURES: Record<FaceLook["like"], number> = { banisher: 0, mariam: 1, kamal: 2 };
 /** Reaches from the soles to a load on the head; whoever is out of the picture is not drawn. */
 const REACH = 1.45;
+/** How far the corners of a mouth go up at most: whoever smiles all day hardly smiles more. */
+const GLAD = 0.0075;
 /** Contour width as a share of the distance, about two pixels at full size. */
 const CONTOUR = 0.0021;
 
@@ -54,7 +56,7 @@ export async function addPerson(view: TownView, who: PersonId, shadow: number): 
       uniforms.uBrowLift!.value = face.browLift + face.ease * 0.6;
       (uniforms.uGaze!.value as THREE.Vector2).set(face.gaze.x, face.gaze.y);
       (uniforms.uFace!.value as THREE.Vector4).set(
-        look.stubbleAmount, look.browTilt * (1 - face.ease * 0.85), look.smile + face.ease * 0.0085, look.tired * (1 - face.ease * 0.9),
+        look.stubbleAmount, look.browTilt * (1 - face.ease * 0.85), look.smile + face.ease * Math.min(0.0085, GLAD - look.smile), look.tired * (1 - face.ease * 0.9),
       );
       (uniforms.uDrag!.value as THREE.Vector3).set(drag.x, 0, drag.z);
       uniforms.uScale!.value = place.scale;
@@ -110,7 +112,7 @@ function wardrobe(view: TownView, who: PersonId) {
   const tone = (c: readonly [number, number, number]): THREE.IUniform => ({ value: new THREE.Vector3(...c) });
   const uniforms: Record<string, THREE.IUniform> = {
     ...view.shared,
-    uBones: { value: rig.bones }, uLegs: { value: rig.legs }, uDrag: { value: new THREE.Vector3() }, uScale: { value: 1 }, uLap: { value: 0 }, uFist: { value: 0 }, uCoatRide: { value: new THREE.Vector2() }, uContour: { value: 0 },
+    uBones: { value: rig.bones }, uLegs: { value: rig.legs }, uDrag: { value: new THREE.Vector3() }, uScale: { value: 1 }, uLap: { value: 0 }, uFist: { value: 0 }, uCoatRide: { value: new THREE.Vector2() }, uPale: { value: 0 }, uContour: { value: 0 },
     uWho: { value: FEATURES[look.like] }, uAge: { value: look.age }, uWide: { value: look.wide ?? 0 }, uBrows: { value: look.brows ?? 1 }, uBlink: { value: 0 }, uMouth: { value: 0 }, uBrowLift: { value: 0 }, uGaze: { value: new THREE.Vector2() },
     uSkin: tone(look.skin), uBlush: tone(look.blush), uShadow: tone(look.shadow), uIris: tone(look.iris), uLine: tone(look.line),
     uBrow: tone(look.brow), uLip: tone(look.lip), uStubble: tone(look.stubble),

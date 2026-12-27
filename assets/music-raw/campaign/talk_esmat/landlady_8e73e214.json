@@ -1,0 +1,16 @@
+{
+  "id": "8e73e214-3da9-45ac-aa94-d1636bf983ac",
+  "title": "Landlady",
+  "duration_s": 171.02933333333334,
+  "sound_prompt": "This is a tender, patient, and quiet instrumental lullaby theme in F major leaning into D minor, with a clean, warm, and polished acoustic production. The piece is purely instrumental with no vocals, creating a gentle and unhurried mood designed to sit unobtrusively under spoken dialogue. The sparse arrangement is built around a soft, felted upright piano playing a clear and simple melody, accompanied by a quiet oud playing delicate plucked counter-melodies, warm low string sustains, and a faint celesta mimicking the subtle metallic jingle of keys on a ring. The structure remains steady and restrained at an even volume throughout, with no drums, no dramatic build-up, and no sudden transitions, maintaining a seamless, loopable dynamic. The production is clean and polished, featuring a focused, centered mix with subtle, warm room reverb that provides an intimate and comforting acoustic space.",
+  "lyrics": "[Instrumental]",
+  "op_type": "lyria__generate_song",
+  "conversation_id": "dbae0886-f9d1-45cf-954f-a0c583884404",
+  "source_clip_id": null,
+  "created_at": "2026-12-26T23:00:11.906585Z",
+  "privacy": "unlisted",
+  "wav_url": "https://media.flowmusic.app/clips/8e73e214-3da9-45ac-aa94-d1636bf983ac.wav",
+  "audio_url": "https://media.flowmusic.app/clips/8e73e214-3da9-45ac-aa94-d1636bf983ac.m4a",
+  "image_url": null,
+  "web_url": "https://www.flowmusic.app/song/8e73e214-3da9-45ac-aa94-d1636bf983ac"
+}

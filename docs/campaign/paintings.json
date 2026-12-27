@@ -1,0 +1,180 @@
+{
+  "note": "Words for scripts/build-campaign-paintings.mjs. The first part of a stem is its kind. Whoever has a model sheet is painted from it, so they look like themselves in the street. `size` is for a picture that is shown larger than its kind.",
+  "style": "Museum-quality thick impasto oil painting on canvas for a dreamlike game set in modern Egypt, expressive Van Gogh Starry Night inspired swirling directional brushwork, thick visible paint ridges, luminous painterly edges.",
+  "never": "Full-bleed edge to edge, no text, no letters, no numbers, no writing of any script, no religious symbols or buildings, no mosques, no minarets, no domes, no logos, no UI, no card frames, no borders, no watermarks.",
+  "kinds": {
+    "portrait": {
+      "aspect": "3:4",
+      "size": [
+        384,
+        512
+      ],
+      "light": "Deep ultramarine and cobalt night blues, indigo shadows, muted sea-green, and warm ochre-gold lamplight with no flat black.",
+      "frame": "Vertical 3:4 bust portrait of one person, three-quarter view, head in the upper half, the painting running off all four edges of the image."
+    },
+    "entry": {
+      "aspect": "16:9",
+      "size": [
+        576,
+        324
+      ],
+      "light": "Bruised indigo, cold teal-white light, murky violet and sickly sea-green, with small ember-orange accents and no flat black.",
+      "frame": "Wide 16:9 landscape composition with a clear centre of interest and calm brush strokes along the bottom edge."
+    },
+    "dream": {
+      "aspect": "16:9",
+      "size": [
+        1280,
+        720
+      ],
+      "light": "Bruised indigo, murky violet and sickly sea-green with small ember-orange accents and no flat black, uneasy and dreamlike, never gory.",
+      "frame": "Wide 16:9 landscape composition, the centre of interest in the upper two thirds, calm dark brush strokes along the bottom third."
+    },
+    "scene": {
+      "aspect": "16:9",
+      "size": [
+        1280,
+        720
+      ],
+      "light": "Deep ultramarine and cobalt night blues, indigo shadows, muted sea-green, and warm ochre-gold lamplight with no flat black.",
+      "frame": "Wide 16:9 landscape composition, the centre of interest in the upper two thirds; the ground runs on unbroken to the bottom edge, only darker and less busy there, with no band, strip or line across it."
+    }
+  },
+  "items": [
+    {
+      "stem": "portrait_hamada",
+      "ref": "docs/campaign/reference/people/hamada-heads.png",
+      "subject": "Hamada, a quick, good-humoured Egyptian waiter in his twenties at a street coffeehouse, half turned as if somebody has just called him, a tray of tea glasses at the edge of the picture, lamps and swirling stars behind him."
+    },
+    {
+      "stem": "portrait_umm_karim",
+      "ref": "docs/campaign/reference/people/umm-karim-heads.png",
+      "subject": "Umm Karim, an Egyptian woman of 56, warm and sharp-eyed, on her way home with shopping, washing lines and lit windows high above the lane behind her, swirling stars between the roofs."
+    },
+    {
+      "stem": "portrait_sayed",
+      "ref": "docs/campaign/reference/people/sayed-heads.png",
+      "subject": "Sayed, an Egyptian bread carrier, proud and more tired than he admits, the edge of a wooden rack of round flat loaves above his head, the ember glow of a bakery oven on one side of his face, swirling stars on the other."
+    },
+    {
+      "stem": "portrait_salma",
+      "ref": "docs/campaign/reference/people/salma-heads.png",
+      "subject": "Salma, an Egyptian engineering student of 19, wide awake too late at night, the cool light of a phone from below on her face, the river wall, dark water and swirling stars behind her."
+    },
+    {
+      "stem": "portrait_idris",
+      "ref": "docs/campaign/reference/people/idris-heads.png",
+      "subject": "Rayyis Idris, a boatman of the Nile, 66, from the south of Egypt, upright and gentle, looking past the viewer at the water, the furled white sail of a felucca and swirling stars behind him."
+    },
+    {
+      "stem": "portrait_samira",
+      "ref": "docs/campaign/reference/people/samira-heads.png",
+      "subject": "Samira, an Egyptian wedding singer of 47 who has stopped singing, a camel wool coat open over a wine-red stage gown that closes high at the neck, an ivory silk scarf wound round her throat with a gold and amber brooch, standing very straight at the edge of a coffeehouse's lamplight, half of her in the dark, lips closed, swirling stars behind her."
+    },
+    {
+      "stem": "portrait_esmat",
+      "ref": "docs/campaign/reference/people/esmat-heads.png",
+      "subject": "Sitt Esmat, a small upright Egyptian woman of 71 who keeps a lodging house, black headscarf and dress, grey fringed wool shawl, a folded cream blanket with blue stripes in her arms, kind and unimpressed, dark river water and one lit window far behind her, swirling stars."
+    },
+    {
+      "stem": "scene_chair",
+      "ref": "docs/campaign/reference/people/hamada-turnaround.png",
+      "subject": "A street coffeehouse at midnight. A young waiter in a burgundy waistcoat and apron, a striped towel over his shoulder, holds a full tray of tea glasses high in one hand and with the other turns an empty wooden chair invitingly towards the banisher (a man in his thirties, navy fedora with a gold band, plain blue belted trench coat), who stands with both hands in his pockets and does not sit. The lit, empty chair is the brightest thing in the picture and stands exactly between them. Dark river and swirling stars at the end of the street."
+    },
+    {
+      "stem": "scene_question",
+      "ref": "docs/campaign/reference/people/umm-karim-turnaround.png",
+      "subject": "A narrow street at night under one lamp. A sturdy woman of 56 in a long purple dress with gold embroidery and a pink flowered headscarf stands squarely in the way of the banisher (a man in his thirties, navy fedora with a gold band, plain blue belted trench coat), a full shopping bag in each hand, chin up, looking him over from hat to shoes. He is seen half from behind and looks away, down the street, where a few lit windows wait. Behind her three windows have just gone dark."
+    },
+    {
+      "stem": "scene_window",
+      "ref": "docs/campaign/reference/people/idris-turnaround.png",
+      "subject": "Seen from behind at a low stone river wall: an old boatman in a white turban and pale blue striped robe, a coil of rope across his body, leaning on the wall, and beside him, upright, the banisher (a man in his thirties, navy fedora with a gold band, plain blue belted trench coat). Wide black water in front of them, a moored felucca with furled sail at one side. The whole far bank is dark but for one small window of steady gold, and its reflection comes over the water in a thin line that ends at the banisher's feet."
+    },
+    {
+      "stem": "scene_steps",
+      "ref": "docs/campaign/reference/people/esmat-turnaround.png",
+      "subject": "Old stone steps going down to the river before dawn. A small upright woman of 71 in black, with a grey shawl and a large ring of keys at her belt, stands on the steps and holds a folded wool blanket, cream-white with three clear blue stripes, a thick neat square like a stack of linen, flat on both forearms in front of her. She looks straight at us, patient, neither smiling nor stern. Behind her a moored felucca, black water, and far across it one lit window. The sky is only beginning to grey at the edge."
+    },
+    {
+      "stem": "scene_watch",
+      "subject": "First light, rose and pale gold under the last swirling stars. Nine people sit close together on wide stone river steps and look the same way, at a moored felucca in which the man in the last portrait, the banisher, lies asleep on his back under a cream-white wool blanket with blue stripes, his navy fedora on his chest, a small lit lamp on the mast. The nine are exactly the first nine people of the reference picture, same faces and ages: a very young curly-haired waiter of 20 in a burgundy waistcoat with his tray on the ground beside him, a young woman with curly hair, denim jacket and yellow hood, a pharmacist in white coat and teal headscarf, an old man with moustache, round glasses and rust-brown cardigan, a sturdy mother of 56 in purple with a pink flowered headscarf, a bearded baker in a floury red shirt, an old boatman in white turban and pale blue robe, a singer in a camel coat over a wine-red gown, and an old woman in black with a ring of keys. Tender and quiet, nobody looks at us.",
+      "ref": "docs/campaign/reference/people/everybody.png"
+    },
+    {
+      "stem": "scene_breakfast",
+      "ref": "docs/campaign/reference/people/sayed-turnaround.png",
+      "subject": "The same river steps a little later, closer. A bearded baker in a floury red shirt and cream apron sits for the first time, legs stretched out in dark trousers and worn sandals, tearing a round flat loaf. His wide wooden rack of bread lies on the steps like a table, and the loaves lie on it and empty hands reach out to take one from all sides: a purple sleeve with gold embroidery, a white coat, a denim cuff, a pale blue sleeve. Steam rises from tea glasses on a brass tray. Early gold light, the river pale behind them."
+    },
+    {
+      "stem": "scene_lamp_out",
+      "subject": "The far river bank in full early morning light, pale gold, rose and sea-green, the last stars dissolving into brush strokes. A modest old lodging house among others, and in the middle one open window in which a small oil lamp has just gone out: a thin curl of smoke rises from it and joins the swirling sky. A white curtain moves. In the near corner, small, the tip of a felucca's mast. Peaceful, wide, nobody in the picture."
+    },
+    {
+      "stem": "dream_train",
+      "ref": "docs/campaign/reference/people/sayed-turnaround.png",
+      "subject": "A small bearded man in a floury red shirt runs down the aisle of an endless night train with a rack of round loaves on his head. At the far end the engine is an enormous round iron oven with its door open and fire inside, and it is pulling him towards it. Heavy trunks tumble off the luggage racks behind him. Through the windows purple clouds and stars streak past, bent by speed."
+    },
+    {
+      "stem": "dream_rooftops",
+      "ref": "docs/campaign/reference/people/umm-karim-turnaround.png",
+      "subject": "A woman in a purple dress and flowered headscarf, seen from behind, takes in washing on a flat roof that has come loose and floats like a boat among other drifting roofs, over a deep blue nothing, under a red moon. All around, lit shutters stand a hand's width open and nobody is seen in them. Over the last roof stands a huge rusty water tank on long iron legs, leaning in as if it were listening, and water beads on its belly."
+    },
+    {
+      "stem": "dream_stairwell",
+      "ref": "docs/campaign/reference/people/salma-turnaround.png",
+      "subject": "Looking down the inside of an immense old stone clock tower. A broken stair winds round the shaft past dozens of clocks with blank faces whose hands all point almost straight up. On the stair, tiny, a young woman with curly hair, denim jacket and backpack is running down. Far below on a glowing round glass disc, quite plain and without any marks, waits a great bronze bell with a glowing crack, its shadow reaching up the wall towards her."
+    },
+    {
+      "stem": "dream_bridge",
+      "ref": "docs/campaign/reference/people/idris-turnaround.png",
+      "subject": "A storm at night over a wide sea-green river. An old boatman in white turban and pale blue robe walks along a broken iron bridge and looks down at his own feet, while the lamps go out one after another behind him. Right beside him, silent and enormous, the horned head and long neck of a river serpent rise out of the water, running with water, and one calm ember eye looks at him."
+    },
+    {
+      "stem": "dream_midnight",
+      "ref": "docs/campaign/reference/people/hamada-turnaround.png",
+      "subject": "A young waiter in burgundy waistcoat and apron, no bigger than a toy, hurries over a huge workbench with a tray of tiny glasses, and thin strings go up from his wrists and knees into the dark. Around him giant toys wake up: a jack-in-the-box, a striped carousel, swinging brass pendulums, cotton reels as high as houses. Behind it all hangs a clock as big as the moon with an empty face, its hands almost together at the top. High above, the strings end at a wooden cross that nobody holds."
+    },
+    {
+      "stem": "dream_opera",
+      "ref": "docs/campaign/reference/people/samira-turnaround.png",
+      "subject": "Seen from the last row of a great crimson and gold opera house, over the shoulder of a woman in a camel coat with pinned-up dark hair. Every seat before her is taken by dark, faceless figures leaning forward. Far away in a cone of light on the stage a magnificent wine-red gown of petals stands and sings with its arms spread, and there is nobody inside it: above the jewelled collar is only air."
+    },
+    {
+      "stem": "dream_shuttered",
+      "subject": "Looking straight down the square shaft of a tall house without a single window, six storeys of pale stone galleries with dozens of locked wooden doors, small ember lamps between them. In places windows have been bricked up from the inside. At the very bottom, small and far, a black iron four-poster bed with its sheets strapped and nailed down, and one amber glow under it. The dust in the shaft is drawn downwards, as if the house were breathing in. At the top rail, tiny, a hand on the banister and a blue sleeve."
+    },
+    {
+      "stem": "entry_sayed",
+      "subject": "A strong, floury hand holds out the torn heel of a round flat loaf, still steaming, and the steam curls away into a spiral of purple clouds, sparks and a tiny train of lit windows."
+    },
+    {
+      "stem": "entry_umm_karim",
+      "subject": "A woman's hand with a purple, gold-embroidered cuff holds one bright yellow lemon, the only warm light in the picture. Behind it a spiral of washing lines, shutters and drifting flat roofs under a red moon."
+    },
+    {
+      "stem": "entry_salma",
+      "subject": "A young hand with a denim cuff holds out a sheet of squared paper on which a graceful arch bridge is drawn in pencil, no writing. The paper lifts at the corner, and the squares run off it into a spiral of cogwheels and stairs."
+    },
+    {
+      "stem": "entry_idris",
+      "subject": "Two hands on one mooring rope. In front an old, dark, weathered hand in a pale blue sleeve holds it fast. The rope runs away from it into a spiral of sea-green waves and rain, in which it is pulled tight by something unseen."
+    },
+    {
+      "stem": "entry_hamada",
+      "subject": "A young open hand over a burgundy apron holds a small, soft, creased cardboard railway ticket, quite blank and without a punched hole. Behind it a spiral of thin strings, a pendulum and a carousel, and in its centre one small patch of blue sea."
+    },
+    {
+      "stem": "entry_samira",
+      "subject": "A slender hand with a camel coat sleeve and a trace of stage make-up on the wrist lets a broken metal string hang from its fingers. The loose end curls into a spiral of crimson curtain, gold footlights and dark rows of seats."
+    },
+    {
+      "stem": "entry_esmat",
+      "subject": "Seen from above, a wooden felucca at the foot of stone river steps before dawn. The banisher (a man in his thirties, navy fedora with a gold band, plain blue belted trench coat) lies in it on flour sacks, his hat beside him, a cream-white wool blanket with blue stripes drawn up to his chest, the brightest thing in the picture, his eyes still open and looking up. A lamp hangs on the mast. Along the picture's upper edge the feet and knees of nine people sitting close together on the steps, trousers, long dresses, a pale blue robe and a wine-red gown. The dark water round the boat turns slowly into a spiral, and deep in it stands a tall narrow house whose walls are blank brick on every side, without one window or door.",
+      "size": [
+        1280,
+        720
+      ]
+    }
+  ]
+}

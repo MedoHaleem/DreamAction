@@ -1,0 +1,23 @@
+{
+  "thing": "a small old Egyptian woman of 71 in a plain black headscarf with white hair at the forehead, a long straight black dress to just above the ankles, a grey fringed wool shawl round the shoulders crossed in front, a brown cord belt with an iron ring of seven keys at the hip, thick grey stockings, flat black strap shoes",
+  "height": 1.55,
+  "person": true,
+  "page": "light green",
+  "solid": false,
+  "project": "b6ff895f-4044-48a5-b6dd-953a66767000",
+  "model": "nano2",
+  "views": {
+    "front": {
+      "from": "source.png",
+      "prompt": "Orthographic front view of a small old Egyptian woman of 71 in a plain black headscarf with white hair at the forehead, a long straight black dress to just above the ankles, a grey fringed wool shawl round the shoulders crossed in front, a brown cord belt with an iron ring of seven keys at the hip, thick grey stockings, flat black strap shoes. Seen square-on from the front. Perfectly flat technical elevation: orthographic, no perspective, no foreshortening, parallel lines stay parallel. Standing in a wide A-pose: both arms straight and lifted 35 degrees out to the sides, hands open and empty, far from the hips and level with them; legs straight, feet right under the hips and pointing forward. Plain light green background, one even colour to every edge, flat colours, no shadows. One single subject, centred, nothing cropped. No text, no letters, no numbers, no arrows, no logos, no watermark."
+    },
+    "side": {
+      "from": "front.jpg",
+      "prompt": "Orthographic side view of a small old Egyptian woman of 71 in a plain black headscarf with white hair at the forehead, a long straight black dress to just above the ankles, a grey fringed wool shawl round the shoulders crossed in front, a brown cord belt with an iron ring of seven keys at the hip, thick grey stockings, flat black strap shoes. Seen square-on from the side, turned exactly 90 degrees: its front points to the left edge of the picture and nothing of its front face is visible. Perfectly flat technical elevation: orthographic, no perspective, no foreshortening, parallel lines stay parallel. The same object as in the reference image, with the same parts, sizes and colours; add no part that the reference does not have. Standing in a wide A-pose: both arms straight and lifted 35 degrees out to the sides, hands open and empty, far from the hips and level with them; legs straight, feet right under the hips and pointing forward. Plain light green background, one even colour to every edge, flat colours, no shadows. One single subject, centred, nothing cropped. No text, no letters, no numbers, no arrows, no logos, no watermark."
+    },
+    "back": {
+      "from": "front.jpg",
+      "prompt": "Orthographic back view of a small old Egyptian woman of 71 in a plain black headscarf with white hair at the forehead, a long straight black dress to just above the ankles, a grey fringed wool shawl round the shoulders crossed in front, a brown cord belt with an iron ring of seven keys at the hip, thick grey stockings, flat black strap shoes. Seen square-on from behind, turned exactly 180 degrees. Perfectly flat technical elevation: orthographic, no perspective, no foreshortening, parallel lines stay parallel. The same object as in the reference image, with the same parts, sizes and colours; add no part that the reference does not have. Standing in a wide A-pose: both arms straight and lifted 35 degrees out to the sides, hands open and empty, far from the hips and level with them; legs straight, feet right under the hips and pointing forward. Plain light green background, one even colour to every edge, flat colours, no shadows. One single subject, centred, nothing cropped. No text, no letters, no numbers, no arrows, no logos, no watermark."
+    }
+  }
+}

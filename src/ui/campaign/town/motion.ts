@@ -386,6 +386,20 @@ export function followShot(m: TownMotion, dt: number, spots: Record<PatientId, P
   return { eye, at: [pivot[0] + fx * 3, pivot[1] - Math.sin(m.pitch) * 3 + 0.12, pivot[2] + fz * 3], fov: 55 };
 }
 
+/** Metres the walking camera needs between itself and the hero where a talk leaves him: nearer, and he fills the picture or drops out of it. */
+export const ROOM_BEHIND = 1.8;
+
+/** The way for the picture to look over somebody who stands with his back to a wall: as near to his own, or `aside` of it, as leaves the camera room behind him. */
+export function yawWithRoom(at: { x: number; z: number; heading: number }, aside = 0): number {
+  for (let turn = 0; turn < Math.PI; turn += 0.1) {
+    for (const yaw of [at.heading + aside + turn, at.heading + aside - turn]) {
+      const { eye } = followShot({ ...createMotion(at), yaw }, 1);
+      if (Math.hypot(eye[0] - at.x, eye[2] - at.z) > ROOM_BEHIND) return yaw;
+    }
+  }
+  return at.heading;
+}
+
 /** Nod that brings eyes `gap` metres away and `below` this much lower into view; the eyes do the other half. */
 export const nodTo = (gap: number, below: number): number => Math.atan2(below, Math.max(0.6, gap)) * 0.5;
 

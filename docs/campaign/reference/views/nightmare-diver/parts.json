@@ -1,0 +1,34 @@
+{
+  "size": { "wide": 175, "high": 230, "deep": 118 },
+  "axes": "Centimetres. Zero is the floor between his feet. `side` runs to his own left (the right of front.jpg), `up` from the floor, `front` towards whoever he looks at. In all four pictures 4.02 dots are 1 cm; side = (x - 512) * 0.2486, up = (968 - y) * 0.2486.",
+  "parts": {
+    "helmet": { "colour": "brass, gone green and brown in places", "on": "collar, bolted: it turns by 7 degrees at the most", "up, radius": [[166, 22.5], [171, 25], [179, 27.2], [188, 27.7], [197, 26], [205, 21.7], [211, 15.5], [215, 8]] },
+    "front window": { "colour": "amber glass, lit as the weak spot, in a brass ring", "on": "helmet", "middle": [0, 186, 30], "glass radius": 11.3, "ring radius": 18.4, "stands out to": 34, "hinge": "on his left" },
+    "side windows": { "pair": true, "colour": "brass, dark behind two and two bars", "on": "helmet", "side, up": [33, 186.6], "radius": 12 },
+    "top grate": { "on": "helmet", "middle": [0, 212, 3], "radius": 11, "tipped forward, degrees": 14 },
+    "small valve": { "on": "helmet", "middle": [17.2, 200.5, 14.2], "radius": 5 },
+    "wing nuts": { "pair": true, "on": "helmet", "middle": [22.5, 172.5, 24.8] },
+    "collar": { "on": "breastplate", "up": [159, 168.4], "radius": 25.6 },
+    "breastplate": { "colour": "brass, its rim lighter", "on": "chest", "half wide": 36, "up at the shoulder": 154.5, "up in front and behind": 126, "bolts on the rim": 14, "large bolts": 4 },
+    "air hose": { "colour": "blue black rubber, torn at its end", "on": "the back of the helmet, on his left", "line": [[13, 186, -26], [34, 183.5, -37], [50, 175.5, -49], [63, 150, -63], [70, 142, -70]], "radius": 3.6 },
+    "suit": { "colour": "blue green canvas, creased, five patches", "half wide, half deep at the chest": [39, 29], "at the belt": [36, 25.5], "crotch up": 72 },
+    "belt": { "colour": "brown leather", "up": [88.5, 95] },
+    "arms": { "pair": true, "shoulder": [40, 142, 0], "elbow": [50.8, 115.5, -3.5], "wrist": [56.5, 89.5, 2], "radius": [14, 15, 12] },
+    "gloves": { "pair": true, "colour": "grey green, light cuffs", "up": [60, 98] },
+    "legs": { "pair": true, "hip": [20, 80, 0], "knee": [22.2, 47, 3], "ankle": [22.5, 14, -2], "widest": [18.7, "at", 39.5] },
+    "boots": { "pair": true, "colour": "dark rubber, toe caps and soles of lead", "long": 45.5, "half wide": 16, "high": 27, "toes turned out, degrees": 9 },
+    "hook": { "colour": "rusty iron, four prongs, their points lit as a threat", "on": "its own bone; carried in his right hand", "eye": [-46.8, 86, 3.5], "crown": [-84.8, 31, 22], "long": 69, "prongs reach out": 29 },
+    "coil": { "colour": "hemp", "on": "right hand, always hanging straight down", "up": [35, 90], "side": -54 },
+    "weeds": { "colour": "dark green blades, lighter moss", "on": "both shoulders and the helmet's left side", "highest": [19, 230, 2] },
+    "barnacles": { "colour": "grey, dark inside", "on": "among the moss", "count": 11 }
+  },
+  "settled": [
+    "side.jpg is turned by about a third of a right angle: it shows the front window, both arms and both legs. Its widths are therefore not depths. The helmet is round, so its depth is its width; chest, belt and legs were given three quarters of their width, the boots the length that their height asks for. compare-views.py calls the side view out of tolerance for this reason, front and back agree.",
+    "creatures.json speaks of three prongs, all four pictures show four: four.",
+    "The front shows the hose running to his left, the side shows it running back: it does both, along the diagonal.",
+    "The hook would hang beside his leg and through it when he walks; it stands off forwards by 18 cm at its crown.",
+    "The points of the hook are painted as steel. They are ember here, dark while he carries it and bright while it swings: that is what hurts.",
+    "The window glows always in the pictures. Here it burns low until he has a rope to pull at, because that is when it can be broken.",
+    "The coil gets smaller as the rope runs out, and what he hauls in lies in a heap beside his right boot; no picture shows either."
+  ]
+}

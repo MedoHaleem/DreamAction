@@ -1,52 +1,30 @@
-import type { PatientId } from "../../../game/campaign/story";
-import { LABEL_COUNT, medicineBox, NAME_ROWS, nameRow, nameRowAt, PAGE, registerPage, shadowCustomer, SIGN_HERE, stamp } from "./dream-models";
+import type { NeighbourId } from "../../../game/campaign/nights";
+import {
+  blackboard, LABEL_COUNT, medicineBox, NAME_ROWS, nameRow, nameRowAt, PAGE, register, registerPage, schoolDesk, shadowCustomer, SIGN_HERE, stamp,
+  teacherTable,
+} from "./dream-models";
 import { AISLE, CLASS, COUNTER, DREAM_ROOMS, TABLE } from "./dream-rooms";
-import { act, between, glide, ramp, shot, type Staging, type V3 } from "./ending";
+import { dream as esmat } from "./dreams/esmat";
+import { dream as hamada } from "./dreams/hamada";
+import { dream as idris } from "./dreams/idris";
+import { dream as salma } from "./dreams/salma";
+import { dream as samira } from "./dreams/samira";
+import { dream as sayed } from "./dreams/sayed";
+import { type DreamCutscene, type DreamStaging, DREAMT, hand, moved, type Shot, type Thing } from "./dreams/shared";
+import { dream as ummKarim } from "./dreams/umm-karim";
+import { act, between, glide, ramp, shot, type V3 } from "./ending";
 import { PaintMesh } from "./mesh";
 import type { HandPlace, Place } from "./pose";
 import type { Prop, TownView } from "./view";
 
+export type { DreamCutscene, DreamStaging, Shot, Thing } from "./dreams/shared";
+
 /**
- * What the patients see when they sleep, staged while they tell it: one shot for each line of the answer. As in
+ * What the neighbours see when they sleep, staged while they tell it: one shot for each line of the answer. As in
  * the ending, everything follows from the shot and the seconds since it began.
  */
 
-/** Something in the picture that is moved by hand, or that comes and goes. */
-export interface Thing {
-  model: string;
-  at: V3;
-  /** Turned about its upright axis first, and then tipped towards `heading`. */
-  turn?: number;
-  tip?: number;
-  heading?: number;
-  /** `at` is this high above its foot, and it tips around that point. */
-  middle?: number;
-}
-
-export interface DreamStaging extends Staging {
-  things: readonly Thing[];
-}
-
 const { PI } = Math;
-/** Nobody takes a step in a dream that is heard, and it is never morning. */
-const DREAMT = { onWall: null, dawn: 0, awake: 1, hushed: true } as const;
-
-const unit = (v: V3): V3 => {
-  const l = Math.hypot(...v) || 1;
-  return [v[0] / l, v[1] / l, v[2] / l];
-};
-const mirrored = ([x, y, z]: V3, side: 1 | -1): V3 => [x * side, y, z];
-const own = ({ x, y, z, heading, scale }: Place, [px, py, pz]: V3): V3 => {
-  const [c, s, dx, dz] = [Math.cos(heading), Math.sin(heading), px - x, pz - z];
-  return [(dx * c - dz * s) / scale, (py - y) / scale, (dx * s + dz * c) / scale];
-};
-/** A hand that has `point`, in the room's metres, `reach` along its fingers. Directions are the person's own, for a left hand. */
-function hand(place: Place, side: 1 | -1, point: V3, fingers: V3, palm: V3, reach = 0.128): HandPlace {
-  const [f, p, at] = [unit(mirrored(fingers, side)), unit(mirrored(palm, side)), own(place, point)];
-  return { at: [0, 1, 2].map((i) => at[i]! - f[i]! * reach - p[i]! * 0.029) as [number, number, number], fingers: [...f], palm: [...p] };
-}
-const moved = (a: HandPlace, b: HandPlace, k: number): HandPlace =>
-  ({ at: between(a.at, b.at, k), fingers: [...unit(between(a.fingers, b.fingers, k))], palm: [...unit(between(a.palm, b.palm, k))] });
 
 // ---------- Mariam: the queue goes out into the dark ----------
 
@@ -88,8 +66,6 @@ const CHANGED = 5.9;
 
 const atEnds = (centre: V3, side: 1 | -1): HandPlace => hand(MARIAM, side, [centre[0] + side * BOX.half, centre[1], centre[2]], [-0.35, 0.2, 0.92], [-0.93, 0, -0.36]);
 const onCounter = (side: 1 | -1): HandPlace => hand(MARIAM, side, [MARIAM.x + side * 0.24, COUNTER.top + 0.035, -2.04], [-0.2, -0.06, 0.97], [-0.1, -1, -0.05]);
-
-type Shot = (t: number, tall: boolean) => DreamStaging;
 
 const PHARMACY: readonly Shot[] = [
   // Over her shoulder: shelves, white light, and a queue without an end.
@@ -227,31 +203,70 @@ const CLASSROOM: readonly Shot[] = [
   },
 ];
 
-const DREAMS: Record<PatientId, readonly Shot[]> = { mariam: PHARMACY, kamal: CLASSROOM };
+const CUTSCENES: Record<NeighbourId, DreamCutscene> = {
+  mariam: {
+    shots: PHARMACY,
+    room: DREAM_ROOMS.mariam,
+    things: {
+      customer: () => shadowCustomer(), queue,
+      ...Object.fromEntries(Array.from({ length: LABEL_COUNT }, (_, i) => [`box${i}`, () => medicineBox(i)])),
+    },
+    models: [
+      { name: "shadow-customer", build: shadowCustomer },
+      { name: "medicine-box", build: medicineBox },
+    ],
+  },
+  kamal: {
+    shots: CLASSROOM,
+    room: DREAM_ROOMS.kamal,
+    things: {
+      last: () => registerPage(-1), first: () => registerPage(1), lastWritten: () => registerPage(-1, true), firstWritten: () => registerPage(1, true),
+      ...Object.fromEntries(Array.from({ length: NAME_ROWS }, (_, i) => [`row${i}`, () => nameRow(i)])),
+    },
+    cuts: [{ index: 1, at: LOOK_UP }],
+    models: [
+      { name: "school-desk", build: schoolDesk },
+      { name: "blackboard", build: blackboard },
+      { name: "teacher-table", build: teacherTable },
+      { name: "register", build: register },
+    ],
+  },
+  sayed,
+  umm_karim: ummKarim,
+  salma,
+  idris,
+  hamada,
+  samira,
+  esmat,
+};
+
 /** One shot for every line of the answer. */
-export const dreamShots = (patient: PatientId): number => DREAMS[patient].length;
+export const dreamShots = (who: NeighbourId): number => CUTSCENES[who].shots.length;
 
 /** What a dream shows `t` seconds into one of its shots; `tall` is a picture higher than wide. */
-export function stageDream(patient: PatientId, index: number, t: number, tall = false): DreamStaging {
-  const shots = DREAMS[patient];
+export function stageDream(who: NeighbourId, index: number, t: number, tall = false): DreamStaging {
+  const { shots } = CUTSCENES[who];
   return shots[Math.max(0, Math.min(shots.length - 1, index))]!(t, tall);
 }
 
 /** How to build each thing that a dream may show. */
-export const DREAM_THINGS: Record<PatientId, Readonly<Record<string, () => PaintMesh>>> = {
-  mariam: {
-    customer: () => shadowCustomer(), queue,
-    ...Object.fromEntries(Array.from({ length: LABEL_COUNT }, (_, i) => [`box${i}`, () => medicineBox(i)])),
-  },
-  kamal: {
-    last: () => registerPage(-1), first: () => registerPage(1), lastWritten: () => registerPage(-1, true), firstWritten: () => registerPage(1, true),
-    ...Object.fromEntries(Array.from({ length: NAME_ROWS }, (_, i) => [`row${i}`, () => nameRow(i)])),
-  },
-};
+export const DREAM_THINGS: Record<NeighbourId, Readonly<Record<string, () => PaintMesh>>> = Object.fromEntries(
+  (Object.entries(CUTSCENES) as [NeighbourId, DreamCutscene][]).map(([who, { things }]) => [who, things]),
+) as Record<NeighbourId, Readonly<Record<string, () => PaintMesh>>>;
+
+/** Camera cuts declared inside each dream's shots. */
+export const DREAM_CUTS: Readonly<Record<NeighbourId, readonly { index: number; at: number }[]>> = Object.fromEntries(
+  (Object.entries(CUTSCENES) as [NeighbourId, DreamCutscene][]).map(([who, { cuts }]) => [who, cuts ?? []]),
+) as Readonly<Record<NeighbourId, readonly { index: number; at: number }[]>>;
+
+/** Reference-measured prop models registered by each dream. */
+export const DREAM_MODELS: Readonly<Record<NeighbourId, readonly { name: string; build: () => PaintMesh }[]>> = Object.fromEntries(
+  (Object.entries(CUTSCENES) as [NeighbourId, DreamCutscene][]).map(([who, { models }]) => [who, models ?? []]),
+) as Readonly<Record<NeighbourId, readonly { name: string; build: () => PaintMesh }[]>>;
 
 export interface DreamSet {
   /** Shows a dream instead of the town. The first time also builds it. */
-  open(patient: PatientId): void;
+  open(who: NeighbourId): void;
   place(things: readonly Thing[]): void;
   /** Gives the town back. */
   close(): void;
@@ -263,16 +278,16 @@ export function createDreamSet(view: Pick<TownView, "prop" | "elsewhere">): Drea
     show(shown: boolean): void;
     props: Map<string, { prop: Prop; was: string }>;
   }
-  const built = new Map<PatientId, Built>();
+  const built = new Map<NeighbourId, Built>();
   let current: Built | null = null;
-  const build = (patient: PatientId): Built => ({
-    show: view.elsewhere(DREAM_ROOMS[patient]()),
-    props: new Map(Object.entries(DREAM_THINGS[patient]).map(([name, model]) => [name, { prop: view.prop(model()), was: "" }])),
+  const build = (who: NeighbourId): Built => ({
+    show: view.elsewhere(DREAM_ROOMS[who]()),
+    props: new Map(Object.entries(DREAM_THINGS[who]).map(([name, model]) => [name, { prop: view.prop(model()), was: "" }])),
   });
   const set: DreamSet = {
-    open(patient) {
-      const next = built.get(patient) ?? build(patient);
-      built.set(patient, next);
+    open(who) {
+      const next = built.get(who) ?? build(who);
+      built.set(who, next);
       if (next === current) return;
       set.close();
       current = next;

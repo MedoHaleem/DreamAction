@@ -1,0 +1,49 @@
+{
+  "size": { "wide": 110.9, "high": 178.9, "deep": 45 },
+  "parts": {
+    "coat": {
+      "colour": "camel()", "on": "shoulders", "hem": "43.6 in front and behind, 46.3 at the sides",
+      "rows [up, side, front, back]": [[44, 26.3, 20, 22.1], [60, 24.6, 18.8, 20.3], [75, 22.5, 17.3, 17.9], [90, 20.4, 15.8, 15.3], [100, 18.4, 15, 13], [110, 16.4, 14.4, 11.5], [120, 16.6, 14.3, 11.8], [128, 17.6, 14.5, 12.8], [139, 20.1, 10.7, 13.6], [143, 20.6, 8.2, 13.1]],
+      "front edge [up, side]": [[43.6, 11], [62, 9.3], [90, 7.6], [113, 6.2], [138, 6.8]]
+    },
+    "lapels": { "pair": true, "colour": "camel()", "on": "coat", "side": [5.9, 14.9], "up": [113, 142.4], "notch": [11, 140.4], "off the coat": "0.2 at the outer edge, 0.6 at the roll" },
+    "collar": { "colour": "camel()", "on": "coat", "one band from": "the nape", "to": "the notch", "crest [side, up, front]": [[0, 152.3, -9.4], [5.5, 152, -8], [8.6, 150.8, -3], [8, 150.8, 1.8], [7.1, 148.8, 4.5], [6.8, 144, 8]], "hem [side, up]": [[0, 146.6], [8, 146.7], [12, 148.4], [13.7, 148], [14.6, 147], [15.2, 143.4], [15.5, 141.4]] },
+    "buttons": { "colour": "#74482e", "on": "coat", "radius": 1.4, "at [side, up]": [[9.1, 111.7], [9.9, 100.4], [10.9, 88.7]] },
+    "buttonholes": { "colour": "umber()", "on": "coat", "wide": 2.6, "at [side, up]": [[-9.1, 111.7], [-9.9, 100.4], [-10.9, 88.7]] },
+    "pocket welts": { "pair": true, "colour": "#94704a", "on": "coat", "up": [96.2, 97.8], "side": [14, 18.5] },
+    "sleeves": { "pair": true, "colour": "camel()", "on": "shoulder, elbow and wrist joints", "radius": "6.5 above the elbow, 5 at the wrist; 2 cm of the gown's sleeve shows below" },
+    "gown": { "colour": "wine()", "on": "body", "point": [0, 47.4], "leaves the coat's edge at": [9.5, 62.5] },
+    "front and back petals": { "pair": true, "colour": "rose()", "hem": "gold, 1.2 wide, from the slit to the corner; none on the upright outer edge", "corner [side, up]": [20.9, 16.7], "front hems meet": "behind the gown's point, at 47.4", "on": "gown", "lower edge [side, up]": [[0.9, 46.2], [3.7, 31.6], [10, 20.6], [19.7, 16.7]] },
+    "side petals": { "pair": true, "colour": "rose()", "hem": "gold, 1.2 wide", "on": "gown", "lower edge [side, up]": [[14.9, 42.5], [16.8, 34.8], [19.7, 29], [22.9, 25.2], [28, 22.5]] },
+    "skirt under the petals": { "colour": "wine()", "hem": "gold, 1.2 wide", "on": "gown", "up": { "front": 14.7, "side": 15.8 }, "side": 26, "top in front": 51.5 },
+    "high neck": { "colour": "wine()", "on": "neck", "up": [145, 153], "radius": 6 },
+    "scarf": { "colour": "ivory", "on": "neck", "turns": 2, "up": [139.7, 153.5], "side": [-8.5, 8.5], "point": [-1.6, 139.7], "top edge in the middle": 149, "folds": "fall from her right side, 149 to 151 up, into the brooch", "end [side, up]": [[4.8, 144], [-0.7, 126.2], [5.8, 121.6], [9.6, 130.9]] },
+    "brooch": { "colour": "GOLD, stone #c8701a", "on": "scarf", "at": [4.8, 144], "wide": 2.5, "high": 3.5 },
+    "legs": { "pair": true, "colour": "SKIN", "on": "hip, knee and ankle joints", "rows [up, radius]": [[9.5, 2.9], [15, 3.1], [25, 4.2], [42, 4.7]] },
+    "shoes": { "pair": true, "colour": "#c09a48", "on": "ground", "front": [-9.4, 15.6], "heel": { "high": 5.2, "wide": 5 }, "top at the heel": 12 },
+    "head": { "colour": "face shader", "on": "neck", "chin": 152.7, "hairline": 172.7, "eyes": 164.3 },
+    "hair": { "colour": "#3a3c47 to #0f0e13", "on": "head", "side at [up, side]": [[178.8, 3.4], [174, 9.5], [169, 11], [165, 11.3], [160, 9]], "front": 11.7, "back": -11.5 },
+    "grey streak": { "colour": "#f0f0f0 to #9c9da4", "on": "hair", "from": [0, 172.7], "to": "over her right temple, past the ear to the knot, darker as it goes", "wide": "0.9 at the middle of the head, 3.4 at the widest, 2.1 at the temple, 1 above the ear" },
+    "knot": { "colour": "as the hair", "on": "hair", "up": [152, 163.3], "side": [-7.4, 7.4], "back": -14.4 },
+    "ears and studs": { "pair": true, "colour": "SKIN, #e0b04c", "on": "head", "stud": [8.1, 159.5] }
+  },
+  "settled": [
+    "Size: she is modelled at the height of the shared skeleton, 1.79 m like mariam, and not at 1.66 m. Her scale in strolls.ts makes her smaller in the town (0.94 gives 1.68 m).",
+    "The grey streak starts at her RIGHT temple, left in the front view. The front views of the turnaround, the head sheet and front.jpg agree on it, and so do the views of both sides and back.jpg. The written description says her left. STREAK in samira.rhai turns it over: 1.0 is her left.",
+    "The arms and feet do not follow the front view: they lie on the joints of skeleton.ts, 5 cm further out at the elbow than in the picture, and the feet 3 cm further in. Those places in `pair` are pose. The sleeves are 2 cm slimmer than front.jpg, as in the turnaround.",
+    "side.jpg repeats the front's skirt below 46 cm: 56 cm deep, with a slit at the side. The skirt is 45 cm deep, and a broad petal lies over each side as the front view needs.",
+    "side.jpg draws the gown up to 5 cm in front of the coat's edge at the knee. The turnaround has it behind the edge, and so has the model; the coat's front stands 2 cm further forward to meet it half-way.",
+    "side.jpg has the coat's collar 3 cm nearer the throat at the nape. The shared neck is that deep, so the collar stays behind it.",
+    "Behind, the flat view has two petals with a slit between them and the turnaround one broad petal. The flat view was followed.",
+    "The ankles stay on their joints, 4 cm behind those of side.jpg. The heels are 5.2 cm high.",
+    "The petals and the wine-red skirt are laid like tiles, each ending 1 to 3 cm behind the edge of the one that covers it. Whole layers one over the other came through each other in mid-stride.",
+    "The gown has no skirt under the back and sides of the coat between 52 and 80 cm: nothing shows there.",
+    "The gold of the front and back petals ends at their lower outer corner, as in every picture. In front the two hems thin out and meet behind the point of the gown.",
+    "The wine-red skirt rises to 51.5 cm behind the gown's point in front only, and only in its middle 3.4 cm. Wider or behind, it comes through the petals and the coat in mid-stride.",
+    "The collar is one band from the nape to the notch, as in side.jpg, lying close on the coat. Its fall is 6 cm wide at the nape.",
+    "The scarf's folds run into the brooch as in the head sheet and front.jpg. Beside the hanging end a little of the gown shows under the brooch, as it does in front.jpg.",
+    "The grey streak touches the hairline and thins to a slant at the middle of the head, as in the head sheet. front.jpg carries it 3 cm past the middle; the head sheet was followed.",
+    "The seam and the folds painted on the coat's back in the turnaround are left to the shader's strokes.",
+    "Colours are those of the turnaround; front.jpg is a shade darker."
+  ]
+}

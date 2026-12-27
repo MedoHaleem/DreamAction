@@ -1,0 +1,114 @@
+{
+  "size": { "wide": 105.3, "high": 215.0, "deep": 54.0 },
+  "worldAnchor": {
+    "minY": 0.0,
+    "maxY": 215.0,
+    "hipL": [32.0, 202.0, -2.0],
+    "hipR": [-32.0, 202.0, -2.0],
+    "kneeL": [42.0, 112.0, 14.0],
+    "kneeR": [-42.0, 112.0, 14.0],
+    "ankleL": [44.0, 15.0, -2.0],
+    "ankleR": [-44.0, 15.0, -2.0]
+  },
+  "parts": {
+    "femoralHeadAndHip": {
+      "pair": true,
+      "bone": "thighL / thighR",
+      "colour": "NW.porcelainLit crown, NW.porcelain body, NW.porcelainShade medial fovea/underside, NW.boneDark hairline cracks",
+      "on": "pelvis acetabular socket (JOINTS.hipL/R [±32, 202, -2])",
+      "up": [194.0, 215.0],
+      "headCenter [side, up, front]": [32.2, 206.5, -2.0],
+      "headRadii [side, up, front]": [6.8, 8.2, 6.8],
+      "socketSeatCore [side, up, front, r]": [31.5, 202.0, -2.0, 6.0],
+      "greaterTrochanter [up, sideMin, sideMax, front]": [202.0, 33.0, 49.6, -1.5]
+    },
+    "femurShaft": {
+      "pair": true,
+      "bone": "thighL / thighR",
+      "colour": "NW.porcelainLit anterior ridge, NW.porcelain body, NW.porcelainShade rear/inner shadow, NW.boneDark crack wires",
+      "on": "hip to knee",
+      "rows [up, sideMin, sideMax, frontCenter, frontHalfDepth]": [
+        [192.0, 33.8, 46.2, -0.5, 5.4],
+        [175.0, 34.4, 43.6, 2.4, 4.6],
+        [160.0, 33.2, 42.0, 5.2, 4.5],
+        [144.0, 31.0, 40.0, 8.2, 4.6],
+        [130.0, 27.6, 38.6, 10.8, 5.2],
+        [120.0, 18.2, 41.2, 12.6, 6.4],
+        [113.0, 17.8, 40.6, 13.8, 6.6]
+      ]
+    },
+    "thighSplintsAndStraps": {
+      "pair": true,
+      "bone": "thighL / thighR",
+      "colour": "NW.wood / NW.woodLit / NW.woodDark splintered planks, NW.leather / NW.leatherRidge / NW.leatherDark straps, NW.brass / NW.bronze buckles",
+      "on": "femurShaft",
+      "lateralWoodSplint [upMin, upMax, sideOuter]": [132.0, 183.5, 48.2],
+      "medialWoodSplint [upMin, upMax, sideInner]": [130.0, 177.5, 26.8],
+      "upperStrap [upInner, upOuter, sideInner, sideOuter, tailTip]": [163.5, 158.5, 28.5, 46.8, 52.6],
+      "lowerStrap [upInner, upOuter, sideInner, sideOuter, tailTip]": [148.0, 144.0, 26.2, 44.8, 46.2],
+      "buckles": { "countPerLeg": 2, "style": "open rectangular 4-bar brass frame + prong on front-lateral strap face" }
+    },
+    "kneeJoint": {
+      "pair": true,
+      "bone": "thighL / thighR (patella & condyles), shinL / shinR (meniscus & tibial plateau)",
+      "colour": "NW.porcelainLit patella dome, NW.porcelain condyles, NW.boneDark articular recess, NW.hollow deep gap",
+      "on": "JOINTS.kneeL/R (y=112, z=+14)",
+      "patella [sideCenter, upCenter, frontCenter, w, h, d]": [30.2, 112.5, 20.6, 5.4, 5.1, 3.8],
+      "tibialPlateau [up, sideMin, sideMax, frontCenter]": [104.0, 19.6, 41.2, 13.2]
+    },
+    "shinSplintsAndCalfStrap": {
+      "pair": true,
+      "bone": "shinL / shinR",
+      "colour": "NW.wood / NW.woodDark flanking splints, NW.leather / NW.leatherRidge strap, NW.brass buckle",
+      "on": "proximal tibia & fibula",
+      "lateralKneeSplint [upMin, upMax, sideOuter]": [84.0, 117.5, 44.8],
+      "medialKneeSplint [upMin, upMax, sideInner]": [85.0, 112.0, 19.8],
+      "calfStrap [up, sideInner, sideOuter, tailTip]": [94.0, 21.8, 44.0, 48.6]
+    },
+    "tibiaAndFibula": {
+      "pair": true,
+      "bone": "shinL / shinR",
+      "colour": "NW.porcelainLit anterior shin crest, NW.porcelain shaft, NW.porcelainShade rear, NW.boneDark crack wires",
+      "on": "knee to ankle",
+      "tibiaRows [up, sideMin, sideMax, frontCenter, frontHalfDepth]": [
+        [98.0, 23.2, 36.2, 11.8, 5.2],
+        [80.0, 26.4, 34.4, 8.8, 4.2],
+        [60.0, 26.8, 34.0, 5.4, 3.8],
+        [40.0, 26.5, 34.6, 2.0, 3.7],
+        [24.0, 25.4, 35.4, -0.6, 4.0],
+        [15.5, 24.4, 36.2, -1.8, 4.5]
+      ],
+      "fibulaRows [up, sideMin, sideMax, frontCenter, radius]": [
+        [98.0, 36.8, 41.4, 9.0, 2.2],
+        [80.0, 36.8, 40.4, 6.4, 1.8],
+        [60.0, 35.8, 39.6, 3.4, 1.8],
+        [40.0, 35.8, 39.2, 0.4, 1.7],
+        [15.0, 38.6, 43.4, -3.2, 2.4]
+      ],
+      "interosseousGap [up, sideMin, sideMax]": [60.0, 34.0, 35.8]
+    },
+    "skeletalFoot": {
+      "pair": true,
+      "bone": "footL / footR",
+      "colour": "NW.porcelainLit dorsal ridges & knuckles, NW.porcelain / NW.bone tarsals & phalanges, NW.porcelainShade / NW.boneDark sole & interdigital crevices",
+      "on": "ground (strictly flat at y = 0.000 m)",
+      "up": [0.0, 16.5],
+      "talus [sideCenter, up, front, w, h, d]": [33.5, 13.5, -1.5, 5.2, 3.6, 5.4],
+      "calcaneusHeel [sideCenter, upMin, upMax, frontMin, frontMax]": [33.4, 0.0, 11.2, -17.0, 2.5],
+      "tarsalArch [sideMin, sideMax, upArchClearance, frontMin, frontMax]": [25.6, 42.6, 2.6, 1.5, 13.0],
+      "toes [index, sideTip, frontTip, baseRadius, tipRadius]": [
+        [1, 29.0, 36.8, 2.5, 1.7],
+        [2, 36.4, 37.0, 1.9, 1.3],
+        [3, 41.6, 34.6, 1.8, 1.2],
+        [4, 45.8, 31.4, 1.6, 1.1],
+        [5, 49.0, 27.2, 1.5, 1.0]
+      ]
+    }
+  },
+  "settled": [
+    "side.jpg is a gflow doubled-view artifact showing a front-facing left leg beside a turned right leg (125.4 cm total span). True 3D side depth is reconciled from the right leg's profile foot in side.jpg (~54 cm heel-to-toe: calcaneus back at z=-17 cm, toe tips at z=+37 cm) and the anatomical slight knee bend dictated by JOINTS (hip z=-2 cm, knee z=+14 cm, ankle z=-2 cm).",
+    "three-quarter.jpg shows feet splayed outward symmetrically in 3/4 view; modelled in neutral forward-facing walking stance (+z) with subtle natural 5-toe fan matching front.jpg (105.3 cm wide) and back.jpg (107.5 cm wide) and matching the full boss stance in nightmare-nightwatch/front.jpg.",
+    "JOINTS.hipL/R sit at [±32, 202, -2] cm; femoral heads are centered at [±32.2, 206.5, -2] cm with a solid seating core at [±31.5, 202, -2] cm so the porcelain balls seat deeply inside the torso pelvis acetabula (x=±27.5..31.5 cm, r=8.2 cm) with zero gap, while total leg height reaches 215.0 cm matching front.jpg.",
+    "JOINTS.kneeL/R ([±42, 112, 14]) and JOINTS.ankleL/R ([±44, 15, -2]) remain exact exported bone pivots in LEGS_BONES, while the sculpted bone silhouette follows front.jpg and nightmare-nightwatch/front.jpg (knee center ±30.2 cm with outer splint to ±44.8 cm, tibia ±30.5 cm + fibula ±38 cm, ankle ±33.8 cm) so front/back silhouette matches within tolerance and pitch rotations around knee/ankle X-axes stay completely seamless."
+  ]
+}

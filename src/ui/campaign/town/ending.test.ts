@@ -1,6 +1,6 @@
 import * as THREE from "three";
 import { describe, expect, it } from "vitest";
-import { CAMPAIGN_ENDING } from "../../../game/campaign/story";
+import { SCENES } from "../../../game/campaign/night-stories";
 import { AT_REST, eyesOf, GLASSES, LAST_SHOT, LOOK_ACROSS, lookAt, type Player, type Staging, stageEnding, teaGlass, walkAt, walkTime } from "./ending";
 import { PROPS, solidsWith } from "./layout";
 import { STRIDE } from "./mesh";
@@ -49,13 +49,15 @@ describe("a walk", () => {
   });
 });
 
+const RIVER_SCENE = SCENES.acts[4].filter(({ shot }) => shot !== undefined);
+
 describe("the ending in the town", () => {
   it("has a shot for every line and one for the choice", () => {
-    expect(LAST_SHOT).toBe(CAMPAIGN_ENDING.length);
+    expect(LAST_SHOT).toBe(RIVER_SCENE.length);
   });
 
   it("shows whoever speaks, clear of the lines below and the band above", () => {
-    for (const [index, { who }] of CAMPAIGN_ENDING.entries()) {
+    for (const [index, { who }] of RIVER_SCENE.entries()) {
       if (who === "narrator") continue;
       for (const [aspect, tall] of [[16 / 9, false], [390 / 844, true]] as const) {
         for (const t of [0.5, 3, 6, AT_REST]) {
@@ -114,12 +116,11 @@ describe("the ending in the town", () => {
     }
   });
 
-  it("brings morning on, and puts out every light across the river but one", () => {
+  it("brings morning on, with one window lit across the river", () => {
     const dawns = shots.slice(0, -2).map((index) => stageEnding(index, 5).dawn);
     expect(dawns).toEqual([...dawns].sort((a, b) => a - b));
     expect(stageEnding(LAST_SHOT, 0).dawn).toBe(1);
-    expect(stageEnding(LAST_SHOT - 1, LOOK_ACROSS + 1).awake).toBeGreaterThan(0);
-    expect(stageEnding(LAST_SHOT - 1, AT_REST).awake).toBe(0);
+    expect(shots.map((index) => stageEnding(index, 5).awake)).toEqual(shots.map(() => 0));
   });
 
   it("has the glass and the cat in the picture while three glasses are spoken of, and nobody cut in half", () => {

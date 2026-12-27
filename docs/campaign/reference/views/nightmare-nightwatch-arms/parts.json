@@ -1,0 +1,124 @@
+{
+  "size": { "wide": 460.5, "high": 223.9, "deep": 62.0 },
+  "referenceMeasured": {
+    "frontWidth": 223.1,
+    "backWidth": 223.1,
+    "sideWidthRaw": 223.1,
+    "height": 225.0,
+    "pauldronSpan [up, acrossFrom, acrossTo]": [
+      [172.0, 30.9, 79.3],
+      [180.0, 26.4, 80.8],
+      [190.0, 23.8, 77.8],
+      [200.0, 22.3, 72.9],
+      [210.0, 23.8, 65.4],
+      [220.0, 27.6, 44.4]
+    ],
+    "outerArmWidthCm": { "upperShaft": 16.5, "elbowCondyles": 19.8, "forearmShaft": 13.8, "wrist": 11.4, "handSpan": 25.0 },
+    "innerArmWidthCm": { "upperShaft": 12.2, "elbowCondyles": 15.8, "forearmShaft": 11.2, "wrist": 9.4, "handSpan": 21.8 }
+  },
+  "worldAnchor": {
+    "minY": 136.0,
+    "maxY": 361.0,
+    "shoulderUL": [72, 338, 2],
+    "lockL": [76, 344, 14],
+    "elbowUL": [144, 274, 5],
+    "wristUL": [204, 212, 14],
+    "shoulderLL": [54, 310, -2],
+    "elbowLL": [94, 236, 8],
+    "wristLL": [124, 164, 22],
+    "handLL": [130, 144, 25]
+  },
+  "parts": {
+    "pauldron": {
+      "pair": true,
+      "bone": "armUL / armUR",
+      "colour": "NW.porcelainLit crown, NW.porcelain dome shell, NW.porcelainShade weathered rim, NW.boneDark hairline cracks, NW.leatherDark inner lining, NW.leather & NW.leatherRidge straps and trim bands, NW.brass rivets",
+      "worldX": [50, 93],
+      "worldY": [321, 361],
+      "worldZ": [-22, 22],
+      "innerCollarRim": { "worldX": [50, 58], "worldY": [332, 361], "thick": 3.0 },
+      "lowerSkirtRim": { "worldX": [56, 93], "worldY": [321, 329], "rivets": 6 },
+      "diagonalStrap": { "width": 5.2, "thick": 1.6, "rivets": 8, "wrapsFrontAndBack": true },
+      "hangingTongue": { "worldX": [55, 62], "worldY": [298, 326], "worldZ": [10, 16] },
+      "underShoulderSocket": { "bridges": "pauldron underside -> shoulderUL [72, 338, 2] and shoulderLL [54, 310, -2]" }
+    },
+    "shutterLock": {
+      "pair": true,
+      "bone": "piece-lockL / piece-lockR",
+      "at [side, worldY, front]": [76, 344, 14],
+      "tiltDeg": -26,
+      "housing": { "wide": 16.5, "high": 13.5, "deep": 5.8, "colour": "NW.brass bezel, NW.bronze backplate & clasp, lit:'plain'" },
+      "amberCrystal": { "wide": 10.6, "high": 8.0, "deep": 2.4, "colour": "NW.amber bevel & NW.amberCore inner crystal plate, lit:'weak' ONLY" }
+    },
+    "upperOuterArm": {
+      "pair": true,
+      "bone": "armUL / armUR",
+      "from [side, worldY, front]": [72, 338, 2],
+      "to [side, worldY, front]": [144, 274, 5],
+      "length": 96.4,
+      "shaftRadius [prox, waist, dist]": [8.4, 6.2, 8.6],
+      "elbowCondyles": { "span": 17.6, "socketBallRadius": 7.6 },
+      "woodSplints": { "count": 2, "thick": 2.2, "wide": 3.4, "colour": "NW.wood, NW.woodLit, NW.woodDark" },
+      "leatherCinchStraps": { "count": 2, "along": [0.26, 0.72], "width": 5.4, "colour": "NW.leather, NW.leatherDark, NW.brass buckles" }
+    },
+    "upperOuterForearm": {
+      "pair": true,
+      "bone": "foreUL / foreUR",
+      "from [side, worldY, front]": [144, 274, 5],
+      "to [side, worldY, front]": [204, 212, 14],
+      "length": 86.7,
+      "shaftRadius [prox, waist, dist]": [7.2, 5.2, 6.4],
+      "wristCondyles": { "span": 13.6, "socketBallRadius": 5.8 },
+      "woodSplints": { "count": 2, "thick": 2.0, "wide": 3.0, "colour": "NW.wood, NW.woodLit, NW.woodDark" },
+      "leatherCinchStraps": { "count": 2, "along": [0.25, 0.75], "width": 5.0, "colour": "NW.leather, NW.leatherDark, NW.brass buckles" }
+    },
+    "upperOuterHand": {
+      "pair": true,
+      "bone": "handUL / handUR",
+      "fromWrist [side, worldY, front]": [204, 212, 14],
+      "tipReach [side, worldY, front]": [228, 188, 18],
+      "pose": "spread open commanding hovering shutters (5 articulated 3-phalange skeletal fingers + carpal cluster + metacarpal ridges)",
+      "palmLength": 13.5,
+      "longestFinger": 22.0,
+      "colour": "NW.porcelainLit knuckles/ridges, NW.porcelain phalanges, NW.bone carpals, NW.boneDark joints"
+    },
+    "lowerInnerArm": {
+      "pair": true,
+      "bone": "armLL / armLR",
+      "from [side, worldY, front]": [54, 310, -2],
+      "to [side, worldY, front]": [94, 236, 8],
+      "length": 84.7,
+      "shaftRadius [prox, waist, dist]": [6.8, 5.0, 6.8],
+      "elbowCondyles": { "span": 14.4, "socketBallRadius": 6.4 },
+      "woodSplints": { "count": 2, "thick": 1.8, "wide": 2.8, "colour": "NW.wood, NW.woodLit, NW.woodDark" },
+      "leatherCinchStraps": { "count": 2, "along": [0.25, 0.72], "width": 4.6, "colour": "NW.leather, NW.leatherDark, NW.brass buckles" }
+    },
+    "lowerInnerForearm": {
+      "pair": true,
+      "bone": "foreLL / foreLR",
+      "from [side, worldY, front]": [94, 236, 8],
+      "to [side, worldY, front]": [124, 164, 22],
+      "length": 79.2,
+      "shaftRadius [prox, waist, dist]": [5.8, 4.3, 5.2],
+      "wristCondyles": { "span": 11.4, "socketBallRadius": 5.0 },
+      "woodSplints": { "count": 2, "thick": 1.6, "wide": 2.6, "colour": "NW.wood, NW.woodLit, NW.woodDark" },
+      "leatherCinchStraps": { "count": 2, "along": [0.26, 0.76], "width": 4.2, "colour": "NW.leather, NW.leatherDark, NW.brass buckles" }
+    },
+    "lowerInnerHand": {
+      "pair": true,
+      "bone": "handLL / handLR",
+      "fromWrist [side, worldY, front]": [124, 164, 22],
+      "graspCenter [side, worldY, front]": [130, 144, 25],
+      "lowestTipY": 136.0,
+      "pose": "curled grasping pose centered around JOINTS.handLL/R [±130, 144, 25] to grip the bedframe chains",
+      "palmLength": 12.2,
+      "longestFinger": 19.5,
+      "colour": "NW.porcelainLit knuckles/ridges, NW.porcelain phalanges, NW.bone carpals, NW.boneDark joints"
+    }
+  },
+  "settled": [
+    "side.jpg repeats front.jpg verbatim (both measure 223.1 cm across at 2.25 m height). Settled by sculpting anatomically sound 3D side depth anchored to JOINTS (z = -22..+36 cm, ~58 cm total depth), sweeping the arms naturally forward (+z) from shoulders through elbows to wrists and hands so side and 3/4 views carry rich sculptural depth.",
+    "front.jpg and back.jpg depict the isolated 4 arms hanging almost vertically (223.1 cm wide) with closely spaced pauldrons (±22..±79 cm) because no ribcage sits between them. In the full boss assembly (nightmare-nightwatch/front.jpg + shared JOINTS), the pauldrons must wrap cleanly over the torso leather mantle (±62 cm) at JOINTS.shoulderUL/R (±72 cm), the upper outer arms splay diagonally to wristUL/R (±204 cm) with open hands reaching ~±228 cm to command the shutters, and the lower inner arms reach JOINTS.handLL/R ([±130, 144, 25]) to grip the chained bedframes. All coordinates are anchored strictly to JOINTS (456 cm wide x 225 cm high x ~58 cm deep) while reproducing every sculptural proportion, pauldron shell profile, diagonal riveted strap, hanging tongue, glowing amber buckle-lock, wood splint, leather cinch band, hairline crack, and 5-finger skeletal hand from nightmare-nightwatch-arms/{front,back,three-quarter}.jpg.",
+    "three-quarter.jpg confirms the hollow domed porcelain pauldron shell with thick leather-trimmed inner collar rim, dark interior lining, diagonal strap passing behind and in front, and hanging leather tail draping below the inner rim beside the lower shoulder."
+  ]
+}

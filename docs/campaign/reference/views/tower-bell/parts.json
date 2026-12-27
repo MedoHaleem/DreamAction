@@ -1,0 +1,65 @@
+{
+  "size": { "wide": 264.1, "high": 280, "deep": 264.1 },
+  "parts": {
+    "clapper": {
+      "colour": "C.metalDark",
+      "on": "bell",
+      "rows [up, radius]": [
+        [0, 0],
+        [5, 13.3],
+        [14, 21.5],
+        [24, 20.0],
+        [34, 8.0],
+        [185, 5.5]
+      ]
+    },
+    "bell": {
+      "colour": "#3b3026 dark patinated bronze with twin raised moulding rings at up 52..58, 174..181, 202..209",
+      "on": "mouth hovers at up 16.8 above clapper tip",
+      "rows [up, radius]": [
+        [16.8, 132.0],
+        [20, 131.6],
+        [26, 131.6],
+        [40, 124.1],
+        [65, 101.3],
+        [95, 88.2],
+        [130, 80.7],
+        [170, 77.9],
+        [200, 76.5],
+        [220, 66.7],
+        [228, 50.0],
+        [233, 24.0]
+      ]
+    },
+    "crown cannons": {
+      "colour": "#3b3026 dark patinated bronze",
+      "on": "bell",
+      "loops": 4,
+      "rows [up, outer half span, inner gap]": [
+        [233, 37.3, 16.8],
+        [250, 41.3, 10.3],
+        [265, 42.5, 0],
+        [275, 23.0, 0],
+        [280, 12.0, 0]
+      ]
+    },
+    "crack": {
+      "colour": "#ffae2b glowing amber-gold inside dark jagged lip",
+      "on": "bell front (+front face)",
+      "up": [16.8, 152],
+      "side path [up, side]": [
+        [16.8, 9],
+        [45, 2],
+        [78, -6],
+        [115, -13],
+        [152, -16]
+      ],
+      "width": [2, 6]
+    }
+  },
+  "settled": [
+    "Front and side views agree pixel-for-pixel in silhouette (264.1 x 280 x 264.1 cm), and the glowing crack appears cleanly on the front face in front.jpg and on the +front (left) silhouette edge in side.jpg.",
+    "Zero (up=0) is the bottom of the hanging iron clapper ball (up 0..24 cm); the flared bronze sound-bow lip sits flat at up 16.8 cm.",
+    "Pure monumental bronze tower bell matching dream_stairwell.jpg with no stone arms, gargoyle legs, or eyes."
+  ]
+}

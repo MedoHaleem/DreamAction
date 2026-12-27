@@ -4,7 +4,7 @@ import { fileURLToPath } from "node:url";
 import { defineConfig, type Plugin } from "vite";
 
 /**
- * Builds the levels and the arena as a site of plain files, for GitHub Pages or any other host: `npm run build`, then `npm run preview`.
+ * Builds the campaign, the levels and the arena as a site of plain files, for GitHub Pages or any other host: `npm run build`, then `npm run preview`.
  * All addresses in it are relative, so that it can lie in any folder. It publishes nothing.
  */
 const ROOT = fileURLToPath(new URL("../..", import.meta.url));
@@ -48,6 +48,7 @@ function opensAtMenu(): Plugin {
       // Pages would otherwise run the site through Jekyll first.
       add(".nojekyll", "\n");
       add("licences/three.txt", readFileSync(path.join(ROOT, "node_modules/three/LICENSE"), "utf8"));
+      add("licences/cinzel.txt", readFileSync(path.join(ROOT, "src/assets/fonts/Cinzel-OFL.txt"), "utf8"));
     },
   };
 }
@@ -62,7 +63,7 @@ export default defineConfig({
     outDir: OUT,
     emptyOutDir: true,
     chunkSizeWarningLimit: 2_000,
-    rollupOptions: { input: ["levels", "levels-workshop", "arena", "arena-workshop"].map((page) => path.join(ROOT, `scripts/${page}.html`)) },
+    rollupOptions: { input: ["levels", "campaign", "levels-workshop", "arena", "arena-workshop"].map((page) => path.join(ROOT, `scripts/${page}.html`)) },
   },
   preview: { port: 5200, strictPort: true, open: false },
 });

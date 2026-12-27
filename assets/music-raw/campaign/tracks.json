@@ -1,0 +1,33 @@
+{
+  "note": "Prompts for scripts/generate-campaign-audio.mjs (Flow Music). Only the pieces made for this game: the town, Mariam, Kamal, the ending, the peace and the wakings were made in the Dream project, which keeps their prompts and takes.",
+  "items": [
+    {
+      "key": "talk_sayed",
+      "prompt": "Restless, good-humoured theme in D minor for a bread carrier who jokes so that nobody notices he is exhausted. Plucked oud in short walking steps, soft pizzicato double bass that never quite rests, a lightly brushed riq like footsteps, one warm low clarinet that sighs between the phrases. Contemporary Cairo chamber music at night. Steady 80 BPM, instrumental only, no vocals. A clear, simple, memorable melody. Very sparse and quiet, made to sit under spoken dialogue. Even volume from start to finish, loopable, no build-up, no ending, no fade."
+    },
+    {
+      "key": "talk_umm_karim",
+      "prompt": "Warm, stubborn theme in D minor for a mother of four who runs a whole apartment building and hides one regret. Low felt piano, a rounded alto ney, plucked qanun like a dripping tap far away, soft cello. Homely, a little wry, with one phrase that always stops short. No drums. Steady 80 BPM, instrumental only, no vocals. A clear, simple, memorable melody. Very sparse and quiet, made to sit under spoken dialogue. Even volume from start to finish, loopable, no build-up, no ending, no fade."
+    },
+    {
+      "key": "talk_salma",
+      "prompt": "Nervous, bright, young theme in D minor for an engineering student by the river who jokes about an exam. Muted electric piano, light plucked harp, a soft ticking wood block that slips off the beat now and then, a small thoughtful violin melody. Modern, intimate, a little funny and a little scared. Steady 80 BPM, instrumental only, no vocals. A clear, simple, memorable melody. Very sparse and quiet, made to sit under spoken dialogue. Even volume from start to finish, loopable, no build-up, no ending, no fade."
+    },
+    {
+      "key": "talk_idris",
+      "prompt": "Slow, wide theme in D minor for an old river captain who no longer sails. Solo simsimiyya lyre and a deep breathy ney in long unhurried phrases, a low hum of bowed double bass moving like water against a hull, a wooden creak of rhythm far away. Dignified and tender. No drums. Steady 80 BPM, instrumental only, no vocals. A clear, simple, memorable melody. Very sparse and quiet, made to sit under spoken dialogue. Even volume from start to finish, loopable, no build-up, no ending, no fade."
+    },
+    {
+      "key": "talk_hamada",
+      "prompt": "Quick, light-footed but quiet theme in D minor with bright moments in F major for a young coffeehouse waiter who is always called away. Pizzicato strings, small finger cymbals like tea glasses, playful soft accordion, upright bass; the melody keeps getting interrupted before its last note. Steady 80 BPM, instrumental only, no vocals. A clear, simple, memorable melody. Very sparse and quiet, made to sit under spoken dialogue. Even volume from start to finish, loopable, no build-up, no ending, no fade."
+    },
+    {
+      "key": "talk_samira",
+      "prompt": "Hushed theme in D minor for a famous wedding singer who has chosen silence. A solo violin plays the melody of a grand old Egyptian love song very quietly, as if remembered, over sparse felt piano and a single soft bowed string; long gaps where a voice ought to be. Elegant, proud, restrained. No drums. Steady 80 BPM, instrumental only, no vocals. A clear, simple, memorable melody. Very sparse and quiet, made to sit under spoken dialogue. Even volume from start to finish, loopable, no build-up, no ending, no fade."
+    },
+    {
+      "key": "talk_esmat",
+      "prompt": "Tender, plain, patient theme in F major leaning to D minor for an old landlady who has kept a blanket ready for eleven months. Soft old upright piano, quiet oud, warm low strings, a very faint celesta like keys on a ring. A lullaby that does not insist. No drums. Steady 80 BPM, instrumental only, no vocals. A clear, simple, memorable melody. Very sparse and quiet, made to sit under spoken dialogue. Even volume from start to finish, loopable, no build-up, no ending, no fade."
+    }
+  ]
+}

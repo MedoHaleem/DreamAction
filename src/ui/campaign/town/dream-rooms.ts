@@ -1,30 +1,18 @@
-import type { PatientId } from "../../../game/campaign/story";
+import type { NeighbourId } from "../../../game/campaign/nights";
 import { blackboard, schoolDesk, type Standing, stamp, teacherTable } from "./dream-models";
+import { dream as esmat } from "./dreams/esmat";
+import { dream as hamada } from "./dreams/hamada";
+import { dream as idris } from "./dreams/idris";
+import { dream as salma } from "./dreams/salma";
+import { dream as samira } from "./dreams/samira";
+import { dream as sayed } from "./dreams/sayed";
+import { type Brick, bricks, light, type Range, solid, tiles } from "./dreams/shared";
+import { dream as ummKarim } from "./dreams/umm-karim";
 import { BOXES, C, WALLS } from "./kit";
-import type { Lamp, Solid } from "./layout";
 import { FINE_STROKES, hex, type Look, PaintMesh, random, Skin, type Vec3 } from "./mesh";
 import type { Elsewhere } from "./view";
 
-/** The two rooms the patients go back to in their sleep, each closed around whoever dreams of it. */
-
-type Range = readonly [number, number];
-type Brick = (x: Range, y: Range, z: Range, look: Look, skip?: string) => void;
-
-const bricks = (mesh: PaintMesh): Brick => ([x0, x1], [y0, y1], [z0, z1], look, skip = "b") =>
-  mesh.box((x0 + x1) / 2, y0, (z0 + z1) / 2, x1 - x0, y1 - y0, z1 - z0, look, skip);
-
-const solid = ([x0, x1]: Range, [z0, z1]: Range, h: number): Solid => ({ kind: "box", x: (x0 + x1) / 2, z: (z0 + z1) / 2, hw: (x1 - x0) / 2, hd: (z1 - z0) / 2, h });
-const light = (x: number, y: number, z: number, color: string, power: number, radius: number): Lamp => ({ x, y, z, color, power, radius, post: "none", halo: 0 });
-
-/** Two colours of square tiles, laid flat. */
-function tiles(mesh: PaintMesh, [x0, x1]: Range, y: number, [z0, z1]: Range, size: number, colors: readonly [string, string], ids: readonly [number, number]): void {
-  const [across, along] = [Math.round((x1 - x0) / size), Math.round((z1 - z0) / size)];
-  const [w, d] = [(x1 - x0) / across, (z1 - z0) / along];
-  for (let i = 0; i < across; i++) for (let k = 0; k < along; k++) {
-    const [x, z, odd] = [x0 + i * w, z0 + k * d, (i + k) % 2];
-    mesh.quad([x, y, z + d], [x + w, y, z + d], [x + w, y, z], [x, y, z], { color: hex(colors[odd]!), skin: Skin.stone, id: ids[odd]! }, [0, 1, 0]);
-  }
-}
+/** The rooms the neighbours go back to in their sleep, each closed around whoever dreams of it. */
 
 // ---------- Mariam's counter ----------
 
@@ -180,4 +168,14 @@ function classroom(): Elsewhere {
   };
 }
 
-export const DREAM_ROOMS: Record<PatientId, () => Elsewhere> = { mariam: pharmacy, kamal: classroom };
+export const DREAM_ROOMS: Record<NeighbourId, () => Elsewhere> = {
+  mariam: pharmacy,
+  kamal: classroom,
+  sayed: sayed.room,
+  umm_karim: ummKarim.room,
+  salma: salma.room,
+  idris: idris.room,
+  hamada: hamada.room,
+  samira: samira.room,
+  esmat: esmat.room,
+};

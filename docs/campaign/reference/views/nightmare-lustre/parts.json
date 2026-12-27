@@ -1,0 +1,139 @@
+{
+  "size": {
+    "wide": 283.4,
+    "high": 175.2,
+    "deep": 210.8
+  },
+  "axes": "Centimetres. Zero is the lowest tip of its arms as it is painted. `side` runs to its own left (the right of front.jpg), `front` towards whoever it looks at. In front.jpg 1 dot is 0.294 cm; side = (x - 512) * 0.294, up = (830 - y) * 0.294. An arm is told as [out from the middle, up], held as the outermost of front.jpg.",
+  "parts": {
+    "hub": {
+      "colour": "aged brass, two rims lighter, green where nobody polishes it",
+      "on": "nothing: it hangs",
+      "up": [
+        75,
+        139
+      ],
+      "radius": 25,
+      "rims": {
+        "radius": 30,
+        "up": [
+          [
+            92,
+            97
+          ],
+          [
+            130,
+            138
+          ]
+        ]
+      },
+      "sides": 12
+    },
+    "eye for the chain": {
+      "colour": "brass",
+      "on": "hub",
+      "up": [
+        138,
+        162
+      ]
+    },
+    "candles": {
+      "colour": "ivory wax, dark wicks, pale flames",
+      "on": "the crown of the hub",
+      "count": 8,
+      "out": 20,
+      "radius": [
+        4.2,
+        5.2
+      ],
+      "tops": [
+        145,
+        155
+      ]
+    },
+    "arms": {
+      "count": 6,
+      "colour": "brass",
+      "on": "hub",
+      "headings in degrees": [
+        30,
+        90,
+        150,
+        210,
+        270,
+        330
+      ],
+      "shoulder": [
+        22,
+        121
+      ],
+      "elbow": [
+        70,
+        170
+      ],
+      "knee": [
+        118,
+        144
+      ],
+      "wrist": [
+        135.5,
+        90
+      ],
+      "radius": [
+        3.2,
+        6.7
+      ]
+    },
+    "drops": {
+      "count": 6,
+      "colour": "clear crystal, pale and lit a little",
+      "on": "the end of each arm",
+      "from, to": [
+        [
+          135.6,
+          88
+        ],
+        [
+          136,
+          58
+        ]
+      ],
+      "radius": 6
+    },
+    "strings of beads": {
+      "colour": "clear glass",
+      "on": "from under each knee to the lower rim",
+      "count": 6,
+      "beads": 13,
+      "radius": [
+        2.6,
+        4.5
+      ]
+    },
+    "swags": {
+      "colour": "the same",
+      "on": "the lower rim, from arm to arm",
+      "count": 6,
+      "beads": 7
+    },
+    "amber": {
+      "colour": "amber, eighty facets, lit as the weak spot",
+      "on": "a string of three beads below the hub",
+      "middle": [
+        0,
+        37,
+        0
+      ],
+      "radius": 18.2
+    }
+  },
+  "settled": [
+    "Front, side and back show three arms on either side, one above another; creatures.json says six, spread evenly: six, 60 degrees apart, one to each side and two before and behind it. So the middle arm of each three in the pictures is missing, and from the side it is 211 cm wide instead of 283.",
+    "All six are the same arm, that of the outermost in front.jpg. As modelled, those before and behind it are let down from their shoulders by 34 degrees, so that their tips come as low as the innermost ones are painted; in the game it holds all of them alike.",
+    "three-quarter.jpg shows eight or more arms: six.",
+    "The strings are painted from arm to arm as well; here each runs only from its own knee to the hub, because its arms move apart.",
+    "Its candle flames are painted small and dull. They are larger and pale here, never golden: gold is his, and amber is where to shoot.",
+    "No picture shows a chain: it hangs from one that runs up into the dark, or to the ceiling, and its eye stands among the candles.",
+    "The crystals shine a little by themselves, and are drawn a third larger as they fall, so that one sees them come."
+  ]
+}

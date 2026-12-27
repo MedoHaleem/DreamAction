@@ -1,0 +1,27 @@
+{
+  "size": { "wide": 150.4, "high": 244.6, "deep": 31 },
+  "axes": "Centimetres. Zero is the lower end of the long stick: the sheet stands above it, the tail hangs below it. `side` runs to its own left (the right of front.jpg), `front` towards whoever it looks at. In front.jpg and back.jpg 4 dots are 1 cm; side = (x - 512) / 4, up = (628 - y) / 4.",
+  "parts": {
+    "long stick": { "colour": "brown wood", "on": "nothing: it flies", "from, to [side, up, front]": [[0, 0, 0], [0, 150, 0]], "radius": 1.5 },
+    "cross stick": { "colour": "the same wood", "on": "long stick", "from, to [side, up, front]": [[-75.2, 75, 0], [75.2, 75, 0]], "radius": 1.4, "bends": "with the paper, from 34 cm beside the long stick" },
+    "paper": { "colour": "grey white, three shades, creased towards its torn edge", "on": "the sticks", "wide": 131, "up": [4.5, 141.5], "outline [x, y] in front.jpg": "`EDGES` in scripts/levels/creatures/kite-shape.ts, 51 points" },
+    "eyes": { "pair": true, "colour": "black, two rings of white chalk", "on": "paper", "side": 19.7, "up": 92, "half wide, half high": [8.3, 9.3] },
+    "mouth": { "colour": "black, white chalk round it", "on": "paper", "corners [side, up]": [[-36.5, 81], [36.5, 81]], "lowest": 34.5, "upper lip in the middle": 58.8, "teeth above": 7, "teeth below": 7 },
+    "knot": { "colour": "amber, lit as the weak spot, under darker cords", "on": "where the sticks cross, in front", "middle": [0, 75, 12.5], "radius": 11.8 },
+    "wire": { "colour": "dark iron", "on": "where the sticks cross, behind", "radius": 11, "clamps": "four, 10 cm from the crossing" },
+    "mould": { "colour": "grey spots", "on": "the back of the paper", "count": 12 },
+    "tail": { "colour": "grey brown string", "on": "the lower end of the long stick", "up": [0, -76.5], "radius": 0.9 },
+    "bows": { "colour": "teal cloth", "on": "tail", "count": 6, "up": [-3.5, -16.6, -29.7, -42.8, -55.9, -69], "wide": 27.4, "high": 11.4, "deep": 6 },
+    "hook": { "colour": "dark iron, the inner edge of its point ember, lit as a threat", "on": "the end of the tail", "eye": [0, -76.3, 0], "lowest": -95.4, "wide": 12.3 }
+  },
+  "settled": [
+    "The pictures show five bows, creatures.json says six: six, set closer (13.1 cm instead of about 16), so that the tail stays as long as it is painted.",
+    "The sticks are painted before the paper in front and before it again behind: they are thicker than the paper and lie in it, so that both sides show them; where a crease stands out it covers them for a hand's breadth.",
+    "The side view shows the paper a little behind the sticks and creased by up to 5 cm; it is flatter here, up to 3 cm, because its face must stay flat enough for the chalk to lie on it.",
+    "The chalk is a double line of thin strips that do not quite meet, instead of the many strokes that are painted.",
+    "Its height of 1.5 m is that of the sheet, as creatures.json says; with its tail it is 2.45 m.",
+    "Small ember pupils appear in its empty eyes only while it warns and swoops, and the inner edge of the hook is ember: no picture shows either. Whoever sees it flat against the sky must be able to tell that it means him.",
+    "The hook turns its point forwards and grows to one and a half times its size while it attacks: painted size is too small to be read from six metres.",
+    "Bows and hook are painted lighter than in the pictures: under the night sky they went almost black."
+  ]
+}

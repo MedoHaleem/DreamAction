@@ -273,4 +273,4 @@ function write(who, vertices, triangles) {
   console.log(`${who}: ${triangles.length} triangles, ${vertices.length} corners, ${(packed.length / 1024).toFixed(0)} KB (${(raw.length / 1024).toFixed(0)} KB open)`);
 }
 
-for (const who of people.length ? people : ["banisher", "mariam", "kamal", "hamada", "umm_karim", "sayed", "salma", "idris"]) build(who);
+for (const who of people.length ? people : ["banisher", "mariam", "kamal", "hamada", "umm_karim", "sayed", "salma", "idris", "samira", "esmat"]) build(who);

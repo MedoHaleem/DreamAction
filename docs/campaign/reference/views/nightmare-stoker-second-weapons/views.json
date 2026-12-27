@@ -1,0 +1,23 @@
+{
+  "thing": "Orthographic front view of two isolated nightmare locomotive iron weapons displayed vertically side by side: on the left, a heavy hanging black-iron link chain suspending one spiked dark-iron locomotive coupling mace head with four angular spikes, glowing ember-red molten cracks, and a bottom iron spike; on the right, a tall straight black-iron clinker-hook halberd with a central iron spear tip, two curved twin glowing ember-red hot slag hooks curving downward from the top, an iron axe fluke on one side, and a tapered butt cap at the bottom. Square-on front technical elevation. Same black riveted iron, dark rust patches, tarnished brass, copper pipes, bright glowing amber core/orbs, and glowing ember-red heat accents, designed as a stylised low-poly 3D game model with big crisp flat facets and hand-painted oil brushwork. Plain light green background, one even colour to every edge, flat colours, no shadows. One single isolated subject, centred, nothing cropped. No text, no letters, no numbers, no arrows, no watermark.",
+  "height": 4.1,
+  "person": false,
+  "page": "light green",
+  "solid": false,
+  "project": "b6ff895f-4044-48a5-b6dd-953a66767000",
+  "model": "nano2",
+  "views": {
+    "front": {
+      "from": "words",
+      "prompt": "Orthographic front view of two isolated nightmare locomotive iron weapons displayed vertically side by side: on the left, a heavy hanging black-iron link chain suspending one spiked dark-iron locomotive coupling mace head with four angular spikes, glowing ember-red molten cracks, and a bottom iron spike; on the right, a tall straight black-iron clinker-hook halberd with a central iron spear tip, two curved twin glowing ember-red hot slag hooks curving downward from the top, an iron axe fluke on one side, and a tapered butt cap at the bottom. Square-on front technical elevation. Same black riveted iron, dark rust patches, tarnished brass, copper pipes, bright glowing amber core/orbs, and glowing ember-red heat accents, designed as a stylised low-poly 3D game model with big crisp flat facets and hand-painted oil brushwork. Plain light green background, one even colour to every edge, flat colours, no shadows. One single isolated subject, centred, nothing cropped. No text, no letters, no numbers, no arrows, no watermark."
+    },
+    "side": {
+      "from": "front.jpg",
+      "prompt": "Pure 90-degree orthographic SIDE PROFILE technical elevation of the two isolated nightmare locomotive weapons from the reference image displayed vertically side by side: on the left, the iron link chain and spiked dark-iron coupling head with ember-red cracks seen 90 degrees turned; on the right, the tall iron clinker-hook halberd shaft seen edge-on showing the narrow thickness of the spear tip, glowing ember-red hooks, and axe blade. Zero perspective. Same black riveted iron, dark rust patches, tarnished brass, copper pipes, bright glowing amber core/orbs, and glowing ember-red heat accents, designed as a stylised low-poly 3D game model with big crisp flat facets and hand-painted oil brushwork. Plain light green background, one even colour to every edge, flat colours, no shadows. One single isolated subject, centred, nothing cropped. No text, no letters, no numbers, no arrows, no watermark."
+    },
+    "back": {
+      "from": "front.jpg",
+      "prompt": "Orthographic back view, turned 180 degrees from the reference image, of the two isolated nightmare locomotive weapons displayed vertically side by side (halberd on left, chained spiked coupling head on right), showing matching dark riveted iron, rust, and ember-red hot edges. Zero perspective. Same black riveted iron, dark rust patches, tarnished brass, copper pipes, bright glowing amber core/orbs, and glowing ember-red heat accents, designed as a stylised low-poly 3D game model with big crisp flat facets and hand-painted oil brushwork. Plain light green background, one even colour to every edge, flat colours, no shadows. One single isolated subject, centred, nothing cropped. No text, no letters, no numbers, no arrows, no watermark."
+    }
+  }
+}

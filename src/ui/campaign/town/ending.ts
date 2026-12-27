@@ -2,6 +2,7 @@ import type { PatientId } from "../../../game/campaign/story";
 import { groundY, PROPS, RIVER_X } from "./layout";
 import { FINE_STROKES, hex, PaintMesh } from "./mesh";
 import { type CameraShot, turnTo } from "./motion";
+import type { PersonId } from "./people";
 import type { PersonFigure } from "./people-view";
 import { type HandPlace, type Place, type PoseInput, type Rest, strideLength } from "./pose";
 import { smoothstep } from "./sdf";
@@ -13,7 +14,8 @@ import type { Prop } from "./view";
  * since it began, so a slow reader sees it come to rest and a fast one cuts on.
  */
 
-export type Player = "banisher" | PatientId;
+export type Player = PersonId;
+type RiverPlayer = "banisher" | PatientId;
 export type V3 = readonly [number, number, number];
 
 export interface Acting {
@@ -42,7 +44,7 @@ export interface Staging {
   /** The third glass, while it stands on the wall. */
   onWall: V3 | null;
   dawn: number;
-  /** Share of the lights across the river that are still on. */
+  /** Share of the lights across the river that are still on, besides the last window. */
   awake: number;
   /** The line itself is heard walking, so the feet are not. */
   hushed?: boolean;
@@ -54,11 +56,15 @@ export const AT_REST = 60;
 export const GLASSES = 3;
 
 const { PI } = Math;
-const SCALE: Record<Player, number> = { banisher: 1, mariam: 0.93, kamal: 0.98 };
-const EYES: Record<Player, number> = { banisher: 1.62, mariam: 1.5, kamal: 1.58 };
+const SCALE: Record<Player, number> = {
+  banisher: 1, mariam: 0.93, kamal: 0.98, hamada: 0.97, umm_karim: 0.9, sayed: 0.99, salma: 0.92, idris: 1.03, samira: 0.94, esmat: 0.88,
+};
+const EYES: Record<Player, number> = {
+  banisher: 1.62, mariam: 1.5, kamal: 1.58, hamada: 1.58, umm_karim: 1.47, sayed: 1.62, salma: 1.51, idris: 1.69, samira: 1.54, esmat: 1.44,
+};
 
 /** Where each of them stands by the wall, between the lamp and the cat. */
-const SPOT: Record<Player, { x: number; z: number }> = {
+const SPOT: Record<RiverPlayer, { x: number; z: number }> = {
   banisher: { x: RIVER_X + 0.32, z: 1.2 }, mariam: { x: -37.7, z: 0.72 }, kamal: { x: -37.62, z: 2.05 },
 };
 const CAT = PROPS.cats[2];
@@ -67,7 +73,7 @@ const TO_RIVER = -PI / 2;
 const RIVER: V3 = [-70, 0.6, -4];
 
 const towards = (from: { x: number; z: number }, to: { x: number; z: number }): number => Math.atan2(to.x - from.x, to.z - from.z);
-const face = (who: Player): V3 => [SPOT[who].x, groundY(SPOT[who].x, SPOT[who].z) + EYES[who], SPOT[who].z];
+const face = (who: RiverPlayer): V3 => [SPOT[who].x, groundY(SPOT[who].x, SPOT[who].z) + EYES[who], SPOT[who].z];
 export const mix = (a: number, b: number, t: number): number => a + (b - a) * t;
 export const between = (a: V3, b: V3, t: number): [number, number, number] => [mix(a[0], b[0], t), mix(a[1], b[1], t), mix(a[2], b[2], t)];
 export const ramp = (from: number, to: number, t: number): number => smoothstep(0, 1, (t - from) / (to - from));
@@ -114,7 +120,7 @@ export function walkAt(walk: Walk, t: number): { x: number; z: number; heading: 
   return { x: mix(from.x, to.x, share), z: mix(from.z, to.z, share), heading: towards(from, to), speed: pace * Math.min(u, 1 - v), stride: steps % 1 };
 }
 
-interface Part {
+export interface Part {
   /** Without a height they stand on the town's ground. */
   at?: { x: number; y?: number; z: number };
   heading: number;
@@ -131,9 +137,13 @@ interface Part {
   bow?: number;
 }
 
-export function act(who: Player, t: number, { at = SPOT[who], heading, speed = 0, stride = 0, rest = "hang", was, watch, ease = 0, glasses = [], tip = 0, hands, bow }: Part): Acting {
+export function act(who: RiverPlayer, t: number, part: Part): Acting;
+export function act(who: Player, t: number, part: Part & { at: NonNullable<Part["at"]> }): Acting;
+export function act(who: Player, t: number, { at, heading, speed = 0, stride = 0, rest = "hang", was, watch, ease = 0, glasses = [], tip = 0, hands, bow }: Part): Acting {
+  const pos: Part["at"] = at ?? (who in SPOT ? SPOT[who as RiverPlayer] : undefined);
+  if (!pos) throw new Error(`act(${who}) requires 'at'`);
   return {
-    place: { x: at.x, y: at.y ?? heightAt(at.x, at.z), z: at.z, heading, scale: SCALE[who] },
+    place: { x: pos.x, y: pos.y ?? heightAt(pos.x, pos.z), z: pos.z, heading, scale: SCALE[who] },
     speed, stride, rest, watch, ease, glasses, tip,
     leaving: was ? { rest: was[0], done: Math.max(0, Math.min(1, (t - was[1]) / (was[2] - was[1]))) } : { rest, done: 1 },
     ...(hands && { hands }), ...(bow !== undefined && { bow }),
@@ -152,7 +162,7 @@ const arriving = (walk: Walk, heading: number, t: number): number => {
   return walkAt(walk, t).heading + turnTo(walkAt(walk, t).heading, heading) * ramp(end - 0.45, end + 0.5, t);
 };
 
-const facing = (who: Player, other: Player, bias = 0): number => towards(SPOT[who], SPOT[other]) + bias;
+const facing = (who: RiverPlayer, other: RiverPlayer, bias = 0): number => towards(SPOT[who], SPOT[other]) + bias;
 /** Between the two who came to see him. */
 const HIM = facing("banisher", "mariam", -0.42);
 const ALONG: Walk = { from: { x: -37.25, z: 5.4 }, to: SPOT.banisher, pace: 1.05 };
@@ -186,7 +196,7 @@ const SHOTS: readonly Shot[] = [
           watch: t > 1.2 && t < end - 0.6 ? [CAT.x, CAT.y + 0.35, CAT.z] : RIVER,
         }),
       },
-      onWall: null, dawn: 0.42 + 0.06 * ramp(0, 12, t), awake: 0.8,
+      onWall: null, dawn: 0.42 + 0.06 * ramp(0, 12, t), awake: 0,
     };
   },
   // Out of Nile Street, with the glasses and the first light behind them.
@@ -206,7 +216,7 @@ const SHOTS: readonly Shot[] = [
           watch: met ? face("banisher") : [mariam.x, 1.5, mariam.z],
         }),
       },
-      onWall: null, dawn: 0.52 + 0.08 * ramp(0, 8, t), awake: 0.6,
+      onWall: null, dawn: 0.52 + 0.08 * ramp(0, 8, t), awake: 0,
     };
   },
   // Three glasses: his is cooling beside the cat.
@@ -223,7 +233,7 @@ const SHOTS: readonly Shot[] = [
         watch: t < 1.8 ? face("mariam") : t > 3.2 && t < 5.4 ? COOLING : face("banisher"),
       }),
     },
-    onWall: COOLING, dawn: 0.64, awake: 0.45,
+    onWall: COOLING, dawn: 0.64, awake: 0,
   }),
   // "Drink your tea."
   (t) => ({
@@ -232,7 +242,7 @@ const SHOTS: readonly Shot[] = [
       mariam: act("mariam", t, { heading: facing("mariam", "banisher"), rest: "glass", glasses: [-1], watch: t > 2.6 && t < 4.4 ? COOLING : face("banisher") }),
       kamal: act("kamal", t, { heading: facing("kamal", "banisher"), rest: "glass", glasses: [-1], watch: face("mariam") }),
     },
-    onWall: COOLING, dawn: 0.72, awake: 0.35,
+    onWall: COOLING, dawn: 0.72, awake: 0,
   }),
   // He has taken it. The city is asleep behind him.
   (t) => ({
@@ -240,7 +250,7 @@ const SHOTS: readonly Shot[] = [
     cast: {
       banisher: act("banisher", t, { heading: HIM, rest: "glass", glasses: [-1], ease: 0.55 * ramp(2, 4.5, t), watch: t > 4.6 ? face("kamal") : t > 2.4 ? RIVER : face("mariam") }),
     },
-    onWall: null, dawn: 0.78, awake: 0.3,
+    onWall: null, dawn: 0.78, awake: 0,
   }),
   // Ustaz Kamal lays a hand on his heart. Mariam has the empty glasses.
   (t) => ({
@@ -249,7 +259,7 @@ const SHOTS: readonly Shot[] = [
       mariam: act("mariam", t, { heading: facing("mariam", "banisher"), rest: "glasses", glasses: [1, -1], watch: face("banisher") }),
       kamal: act("kamal", t, { heading: facing("kamal", "banisher"), rest: "heart", was: ["hang", 0.5, 1.5], watch: [SPOT.banisher.x, face("banisher")[1] - 0.9 * Math.sin(PI * ramp(1, 2.8, t)), SPOT.banisher.z] }),
     },
-    onWall: null, dawn: 0.84, awake: 0.25,
+    onWall: null, dawn: 0.84, awake: 0,
   }),
   // They go home up the street; then the river, and one lit window.
   (t, tall) => {
@@ -275,7 +285,7 @@ const SHOTS: readonly Shot[] = [
       camera: across
         ? glide(shot([-36.6, 1.95, 2.35], [-60, tall ? 2.6 : 1.4, -3.2], tall ? 40 : 34), shot([-37.3, 1.9, 2.0], [-60, tall ? 2.8 : 1.7, -3.4], tall ? 32 : 25), 11, t - LOOK_ACROSS)
         : glide(shot([-43.6, 2.1, -1.5], [-38, 1.2, 1.5], 42), shot([-42.3, 1.9, -0.9], [-38.2, 1.3, 1.35], 40), LOOK_ACROSS, t),
-      cast, onWall: null, hushed: true, dawn: across ? 0.8 : 0.9, awake: across ? 0.22 * (1 - Math.min(1, (t - LOOK_ACROSS) / 4)) : 0.25,
+      cast, onWall: null, hushed: true, dawn: across ? 0.8 : 0.9, awake: 0,
     };
   },
   // Morning, while the player chooses: he follows the river and the picture rises over the town.

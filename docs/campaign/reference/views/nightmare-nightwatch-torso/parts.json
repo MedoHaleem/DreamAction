@@ -1,0 +1,83 @@
+{
+  "size": { "wide": 124.0, "high": 175.0, "deep": 72.0 },
+  "worldAnchor": { "minY": 184.0, "maxY": 359.0, "pelvis": [0, 208, -2], "spine": [0, 234, -4], "lantern": [0, 324, 10], "hipL": [32, 202, -2], "neck": [0, 348, 4], "canopyRoot": [0, 344, -26], "shoulderUL": [72, 338, 2] },
+  "parts": {
+    "pelvis": {
+      "colour": "NW.boneLit on crests and socket rims, NW.bone across ilia/pubis/ischium, NW.boneDark in iliac fossae/sacral grooves/obturator edges, NW.hollow deep inside acetabula",
+      "on": "bone pelvis (JOINTS.pelvis [0, 208, -2])",
+      "up": [0, 50],
+      "side": [-36.6, 36.6],
+      "front": [-18, 10],
+      "iliacWings [up, halfWide, frontMin, frontMax]": [
+        [24, 28.5, -14, 4],
+        [35, 35.5, -17, 9],
+        [42, 36.6, -18, 9],
+        [48, 32.0, -17, 5],
+        [50, 23.0, -16, -2]
+      ],
+      "hipSockets": { "pair": true, "at [side, up, front]": [31.5, 18.0, -2.0], "outerRadius": 8.2, "mates": "JOINTS.hipL/R [±32, 18 up, -2]" },
+      "pubicArch": { "symphysis [up, halfWide, front]": [6, 15, 4.0, 6.5], "ischialBottom [up, side, front]": [0, 13.5, -4.0], "obturatorForamina [up, side]": [[6, 17], [6, 17]] },
+      "sacrum": { "up": [14, 50], "halfWide": [13.5, 1.8], "front": [-17.5, -7.5] }
+    },
+    "spine": {
+      "colour": "NW.boneLit on vertebral rims and dorsal spinous ridges, NW.bone on centra, NW.boneDark on recessed intervertebral discs",
+      "on": "bone spine (JOINTS.spine [0, 234, -4])",
+      "up": [44, 165],
+      "rows [up, halfWide, centerFront, spinousBack]": [
+        [46, 6.8, -12, -23],
+        [60, 6.4, -14, -25],
+        [78, 5.8, -19, -29],
+        [105, 5.6, -22, -32],
+        [132, 5.4, -18, -28],
+        [152, 5.2, -9, -18],
+        [164, 5.0, -3, -11]
+      ],
+      "transverseProcesses": { "lumbarHalfWide": 10.5, "cervicalHalfWide": 8.2 }
+    },
+    "ribcage": {
+      "count": "7 pairs",
+      "colour": "NW.boneLit along outer/upper rib ridge, NW.bone on sides, NW.boneDark on underside and deep inner curve",
+      "on": "bone spine",
+      "up": [64, 136],
+      "ribs [upBack, upFront, halfWide, frontGap, frontMax]": [
+        [135, 120, 41.5, 15.5, 28],
+        [128, 111, 44.5, 16.5, 33],
+        [120, 102, 46.5, 18.5, 36],
+        [111, 92, 47.0, 19.5, 37],
+        [102, 82, 45.5, 20.5, 36],
+        [92, 72, 42.5, 24.0, 33],
+        [82, 64, 38.5, 30.5, 27]
+      ],
+      "scapulae": { "pair": true, "up": [112, 136], "side": [13, 31], "front": [-28, -22] }
+    },
+    "yoke": {
+      "colour": "NW.leather main hide, NW.leatherRidge raised trim and rolled collar lip, NW.leatherDark inner lining and seam shadow, NW.thread whip-stitching, NW.brass weathered perimeter rivets",
+      "on": "bone spine",
+      "collar": { "up": [144, 175], "halfWide": [24.0, 17.5], "front": [-22, 15], "frontNotchHalfWide": 10.5 },
+      "mantleWings [up, halfWide, frontBack, frontEdge]": [
+        [130, 41.0, -33, 27],
+        [142, 48.0, -34, 29],
+        [152, 62.0, -32, 22],
+        [160, 39.0, -26, 14]
+      ],
+      "rearScapularFlaps": { "pair": true, "up": [115, 138], "side": [14, 37], "front": [-33, -24] },
+      "rivets": { "count": 14, "radius": 1.6, "colour": "NW.brass" }
+    },
+    "lantern": {
+      "colour": "lit:'weak' glowing amber glass ONLY (NW.amberCore center, NW.amber mid, NW.amberSmoke bevels); lit:'plain' NW.bronze, NW.patina, NW.brass caps, ring, hook, 6 vertical cage bars and gothic arch spandrels",
+      "on": "bone lantern (JOINTS.lantern [0, 324, 10])",
+      "centerFront": 12.0,
+      "hangerAndRing": { "up": [123, 140], "ringRadius": 5.2 },
+      "domeAndUpperEaves": { "up": [112, 124], "eavesRadius": 17.6 },
+      "glass": { "up": [82, 112], "radius": 14.4, "lit": "weak" },
+      "cageBars": { "count": 6, "up": [81, 113], "radius": 15.8 },
+      "baseAndFinial": { "up": [68, 82], "eavesRadius": 17.4 }
+    }
+  },
+  "settled": [
+    "side.jpg repeats front.jpg's exact left ribcage profile (-40.5..-46.7 cm at up=70..120 cm), inflating side-view depth to 93.9 cm. Anchored to JOINTS (headboard z=-34, canopyRoot z=-26, hip z=-2, lantern z=+10, head z=+11), true 3D torso depth is ~72 cm (z=-34..+38 cm) so the ribcage generously encloses the lantern without jutting half a metre ahead of the head/arms or clipping the headboard.",
+    "three-quarter.jpg duplicates front.jpg with warm amber bounce tint; 3/4 sculptural form is reconciled from front, back, and side views.",
+    "front.jpg shows hip sockets at ±26..28 cm while JOINTS.hipL/R sit at ±32 cm (y=2.02). Acetabular socket rims are sculpted to meet ±32 cm (within 4 cm of front.jpg and inside the 5.25 cm 3% tolerance) so the legs seat seamlessly with zero floating gap.",
+    "front.jpg and back.jpg align to 124.0 cm wide at the winged leather mantle tips (up=152 cm, y=3.36 m), tucking cleanly under JOINTS.shoulderUL/R (±72 cm)."
+  ]
+}

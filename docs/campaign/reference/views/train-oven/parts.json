@@ -1,0 +1,57 @@
+{
+  "size": { "wide": 183.4, "high": 210, "deep": 217.3 },
+  "parts": {
+    "plinth": {
+      "colour": "C.metalDark",
+      "on": "ground",
+      "side": [-66.8, 66.8],
+      "up": [0, 22],
+      "front": [-76, 76]
+    },
+    "boiler drum": {
+      "colour": "#232833 riveted black cast iron with two raised bands",
+      "on": "plinth",
+      "axis": "front",
+      "centre [side, up]": [0, 90],
+      "radius": 81.2,
+      "front": [-82, 82]
+    },
+    "firebox collar": {
+      "colour": "#2e3440 bolted iron ring",
+      "on": "boiler drum",
+      "centre [side, up]": [0, 90],
+      "outer radius": 44,
+      "inner radius": 34,
+      "front": [82, 87]
+    },
+    "firebox interior and grate": {
+      "colour": "C.litWarm glowing fire #ff7a24 behind 5 dark iron grate bars",
+      "on": "firebox collar",
+      "centre [side, up]": [0, 90],
+      "radius": 34,
+      "front": [72, 83]
+    },
+    "firebox door": {
+      "colour": "#2b313d cast iron with 2 strap hinges and curved latch handle",
+      "on": "firebox collar",
+      "hinge [side, up, front]": [42, 90, 86],
+      "radius": 42,
+      "thick": 6,
+      "open angle deg": 48,
+      "outer tip [side, front]": [102.2, 135.3]
+    },
+    "chimney": {
+      "colour": "#232833 riveted iron with flanged rim",
+      "on": "boiler drum",
+      "centre [side, front]": [0, 14],
+      "up": [168, 210],
+      "radius": 14.8,
+      "rim radius": 17.5
+    }
+  },
+  "settled": [
+    "Drum is centred on side=0 (radius 81.2 cm, diameter 162.4 cm); the hinged firebox door swings open forward-right from side +42 cm to outer tip side +102.2 cm (with latch handle), giving total width 183.4 cm matching front.jpg.",
+    "Back.jpg matches the 162.4 cm drum and chimney cleanly but omits the open front door sticking out to the side (the single out-of-tolerance diff reported by compare-views.py set); trust front and side for the open door.",
+    "Side.jpg draws the door swung further forward (~115 deg) for visibility; in 3D opening the 84 cm door ~48 deg forward-right from the front face (front +86 cm) hits both front.jpg width (183.4 cm) and side.jpg depth (217.3 cm) cleanly."
+  ]
+}

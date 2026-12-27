@@ -1,0 +1,23 @@
+{
+  "thing": "Orthographic front view of an isolated nightmare locomotive boss helmet head: one narrow faceted black riveted iron helmet with vertical iron grate visor bars over the mouth, two narrow glowing ember-red eye slits under an angular brow crest, two short curved black-iron horns atop the brow, and two short angled cylindrical black-iron smokestack chimneys rising symmetrically behind the temples. Square-on front technical elevation, orthographic, zero perspective. Same black riveted iron, dark rust patches, tarnished brass, copper pipes, bright glowing amber core/orbs, and glowing ember-red heat accents, designed as a stylised low-poly 3D game model with big crisp flat facets and hand-painted oil brushwork. Plain light green background, one even colour to every edge, flat colours, no shadows. One single isolated subject, centred, nothing cropped. No text, no letters, no numbers, no arrows, no watermark.",
+  "height": 1.05,
+  "person": false,
+  "page": "light green",
+  "solid": false,
+  "project": "b6ff895f-4044-48a5-b6dd-953a66767000",
+  "model": "nano2",
+  "views": {
+    "front": {
+      "from": "words",
+      "prompt": "Orthographic front view of an isolated nightmare locomotive boss helmet head: one narrow faceted black riveted iron helmet with vertical iron grate visor bars over the mouth, two narrow glowing ember-red eye slits under an angular brow crest, two short curved black-iron horns atop the brow, and two short angled cylindrical black-iron smokestack chimneys rising symmetrically behind the temples. Square-on front technical elevation, orthographic, zero perspective. Same black riveted iron, dark rust patches, tarnished brass, copper pipes, bright glowing amber core/orbs, and glowing ember-red heat accents, designed as a stylised low-poly 3D game model with big crisp flat facets and hand-painted oil brushwork. Plain light green background, one even colour to every edge, flat colours, no shadows. One single isolated subject, centred, nothing cropped. No text, no letters, no numbers, no arrows, no watermark."
+    },
+    "side": {
+      "from": "front.jpg",
+      "prompt": "Pure 90-degree orthographic LEFT-FACING SIDE PROFILE technical elevation of the isolated horned iron grate helmet and smokestack from the reference image, turned a full 90 degrees so the visor face points strictly toward the LEFT edge of the picture. Narrow side profile: curved iron faceplate and grate jaw on left, one red eye slit, one horn sweeping up-back, solid faceted skull dome, and one angled cylindrical smokestack rising behind the crown toward the right. Zero perspective, flat elevation. Same black riveted iron, dark rust patches, tarnished brass, copper pipes, bright glowing amber core/orbs, and glowing ember-red heat accents, designed as a stylised low-poly 3D game model with big crisp flat facets and hand-painted oil brushwork. Plain light green background, one even colour to every edge, flat colours, no shadows. One single isolated subject, centred, nothing cropped. No text, no letters, no numbers, no arrows, no watermark."
+    },
+    "back": {
+      "from": "front.jpg",
+      "prompt": "Orthographic back view, turned 180 degrees from the reference image, of the isolated horned black-iron helmet head and twin angled smokestacks: solid riveted iron rear skull plates, neck collar socket, twin horns rising at top, and twin angled cylindrical smokestacks behind the temples. Zero perspective. Same black riveted iron, dark rust patches, tarnished brass, copper pipes, bright glowing amber core/orbs, and glowing ember-red heat accents, designed as a stylised low-poly 3D game model with big crisp flat facets and hand-painted oil brushwork. Plain light green background, one even colour to every edge, flat colours, no shadows. One single isolated subject, centred, nothing cropped. No text, no letters, no numbers, no arrows, no watermark."
+    }
+  }
+}

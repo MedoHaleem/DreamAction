@@ -1,0 +1,28 @@
+{
+  "size": { "wide": 235, "high": 270, "deep": 67 },
+  "parts": {
+    "frame": {
+      "side": [-54.7, 54.7], "up": [59.6, 270], "front": [-8.6, 8.6], "colour": "pale oak #b9b19c, shade #7f7766, light #d3ccb6", "on": "legs",
+      "outside [side, up], mirrored": [[52.7, 59.6], [54.7, 218], [35.8, 245], [0, 270]],
+      "inside [side, up], mirrored": [[39, 60], [39.6, 211], [25.5, 234.8], [0, 249.5]]
+    },
+    "leaf": {
+      "side": [-38.6, 38.6], "up": [61, 248.5], "front": [0, 5], "colour": "Prussian blue #22405c, grooves #12222f, edges #3d6283", "on": "frame; hinge at side -39",
+      "panels [side in, side out, up low, up high]": { "upper, pair, clipped along the arch": [6.5, 28.5, 150.6, 230], "middle": [-27.6, 27.6, 123, 142.6], "lower, pair": [6.5, 28.5, 73.4, 116] }
+    },
+    "knocker": { "side": [-9, 9], "up": [170, 196], "front": [5, 14.5], "colour": "black iron #1f2029", "on": "leaf; the ring hangs from its ears at up 188" },
+    "lock": { "side": [29, 37.6], "up": [123.3, 144.7], "front": [5, 11], "colour": "amber #ffb02e, knob at side 33, up 137, radius 4.2; keyhole at up 129", "on": "leaf, its left edge" },
+    "arms": { "pair": true, "colour": "as the frame, one shade darker", "on": "frame", "shoulder": [58, 178, -4], "elbow": [79, 135, -25], "wrist": [101.5, 88, -20], "radius": [5.5, 3.6, 3.4], "fingers": "four and a thumb, down to up 37, side 94 to 117" },
+    "twig": { "side": [82, 90.5], "up": [120, 143], "front": [-31, -24], "colour": "as the arms", "on": "his left elbow only" },
+    "legs": { "pair": true, "colour": "as the frame", "on": "ground", "hip": [53, 88, -4], "knee": [76, 47, 13], "ankle": [63, 13, -14], "radius": [12, 9, 7], "stump of a branch": "outside of the thigh, up 72 to 80" },
+    "feet": { "pair": true, "side": [44, 102.6], "up": [0, 12], "front": [-25, 30], "colour": "as the legs, claws darker", "on": "ground; three long toes forward and outward, a spur behind and one inside" }
+  },
+  "settled": [
+    "The back view repeats the leaf of the front. Its back is a blind wall of rough grey planks with two ledges and nails: whoever sees no face and no lock sees that it is the back. Same outline.",
+    "The side view shows a strip of blue behind the frame, front -8.6 to -11: left out with the leaf at the back.",
+    "Nothing shows it open. The leaf turns outwards on its hinge at side -39, 72 degrees, so that face and lock still show from in front; behind it is darkness with a cold edge, 5 cm deep and painted deeper.",
+    "The lock goes with the leaf. A second amber knob sits on the inside of the leaf, for whoever stands on its other side.",
+    "The knocker's eyes are closed in all views; they open, pale and cold, while the door stands open.",
+    "The side view shows one leg and one arm: the other is mirrored, but for the twig."
+  ]
+}

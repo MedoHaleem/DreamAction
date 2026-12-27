@@ -102,6 +102,26 @@ export const STROLLS: Record<TownspersonId, Stroll> = {
       { x: -37.6, z: 3 }, { x: -34.6, z: -0.9 },
     ],
   },
+  // Where the light of the ahwa ends: near enough to hear the radio, never one of the guests.
+  samira: {
+    pace: 0.8, turns: 2.4, scale: 0.94, eyes: 1.54, way: "clasp", talk: "clasp", busy: -1,
+    path: [
+      { x: -20.3, z: 1.75, heading: 0.95, seconds: 52 },
+      { x: -21, z: 2.1 },
+      { x: -21.5, z: 3, heading: 1.75, seconds: 34 },
+      { x: -21.1, z: 1.9 },
+    ],
+  },
+  // A few steps from the boats, where whoever needs a bed for the night comes off the river.
+  esmat: {
+    pace: 0.55, turns: 1.8, scale: 0.88, eyes: 1.44, way: "blanket", talk: "blanket", busy: 1,
+    path: [
+      { x: -35.6, z: -10.4, heading: -2, seconds: 48 },
+      { x: -36.2, z: -11.8 },
+      { x: -37.4, z: -13, heading: -PI / 2, seconds: 36 },
+      { x: -36, z: -12.4 },
+    ],
+  },
 };
 
 export interface Walker extends Point {
@@ -353,5 +373,10 @@ export function idleLook(walker: Walker, clock: number): { yaw: number; nod: num
       return { yaw: 0.04, nod: 0.42 };
     case "idris":
       return { yaw: wander * 0.55, nod: walker.rest === "lean" ? 0.16 : 0.03 };
+    case "samira":
+      // To the tables and away again.
+      return { yaw: wander * 0.5, nod: standing ? 0.08 : 0.14 };
+    case "esmat":
+      return { yaw: wander * 0.4, nod: 0.1 };
   }
 }

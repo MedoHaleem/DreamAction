@@ -1,0 +1,23 @@
+{
+  "size": { "wide": 226, "high": 200, "deep": 151 },
+  "axes": "Centimetres. Zero is the floor below the middle of the bowl. `side` runs to its own left (the right of front.jpg), `front` towards whoever it looks at. In front.jpg side = (x - 512) * 0.2334, up = (937 - y) * 0.2334.",
+  "parts": {
+    "bowl": { "colour": "grey white marble, three shades, grey veins aslant", "on": "the three feet, by a band of bronze", "sides": 16, "outline [radius, up]": "`PROFILE` in scripts/levels/creatures/pestle-shape.ts", "lip [radius, up]": [74.5, 130, 145] },
+    "cracks": { "colour": "black, a light edge beside each", "on": "bowl", "count": "two in front, three on its sides and behind", "points in front.jpg": "`CRACKS` in scripts/levels/creatures/pestle-shape.ts" },
+    "powder": { "colour": "mint green, broken like stone", "on": "bowl", "radius": 56, "up": [139, 176.5] },
+    "eye": { "colour": "amber, cut like a stone, lit as the weak spot", "on": "the front of the bowl", "middle": [0, 97, 55], "radius": 18.5, "ring outside": 21.3, "lids": "two of bronze, hidden behind the ring when it is open" },
+    "arms": { "pair": true, "colour": "dark bronze, light at its edges, green in places", "on": "round plates at the bowl's sides", "shoulder": [79, 103.5, 0], "upper arm": 33.9, "elbow to wrist": 37, "slides out by up to": 48 },
+    "hands": { "pair": true, "colour": "the same bronze", "fingers": 3, "thumb": 1, "left one": "about the pestle, 125 cm above its tip", "right one": "closed, hanging" },
+    "pestle": { "colour": "the marble of the bowl", "in": "its left hand", "stands at": [79, 0, 55], "long": 200, "knob": 14.6, "waist": 8.4, "upper end": 17.8, "seam": "an ember ring round the knob, lit as the threat" },
+    "feet": { "count": 3, "colour": "dark bronze", "on": "the bowl", "turned from the front by": ["55 degrees", "-55 degrees", "180 degrees"], "lion's head [up, out]": [[17, 54.5], [30, 70.6]], "paw [out]": [33, 71], "claws": 4 }
+  },
+  "settled": [
+    "front.jpg and three-quarter.jpg have a third arm, a stub on the bowl that also holds the pestle. creatures.json says two arms, back.jpg and side.jpg give it no shoulder: it is left out, and either hand can hold the pestle.",
+    "side.jpg looks to the right, unlike the other nightmares' side views, and shows its right side with the pestle in front of it. The pestle is on its left: from that side it stands behind the bowl's front, 55 cm out.",
+    "side.jpg repeats the feet of front.jpg. Three feet stand evenly only with two in front and one behind, as front.jpg and back.jpg have them; so the side of the model shows one in front and one behind.",
+    "back.jpg shows the rear leg without its lion, as front.jpg does from the other side. It has one, looking backwards, like the others.",
+    "As long as they are painted, its arms do not bring the pestle over the lip and into the bowl. They slide out of their cuffs like a telescope, in two tubes, and lie in them as painted when it stands.",
+    "three-quarter.jpg is nearly the front view with one paw raised. All three stand at rest; it raises them when it hops.",
+    "The eye is painted without lids. It has two, so that one sees when it stares and when it must sneeze."
+  ]
+}

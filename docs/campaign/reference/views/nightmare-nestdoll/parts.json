@@ -1,0 +1,22 @@
+{
+  "size": { "wide": 122.4, "high": 200, "deep": 126.7 },
+  "parts": {
+    "body in sixteen flat sides": { "rows [up, half as wide]": [[0, 42.7], [3, 47.5], [7.5, 47.5], [14.3, 39], [35.7, 54], [56.8, 60], [83.7, 61.2], [99.5, 58.6], [127.3, 48.5], [156, 46.3], [174.4, 42.5], [188.3, 33], [197, 18], [200, 5]], "colour": "worn wood, dark cracks", "on": "ground" },
+    "seam with wooden teeth": { "up": [83.7, 95], "gap": "11 cm in front, 6 behind, 1 at the sides", "teeth": "8 below, 9 above, 5 to 7 long, 7 wide", "colour": "wood, black inside", "on": "body; hinge behind at [0, 83.7, -50]" },
+    "scarf": { "side": [-55, 55], "up": [103.5, 200], "hem": "120.5 in front, 110 at the sides, 103.5 behind", "colour": "dark red, gold hem", "on": "upper half" },
+    "face": { "side": [-29.2, 29.2], "up": [127, 184], "front": [35, 46], "eyes": "at 15 to either side, 157.2 up, 12.4 across, 7 deep", "colour": "chipped ivory, red-brown hair, gold rim", "on": "upper half" },
+    "knot and two ends": { "side": [-26, 26], "up": [103, 127], "front": [43, 55.5], "colour": "dark red, gold", "on": "scarf" },
+    "bands": { "side": [-56, 56], "up": [15.5, 121], "wide": 13.5, "colour": "violet between gold, gold flowers", "on": "front and back, like a bib" },
+    "flowers": { "up": [115, 160], "across": 37, "places": "either side, behind, three small ones round the crown", "colour": "violet, gold rims", "on": "scarf" },
+    "knob": { "side": [-8.8, 8.8], "up": [49.6, 67.2], "front": [57, 65.5], "colour": "amber, dark socket", "on": "lower half, in front" },
+    "the next one": { "side": [-41, 41], "up": [30, 138], "colour": "dark red, dim ivory face with ember eyes", "on": "inside the lower half; no view shows it" }
+  },
+  "sizes": { "large": 200, "middle": 135, "small": 85 },
+  "settled": [
+    "Nobody was there to approve this list; it is measured from the views.",
+    "The gap: the back view shows it open behind, the side view closed there. It stays open behind, because creatures.json lets the seam run all round. This is the only place where the side view is out of tolerance.",
+    "The gap is closed at the sides, as in the front and the back view, though the side view shows a dark line there: 1 cm.",
+    "The large flowers stand elsewhere in each view: one at either side and one behind.",
+    "The views show one doll. The three sizes are one body, scaled, and the smallest has nobody inside."
+  ]
+}

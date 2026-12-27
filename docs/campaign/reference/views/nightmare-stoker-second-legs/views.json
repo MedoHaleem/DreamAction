@@ -1,0 +1,23 @@
+{
+  "thing": "Orthographic front view of an isolated symmetrical pair of tall mechanical locomotive legs standing upright side by side (no torso): faceted rectangular black-iron thigh girders angled slightly outward, cylindrical iron knee hubs with one large spoked dark-iron locomotive driving wheel mounted vertically edge-on outside each knee, twin parallel silver-steel connecting-rod shins descending to cylindrical ankle hubs, and broad three-clawed black-iron rail-clamp boots flat on one ground line. Square-on front elevation. Same black riveted iron, dark rust patches, tarnished brass, copper pipes, bright glowing amber core/orbs, and glowing ember-red heat accents, designed as a stylised low-poly 3D game model with big crisp flat facets and hand-painted oil brushwork. Plain light green background, one even colour to every edge, flat colours, no shadows. One single isolated subject, centred, nothing cropped. No text, no letters, no numbers, no arrows, no watermark.",
+  "height": 1.85,
+  "person": false,
+  "page": "light green",
+  "solid": false,
+  "project": "b6ff895f-4044-48a5-b6dd-953a66767000",
+  "model": "nano2",
+  "views": {
+    "front": {
+      "from": "words",
+      "prompt": "Orthographic front view of an isolated symmetrical pair of tall mechanical locomotive legs standing upright side by side (no torso): faceted rectangular black-iron thigh girders angled slightly outward, cylindrical iron knee hubs with one large spoked dark-iron locomotive driving wheel mounted vertically edge-on outside each knee, twin parallel silver-steel connecting-rod shins descending to cylindrical ankle hubs, and broad three-clawed black-iron rail-clamp boots flat on one ground line. Square-on front elevation. Same black riveted iron, dark rust patches, tarnished brass, copper pipes, bright glowing amber core/orbs, and glowing ember-red heat accents, designed as a stylised low-poly 3D game model with big crisp flat facets and hand-painted oil brushwork. Plain light green background, one even colour to every edge, flat colours, no shadows. One single isolated subject, centred, nothing cropped. No text, no letters, no numbers, no arrows, no watermark."
+    },
+    "side": {
+      "from": "front.jpg",
+      "prompt": "Pure 90-degree orthographic LEFT-FACING SIDE PROFILE technical elevation of ONE isolated reverse-jointed locomotive iron leg from the reference image, facing strictly LEFT: thigh girder descending to a large circular spoked dark-iron locomotive driving wheel seen completely flat and round face-on at the knee, dual steel connecting-rod shins angled slightly forward to the ankle hub, and a long clawed iron rail-clamp boot pointing left with a rear heel spur, flat on the ground. Zero perspective. Same black riveted iron, dark rust patches, tarnished brass, copper pipes, bright glowing amber core/orbs, and glowing ember-red heat accents, designed as a stylised low-poly 3D game model with big crisp flat facets and hand-painted oil brushwork. Plain light green background, one even colour to every edge, flat colours, no shadows. One single isolated subject, centred, nothing cropped. No text, no letters, no numbers, no arrows, no watermark."
+    },
+    "back": {
+      "from": "front.jpg",
+      "prompt": "Orthographic back view, turned 180 degrees from the reference image, of the isolated symmetrical pair of locomotive iron legs: rear thigh girders, knee hubs with vertical spoked dark-iron driving wheels mounted outside each knee, twin steel connecting-rod shins, ankle hubs, and solid rear iron boot heels flat on the ground. Zero perspective. Same black riveted iron, dark rust patches, tarnished brass, copper pipes, bright glowing amber core/orbs, and glowing ember-red heat accents, designed as a stylised low-poly 3D game model with big crisp flat facets and hand-painted oil brushwork. Plain light green background, one even colour to every edge, flat colours, no shadows. One single isolated subject, centred, nothing cropped. No text, no letters, no numbers, no arrows, no watermark."
+    }
+  }
+}

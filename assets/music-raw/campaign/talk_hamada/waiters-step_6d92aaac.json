@@ -1,0 +1,16 @@
+{
+  "id": "6d92aaac-d564-41b8-ba6f-57c3dc4a64ab",
+  "title": "Waiter's Step",
+  "duration_s": 87.2,
+  "sound_prompt": "This is a light-footed, delicate, and whimsical acoustic instrumental theme composed in D minor with brief modulations to F major, featuring a quiet, modern, and polished studio production. The track is purely instrumental with no vocals, characterized by a playful yet restrained mood designed to sit smoothly under dialogue. The sparse arrangement is driven by light pizzicato strings playing a nimble, staccato melody that repeatedly cuts short, accompanied by warm upright bass plucks, subtle gentle accordion swells, and delicate metallic finger cymbals reminiscent of clinking tea glasses. The structure remains exceptionally steady and even in volume throughout, maintaining a seamless, loopable dynamic with no builds, transitions, or fading elements. The production is clean and polished, featuring a focused, centered mix with intimate, close-mic clarity and a dry, controlled acoustic space.",
+  "lyrics": "[Instrumental]",
+  "op_type": "lyria__generate_song",
+  "conversation_id": "ac930918-bbcf-42c6-baf5-38fd48e314c6",
+  "source_clip_id": null,
+  "created_at": "2026-12-26T22:59:41.478749Z",
+  "privacy": "unlisted",
+  "wav_url": "https://media.flowmusic.app/clips/6d92aaac-d564-41b8-ba6f-57c3dc4a64ab.wav",
+  "audio_url": "https://media.flowmusic.app/clips/6d92aaac-d564-41b8-ba6f-57c3dc4a64ab.m4a",
+  "image_url": "https://media.flowmusic.app/assets/653b7138-b56c-55b4-9829-974d93c24fc6.jpg",
+  "web_url": "https://www.flowmusic.app/song/6d92aaac-d564-41b8-ba6f-57c3dc4a64ab"
+}

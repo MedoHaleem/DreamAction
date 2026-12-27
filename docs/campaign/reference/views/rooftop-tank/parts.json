@@ -1,0 +1,86 @@
+{
+  "size": { "wide": 207.5, "high": 440, "deep": 207.5 },
+  "parts": {
+    "feet": {
+      "pair": true,
+      "colour": "C.metalDark",
+      "on": "ground",
+      "side": [70, 101],
+      "up": [0, 4.5],
+      "front": [[70, 101], [-101, -70]]
+    },
+    "legs": {
+      "four corners": true,
+      "colour": "#3b2c25 rusted dark iron",
+      "on": "feet",
+      "rows [up, inner, outer]": [
+        [4.5, 74.4, 93.5],
+        [50, 78.1, 87.6],
+        [120, 71.5, 81.8],
+        [180, 66.4, 76.6],
+        [205, 64.0, 74.0]
+      ]
+    },
+    "tie bars and X-braces": {
+      "colour": "#3b2c25 rusted dark iron",
+      "on": "legs",
+      "horizontal up": [110.7, 115.9],
+      "diagonals up": [10, 202],
+      "bar thick": 4.5
+    },
+    "support girder frame": {
+      "colour": "#3b2c25 rusted dark iron",
+      "on": "legs",
+      "side": [-76, 76],
+      "up": [205, 225],
+      "front": [-76, 76]
+    },
+    "belly": {
+      "colour": "#5e3628 dark rust",
+      "on": "support girder frame",
+      "rows [up, radius]": [
+        [193.6, 0],
+        [200, 38],
+        [210, 62],
+        [225, 78],
+        [240, 91.3]
+      ]
+    },
+    "tank drum": {
+      "colour": "C.rust #6e3f2d weathered riveted steel with seam bands at up 240..247 and 318..326",
+      "on": "belly",
+      "up": [240, 396],
+      "radius": 91.3,
+      "band radius": 93.5
+    },
+    "conical roof": {
+      "colour": "#663a2a riveted rust",
+      "on": "tank drum",
+      "rows [up, radius]": [
+        [395, 103.8],
+        [400, 93.5],
+        [420, 29.0],
+        [428, 10.0]
+      ]
+    },
+    "vent knob": {
+      "colour": "#5a3224",
+      "on": "conical roof",
+      "up": [428, 440],
+      "radius": 8.4
+    },
+    "standpipe": {
+      "colour": "#3d3330 dark rusted iron",
+      "on": "tank drum",
+      "side": [96.4, 101.6],
+      "up": [0, 390],
+      "front": [-2.6, 2.6],
+      "elbow up": 388
+    }
+  },
+  "settled": [
+    "Tank drum, conical roof (eaves diameter 207.5 cm, radius 103.8 cm), and 4-leg X-braced iron trestle are 4-way rotationally symmetric, giving equal width and depth (207.5 cm).",
+    "Side.jpg repeats the vertical standpipe on the right edge; in 3D there is a single standpipe on the tank's +side (side 96.4..101.6 cm, front -2.6..2.6 cm), which sits inside the 103.8 cm roof overhang and adds no extra depth.",
+    "Plain Cairo rooftop water tower with no monster eyes, pipe arms, or spider knees, matching dream_rooftops.jpg; in Umm Karim's cutscene tilt it slightly (~4 deg) to lean ominously over the roof."
+  ]
+}

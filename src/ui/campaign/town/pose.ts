@@ -68,12 +68,12 @@ export interface Place {
  * What the body does besides walking. Seated: `sit` at a table, `lap` with both hands
  * together, `bench` with a phone. Standing or walking: `clasp` holds the hands in front,
  * `behind` at the back, `tray` balances one on the left palm, `load` steadies one on the
- * head, `bags` hangs one from each hand, `phone` holds one up to read. `lean` rests both
+ * head, `bags` hangs one from each hand, `blanket` lies over both forearms, `phone` holds one up to read. `lean` rests both
  * arms on a railing. `glass` holds one in the right hand, `glasses` one in each, `sip`
  * brings the right one to the mouth and `heart` lays the right hand on the chest.
  * `act` puts the hands where `PoseInput.hands` says.
  */
-export type Rest = "hang" | "clasp" | "sit" | "lap" | "bench" | "behind" | "tray" | "load" | "bags" | "phone" | "lean" | "glass" | "glasses" | "sip" | "heart" | "act";
+export type Rest = "hang" | "clasp" | "sit" | "lap" | "bench" | "behind" | "tray" | "load" | "bags" | "blanket" | "phone" | "lean" | "glass" | "glasses" | "sip" | "heart" | "act";
 
 export interface PoseInput {
   time: number;
@@ -363,6 +363,8 @@ function handGoal(rest: Rest, input: PoseInput, side: 1 | -1, time: number, hips
   if (rest === "tray" && side > 0) return held([0.25, chest[1] + 0.075 + Math.sin(time * 1.7) * 0.003, 0.27], [0.3, 0.05, 0.95], [0, 1, -0.05]);
   if (rest === "load" && side > 0) return held([0.32, chest[1] + 0.578, 0.075], [-0.1, 0.97, 0.1], [-0.96, -0.1, 0.05]);
   if (rest === "bags") return held([0.342, hips[1] - 0.115, 0.035 - swing * 0.12], [0.02, -1, 0.04], [-0.96, 0, -0.28], 0.4);
+  // The blanket is modelled for exactly these hands, so another turn of them tilts it.
+  if (rest === "blanket") return held([0.15, chest[1] - 0.015 + Math.sin(time * 1.7) * 0.003, 0.28], [-0.2402, 0, 0.9707], [0, 1, 0], 0.3);
   if (rest === "behind") return held([0.045 + (side > 0 ? 0.01 : 0), hips[1] + (side > 0 ? 0.03 : -0.005), -0.215 - (side > 0 ? 0.03 : 0)], [-0.72, -0.62, -0.05], [0.12, 0.1, -1]);
   if (rest === "glasses" || (rest === "glass" && side < 0)) return held([0.17, chest[1] - 0.03 + Math.sin(time * 1.7 + side) * 0.003, 0.27], [-0.42, 0.06, 0.9], [-0.9, 0, -0.42]);
   if (rest === "sip" && side < 0) return held([0.135, chest[1] + 0.29, 0.205], [-0.8, 0.42, -0.1], [-0.12, 0.05, -0.99]);

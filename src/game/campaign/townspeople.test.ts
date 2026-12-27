@@ -1,9 +1,15 @@
 import { describe, expect, it } from "vitest";
-import { PATIENT_STORIES } from "./story";
+import { NIGHT_STORIES } from "./night-stories";
+import { nightOf, NIGHTS } from "./nights";
+import { PATIENT_IDS } from "./story";
 import { chatWith, TOWNSPEOPLE, TOWNSPERSON_IDS } from "./townspeople";
 
 describe("the townspeople", () => {
   const lines = TOWNSPERSON_IDS.flatMap((id) => TOWNSPEOPLE[id].chats.flatMap((chat) => chat.map((line) => ({ id, ...line }))));
+
+  it("are the seven whom the nights need besides the two patients", () => {
+    expect([...TOWNSPERSON_IDS, ...PATIENT_IDS].sort()).toEqual(NIGHTS.map(({ who }) => who).sort());
+  });
 
   it("have a few short things to say, in the house style", () => {
     for (const id of TOWNSPERSON_IDS) expect(TOWNSPEOPLE[id].chats.length, id).toBeGreaterThanOrEqual(3);
@@ -31,7 +37,7 @@ describe("the townspeople", () => {
   });
 
   it("never talk about the patients, whose stories may be at any point", () => {
-    const names = Object.values(PATIENT_STORIES).flatMap(({ name }) => name.split(" ")).concat("Doctora", "pharmac", "teacher", "nightmare", "backgammon");
+    const names = PATIENT_IDS.flatMap((id) => NIGHT_STORIES[nightOf(id)!.level].name.split(" ")).concat("Doctora", "pharmac", "teacher", "nightmare", "backgammon");
     for (const { text } of lines) for (const name of names) expect(text.toLowerCase(), text).not.toContain(name.toLowerCase());
   });
 });

@@ -1,0 +1,108 @@
+{
+  "size": {
+    "wide": 539.8,
+    "high": 315.1,
+    "deep": 50.8
+  },
+  "reference_props_cm": {
+    "shutter_single": { "wide": 66.0, "high": 128.0, "deep": 7.5, "louver_envelope_deep": 10.5 },
+    "bedframe_single": { "wide": 88.0, "high": 62.0, "deep": 6.8, "chain_length": 55.0 }
+  },
+  "parts": {
+    "shutter outer frame": {
+      "pair": true,
+      "bone": "shutterL/shutterR",
+      "center_world_cm": [236.0, 274.0, 28.0],
+      "yaw_inward_deg": 18.0,
+      "side": [-32.0, 32.0],
+      "up": [0.0, 128.0],
+      "front": [-3.75, 3.75],
+      "stile_wide": 8.8,
+      "rail_high": 6.2,
+      "colour": "NW.woodDark / NW.wood",
+      "lit": "plain",
+      "on": "spine (hovering)"
+    },
+    "shutter louvered slats (x10)": {
+      "pair": true,
+      "count_each": 10,
+      "side": [-22.6, 22.6],
+      "up": [11.5, 116.5],
+      "slat_pitch": 11.1,
+      "slat_chord": 10.4,
+      "slat_thick": 1.5,
+      "slat_tilt_deg": 39.5,
+      "front": [-4.2, 5.2],
+      "colour": "NW.wood / NW.woodLit / NW.woodDark",
+      "lit": "plain",
+      "on": "shutter outer frame"
+    },
+    "shutter iron corner straps & barrel hinges": {
+      "pair": true,
+      "corner_brackets_each": 4,
+      "strap_len": 14.0,
+      "strap_wide": 3.4,
+      "hinge_up": [17.0, 111.4],
+      "hinge_protrusion": 2.4,
+      "latch_up": [56.0, 72.0],
+      "colour": "NW.iron / NW.ironLit / NW.brass",
+      "lit": "plain",
+      "on": "shutter outer frame"
+    },
+    "shutter ember threat border": {
+      "pair": true,
+      "side": [-33.6, 33.6],
+      "up": [-1.6, 129.6],
+      "front": [-4.2, 4.2],
+      "border_thick": 1.6,
+      "colour": "NW.ember",
+      "lit": "threat",
+      "on": "shutter outer perimeter"
+    },
+    "bedframe suspension chain": {
+      "pair": true,
+      "bone": "bedframeL/bedframeR",
+      "from_world_cm": [130.0, 144.0, 25.0],
+      "to_world_cm": [165.0, 102.0, 31.0],
+      "length": 55.0,
+      "link_count": 7,
+      "link_outer": [10.0, 4.6],
+      "wire_radius": 1.0,
+      "colour": "NW.iron / NW.ironLit",
+      "lit": "plain",
+      "on": "handLL/handLR"
+    },
+    "bedframe corner posts & brass elbows/finials": {
+      "pair": true,
+      "span_wide": 88.0,
+      "total_high": 62.0,
+      "post_radius": 2.3,
+      "brass_elbow_high": 10.5,
+      "finial_ball_radius": 3.2,
+      "snapped_leg_stub_high": 12.5,
+      "colour": "NW.iron / NW.ironRust / NW.brass / NW.patina",
+      "lit": "plain",
+      "on": "bedframe suspension chain"
+    },
+    "bedframe rails, 6 spindles, scrollwork & bottom apron": {
+      "pair": true,
+      "spindle_count": 6,
+      "spindle_radius": 1.0,
+      "spindle_bead_up_from_apron": 24.5,
+      "apron_high": 8.2,
+      "apron_deep": 3.4,
+      "top_rail_arch_rise": 3.2,
+      "lowest_world_y_cm": 23.1,
+      "colour": "NW.iron / NW.ironLit / NW.ironRust / NW.patina",
+      "lit": "plain",
+      "on": "bedframe corner posts"
+    }
+  },
+  "settled": [
+    "All three gflow reference sheets show the vertical bedframe chains reaching y=0 (top border), causing unpadded compare-views.py read to reject edge-touching pixels; padded individual prop crops were measured at shutter H=128cm (64.9cm wide front, 15.1cm side envelope) and bedframe H=62cm (54.7cm wide in gflow, widened to 88.0cm per assembly brief).",
+    "In side.jpg gflow drew a split front view of the bedframe instead of a 90-degree side profile; settled by giving corner posts, rails, spindles, and apron consistent cylindrical/beam depth (3.4-6.8cm) matching three-quarter.jpg and sleeper-iron.ts.",
+    "The gflow reference places one shutter and one upright bedframe side-by-side (1.35m sheet), whereas world-space weapons assembly builds mirrored pairs anchored to JOINTS.shutterL/R ([±236, 274, 28]cm, yawed 18deg inward) and JOINTS.bedframeL/R ([±130, 144, 25]cm, 55cm diagonal chain to tilted 88x62cm footboard hovering safely above y>=21cm).",
+    "front.jpg shows 5 interior spindles and double corner chains; per brief, each bedframe uses 6 vertical iron spindles with decorative collars, turned brass corner finials + curved brass elbows, a wrought-iron scrollwork brace, a jagged notched rusted bottom apron, snapped lower leg stubs, and a single taut interlocking chain from the lower hand grip to the inner upper corner.",
+    "Strict color grammar: lit:'threat' (NW.ember) is applied exclusively to the crisp outer perimeter border of shutterL and shutterR; every other wood, iron, rust, chain, hinge, and brass surface is lit:'plain'."
+  ]
+}

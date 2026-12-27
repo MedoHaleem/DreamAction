@@ -1,7 +1,7 @@
 /** GLSL for the painted town. Colour is linear until the last pass. */
 
 import { SHADOW_CELL, SHADOW_TOP } from "./contact";
-import { FLOOR, SHOP_FLOOR } from "./layout";
+import { CAST, FLOOR, SHOP_FLOOR } from "./layout";
 import { Skin, WIND } from "./mesh";
 
 export const NOISE = /* glsl */ `
@@ -45,7 +45,7 @@ export const LIGHT = /* glsl */ `
 ${AIR}
 uniform sampler2D tLamp,tLampDir;
 uniform vec4 uField;
-uniform vec4 uFeet[8];
+uniform vec4 uFeet[${CAST.length}];
 const vec3 MOON=vec3(-.50,.74,.45);
 vec3 squash(vec3 c){return c/(1.+.35*c);}
 vec3 lamps(vec3 alb,vec3 N,vec3 P,float wrap){
@@ -61,7 +61,7 @@ vec3 shade(vec3 alb,vec3 N,vec3 P){
   vec3 sky=mix(vec3(.044,.060,.150),vec3(.070,.120,.285),.5+.5*N.y)*ao;
   vec3 c=alb*(sky+vec3(.23,.31,.56)*max(dot(N,MOON),0.)*ao);
   return c+lamps(alb,N,P,.32);}
-float feet(vec3 P){float k=1.;for(int i=0;i<8;i++){vec4 s=uFeet[i];vec2 d=P.xz-s.xy;float r=dot(d,d),z=s.z*s.z;
+float feet(vec3 P){float k=1.;for(int i=0;i<${CAST.length};i++){vec4 s=uFeet[i];vec2 d=P.xz-s.xy;float r=dot(d,d),z=s.z*s.z;
   if(r<3.*z)k*=1.-.62*exp(-r/z*2.2)*smoothstep(.5,0.,P.y-s.w);}return k;} // further out it could not be seen
 `;
 
@@ -407,6 +407,41 @@ void main(){
   if(uDawn>0.){c=dawnLight(c,N);
     if(X.y<-1.6&&N.y>.9){vec3 r=normalize(X-uEye);r.y=abs(r.y);c=mix(c,dawnSky(c,skyAt(r)),.6);}} // the river mirrors the sky
   o=vec4(c,s.height);}
+`;
+
+/** Light rakes across the paint ridges, returning linear HDR colour before grading. */
+export const RELIEF = /* glsl */ `
+precision highp float;precision highp sampler2D;
+${NOISE}
+uniform sampler2D tPaint;uniform vec2 uSize;uniform float uRelief;
+layout(location=0) out vec4 o;
+void main(){ivec2 m=ivec2(uSize)-1,p=clamp(ivec2(gl_FragCoord.xy),ivec2(0),m);
+  #define H(x,y) texelFetch(tPaint,clamp(p+ivec2(x,y),ivec2(0),m),0).a
+  vec3 c=texelFetch(tPaint,p,0).rgb;
+  vec3 n=normalize(vec3(-(H(1,0)-H(-1,0))*uRelief,-(H(0,1)-H(0,-1))*uRelief,1.));
+  vec3 L=normalize(vec3(-.5,.62,.6));float df=dot(n,L)/L.z;
+  c*=mix(1.,df,.55);
+  c+=vec3(.80,.84,.95)*pow(max(dot(n,normalize(L+vec3(0.,0.,1.))),0.),42.)*.050*(.25+lum(c));
+  c=c/(1.-.35*min(c,vec3(2.2)));           // undo the storage curve
+  float l=lum(c);c=mix(vec3(l),c,1.12);
+  c=mix(c,c*vec3(.74,.88,1.34)+vec3(.0015,.0035,.0140),pow(1.-clamp(l*2.2,0.,1.),2.)*.75);
+  o=vec4(c,1.);}
+`;
+
+/** Winds the picture on falling asleep, grades linear HDR highlights, vignettes, and outputs sRGB with luma for FXAA. */
+export const GRADE = /* glsl */ `
+precision highp float;precision highp sampler2D;
+uniform sampler2D tLit;uniform vec2 uSize;uniform float uFade,uFall;uniform vec3 uFadeTo;
+layout(location=0) out vec4 o;
+void main(){vec2 at=gl_FragCoord.xy;
+  if(uFall>0.){ // falling asleep winds the picture up around its middle, like the night sky
+    vec2 q=at-uSize*.5;float r=length(q)/uSize.y,a=uFall*uFall*6.*exp(-r*r*3.2);q=mat2(cos(a),sin(a),-sin(a),cos(a))*q*(1.-.35*uFall);at=q+uSize*.5;}
+  ivec2 m=ivec2(uSize)-1,p=m-abs(m-abs(ivec2(at))); // past the edge the picture is mirrored
+  vec3 c=texelFetch(tLit,p,0).rgb;
+  c*=1.62;c=c*(1.+c*.12)/(1.+c*.62);       // soft shoulder for lamps
+  vec2 v=gl_FragCoord.xy/uSize-.5;c*=1.-.42*dot(v,v);
+  c=pow(max(c,0.),vec3(1./2.2));c=mix(c,uFadeTo,uFade);
+  o=vec4(c,dot(c,vec3(.299,.587,.114)));}
 `;
 
 /** Light rakes across the paint ridges, then the picture is graded. */

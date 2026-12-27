@@ -1,0 +1,60 @@
+{
+  "size": { "wide": 92.5, "high": 45, "deep": 92.5 },
+  "parts": {
+    "main bar": {
+      "colour": "C.woodDark bevelled dark walnut",
+      "on": "hub",
+      "side": [-46.25, 46.25],
+      "up": [12.4, 20.8],
+      "front": [-4.2, 4.2]
+    },
+    "cross bar": {
+      "colour": "C.woodDark bevelled dark walnut",
+      "on": "hub",
+      "side": [-4.2, 4.2],
+      "up": [12.4, 20.8],
+      "front": [-46.25, 46.25]
+    },
+    "hub": {
+      "colour": "C.woodDark with brass corner pins",
+      "on": "crossbars",
+      "side": [-6.2, 6.2],
+      "up": [10.5, 23.5],
+      "front": [-6.2, 6.2]
+    },
+    "top peg": {
+      "colour": "C.woodDark turned walnut",
+      "on": "hub",
+      "rows [up, radius]": [
+        [23.5, 3.3],
+        [26, 2.5],
+        [30, 3.2],
+        [35, 2.5],
+        [37.5, 3.3],
+        [39, 2.0]
+      ]
+    },
+    "top ring": {
+      "colour": "C.brass",
+      "on": "top peg",
+      "up": [38.6, 45.0],
+      "outer radius": 3.2,
+      "inner radius": 1.8
+    },
+    "screw-eye rings": {
+      "colour": "C.brass",
+      "on": "underneath the 4 bar ends at [±39.1, 0] and [0, ±39.1]",
+      "count": 4,
+      "shank up": [6.8, 12.4],
+      "shank radius": 0.9,
+      "ring up": [0, 6.8],
+      "outer radius": 3.1,
+      "inner radius": 1.4
+    }
+  },
+  "settled": [
+    "Front and side views agree pixel-for-pixel (92.5 x 45 x 92.5 cm), confirming a symmetric equal-armed wooden marionette cross.",
+    "The four brass screw-eye rings sit under the four bar ends at (±39.1, 0) and (0, ±39.1); in orthographic projection, the two perpendicular-arm rings naturally project in the centre of both front.jpg and side.jpg.",
+    "Thin white/silver marionette strings descend from the four eye-rings down to toy-sized Hamada's wrists and knees in the cutscene."
+  ]
+}

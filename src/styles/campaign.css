@@ -1,0 +1,741 @@
+/* The town's page and the conversation panel. #town covers the page; a dialog opens over it. */
+
+/* ── Painted panels ────────────────────────────────────────────────────────── */
+
+/* A dark ground laid with a broad brush, and a single dab of it for small labels.
+   The paint is a picture around and under the box: corners keep their size, edges
+   repeat, and nothing that stands on it is masked, filtered or scrolled along.
+   The plain colour under it closes the hairlines that open between the nine pieces
+   when fingers zoom into the page. */
+.talk,
+.night,
+.street__hint,
+.street__mark::before {
+  background: linear-gradient(#0f122e, #0f122e) center no-repeat;
+}
+
+/* A box casts no shadow inside itself: the tone carries it on between the bristles. */
+.talk,
+.night {
+  background-color: rgba(4, 6, 22, 0.27);
+  background-size: calc(100% - 24px * var(--paint)) 100%;
+  border-image: var(--brush-ground) 48 96 48 64 fill /
+    calc(24px * var(--paint)) calc(48px * var(--paint)) calc(24px * var(--paint)) calc(32px * var(--paint)) /
+    calc(12px * var(--paint)) calc(24px * var(--paint)) calc(12px * var(--paint)) calc(16px * var(--paint)) round;
+}
+
+.street__hint,
+.street__mark::before {
+  background-size: calc(100% - 6px) calc(100% - 4px);
+  border-image: var(--brush-dab) 30 66 30 45 fill / 10px 22px 10px 15px / 4px 12px 4px 7px round;
+}
+
+/* ── The town's page ───────────────────────────────────────────────────────── */
+
+#town {
+  position: fixed;
+  inset: 0;
+  z-index: 2;
+  display: flex;
+  flex-direction: column;
+  padding: env(safe-area-inset-top, 0px) env(safe-area-inset-right, 0px)
+    env(safe-area-inset-bottom, 0px) env(safe-area-inset-left, 0px);
+  background: var(--night-1000);
+  outline: none;
+}
+
+.town__stage,
+.town__backdrop,
+.town__painting {
+  position: absolute;
+  inset: 0;
+}
+
+.town__stage {
+  touch-action: none;
+}
+
+.town__backdrop {
+  background: center / cover no-repeat;
+}
+
+.town__backdrop::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(180deg, rgba(8, 11, 32, 0.82), rgba(8, 11, 32, 0.52) 30%, rgba(8, 11, 32, 0.9));
+}
+
+#town[data-view="street"] .town__backdrop {
+  display: none;
+}
+
+/* What a scene or somebody's dream looks like: it has the screen to itself, with the lines in the band below. */
+.town__painting {
+  overflow: hidden;
+}
+
+.town__painting > div {
+  position: absolute;
+  inset: 0;
+  background: var(--night-1000);
+}
+
+/* Until it has loaded, whatever was there before it stays. */
+.town__painting > :not([data-there]) {
+  visibility: hidden;
+}
+
+.town__painting > [data-there] {
+  animation: painting-in 0.9s ease-out;
+}
+
+.town__painting img {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+
+.town__painting [data-there] img {
+  animation: painting-drift 40s linear forwards;
+}
+
+/* A high screen would show a third of it. It gets as much height as leaves room for what matters (see `HEARTS`), over the lines. */
+@media (orientation: portrait) {
+  .town__painting img {
+    --height: min(100%, 56.25vw / var(--width));
+    top: max(0px, 34% - var(--height) / 2);
+    height: var(--height);
+    object-position: calc(100% * (var(--middle) - var(--width) / 2) / max(0.01, 1 - var(--width))) 50%;
+    mask-image: linear-gradient(transparent, #000 7%, #000 88%, transparent);
+  }
+}
+
+/* The last picture of the campaign carries its name. */
+.town__close {
+  position: absolute;
+  inset: 16% 0 auto;
+  display: grid;
+  gap: 8px;
+  padding: 0 20px;
+  color: var(--cream);
+  text-align: center;
+  text-shadow: 0 1px 3px rgba(8, 11, 32, 0.9), 0 2px 24px rgba(8, 11, 32, 0.9);
+  animation: painting-in 1.6s ease-out;
+}
+
+.town__close strong {
+  font: 600 clamp(34px, 6vw, 72px) / 1.1 var(--serif-display);
+  letter-spacing: 0.02em;
+}
+
+.town__close span {
+  font: italic 400 clamp(18px, 2vw, 25px) / 1.4 var(--serif);
+}
+
+@keyframes painting-in {
+  from {
+    opacity: 0;
+  }
+}
+
+@keyframes painting-drift {
+  to {
+    scale: 1.06;
+  }
+}
+
+/* Only the buttons take the pointer, so a drag that starts beside them still looks around. */
+.town__hud {
+  position: relative;
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px 20px;
+  align-items: center;
+  justify-content: space-between;
+  padding: 14px clamp(14px, 2.4vw, 32px);
+  pointer-events: none;
+}
+
+/* Lit walls stand right behind the bar when the street is showing. */
+#town[data-view="street"] .town__hud::before {
+  content: "";
+  position: absolute;
+  inset: 0 0 -46px;
+  background: linear-gradient(180deg, rgba(8, 11, 32, 0.86), rgba(8, 11, 32, 0.62) 50%, transparent);
+}
+
+.town__hud > * {
+  position: relative;
+}
+
+.town__hud,
+.town__list,
+.town__backdrop,
+.street__markers {
+  transition: opacity 0.4s ease;
+}
+
+#town[data-asleep] :is(.town__hud, .town__list, .town__backdrop, .street__markers, .street__hint) {
+  opacity: 0;
+}
+
+/* A link stands its words at the top where a button centres them. */
+.town__controls a {
+  display: grid;
+  place-content: center;
+}
+
+.town__heading {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 2px 16px;
+  align-items: baseline;
+  text-shadow: 0 1px 10px var(--night-1000), 0 1px 2px var(--night-1000);
+}
+
+.town__heading h1 {
+  font: 600 clamp(20px, 2vw, 27px) / 1.2 var(--serif-display, var(--serif));
+  letter-spacing: 0.02em;
+  text-shadow: inherit;
+}
+
+.town__progress {
+  color: var(--ochre-bright);
+  font-size: 15px;
+}
+
+.town__controls {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px 14px;
+}
+
+.town__controls > * {
+  min-height: 44px;
+  padding: 10px 22px;
+  font-size: 14px;
+  text-align: center;
+  pointer-events: auto;
+}
+
+.town__loading {
+  position: relative;
+  margin: auto;
+  color: var(--cream);
+  font: italic 400 21px/1.4 var(--serif);
+}
+
+.town__loading:empty {
+  display: none;
+}
+
+/* ── Notebook ──────────────────────────────────────────────────────────── */
+
+.town__list {
+  position: relative;
+  flex: 1;
+  min-height: 0;
+  padding: clamp(12px, 4vh, 48px) clamp(14px, 2.4vw, 32px) 32px;
+  overflow-y: auto;
+}
+
+.town__list > * {
+  max-width: 1080px;
+  margin-inline: auto;
+}
+
+.town__list h2 {
+  outline: none;
+}
+
+.town__intro {
+  margin-top: 10px;
+  color: #ddd5ea;
+  font: italic 400 clamp(16px, 1.3vw, 19px) / 1.5 var(--serif);
+}
+
+.town__acts h3 {
+  margin: 30px 0 0;
+  color: var(--ochre-bright);
+  font: italic 400 19px/1.3 var(--serif);
+}
+
+.town__list ul {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(min(420px, 100%), 1fr));
+  gap: 30px 36px;
+  margin-top: 16px;
+  padding: 0;
+  list-style: none;
+}
+
+.night {
+  --paint: 0.75;
+  display: flex;
+  gap: 18px;
+  padding: 18px;
+  box-shadow: 0 22px 56px rgba(4, 6, 22, 0.5);
+}
+
+.night > img {
+  flex: 0 0 clamp(104px, 34%, 168px);
+  align-self: flex-start;
+  width: clamp(104px, 34%, 168px);
+  aspect-ratio: 3 / 4;
+  border-radius: 5px 9px 4px 8px / 8px 4px 9px 5px;
+  object-fit: cover;
+}
+
+.night__body {
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+  gap: 8px;
+  min-width: 0;
+}
+
+.night h4 {
+  margin: 0;
+  color: var(--cream);
+  font: 600 21px/1.2 var(--serif-display, var(--serif));
+}
+
+.night__role,
+.night__carry {
+  color: var(--mute);
+  font-size: 14px;
+}
+
+.night__rumour {
+  color: var(--ink);
+  font: italic 400 16.5px/1.5 var(--serif);
+}
+
+.night__state {
+  color: var(--ochre-bright);
+  font-size: 14px;
+}
+
+.night[data-status="won"] .night__state {
+  color: #9fdccb;
+}
+
+/* A page he has not come to yet. */
+.night[data-status="closed"] {
+  opacity: 0.72;
+}
+
+.night[data-status="closed"] h4 {
+  font-style: italic;
+}
+
+.night .row {
+  gap: 10px 16px;
+  margin-top: auto;
+  padding-top: 8px;
+}
+
+.night button {
+  min-height: 46px;
+}
+
+.town__notice {
+  margin-bottom: 14px;
+  color: var(--ochre-bright);
+  font: italic 400 17px/1.45 var(--serif);
+}
+
+.town__notice:empty {
+  display: none;
+}
+
+.town__list > button {
+  min-height: 46px;
+  margin: 0 max(0px, calc(50% - 540px)) 18px;
+}
+
+.town__list > [data-action="ending"] {
+  display: block;
+  margin-block: 24px 0;
+}
+
+/* ── Conversation ──────────────────────────────────────────────────────────── */
+
+.talk {
+  --paint: 1;
+  position: relative;
+  display: flex;
+  gap: 22px;
+  width: min(900px, 100% - 24px);
+  margin: auto auto clamp(12px, 3vh, 32px);
+  padding: 18px 22px;
+  overflow-y: auto;
+  scrollbar-color: #59649a transparent;
+  box-shadow: 0 24px 70px rgba(4, 6, 22, 0.62);
+  animation: talk-in 0.26s ease-out;
+}
+
+@keyframes talk-in {
+  from {
+    opacity: 0;
+    translate: 0 14px;
+  }
+}
+
+.talk__picture {
+  flex: none;
+  align-self: flex-start;
+  width: 156px;
+  aspect-ratio: 3 / 4;
+  border-radius: 5px 9px 4px 8px / 8px 4px 9px 5px;
+  object-fit: cover;
+}
+
+.talk__picture[data-kind="entry"] {
+  width: 300px;
+  aspect-ratio: 16 / 9;
+}
+
+.talk__body {
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+  gap: 10px;
+  min-width: 0;
+}
+
+.talk__head {
+  display: flex;
+  gap: 16px;
+  align-items: center;
+  justify-content: space-between;
+  min-height: 44px;
+}
+
+.talk__head button {
+  min-height: 44px;
+  margin-left: auto;
+  padding: 8px 20px;
+  font-size: 14px;
+}
+
+.talk__speaker {
+  color: var(--ochre-bright);
+  font: 600 17px/1.25 var(--serif-display, var(--serif));
+  letter-spacing: 0.02em;
+}
+
+.talk__line {
+  flex: none;
+  min-height: 3em;
+  color: var(--cream);
+  font: 400 clamp(17px, 1.35vw, 20px) / 1.5 var(--serif);
+}
+
+.talk[data-speaker="narrator"] .talk__line {
+  color: #d3cbe6;
+  font-style: italic;
+}
+
+/* The stroke is thin at its edges, and dark words must not run off the gold. */
+.talk__choices button:has(.talk__detail) {
+  padding-block: 13px 16px;
+}
+
+/* What the memory is in the dream. */
+.talk__choices .talk__detail {
+  flex: 0 0 100%;
+  margin: -6px 0 0;
+  font-weight: 500;
+  opacity: 1;
+}
+
+/* Holds the space of the whole line, so nothing moves while it is written. */
+.talk__unwritten {
+  visibility: hidden;
+}
+
+.talk__spoken {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+}
+
+.talk__next {
+  align-self: flex-end;
+  min-width: 112px;
+  min-height: 46px;
+  margin-top: auto;
+  text-align: center;
+}
+
+/* Side by side where there is room, which leaves the picture to whoever is asked. */
+.talk__choices {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(300px, 100%), 1fr));
+  gap: 8px;
+}
+
+.talk__choices:empty {
+  display: none;
+}
+
+.talk__choices button {
+  --brush-tex: var(--brush-wide-a);
+  --brush-bleed-x: -4px;
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px 12px;
+  align-items: baseline;
+  align-content: center;
+  min-height: 46px;
+  padding: 11px 30px 11px 24px;
+  font-weight: 500;
+  text-align: left;
+}
+
+.talk__choices span {
+  flex: 1 1 0;
+}
+
+.talk__choices kbd {
+  min-width: 1ch;
+  font: 700 13px/1 var(--sans);
+  opacity: 0.72;
+}
+
+.talk__choices small {
+  margin-left: auto;
+  color: inherit;
+  opacity: 0.8;
+}
+
+.talk__choices [data-asked] span {
+  opacity: 0.78;
+}
+
+@media (hover: none), (pointer: coarse) {
+  .talk__choices kbd {
+    display: none;
+  }
+}
+
+/* A scene or a dream is the picture, with its lines in a slim dark band below it. */
+#town[data-scene] .town__hud::before,
+#town[data-scene] .town__heading,
+#town[data-scene] .talk__picture {
+  display: none;
+}
+
+#town[data-scene] .town__controls {
+  margin-left: auto;
+  opacity: 0.8;
+  transition: opacity 0.3s ease;
+}
+
+#town[data-scene] .town__controls:is(:hover, :focus-within) {
+  opacity: 1;
+}
+
+#town[data-scene] .talk {
+  width: 100%;
+  margin: auto 0 0;
+  padding: 10px max(20px, calc(50% - 480px)) 14px;
+  border: 0;
+  border-radius: 0;
+  background: var(--night-1000);
+  box-shadow: 0 -24px 48px rgba(8, 11, 32, 0.45);
+}
+
+/* The name and the line on the left, both buttons on the right. */
+#town[data-scene] .talk__body {
+  display: grid;
+  grid-template: auto 1fr / 1fr auto;
+  gap: 4px 24px;
+  align-items: center;
+}
+
+#town[data-scene] .talk__head {
+  display: contents;
+}
+
+#town[data-scene] .talk__speaker {
+  grid-area: 1 / 1;
+  min-height: 1.25em;
+}
+
+#town[data-scene] .talk__line {
+  grid-area: 2 / 1;
+}
+
+#town[data-scene] .talk__head button,
+#town[data-scene] .talk__next {
+  float: none;
+  grid-column: 2;
+  justify-self: end;
+  margin: 0;
+}
+
+#town[data-scene] .talk__head button {
+  grid-row: 1;
+}
+
+#town[data-scene] .talk__next {
+  grid-row: 2;
+}
+
+#town[data-scene] .talk__choices {
+  grid-area: 3 / 1 / auto / -1;
+  grid-template-columns: repeat(auto-fit, minmax(min(260px, 100%), 1fr));
+}
+
+/* ── Phones ────────────────────────────────────────────────────────────────── */
+
+/* Finer strokes, so the panels may stand closer to the edge of the screen. */
+@media (max-width: 960px) {
+  .talk,
+  .night {
+    --paint: 0.5;
+  }
+}
+
+@media (max-width: 640px) {
+  .town__hud {
+    padding: 8px 12px;
+  }
+
+  .town__heading {
+    width: 100%;
+    justify-content: space-between;
+  }
+
+  .town__controls {
+    gap: 6px 8px;
+    width: 100%;
+  }
+
+  .town__controls > * {
+    flex: 1 1 auto;
+    padding: 8px 6px;
+    font-size: 13px;
+    white-space: nowrap;
+  }
+
+  .night {
+    gap: 14px;
+    padding: 14px;
+  }
+
+  .night__rumour {
+    font-size: 16px;
+  }
+
+  .night .row {
+    gap: 8px 12px;
+  }
+
+  .night button {
+    padding: 10px 16px;
+  }
+
+  .talk {
+    display: block;
+    padding: 14px 16px 16px;
+  }
+
+  .talk__picture {
+    float: left;
+    width: 76px;
+    margin: 0 14px 8px 0;
+  }
+
+  .talk__picture[data-kind="entry"] {
+    float: none;
+    width: 100%;
+    max-height: 26vh;
+    margin: 0 0 8px;
+  }
+
+  .talk__body {
+    display: block;
+  }
+
+  .talk__choices {
+    clear: both;
+    padding-top: 10px;
+  }
+
+  .talk__next {
+    display: block;
+    clear: both;
+    margin: 10px 0 0 auto;
+  }
+}
+
+/* A low window has room for the face or for a large picture of the dream, not for both. */
+@media (max-height: 600px) and (min-width: 641px) {
+  .talk__picture[data-kind="entry"] {
+    width: 190px;
+  }
+}
+
+@media (max-width: 640px) {
+  #town[data-view="street"] .talk__picture[data-kind="entry"] {
+    display: none;
+  }
+}
+
+/* Held sideways there is no room below a face, so the panel stands beside it (see `isPanelBeside` in town/motion.ts). */
+@media (max-height: 480px) and (orientation: landscape) {
+  #town[data-view="street"]:not([data-scene]) .talk {
+    width: 57%;
+    margin: auto 10px 8px auto;
+    padding: 6px 16px 10px;
+  }
+
+  #town[data-view="street"]:not([data-scene]) .talk__body {
+    gap: 4px;
+  }
+
+  #town[data-view="street"]:not([data-scene]) .talk__line {
+    min-height: 0;
+    font-size: 16px;
+    line-height: 1.4;
+  }
+
+  #town[data-view="street"]:not([data-scene]) .talk__choices {
+    grid-template-columns: 1fr 1fr;
+    gap: 5px;
+  }
+
+  #town[data-view="street"]:not([data-scene]) .talk__choices button {
+    padding: 9px 16px 9px 14px;
+    align-items: center;
+  }
+
+  #town[data-view="street"]:not([data-scene]) .talk__choices:has(.talk__detail) {
+    grid-template-columns: 1fr;
+  }
+
+  #town[data-view="street"]:not([data-scene]) .talk__choices button:has(.talk__detail) {
+    padding-block: 7px 9px;
+  }
+
+  #town[data-view="street"]:not([data-scene]) .talk__picture[data-kind="entry"] {
+    display: none;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .talk,
+  .town__close,
+  .town__painting > [data-there],
+  .town__painting [data-there] img {
+    animation: none;
+  }
+}

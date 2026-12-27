@@ -21,12 +21,25 @@ const sleep = (ms) => new Promise((resolve) => setTimeout(resolve, ms));
 /** Serves the project's sources; `open` starts a browser on one of its pages, with a graphics card or without one. */
 export async function servePages(plugins = []) {
   if (!chromePath) throw new Error("No Chrome or Edge found. Set CHROME_PATH.");
-  const server = await createServer({ root, plugins, logLevel: "error", server: { port: 0, host: "127.0.0.1", hmr: false, watch: null } });
-  await server.listen();
+  const cacheDir = mkdtempSync(path.join(tmpdir(), "lucid-vite-"));
+  const server = await createServer({ root, cacheDir, plugins, logLevel: "error", server: { port: 0, host: "127.0.0.1", hmr: false, watch: null } });
+  try {
+    await server.listen();
+  } catch (error) {
+    rmSync(cacheDir, { recursive: true, force: true, maxRetries: 5, retryDelay: 200 });
+    throw error;
+  }
   const { port } = server.httpServer.address();
   return {
     open: (page, { gpu = true } = {}) => openPage(`http://127.0.0.1:${port}/${page}`, gpu),
-    close: () => server.close(),
+    close: async () => {
+      await server.close();
+      try {
+        rmSync(cacheDir, { recursive: true, force: true, maxRetries: 5, retryDelay: 200 });
+      } catch {
+        // Windows can hold cache handles briefly; it lives in the temp folder.
+      }
+    },
   };
 }
 

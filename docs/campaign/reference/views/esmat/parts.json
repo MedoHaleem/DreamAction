@@ -1,0 +1,38 @@
+{
+  "size": { "wide": 110.8, "high": 178.5, "deep": 51.5 },
+  "parts": {
+    "headscarf": { "colour": "veil(): near-black #2a2b30, cool lighter #363942", "on": "head", "rows [up, half side]": [[176, 6.9], [172, 9.9], [168, 11.1], [164, 12.2], [160, 12.1], [156, 11.7], [152, 11.5]], "rows [up, front, behind]": [[176, 9, -8.5], [168, 5, -13.2], [160, 3, -15.7], [152, 6, -14.5]] },
+    "scarf wound under the chin": { "side": [-10.5, 10.5], "up": [138.5, 150], "front": [8, 13], "folds": 4, "colour": "veil()", "on": "neck and shoulders" },
+    "white hair": { "side": [-8.7, 8.7], "up": [164, 176.8], "front": [3, 11], "forehead starts at": 172, "colour": "#d9d8d6", "on": "head, parted in the middle" },
+    "face": { "side": [-8.1, 8.1], "up": [151.7, 172], "tip of the nose [up, front]": [160.2, 14.8], "on": "head; eyes, brows and mouth are painted by the shader as for umm_karim" },
+    "shawl": { "colour": "wool(): #77787a, a dark crease #303137 behind the rolled edge", "on": "shoulders; both ends under the belt",
+      "rows [up, half side]": [[148, 13.5], [145, 20.5], [141, 25.3], [137, 29.2], [132, 32.6]], "V at the throat [side, up]": [0, 134.3], "point behind [up, front]": [113, -18.7],
+      "her right side lies on top; its inner edge [side, up]": [[-8.9, 146.2], [-0.2, 134.3], [9.4, 119.2], [15.8, 107.6]], "its hem [side, up]": [[-30, 130.2], [-12.4, 120.2], [0.4, 113], [11.8, 106.4]] },
+    "fringe": { "pieces": 64, "long": [4.5, 5.8], "wide": [1.9, 2.2], "colour": "#6b6c70", "over the arms": "from 24 to 29 cm to the side they turn along the sleeve, 12 to 42 degrees from upright, middle 0.4 and tip 0.1 clear of it", "on": "hem of the shawl" },
+    "belt": { "up": [106, 108.6], "radius": 1.1, "half side": 18.4, "colour": "hemp(): #8a5232 and #5a3220", "on": "waist" },
+    "cord ends": { "from the knot at [side, up]": [0, 106.6], "tips [side, up]": [[-4, 87.6], [3.4, 83]], "radius": 0.85, "colour": "hemp()", "on": "belt" },
+    "ring of keys": { "her left hip, middle of the ring [side, up, front]": [16.8, 94.1, 15.6], "outer radius": 4.5, "colour": "iron #8c8a88", "on": "a loop of the cord over the belt" },
+    "seven keys": { "side": [12, 25], "up": [73, 91], "long": [11.2, 15], "colour": "iron #888583", "on": "ring" },
+    "dress": { "colour": "pleats() and black(): #232326 to a cool #343740", "on": "hips and chest", "rows [up, half side, before, behind]": [[23.5, 27.6, 23.4, -25], [42, 26.5, 22.5, -23.9], [60, 26.1, 21.9, -23.2], [80, 24.6, 20.5, -21.7], [90, 23.4, 19.4, -20.6], [98, 21.5, 18.1, -19], [104, 19.2, 16.6, -17], [107, 16.8, 15.2, -15.3], [119, 18.3, 16.6, -16.2], [131, 18.1, 15.2, -15.6], [142, 15.6, 10.4, -13]] },
+    "sleeves": { "pair": true, "radius [shoulder, elbow, wrist]": [2.6, 6.2, 4.5], "cuff": { "long": 4.7, "radius": 5 }, "colour": "black()", "on": "JOINT.shoulder, elbow, wrist" },
+    "hands": { "pair": true, "up": [82, 97], "colour": "#dcae88", "on": "JOINT.wrist" },
+    "stockings": { "pair": true, "rows [up, radius side, front, behind]": [[25, 5.1, 3.6, -7.6], [18.5, 4.6, 3.3, -6.9], [14, 4.5, 3.7, -7], [11.8, 4.2, 3.8, -7], [8.5, 3.9, 4.1, -7], [5.5, 3.5, 3.5, -5.9]], "colour": "#7e7f83, paint \"band\" draws the ribs", "on": "JOINT.knee, ankle" },
+    "strap shoes": { "pair": true, "long": 26, "wide": 10.6, "high": 8, "strap over the instep": { "up": 9.3, "wide": 1.6, "clear of the stocking": 0.1 }, "colour": "#3a3b44", "on": "ground" },
+    "blanket, folded in four layers": { "own size [wide, deep, high]": [51, 38, 16], "in the town at 0.88": [45, 34, 14], "stripes across the folds, from her right [from, to]": [[-17.2, -14.6], [-11.8, -7.8], [-5, -2.4]], "colour": "cream #e9dfc8, blue #3f5f94", "on": "heldL: middle at 0 side, wrist + 12.8 up, 41.5 front" }
+  },
+  "settled": [
+    "Size: everybody is built on the joints of skeleton.ts, 1.79 to 1.84 m high, and strolls.ts makes them smaller. She is 1.785 m here and 1.57 m at her scale of 0.88. The views are read with --height 1.785, which puts their eyes, mouth and chin within 1 cm of where the face shader paints them.",
+    "Keys: at her LEFT hip, right in the front view and left in the back view. All three views and the turnaround agree.",
+    "Arms: the views let them hang about 30 degrees out, the bones hold them 34 to 37 out and the shoulder further out. pair prints both arms; the sleeve is 13.7 cm wide across at 110 up where the view has 16 at a flatter slope.",
+    "Feet: the views stand them 12.5 to 15 cm from the middle and turned out, the ankle joint is at 10.2. They stay on the joint. In the side view they stand 7 cm behind the head's line; they stay under the body.",
+    "Head: the side view carries it 4 cm further forward over the body than the bones do. The face shader paints by position, so it stays on its bone; the outline of head and scarf is the same.",
+    "White hair at 173 to 176 up counts as background in the front view, so pair calls it extra.",
+    "Shawl at the shoulders: 2 to 3 cm wider than the views, to cover sleeves that stand further out. With the arms down it closes in.",
+    "Back view and side view disagree about scarf and shawl at the nape: in the back view the scarf falls over the shawl, in the side view and the turnaround the shawl's rolled edge covers the scarf. The side view is followed.",
+    "Dress: one near-black cloth, as in the views. The lightest tone is #343740, half as bright again as the darkest, #232326, and no more than 12 of 255 bluer than it is red. The steep sides of the pleats still tell them apart in the dark town; the lighter #464e5f used before read as blue stripes.",
+    "Fringe over the arms: the views let it lie right along the sleeve, which is 37 degrees out here. In the town her arms hang lower than that and the fringe stays with the shawl, so threads laid fully along the sleeve stood out sideways like feathers. They are turned 40 % of the way and then moved out until they clear the sleeve: none is buried, and in the town they hang.",
+    "Belt: it draws the waist in to 18.4 cm to each side. It stands out further only from 30 to 78 degrees round to each side, where the ends of the shawl are tucked under it.",
+    "The blanket is in no view. Size and colours are from the task, built 1/0.88 larger so that it has them in the town. Four layers; the three stripes run from front to back at her right half, as at one end of a hand-woven blanket.",
+    "The blanket lies on the left hand's held bone. It needs an arm pose of its own (\"blanket\"): with any other pose it hangs from the left hand."
+  ]
+}

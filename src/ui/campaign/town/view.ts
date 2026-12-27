@@ -1,20 +1,21 @@
 import * as THREE from "three";
 import type { PatientId } from "../../../game/campaign/story";
 import { bakeContact } from "./contact";
-import type { Lamp, Solid } from "./layout";
+import { CAST, type Lamp, type Solid } from "./layout";
 import { bakeLight, type LightField } from "./light";
 import { breathe, type PaintMesh, Skin, STRIDE, type Vec3 } from "./mesh";
 import type { CameraShot } from "./motion";
 import {
-  BAKE_SKY, BAKE_TILE, EDGES, FULLSCREEN, HALO_FRAGMENT, HALO_VERTEX, PAINT, SIGN_FRAGMENT, SIGN_VERTEX, TOWN_FRAGMENT, TOWN_VERTEX, VARNISH,
+  BAKE_SKY, BAKE_TILE, EDGES, FULLSCREEN, GRADE, HALO_FRAGMENT, HALO_VERTEX, PAINT, RELIEF, SIGN_FRAGMENT, SIGN_VERTEX, TOWN_FRAGMENT, TOWN_VERTEX,
 } from "./shaders";
 import { drawSigns } from "./signs";
 import type { TownScene } from "./kit";
 import { buildTown } from "./town";
 
 /**
- * Draws the town with three.js in four passes: the scene, the painter that
- * covers it in strokes, the varnish that lights the paint, and edge smoothing.
+ * Draws the town with three.js in five passes: the scene, the painter that
+ * covers it in strokes, the relief lighting (with depth-tested HDR VFX drawn
+ * into it), colour grading, and edge smoothing.
  */
 
 /** Something small that people carry about. */
@@ -49,14 +50,16 @@ export interface TownView {
   /** Shared by every material in the scene, the people included. */
   readonly shared: Uniforms;
   readonly scene: THREE.Scene;
+  /** Linear HDR particle and VFX scene, hardware-depth-tested against the town and graded with it. */
+  readonly vfx: THREE.Scene;
   /** Contact shadows: x, z, radius, ground height. */
   readonly feet: THREE.Vector4[];
   /** `scale` is the share of the canvas really painted, in each direction; up to `most`, changing it costs nothing extra. */
   resize(width: number, height: number, scale: number, most?: number): void;
   /** Shows the things around a patient as they are before or after the healing. */
   arrange(patient: PatientId, settled: boolean): void;
-  /** How many of the lights across the river are still on, 0..1. One window always is. */
-  awake(share: number): void;
+  /** How many of the lights across the river are still on, 0..1, and whether the lamp in the last window burns. */
+  awake(share: number, lamp?: boolean): void;
   /** Adds something that moves, modelled around the origin. It is out of the picture until it is put somewhere. */
   prop(mesh: PaintMesh): Prop;
   /**
@@ -70,6 +73,14 @@ export interface TownView {
   project(point: readonly [number, number, number]): { x: number; y: number; ahead: boolean };
   /** Readies the shaders of everything in the scene, and of `more`, without holding up the page. */
   warmUp(more?: readonly THREE.Mesh[]): Promise<void>;
+  /**
+   * Begins on the shaders that are in the scene by now, and of `more`, while the page goes on building. It works on
+   * twins of the materials, which `dress` may change the way the page will. All of it is done before `warmUp` answers,
+   * except what is not needed at once and may come `later`: that waits for `rest`.
+   */
+  rehearse(more?: readonly THREE.Mesh[], dress?: (twin: THREE.RawShaderMaterial) => void, later?: boolean): void;
+  /** Finishes what may come later, one shader at a time between the pictures. */
+  rest(): Promise<void>;
   dispose(): void;
 }
 
@@ -83,6 +94,8 @@ export async function createView(): Promise<TownView | null> {
   const renderer = new THREE.WebGLRenderer({ canvas, context, antialias: false, alpha: false, depth: false });
   renderer.autoClear = false;
   renderer.info.autoReset = true;
+  // Asked now, while the graphics card has nothing to do; the first texture that wants to know would wait behind the shaders.
+  renderer.capabilities.getMaxAnisotropy();
   const trash: { dispose(): void }[] = [];
   const keep = <T extends { dispose(): void }>(thing: T): T => {
     trash.push(thing);
@@ -139,7 +152,10 @@ export async function createView(): Promise<TownView | null> {
   const rounds = keep(new THREE.DataTexture(roundData, 200, 1, THREE.RGBAFormat, THREE.FloatType));
   rounds.needsUpdate = true;
 
-  const feet = Array.from({ length: 8 }, () => new THREE.Vector4());
+  const passes = (): Rehearsal[] => ([[paint, painted], [relief, lit], [grade, varnished], [edges, null]] as const).map(([thing, target]) => ({ thing, target }));
+  /** Materials whose shaders were begun early. */
+  const rehearsed = new WeakSet<THREE.Material>();
+  const feet = CAST.map(() => new THREE.Vector4());
   const talk = new THREE.Vector4();
   /** Which layers of the contact shadows show: the town's own, then one for each loose piece, of which there can be three. */
   const stands = new THREE.Vector4(1, 0, 0, 0);
@@ -174,6 +190,7 @@ export async function createView(): Promise<TownView | null> {
 
   const scene = new THREE.Scene();
   scene.matrixWorldAutoUpdate = false;
+  const vfx = new THREE.Scene();
   const material = (vertexShader: string, fragmentShader: string, uniforms: Uniforms, side: THREE.Side = THREE.FrontSide): THREE.RawShaderMaterial =>
     keep(new THREE.RawShaderMaterial({ glslVersion: THREE.GLSL3, vertexShader, fragmentShader, uniforms, side, blending: THREE.NoBlending }));
   /** The town on this side of the river, and the river with its far bank. People and what they carry belong to neither. */
@@ -217,11 +234,11 @@ export async function createView(): Promise<TownView | null> {
   const far = groups.map((mesh) => build(mesh).blocks.map((block) => stand(block, river)));
   for (const parts of far) still.push(...parts);
   const lastGlint = glints.reduce((a, b) => (Math.abs(b.y - last.z) < Math.abs(a.y - last.z) ? b : a));
-  const awake: TownView["awake"] = (share) => {
+  const awake: TownView["awake"] = (share, lamp = true) => {
     // The shore lamps are the last group but one: the river keeps their light until they go out.
     const gone = Math.round((1 - share) * (far.length - 1));
-    for (const [i, parts] of far.entries()) for (const part of parts) part.visible = i >= gone;
-    for (const [i, glint] of glints.entries()) glint.w = gone < far.length - 1 ? lampLight[i]! : glint === lastGlint ? lampLight[i]! * 0.6 : 0;
+    for (const [i, parts] of far.entries()) for (const part of parts) part.visible = i < far.length - 1 ? i >= gone : lamp;
+    for (const [i, glint] of glints.entries()) glint.w = gone < far.length - 1 ? lampLight[i]! : lamp && glint === lastGlint ? lampLight[i]! * 0.6 : 0;
   };
   const prop: TownView["prop"] = (mesh) => {
     const [geometry] = packMesh(mesh, Infinity).blocks;
@@ -289,21 +306,41 @@ export async function createView(): Promise<TownView | null> {
   info.type = THREE.UnsignedByteType;
   info.minFilter = info.magFilter = THREE.NearestFilter;
   const painted = keep(new THREE.WebGLRenderTarget(4, 4, { depthBuffer: false, type: THREE.HalfFloatType }));
+  const lit = keep(new THREE.WebGLRenderTarget(4, 4, { type: THREE.HalfFloatType, minFilter: THREE.LinearFilter, magFilter: THREE.LinearFilter }));
+  const litDepth = keep(new THREE.DepthTexture(4, 4, THREE.UnsignedIntType));
+  lit.depthTexture = litDepth;
   const varnished = keep(new THREE.WebGLRenderTarget(4, 4, { depthBuffer: false }));
 
   const dawning = { value: 0 };
   const paint = screen.pass(PAINT, { ...shared, uDawn: dawning, tColor: { value: drawn.textures[0] }, tInfo: { value: info }, tDepth: { value: depth } });
-  const varnishUniforms: Uniforms = {
-    tPaint: { value: painted.texture }, uSize: shared.uSize!, uRelief: { value: 1.05 }, uFade: { value: 0 }, uFall: { value: 0 },
+  const reliefUniforms: Uniforms = { tPaint: { value: painted.texture }, uSize: shared.uSize!, uRelief: { value: 1.05 } };
+  const relief = screen.pass(RELIEF, reliefUniforms);
+  const gradeUniforms: Uniforms = {
+    tLit: { value: lit.texture }, uSize: shared.uSize!, uFade: { value: 0 }, uFall: { value: 0 },
     uFadeTo: { value: new THREE.Vector3(0.012, 0.02, 0.06) },
   };
-  const varnish = screen.pass(VARNISH, varnishUniforms);
+  const grade = screen.pass(GRADE, gradeUniforms);
   const out = new THREE.Vector2(1, 1);
   const edges = screen.pass(EDGES, { tPicture: { value: varnished.texture }, uSize: shared.uSize!, uOut: { value: out } });
 
   const camera = new THREE.PerspectiveCamera(55, 1, 0.12, 700);
   renderer.setClearColor(0x000000, 0);
   const spot = new THREE.Vector4();
+  const depthBox = new THREE.Box2(new THREE.Vector2(0, 0), new THREE.Vector2(4, 4));
+  const zero2 = new THREE.Vector2(0, 0);
+  const syncVfxResolution = (obj: THREE.Object3D): void => {
+    if (!(obj instanceof THREE.Mesh)) return;
+    const size = shared.uSize!.value as THREE.Vector2;
+    const sync = (mat: THREE.Material): void => {
+      const res = (mat as THREE.ShaderMaterial).uniforms?.resolution?.value;
+      if (res instanceof THREE.Vector2) res.copy(size);
+    };
+    if (Array.isArray(obj.material)) {
+      for (const mat of obj.material) sync(mat);
+    } else if (obj.material) {
+      sync(obj.material);
+    }
+  };
 
   return {
     canvas,
@@ -312,6 +349,7 @@ export async function createView(): Promise<TownView | null> {
     },
     shared,
     scene,
+    vfx,
     feet,
     arrange,
     awake,
@@ -327,7 +365,7 @@ export async function createView(): Promise<TownView | null> {
       const h = Math.max(2, Math.round(height * scale));
       (shared.uSize!.value as THREE.Vector2).set(w, h);
       // A coarser picture uses a corner of what is there: new textures would hold up the very frames that are late.
-      for (const target of [drawn, painted, varnished]) {
+      for (const target of [drawn, painted, lit, varnished]) {
         if (anew || w > target.width || h > target.height) target.setSize(Math.max(w, Math.round(width * most)), Math.max(h, Math.round(height * most)));
         target.viewport.set(0, 0, w, h);
       }
@@ -358,9 +396,10 @@ export async function createView(): Promise<TownView | null> {
       else talk.w = 0;
       shared.uTime!.value = time;
       shared.uStroke!.value = (STROKE_PIXELS * 2 * Math.tan(lens / 2)) / 1080;
-      varnishUniforms.uRelief!.value = 1.05 * Math.max(0.7, Math.min(1.4, (shared.uSize!.value as THREE.Vector2).y / 1080));
-      varnishUniforms.uFade!.value = fade;
-      varnishUniforms.uFall!.value = fall;
+      const size = shared.uSize!.value as THREE.Vector2;
+      reliefUniforms.uRelief!.value = 1.05 * Math.max(0.7, Math.min(1.4, size.y / 1080));
+      gradeUniforms.uFade!.value = fade;
+      gradeUniforms.uFall!.value = fall;
       dawning.value = dawn;
       // Nearest block first, so the paint behind it is never worked out.
       for (const block of still) {
@@ -371,7 +410,15 @@ export async function createView(): Promise<TownView | null> {
       renderer.clear(true, true, false);
       renderer.render(scene, camera);
       screen.draw(paint, painted);
-      screen.draw(varnish, varnished);
+      screen.draw(relief, lit);
+      if (vfx.children.length > 0) {
+        depthBox.max.set(size.x, size.y);
+        renderer.copyTextureToTexture(depth, litDepth, depthBox, zero2);
+        vfx.traverse(syncVfxResolution);
+        renderer.setRenderTarget(lit);
+        renderer.render(vfx, camera);
+      }
+      screen.draw(grade, varnished);
       screen.draw(edges, null);
     },
     project([x, y, z]) {
@@ -380,20 +427,64 @@ export async function createView(): Promise<TownView | null> {
       return { x: ((spot.x / w) * 0.5 + 0.5) * out.x, y: (0.5 - (spot.y / w) * 0.5) * out.y, ahead: spot.w > 0 };
     },
     warmUp(more = []) {
-      const all: THREE.Object3D[] = [...more];
+      const isInVfx = (obj: THREE.Object3D): boolean => {
+        for (let p: THREE.Object3D | null = obj; p; p = p.parent) if (p === vfx) return true;
+        return false;
+      };
+      const seenMeshes = new Set<THREE.Mesh>();
+      const addMeshes = (meshes: readonly THREE.Mesh[], defaultTarget?: THREE.WebGLRenderTarget): Rehearsal[] =>
+        meshes.flatMap((thing) => {
+          if (seenMeshes.has(thing)) return [];
+          seenMeshes.add(thing);
+          const { geometry, material } = thing;
+          return [material].flat().map((one) => {
+            const target = defaultTarget ?? (isInVfx(thing) || !(one instanceof THREE.RawShaderMaterial) ? lit : drawn);
+            // What comes in numbers has none yet, and a shader that draws nothing stays unfinished until it stalls the game.
+            const shape = geometry instanceof THREE.InstancedBufferGeometry && one instanceof THREE.RawShaderMaterial ? keep(speckOf(geometry)) : geometry;
+            return { thing: new THREE.Mesh(shape, one), target, eye: camera };
+          });
+        });
+      const sceneMeshes: THREE.Mesh[] = [];
       scene.traverse((thing) => {
-        if (thing instanceof THREE.Mesh) all.push(thing);
+        if (thing instanceof THREE.Mesh) sceneMeshes.push(thing);
       });
-      const solo = all.flatMap((thing) => {
-        const { geometry, material } = thing as THREE.Mesh<THREE.BufferGeometry, THREE.RawShaderMaterial | THREE.RawShaderMaterial[]>;
-        return [material].flat().map((one) => ({ thing: new THREE.Mesh(geometry, one), target: drawn, eye: camera }));
+      const vfxMeshes: THREE.Mesh[] = [];
+      vfx.traverse((thing) => {
+        if (thing instanceof THREE.Mesh) vfxMeshes.push(thing);
       });
-      const passes = ([[paint, painted], [varnish, varnished], [edges, null]] as const).map(([pass, target]) => ({ thing: pass, target }));
-      return screen.warm([...solo, ...passes]);
+      const solo = [
+        ...addMeshes(more),
+        ...addMeshes(sceneMeshes, drawn),
+        ...addMeshes(vfxMeshes, lit),
+      ];
+      return screen.warm([...solo, ...passes()]);
+    },
+    rest: () => screen.rest(),
+    rehearse(more = [], dress, later = false) {
+      const list: Rehearsal[] = [];
+      const add = (thing: THREE.Object3D): void => {
+        if (!(thing instanceof THREE.Mesh)) return;
+        for (const own of [thing.material].flat() as THREE.Material[]) {
+          if (!(own instanceof THREE.RawShaderMaterial) || rehearsed.has(own)) continue;
+          rehearsed.add(own);
+          const twin = keep(new THREE.RawShaderMaterial());
+          THREE.Material.prototype.copy.call(twin, own);
+          Object.assign(twin, { vertexShader: own.vertexShader, fragmentShader: own.fragmentShader, glslVersion: own.glslVersion, defines: { ...own.defines }, uniforms: { ...own.uniforms } });
+          dress?.(twin);
+          list.push({ thing: new THREE.Mesh(keep(speckOf(thing.geometry)), twin), target: drawn, eye: camera });
+        }
+      };
+      more.forEach(add);
+      scene.traverse(add);
+      vfx.traverse((thing) => {
+        if (thing instanceof THREE.Mesh) for (const one of [thing.material].flat()) list.push({ thing: new THREE.Mesh(thing.geometry, one), target: lit, eye: camera });
+      });
+      screen.begin([...list, ...passes()], later);
     },
     dispose() {
       for (const thing of trash) thing.dispose();
       scene.clear();
+      vfx.clear();
       renderer.dispose();
       if (!context.isContextLost()) renderer.forceContextLoss();
       canvas.remove();
@@ -417,6 +508,9 @@ interface Screen {
    * without holding up the page.
    */
   warm(list: readonly Rehearsal[]): Promise<void>;
+  /** The same behind the page's back, all drawn in one go. `warm` waits for it, unless it may come `later`: then `rest` does it. */
+  begin(list: readonly Rehearsal[], later?: boolean): void;
+  rest(): Promise<void>;
 }
 
 function fullscreen(renderer: THREE.WebGLRenderer, keep: <T extends { dispose(): void }>(thing: T) => T): Screen {
@@ -438,31 +532,77 @@ function fullscreen(renderer: THREE.WebGLRenderer, keep: <T extends { dispose():
     if (target) gl.invalidateFramebuffer(gl.FRAMEBUFFER, [gl.COLOR_ATTACHMENT0]);
     renderer.render(scene, camera);
   };
+  type Scene = { set: THREE.Scene; target: THREE.WebGLRenderTarget | null; eye: THREE.Camera };
+  /** Shaders that are ready or being readied, each for its kind of target. */
+  const seen = new Set<string>();
+  let begun: Promise<void> = Promise.resolve();
+  const waiting: Scene[] = [];
+  const fresh = (list: readonly Rehearsal[]): Scene[] => list.flatMap(({ thing, target, eye = camera }) => {
+    const player = thing instanceof THREE.Mesh ? thing : new THREE.Mesh(geometry, thing);
+    const mat = player.material as THREE.Material & { vertexShader?: string; fragmentShader?: string; defines?: Record<string, unknown> };
+    const defines = mat.defines
+      ? Object.entries(mat.defines).filter(([, value]) => value !== undefined).map(([k, v]) => `${k}=${String(v)}`).sort().join(",")
+      : "";
+    const shaderKey = mat.fragmentShader ? `${mat.vertexShader ?? ""}\0${mat.fragmentShader}\0${defines}` : mat.uuid;
+    const key = `${target ? target.textures[0]?.uuid ?? "" : "screen"}\0${shaderKey}`;
+    if (seen.has(key)) return [];
+    seen.add(key);
+    player.frustumCulled = false;
+    return { set: new THREE.Scene().add(player), target, eye };
+  });
+  const compile = (scenes: readonly Scene[]): Promise<unknown> => Promise.all(scenes.map(({ set, target, eye }) => {
+    renderer.setRenderTarget(target);
+    return renderer.compileAsync(set, eye);
+  }));
+  const show = ({ set, target, eye }: Scene): void => {
+    renderer.setRenderTarget(target);
+    renderer.render(set, eye);
+  };
+  /** Until the graphics card has done all it was told. */
+  const finished = async (): Promise<void> => {
+    const drawn = gl.fenceSync(gl.SYNC_GPU_COMMANDS_COMPLETE, 0);
+    gl.flush();
+    while (drawn && !gl.isContextLost() && gl.getSyncParameter(drawn, gl.SYNC_STATUS) !== gl.SIGNALED) await breathe();
+    gl.deleteSync(drawn);
+  };
   return {
     pass: (fragmentShader, uniforms) => keep(make(fragmentShader, uniforms)),
     draw,
-    async warm(list) {
-      const seen = new Set<string>();
-      const scenes = list.flatMap(({ thing, target, eye = camera }) => {
-        const player = thing instanceof THREE.Mesh ? thing : new THREE.Mesh(geometry, thing);
-        const { fragmentShader } = player.material as THREE.RawShaderMaterial;
-        if (seen.has(fragmentShader)) return [];
-        seen.add(fragmentShader);
-        player.frustumCulled = false;
-        return { set: new THREE.Scene().add(player), target, eye };
-      });
-      await Promise.all(scenes.map(({ set, target, eye }) => {
-        renderer.setRenderTarget(target);
-        return renderer.compileAsync(set, eye);
-      }));
-      for (const { set, target, eye } of scenes) {
+    async rest() {
+      await begun;
+      for (let one = waiting.shift(); one && !gl.isContextLost(); one = waiting.shift()) {
+        show(one);
+        await finished();
+        await new Promise(requestAnimationFrame);
+      }
+    },
+    begin(list, later = false) {
+      const scenes = fresh(list);
+      if (scenes.length === 0) return;
+      const compiled = compile(scenes);
+      if (later) return void waiting.push(...scenes);
+      begun = begun.then(async () => {
+        await compiled;
         if (gl.isContextLost()) return;
-        renderer.setRenderTarget(target);
-        renderer.render(set, eye);
-        const drawn = gl.fenceSync(gl.SYNC_GPU_COMMANDS_COMPLETE, 0);
-        gl.flush();
-        while (drawn && !gl.isContextLost() && gl.getSyncParameter(drawn, gl.SYNC_STATUS) !== gl.SIGNALED) await breathe();
-        gl.deleteSync(drawn);
+        // The questions first: asked between two drawings, each would hold up the page until the one before it is done.
+        // Those of the next lot are still in the queue, and asking about them would hold it up just as long.
+        for (const program of renderer.info.programs ?? []) {
+          if (!(program as unknown as { isReady(): boolean }).isReady()) continue;
+          program.getUniforms();
+          program.getAttributes();
+        }
+        for (const one of scenes) show(one);
+        await finished();
+      });
+    },
+    async warm(list) {
+      await begun;
+      const scenes = fresh(list);
+      await compile(scenes);
+      for (const one of scenes) {
+        if (gl.isContextLost()) return;
+        show(one);
+        await finished();
       }
     },
   };
@@ -474,6 +614,21 @@ function farLights(): THREE.Vector4[] {
     const z = -200 + (i / (FAR_LIGHTS - 1)) * 400 + Math.sin(i * 12.9) * 5;
     return new THREE.Vector4(-198, z, 3, 0.75 + 0.5 * Math.abs(Math.sin(i * 7.7)));
   });
+}
+
+/** One triangle with the same kinds of numbers in it: enough to draw a shader once, and nothing to send. */
+function speckOf(geometry: THREE.BufferGeometry): THREE.BufferGeometry {
+  const speck = geometry instanceof THREE.InstancedBufferGeometry ? new THREE.InstancedBufferGeometry() : new THREE.BufferGeometry();
+  if (speck instanceof THREE.InstancedBufferGeometry) speck.instanceCount = 1;
+  // Without an index three.js looks for `position`, and draws nothing where the corners go by another name.
+  speck.setIndex([0, 1, 2]);
+  for (const [name, own] of Object.entries(geometry.attributes)) {
+    const Numbers = own.array.constructor as new (length: number) => THREE.TypedArray;
+    const each = own instanceof THREE.InstancedBufferAttribute;
+    const numbers = new Numbers((each ? 1 : 3) * own.itemSize);
+    speck.setAttribute(name, each ? new THREE.InstancedBufferAttribute(numbers, own.itemSize, own.normalized) : new THREE.BufferAttribute(numbers, own.itemSize, own.normalized));
+  }
+  return speck;
 }
 
 /** Lets go of the shape once the graphics card has it. It cannot be changed after that. */

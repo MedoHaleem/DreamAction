@@ -1,107 +1,14 @@
+import { type Range, stamp, workshop } from "./dreams/shared";
 import { BOXES, C } from "./kit";
-import { cross, FINE_STROKES, hex, type Look, norm, PaintMesh, random, STRIDE, type Vec3 } from "./mesh";
-import { limb, merge, mould, type P3, type Shape } from "./sdf";
+import { FINE_STROKES, hex, type Look, PaintMesh, random, type Vec3 } from "./mesh";
+import { limb, merge, type P3 } from "./sdf";
+
+export { stamp, type Standing } from "./dreams/shared";
 
 /**
  * The things the patients dream of, each alone around the origin: x runs to its own left, y up and z forward.
  * Sizes are centimetres read off docs/campaign/reference/views; parts.json beside those pictures lists them.
  */
-
-type Range = readonly [number, number];
-
-/** Building in centimetres; every part is brushed finely, because dreams are seen from close by. */
-function workshop(mesh: PaintMesh) {
-  const fine = (look: Look): Look => ({ map: FINE_STROKES, ...look, id: look.id ?? mesh.freshId() });
-  const at = (side: number, up: number, front: number): Vec3 => [side / 100, up / 100, front / 100];
-  const box = ([s0, s1]: Range, [u0, u1]: Range, [f0, f1]: Range, look: Look): void =>
-    mesh.box((s0 + s1) / 200, u0 / 100, (f0 + f1) / 200, (s1 - s0) / 100, (u1 - u0) / 100, (f1 - f0) / 100, fine(look), "");
-  /** A flat outline of [front, up] corners, as thick as `side` is wide. */
-  const cut = ([s0, s1]: Range, outline: readonly Range[], own: Look): void => {
-    const look = fine(own);
-    const next = (i: number): Range => outline[(i + 1) % outline.length]!;
-    const area = outline.reduce((sum, [f, u], i) => sum + u * next(i)[0] - f * next(i)[1], 0);
-    const round = area > 0 ? outline : [...outline].reverse();
-    round.forEach(([f, u], i) => {
-      const [g, v] = round[(i + 1) % round.length]!;
-      mesh.quad(at(s1, u, f), at(s0, u, f), at(s0, v, g), at(s1, v, g), look);
-      if (i === 0 || i === round.length - 1) return;
-      const [first, last] = [round[0]!, round[i + 1]!];
-      mesh.tri(at(s1, first[1], first[0]), at(s1, u, f), at(s1, last[1], last[0]), [1, 0, 0], [1, 0, 0], [1, 0, 0], look);
-      mesh.tri(at(s0, first[1], first[0]), at(s0, last[1], last[0]), at(s0, u, f), [-1, 0, 0], [-1, 0, 0], [-1, 0, 0], look);
-    });
-  };
-  /** The same part on both sides. */
-  const pair = (draw: (side: (range: Range) => Range) => void): void => {
-    draw(([a, b]) => [a, b]);
-    draw(([a, b]) => [-b, -a]);
-  };
-  /** Oval rings of [up, half width, half depth, middle in front], one above the other. */
-  const loft = (rows: readonly (readonly [number, number, number, number])[], own: Look, around = 18): void => {
-    const look = fine(own);
-    const point = (row: number, i: number): Vec3 => {
-      const [up, wide, deep, middle] = rows[Math.max(0, Math.min(rows.length - 1, row))]!;
-      const a = (i / around) * Math.PI * 2;
-      return at(Math.cos(a) * wide, up, middle + Math.sin(a) * deep);
-    };
-    const less = (a: Vec3, b: Vec3): Vec3 => [a[0] - b[0], a[1] - b[1], a[2] - b[2]];
-    const normal = (row: number, i: number): Vec3 => norm(cross(less(point(row + 1, i), point(row - 1, i)), less(point(row, i + 1), point(row, i - 1))));
-    for (let row = 0; row < rows.length - 1; row++) for (let i = 0; i < around; i++) {
-      const [a, b, c, d] = [[row, i], [row + 1, i], [row + 1, i + 1], [row, i + 1]] as const;
-      const corner = ([r, k]: readonly [number, number]): [Vec3, Vec3] => [point(r, k), normal(r, k)];
-      const [[pa, na], [pb, nb], [pc, nc], [pd, nd]] = [corner(a), corner(b), corner(c), corner(d)];
-      mesh.tri(pa, pb, pc, na, nb, nc, look);
-      mesh.tri(pa, pc, pd, na, nc, nd, look);
-    }
-  };
-  /** Clay: a soft shape, in metres, inside a box given in centimetres. */
-  const clay = (shape: Shape, low: P3, high: P3, cell: number, own: Look): void => {
-    const look = fine(own);
-    const { position, normal, index } = mould(shape, at(...low), at(...high), cell / 100);
-    const corner = (from: Float32Array, i: number): Vec3 => [from[i * 3]!, from[i * 3 + 1]!, from[i * 3 + 2]!];
-    for (let k = 0; k < index.length; k += 3) {
-      const [a, b, c] = [index[k]!, index[k + 1]!, index[k + 2]!];
-      mesh.tri(corner(position, a), corner(position, b), corner(position, c), corner(normal, a), corner(normal, b), corner(normal, c), look);
-    }
-  };
-  /** A mark on a flat face, a hair in front of it: on top of something, or on its front. */
-  const mark = (on: "top" | "front", [s0, s1]: Range, [a0, a1]: Range, height: number, look: Look): void => {
-    const corners = on === "top"
-      ? [at(s0, height, a1), at(s1, height, a1), at(s1, height, a0), at(s0, height, a0)] as const
-      : [at(s0, a0, height), at(s1, a0, height), at(s1, a1, height), at(s0, a1, height)] as const;
-    mesh.quad(...corners, fine(look), on === "top" ? [0, 1, 0] : [0, 0, 1]);
-  };
-  return { at, box, cut, pair, loft, clay, mark };
-}
-
-export interface Standing {
-  x: number;
-  y: number;
-  z: number;
-  heading: number;
-}
-
-/** Ids that a model's parts got in the scene it was copied into. */
-const NAMED = new WeakMap<PaintMesh, Map<PaintMesh, Map<number, number>>>();
-/** Where the paint id is among a corner's numbers. */
-const ID = 9;
-
-/** Copies a model into a scene, turned to `heading`. Its parts get ids of the scene, or strokes would run on into the wall behind. */
-export function stamp(into: PaintMesh, model: PaintMesh, { x, y, z, heading }: Standing): void {
-  const models = NAMED.get(into) ?? new Map<PaintMesh, Map<number, number>>();
-  NAMED.set(into, models);
-  const ids = models.get(model) ?? new Map<number, number>();
-  models.set(model, ids);
-  const named = (id: number): number => {
-    if (!ids.has(id)) ids.set(id, into.freshId());
-    return ids.get(id)!;
-  };
-  const [c, s] = [Math.cos(heading), Math.sin(heading)];
-  const { data } = model;
-  for (let i = 0; i < data.length; i += STRIDE) {
-    const [px, py, pz, nx, ny, nz] = [data[i]!, data[i + 1]!, data[i + 2]!, data[i + 3]!, data[i + 4]!, data[i + 5]!];
-    into.data.push(x + px * c + pz * s, y + py, z - px * s + pz * c, nx * c + nz * s, ny, -nx * s + nz * c, ...data.slice(i + 6, i + ID), named(data[i + ID]!), ...data.slice(i + ID + 1, i + STRIDE));
-  }
-}
 
 /** A desk for two with its bench, as in Egyptian state schools. Its front is turned to the teacher. */
 export function schoolDesk(): PaintMesh {

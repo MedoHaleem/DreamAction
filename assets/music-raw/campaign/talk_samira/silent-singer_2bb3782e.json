@@ -1,0 +1,16 @@
+{
+  "id": "2bb3782e-d564-4133-b68c-262f5be74e8d",
+  "title": "Silent Singer",
+  "duration_s": 145.04,
+  "sound_prompt": "This is a hushed, elegant, and restrained instrumental piece in D minor with a clean, intimate, and polished production, containing no vocals. The track is led by a solo violin playing a clear, memorable, and quiet melody reminiscent of an old Egyptian ballad, phrased with long, contemplative pauses where a vocal line would sit. The subtle harmonic accompaniment is built around sparse, muted felt piano chords and a single soft bowed cello providing a warm, sustained low-register foundation, completely free of percussion. The track maintains an even, restrained dynamic level from start to finish with no build-ups or fades, designed to sit unobtrusively under dialogue. The production is clean, warm, and high-fidelity, featuring a focused, centered mix with gentle room reverb that provides depth and quiet intimacy.",
+  "lyrics": "[Instrumental]",
+  "op_type": "lyria__generate_song",
+  "conversation_id": "81179ecf-276d-4620-a246-b3b24dfbdb6f",
+  "source_clip_id": null,
+  "created_at": "2026-12-26T22:59:44.536985Z",
+  "privacy": "unlisted",
+  "wav_url": "https://media.flowmusic.app/clips/2bb3782e-d564-4133-b68c-262f5be74e8d.wav",
+  "audio_url": "https://media.flowmusic.app/clips/2bb3782e-d564-4133-b68c-262f5be74e8d.m4a",
+  "image_url": "https://media.flowmusic.app/assets/f135eaae-9e00-5858-a46e-6750f146969d.jpg",
+  "web_url": "https://www.flowmusic.app/song/2bb3782e-d564-4133-b68c-262f5be74e8d"
+}

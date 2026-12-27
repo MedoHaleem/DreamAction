@@ -1,14 +1,16 @@
-import type { TownspersonId } from "../../../game/campaign/townspeople";
 import banisherModel from "../../../assets/campaign/people/banisher.bin?url&inline";
+import esmatModel from "../../../assets/campaign/people/esmat.bin?url&inline";
 import hamadaModel from "../../../assets/campaign/people/hamada.bin?url&inline";
 import idrisModel from "../../../assets/campaign/people/idris.bin?url&inline";
 import kamalModel from "../../../assets/campaign/people/kamal.bin?url&inline";
 import mariamModel from "../../../assets/campaign/people/mariam.bin?url&inline";
 import salmaModel from "../../../assets/campaign/people/salma.bin?url&inline";
+import samiraModel from "../../../assets/campaign/people/samira.bin?url&inline";
 import sayedModel from "../../../assets/campaign/people/sayed.bin?url&inline";
 import ummKarimModel from "../../../assets/campaign/people/umm_karim.bin?url&inline";
 import { urlToArrayBuffer } from "../../data-url";
 import { hex, type Rgb } from "./mesh";
+import type { CAST } from "./layout";
 import { BONES, JOINT, PAINTS } from "./skeleton";
 
 /**
@@ -17,7 +19,7 @@ import { BONES, JOINT, PAINTS } from "./skeleton";
  * file unpacks them. `pose.ts` moves the bones; the shader paints them.
  */
 
-export type PersonId = "banisher" | "mariam" | "kamal" | TownspersonId;
+export type PersonId = (typeof CAST)[number];
 
 /** A model with three corners of its own for every triangle, so a real edge can stay sharp. */
 export interface PersonModel {
@@ -102,6 +104,17 @@ export const FACES: Record<PersonId, FaceLook> = {
     like: "kamal", age: 0.9, brows: 1.2,
     skin: hex("#a86c4e"), blush: hex("#a85a3f"), shadow: hex("#56301f"), iris: hex("#5a3018"), line: hex("#140b09"), brow: hex("#86796f"),
     lip: hex("#74463a"), stubble: hex("#b9b4b0"), stubbleAmount: 0.3, browTilt: 0.1, smile: 0.0012, tired: 0.35,
+  },
+  // Still made up as for the stage, though she no longer goes on it.
+  samira: {
+    like: "mariam", age: 0.45, brows: 1,
+    skin: hex("#d6a077"), blush: hex("#c65f4c"), shadow: hex("#683a30"), iris: hex("#45301c"), line: hex("#150b0e"), brow: hex("#1c1213"),
+    lip: hex("#a83c3e"), stubble: hex("#c08c68"), stubbleAmount: 0, browTilt: 0.1, smile: -0.0004, tired: 0.4,
+  },
+  esmat: {
+    like: "mariam", age: 0.85, brows: 0.9,
+    skin: hex("#dcae88"), blush: hex("#bf7360"), shadow: hex("#644038"), iris: hex("#4a4034"), line: hex("#261716"), brow: hex("#7d746e"),
+    lip: hex("#a06a5c"), stubble: hex("#c49c7e"), stubbleAmount: 0, browTilt: 0.03, smile: 0.0014, tired: 0.8,
   },
 };
 
@@ -268,4 +281,5 @@ export function soften({ corners, position: p, normal, color }: Pick<PersonModel
 export const MODELS: Record<PersonId, () => Promise<PersonModel>> = {
   banisher: () => unpack(banisherModel), mariam: () => unpack(mariamModel), kamal: () => unpack(kamalModel),
   hamada: () => unpack(hamadaModel), umm_karim: () => unpack(ummKarimModel), sayed: () => unpack(sayedModel), salma: () => unpack(salmaModel), idris: () => unpack(idrisModel),
+  samira: () => unpack(samiraModel), esmat: () => unpack(esmatModel),
 };

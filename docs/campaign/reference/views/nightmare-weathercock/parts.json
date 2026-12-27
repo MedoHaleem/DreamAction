@@ -1,0 +1,317 @@
+{
+ "size": {
+  "wide": 52.2,
+  "high": 189.8,
+  "deep": 192.6
+ },
+ "axes": "Centimetres. Zero is the tip of the spike. Sides to its left, up, front the way its arrow points.",
+ "parts": {
+  "arrow": {
+   "colour": "rusty iron; along the edges of its head ember, lit as a threat",
+   "on": "frame",
+   "up": 101,
+   "front": [
+    -96.6,
+    96
+   ],
+   "shaft radius": 1.9,
+   "head": {
+    "front": [
+     69,
+     96
+    ],
+    "barbs up and down": 8.7,
+    "barbs to the sides": 7
+   },
+   "feathers": {
+    "front": [
+     -96.6,
+     -61
+    ],
+    "up and down": 9.9,
+    "to the sides": 7.1
+   }
+  },
+  "trunk": {
+   "colour": "folded iron, rust in patches",
+   "on": "the arrow, about which it turns",
+   "rows [up, front, back, half wide]": [
+    [
+     61,
+     5.2,
+     -5.4,
+     5.2
+    ],
+    [
+     73,
+     12,
+     -11,
+     9.5
+    ],
+    [
+     80,
+     24,
+     -20.5,
+     13.5
+    ],
+    [
+     88,
+     36,
+     -28.5,
+     16
+    ],
+    [
+     97,
+     31,
+     -35.5,
+     17
+    ],
+    [
+     111,
+     34,
+     -40,
+     16.5
+    ],
+    [
+     120,
+     32,
+     -36,
+     12
+    ],
+    [
+     122.5,
+     25,
+     -31,
+     6
+    ]
+   ]
+  },
+  "glass": {
+   "colour": "amber, lit as the weak spot",
+   "on": "trunk",
+   "middle": [
+    0,
+    100.5,
+    37.5
+   ],
+   "radius": 9.3,
+   "collar": "ten torn teeth, 12.6 to 15 from its middle",
+   "lids": "two quarter shells, radius 10.6"
+  },
+  "neck": {
+   "colour": "iron, cut like a collar below",
+   "on": "trunk",
+   "joint": [
+    0,
+    124,
+    22
+   ],
+   "rows [up, front, back, half wide]": [
+    [
+     120,
+     46.5,
+     3.5,
+     17.5
+    ],
+    [
+     130,
+     42,
+     6.5,
+     14.8
+    ],
+    [
+     142,
+     39.5,
+     14.5,
+     11.8
+    ],
+    [
+     158,
+     38.5,
+     22.5,
+     8.8
+    ]
+   ]
+  },
+  "head": {
+   "colour": "iron, rusty at the back",
+   "on": "neck",
+   "joint": [
+    0,
+    158,
+    31
+   ],
+   "up": [
+    151.5,
+    169.4
+   ],
+   "front": [
+    24,
+    50
+   ],
+   "half wide": 11.2,
+   "beak ends at": [
+    0,
+    157,
+    61.2
+   ],
+   "lower beak ends at": [
+    0,
+    148.8,
+    56.2
+   ],
+   "comb": {
+    "up": [
+     161,
+     189.8
+    ],
+    "front": [
+     9.4,
+     49.6
+    ],
+    "half thick": 3
+   },
+   "wattle": {
+    "up": [
+     132.6,
+     153.5
+    ],
+    "front": [
+     38.5,
+     49.4
+    ]
+   }
+  },
+  "wing": {
+   "pair": true,
+   "colour": "iron with bare edges",
+   "on": "trunk",
+   "shield [front, up]": [
+    [
+     24.2,
+     104
+    ],
+    [
+     20.6,
+     116
+    ],
+    [
+     9.8,
+     120.4
+    ],
+    [
+     -9.6,
+     111.5
+    ],
+    [
+     -13,
+     93.2
+    ],
+    [
+     0,
+     82
+    ],
+    [
+     17.4,
+     93.4
+    ]
+   ],
+   "side": [
+    15,
+    25.6
+   ],
+   "three quills end at [front, up]": [
+    [
+     -27.8,
+     103
+    ],
+    [
+     -37.8,
+     92
+    ],
+    [
+     -40.2,
+     84.3
+    ]
+   ]
+  },
+  "tail feathers": {
+   "colour": "iron, bare edges",
+   "on": "trunk",
+   "number": 5,
+   "end at [front, up]": [
+    [
+     -41.8,
+     182
+    ],
+    [
+     -69.4,
+     175.2
+    ],
+    [
+     -85.2,
+     152.6
+    ],
+    [
+     -85.6,
+     122.4
+    ],
+    [
+     -71,
+     158.6
+    ]
+   ]
+  },
+  "leg": {
+   "colour": "rusty iron",
+   "on": "trunk, into which it slides",
+   "radius": 3.3,
+   "up": [
+    34,
+    80
+   ],
+   "spur ends at": [
+    0,
+    45.4,
+    -13
+   ],
+   "spike": {
+    "up": [
+     0,
+     27
+    ],
+    "radius": 2.9
+   }
+  },
+  "toes": {
+   "colour": "iron",
+   "on": "leg",
+   "number": 3,
+   "degrees from the front to its left": [
+    -24,
+    77,
+    203
+   ],
+   "reach": [
+    20,
+    18,
+    14.5
+   ],
+   "highest": 30.5,
+   "tips up": 3.6
+  }
+ },
+ "settled": [
+  "front.jpg and three-quarter.jpg show the side again: there is no view from the front, so no pair check from the front was possible. Side and back were checked.",
+  "side.jpg decides length and height; back.jpg only the width of the trunk, the neck, the comb and the wings.",
+  "The arrow runs from front to back through the body. back.jpg shows it sideways: wrong, as is its length there.",
+  "back.jpg spreads the tail as two fans to both sides, eight feathers. creatures.json says five and side.jpg shows one fan along the body: five, upright along the body, leaning out of its middle by at most a fifth of their length so that they show from behind. Left in the back view for this reason: everything beyond 27 cm to either side.",
+  "side.jpg shows four of the five feathers. The fifth stands behind them between the second and the third, where the picture has a gap. Left in the side view, 139 to 159 cm up, 48 to 71 cm behind the middle.",
+  "The gap at the root between the first and the second feather, 130 to 141 cm up, is up to 5 cm wider than painted.",
+  "The toes are painted short and to one side, their tips 7 to 15 cm above the spike's. It stands and lands on them: they are set about evenly around the spike and reach down to 3.6 cm. Left in the side view, 3 to 17 cm up, 10 to 15 cm behind the middle.",
+  "The arrow's head and its feathers have shorter fins to the sides as well, in no view: the player reads the arrow from behind and above.",
+  "Two iron lids close over the glass while it is not to be hit, in no view. As modelled they are open and lie within the trunk.",
+  "The leg slides into the trunk and the trunk turns about the arrow, in no view: its movements need both.",
+  "The list was made and settled by the one who built it; nobody else has approved it."
+ ]
+}

@@ -1,0 +1,238 @@
+/* The palette, the painted buttons and the dialog, from the Starry Night design system of Lucid Dreaming.
+   Ultramarine and Prussian blue recede; cadmium gold marks what can be acted on. */
+
+@font-face {
+  font-family: "Cinzel";
+  src: url("../assets/fonts/cinzel-latin-600.woff2") format("woff2");
+  font-weight: 600;
+  font-display: swap;
+}
+
+:root {
+  color-scheme: dark;
+  /* Painted night: never flat black. */
+  --night-1000: #080b20;
+  --ink: #f0ead9;
+  --mute: #b8b1d2;
+  --cream: #fff2d6;
+  --ochre-bright: #d9b56a;
+  /* The one brightest gold. It means "you can act here". */
+  --gold: #ffd36a;
+
+  /* Strokes of oil paint: the alpha carries the bristles' outline, the colours their relief. */
+  --brush-hero: url("../assets/ui/brush-hero.webp");
+  --brush-pill-a: url("../assets/ui/brush-pill-a.webp");
+  --brush-pill-b: url("../assets/ui/brush-pill-b.webp");
+  --brush-pill-c: url("../assets/ui/brush-pill-c.webp");
+  --brush-ghost: url("../assets/ui/brush-ghost.webp");
+  --brush-wide-a: url("../assets/ui/brush-wide-a.webp");
+  --brush-ground: url("../assets/ui/brush-ground.webp");
+  --brush-dab: url("../assets/ui/brush-dab.webp");
+
+  --serif: Georgia, "Times New Roman", serif;
+  --serif-display: "Cinzel", Georgia, "Times New Roman", serif;
+  --sans: "Segoe UI", system-ui, -apple-system, BlinkMacSystemFont, sans-serif;
+}
+
+*,
+*::before,
+*::after {
+  box-sizing: border-box;
+}
+
+body {
+  margin: 0;
+  background: var(--night-1000);
+  color: var(--ink);
+  font: 15px/1.48 var(--sans);
+  -webkit-font-smoothing: antialiased;
+}
+
+[hidden] {
+  display: none !important;
+}
+
+h1,
+h2,
+p {
+  margin: 0;
+}
+
+h2 {
+  color: #fff1d2;
+  font: 600 clamp(24px, 3.1vw, 35px) / 1.14 var(--serif-display);
+  letter-spacing: 0.012em;
+  text-wrap: balance;
+}
+
+small {
+  font-size: 13px;
+}
+
+.row {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+}
+
+/* ── Buttons ───────────────────────────────────────────────────────────────── */
+
+/* The button only holds the place and casts the shadow; the stroke is painted by ::after, under the words. */
+:where(button, a.ghost) {
+  --brush-tex: var(--brush-pill-a);
+  --brush-blend: soft-light;
+  --brush-ink: #f8f1df;
+  --brush-deep: #0b1e48;
+  --brush-mid: #1c4282;
+  --brush-bright: #3367ad;
+  --brush-glow: rgba(122, 212, 232, 0.24);
+  --brush-warm: rgba(242, 198, 112, 0.12);
+  --brush-fringe-shadow: rgba(4, 9, 28, 0.6);
+  --brush-glow-shadow: rgba(124, 206, 232, 0.32);
+  --brush-bleed-x: -5px;
+  --brush-bleed-y: -3px;
+  --brush-paint:
+    radial-gradient(ellipse 68% 95% at 18% 18%, var(--brush-glow), transparent 62%),
+    radial-gradient(ellipse 52% 85% at 78% 85%, var(--brush-warm), transparent 66%),
+    linear-gradient(166deg, var(--brush-bright) 0%, var(--brush-mid) 48%, var(--brush-deep) 100%);
+  position: relative;
+  isolation: isolate;
+  padding: 10px 26px 10px 22px;
+  border: 0;
+  border-radius: 10px;
+  background: none;
+  color: var(--brush-ink);
+  font: inherit;
+  text-align: left;
+  text-decoration: none;
+  text-shadow: 0 1px 2px rgba(4, 9, 28, 0.72);
+  cursor: pointer;
+  filter: drop-shadow(0 5px 8px var(--brush-fringe-shadow));
+  transition: translate 0.18s ease, rotate 0.18s ease, filter 0.2s ease;
+  -webkit-tap-highlight-color: transparent;
+}
+
+/* Neighbours never look stamped. */
+:where(button:nth-of-type(3n + 2)) {
+  --brush-tex: var(--brush-pill-b);
+}
+
+:where(button:nth-of-type(3n)) {
+  --brush-tex: var(--brush-pill-c);
+}
+
+:where(button, a.ghost)::after {
+  content: "";
+  position: absolute;
+  inset: var(--brush-bleed-y) var(--brush-bleed-x);
+  z-index: -1;
+  background: var(--brush-tex) center / 100% 100% no-repeat, var(--brush-paint);
+  background-blend-mode: var(--brush-blend), normal, normal, normal;
+  mask: var(--brush-tex) center / 100% 100% no-repeat;
+  pointer-events: none;
+}
+
+:is(button, a.ghost):hover:not(:disabled) {
+  translate: 0 -2px;
+  rotate: -0.25deg;
+  filter: drop-shadow(0 0 11px var(--brush-glow-shadow)) drop-shadow(0 7px 11px var(--brush-fringe-shadow)) brightness(1.07) saturate(1.08);
+}
+
+:is(button, a.ghost):active:not(:disabled) {
+  translate: 0 1px;
+  rotate: 0.15deg;
+  filter: drop-shadow(0 3px 5px var(--brush-fringe-shadow)) brightness(0.96) saturate(1.03);
+}
+
+/* The light follows the bristles instead of boxing them in. */
+:is(button, a.ghost):focus-visible {
+  outline: none;
+  translate: none;
+  rotate: none;
+  filter: drop-shadow(0 0 1.4px #fff8dc) drop-shadow(0 0 2.6px var(--gold)) drop-shadow(0 0 10px rgba(255, 211, 106, 0.68)) drop-shadow(0 6px 10px var(--brush-fringe-shadow));
+}
+
+button:disabled {
+  opacity: 0.46;
+  cursor: default;
+  filter: drop-shadow(0 4px 6px var(--brush-fringe-shadow)) saturate(0.45) brightness(0.88);
+}
+
+/* What to do next: a sunlit stroke of gold with dark words. */
+button.go {
+  --brush-tex: var(--brush-hero);
+  --brush-blend: overlay;
+  --brush-ink: #2b1804;
+  --brush-deep: #c78118;
+  --brush-mid: var(--gold);
+  --brush-bright: #ffecaa;
+  --brush-glow: rgba(255, 253, 232, 0.48);
+  --brush-warm: rgba(214, 130, 26, 0.28);
+  --brush-fringe-shadow: rgba(96, 56, 8, 0.5);
+  --brush-glow-shadow: rgba(255, 211, 106, 0.44);
+  font-weight: 700;
+  text-align: center;
+  text-shadow: 0 1px 0 rgba(255, 248, 220, 0.46);
+}
+
+/* A quiet one: a dry wash of twilight. */
+.ghost {
+  --brush-tex: var(--brush-ghost);
+  --brush-ink: #e5decc;
+  --brush-deep: rgba(14, 26, 58, 0.58);
+  --brush-mid: rgba(28, 52, 98, 0.52);
+  --brush-bright: rgba(54, 92, 146, 0.44);
+  --brush-glow: rgba(176, 224, 240, 0.16);
+  --brush-warm: rgba(224, 196, 142, 0.08);
+  --brush-fringe-shadow: rgba(4, 9, 28, 0.3);
+  --brush-glow-shadow: rgba(126, 206, 232, 0.2);
+  font-weight: 500;
+}
+
+@media (forced-colors: active) {
+  :is(button, a.ghost):focus-visible {
+    outline: 3px solid Highlight;
+    outline-offset: 3px;
+  }
+}
+
+/* ── Dialog ────────────────────────────────────────────────────────────────── */
+
+#veil {
+  width: min(560px, 100% - 32px);
+  max-height: 88dvh;
+  padding: 24px;
+  overflow: auto;
+  border: 1px solid rgba(222, 190, 122, 0.3);
+  border-radius: 18px;
+  background: linear-gradient(165deg, rgba(29, 31, 70, 0.98), rgba(15, 17, 43, 0.98));
+  color: var(--ink);
+  box-shadow: 0 26px 80px rgba(4, 6, 22, 0.66), inset 0 1px 0 rgba(255, 235, 190, 0.06);
+}
+
+#veil::backdrop {
+  background: radial-gradient(ellipse at 50% 40%, rgba(25, 23, 61, 0.74), rgba(5, 7, 22, 0.9));
+  backdrop-filter: blur(5px);
+}
+
+#veil p {
+  margin: 14px 0 20px;
+  color: #e5def1;
+}
+
+#veil .row {
+  gap: 12px 18px;
+}
+
+#veil button {
+  min-height: 46px;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation-duration: 150ms !important;
+    transition-duration: 150ms !important;
+  }
+}

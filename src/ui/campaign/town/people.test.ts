@@ -1,5 +1,7 @@
 import { describe, expect, it } from "vitest";
-import { soften } from "./people";
+import { CAST } from "./layout";
+import { FACES, MODELS, soften } from "./people";
+import { LIGHT } from "./shaders";
 import { PAINTS } from "./skeleton";
 
 type Point = readonly [number, number, number];
@@ -65,5 +67,14 @@ describe("rounding the people", () => {
   it("leaves the paint and the light at each corner alone", () => {
     const { model } = pair(40, [RED, RUST]);
     for (let c = 0; c < 6; c++) expect([model.normal[c * 4 + 3], model.color[c * 4 + 3]]).toEqual([5, PAINTS.indexOf("cloth")]);
+  });
+});
+
+describe("the cast", () => {
+  it("has a face, a model and a shadow for everybody", () => {
+    expect(Object.keys(FACES).sort()).toEqual([...CAST].sort());
+    expect(Object.keys(MODELS).sort()).toEqual([...CAST].sort());
+    expect(LIGHT).toContain(`uFeet[${CAST.length}]`);
+    expect(LIGHT).toContain(`i<${CAST.length};`);
   });
 });

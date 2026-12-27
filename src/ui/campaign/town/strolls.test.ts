@@ -1,7 +1,7 @@
 import { describe, expect, it } from "vitest";
 import { PATIENT_IDS } from "../../../game/campaign/story";
 import { TOWNSPERSON_IDS, type TownspersonId } from "../../../game/campaign/townspeople";
-import { groundY, KERB, PATIENT_SPOTS, PROPS, SOLIDS, solidsWith, SPAWN } from "./layout";
+import { groundY, KERB, PATIENT_SPOTS, PROPS, SOLIDS, solidsWith, SPAWN, TABLES } from "./layout";
 import { answerShot, clearance, HERO_RADIUS, isBehindPost, meetInStreet, nearestPerson, pushOut, talkShot } from "./motion";
 import { createStrolls, inView, isSeated, STROLLS, settlesAt, type Street, type Strolls, WALKER_RADIUS, type Walker } from "./strolls";
 
@@ -148,6 +148,19 @@ describe("the strolls of the townspeople", () => {
         if (near !== id) throw new Error(`${near} takes the prompt from ${id}`);
       }
     });
+  });
+
+  it("keep Samira at the edge of the ahwa's light and Esmat by the river, out of everybody's way", () => {
+    const strolls = createStrolls();
+    const [samira, esmat] = [walkerIn(strolls, "samira"), walkerIn(strolls, "esmat")];
+    let nearest = Infinity;
+    live(strolls, street(), 400, () => {
+      expect(samira.x > -22 && samira.x < -9 && samira.z > 1 && samira.z < 3.2).toBe(true);
+      expect(esmat.x > -38 && esmat.x < -35 && esmat.z > -13.5 && esmat.z < -9.5).toBe(true);
+      for (const table of TABLES) nearest = Math.min(nearest, gap(samira, table));
+      for (const other of strolls.walkers) for (const one of [samira, esmat]) if (other !== one && gap(other, one) < 1) throw new Error(`${other.id} brushes past ${one.id}`);
+    });
+    expect(nearest).toBeGreaterThan(1.8);
   });
 
   it("are walked with their feet, and at a walking pace", () => {

@@ -1,0 +1,43 @@
+{
+  "size": { "wide": 310.3, "high": 410, "deep": 140.5 },
+  "about": "Centimetres for The Uncoupled Engine (Form 2 of The Stoker), read from docs/campaign/reference/views/nightmare-stoker-second/{front,back}.jpg and isolated per-part orthographic sets. +side is creature's left (right in front view), +up is height from y=0 floor, +front is forward (+z). Whole-body front centerline lies at -31.4 cm from raw outline midpoint due to the upright halberd on +side.",
+  "budgets": {
+    "head": 1800,
+    "torso": 3400,
+    "back": 2200,
+    "arms": 2400,
+    "legs": 2600,
+    "weapons": 2100,
+    "total_target": 14500,
+    "hard_cap": 16000
+  },
+  "parts": {
+    "helmet": { "on": "neck", "side": [-24, 24], "up": [328, 376], "front": [-20, 34], "colour": "black riveted iron, brass brow strip, ember eye slits (threat), dark iron grate visor" },
+    "horns": { "pair": true, "on": "helmet", "side": [14, 28], "up": [368, 396], "front": [-6, 16], "colour": "black iron" },
+    "smokestacks": { "pair": true, "on": "chest", "rows [up, side, side, front, front]": [[336, 18, 32, -26, -8], [394, 34, 52, -40, -18]], "colour": "black riveted iron, tarnished brass rim collar" },
+    "collar yoke": { "on": "chest", "side": [-62, 62], "up": [306, 332], "front": [-28, 30], "colour": "black riveted iron with rust rim" },
+    "governor orbs": { "pair": true, "on": "collar yoke", "side": [42, 62], "up": [318, 342], "front": [4, 24], "colour": "glowing amber glass (weak) in tarnished brass cage; shootable breakable pieces" },
+    "amber firebox core": { "on": "chest", "rows [up, radius]": [[234, 28], [244, 24], [302, 24], [312, 28]], "front_offset": 6, "colour": "glowing amber cylindrical core (weak) held in riveted brass rings" },
+    "boiler ribs": { "pair": true, "count_per_side": 5, "on": "spine", "side": [18, 66], "up": [234, 314], "front": [-34, 34], "colour": "curved riveted black-iron plates with rust streaks framing the exposed amber core" },
+    "spine & waist": { "on": "pelvis", "side": [-14, 14], "up": [200, 316], "front": [-36, -6], "colour": "armoured dark-iron vertebral plates and brass clamp rings" },
+    "pelvis": { "on": "hips", "side": [-44, 44], "up": [168, 206], "front": [-26, 22], "colour": "faceted black riveted iron crankshaft block" },
+    "boiler-drum wings": { "pair": true, "on": "wingRoot", "side": [32, 134], "up": [266, 392], "front": [-106, -26], "colour": "split curved black riveted iron boiler drum halves with capped outer nozzles, concave ember-lit inner cavity (threat), curved segmented copper steam pipes" },
+    "pauldrons & steam-piston arms": { "pair": true, "on": "chest", "side": [62, 148], "up": [146, 320], "front": [-24, 30], "colour": "faceted riveted iron pauldrons, dual steel hydraulic piston rods, brass flywheel elbow pins, riveted box-gauntlets and iron fists" },
+    "thigh girders": { "pair": true, "on": "pelvis", "side": [24, 52], "up": [104, 186], "front": [-12, 18], "colour": "faceted riveted black iron with twin rear copper hydraulic pipes" },
+    "knee driving wheels": { "pair": true, "on": "knees", "side": [58, 78], "up": [56, 152], "front": [-40, 56], "colour": "vertical spoked dark-iron 12-spoke locomotive driving wheels (diameter 96 cm) with crescent counterweight, tarnished brass hub (plain), outer siderod" },
+    "connecting-rod shins": { "pair": true, "on": "knees", "side": [28, 56], "up": [16, 104], "front": [-8, 22], "colour": "twin parallel silver-steel hydraulic connecting rods with brass ankle hubs" },
+    "rail-clamp boots": { "pair": true, "on": "ground", "side": [17.5, 67.5], "up": [0, 28], "front": [-22, 46], "colour": "broad riveted black iron with three splayed front rail claws (+front) and compact rear heel clamp (-front), flat at up=0" },
+    "clinker-hook halberd": { "on": "handL (+side)", "side": [116, 176], "up": [0, 410], "front": [0, 32], "colour": "410 cm riveted iron shaft grounded at up=0, brass bands, central iron spear tip, curved glowing ember-red hot clinker hooks (threat) and notched iron axe fluke" },
+    "coupling-head flail": { "on": "handR (-side)", "side": [-144, -92], "up": [24, 146], "front": [-16, 28], "colour": "6-link heavy black-iron chain hanging from right gauntlet to octagonal spiked dark-iron locomotive coupling head with brass collars, 4 corner spikes + bottom spike, glowing ember-red molten cracks (threat)" }
+  },
+  "settled": [
+    "Whole-body side.jpg and three-quarter.jpg hit the 2-repaint cap with nano2 pixel-locking onto front.jpg; front.jpg and back.jpg agree within 0-4 px (0 places > 20.5 cm off mirrored) and win all X widths and Y heights.",
+    "Z-depths are read from the cleanly rotated isolated per-part side elevations: head/side.jpg (depth ~0.91x width, forward grate jaw, rear smokestack tilt ~22 deg), back/side.jpg (rescaled 0.795 to match front height; backward-upward boiler drum sweep, discarding front-bled yoke bridge), legs/side.jpg left leg (flat circular 12-spoke wheel, forward-angled thigh girder, 70 cm boot length with upturned front toe claws and rear heel clamp, ignoring ghost right leg), and weapons/side.jpg (narrow beveled halberd blade thickness, symmetric octagonal coupling head).",
+    "Torso and arms side views bled front layouts; torso depth settles parametrically around the circular cylindrical amber firebox core (radius 24 cm) with ribs wrapping from z=+34 cm around to the armoured rear spine at z=-34 cm, and arms settle as symmetric octagonal/cylindrical piston assemblies.",
+    "Rib count follows whole-body front.jpg and back.jpg: 5 symmetrical curved riveted pairs (10 ribs total: 4 flanking core + 1 upper clavicle pair), leaving a clear open front window over the glowing amber core.",
+    "Weapon handedness follows whole-body front.jpg and back.jpg: creature's left hand (+x, viewer right in front view) holds the 410 cm upright clinker-hook halberd; creature's right hand (-x, viewer left in front view) holds the 122 cm hanging chained coupling-head flail. This contrasts Form 1's right-hand shovel.",
+    "Knee driving wheels follow isolated legs/front.jpg and legs/side.jpg: strictly vertical and parallel to the walking axis (edge-on in front/back view, circular 12-spoke face in side view), eliminating whole-body front.jpg's oblique toe-in.",
+    "Boiler-drum wings follow isolated back/back.jpg (left drum) and back/side.jpg: solid riveted curved iron rear shells canted ~41 deg outward, slimmed -6 cm in radius with a chamfered top-front rim into the dome collar and trimmed to z >= -83.2 cm (settled total depth 140.5 cm, total width 310.3 cm / pair-front 312.3 cm) with dark charred-iron (lit:'plain') concave inner cavities, uniform tarnished copper shoulder pipes landing cleanly on the outer-side pauldron bevels (unbroken flat rear pauldron faces), solid riveted wing-root brackets, and shortened collared dorsal struts terminating below the outer riveted girth band.",
+    "Strict DreamAction colour grammar overrides any stray reference glow: lit:'weak' amber #ffb02e is used ONLY on the exposed cylindrical firebox core and the two shootable collar governor orbs (never on knees, arms, or weapon sockets); lit:'threat' ember #ff4a22 is used ONLY on subtle helmet eye slits, halberd clinker-hook inner cutting edges, and flail hairline molten veins (boiler-drum inner cavities stay dark charred iron lit:'plain' so they never overpower the weakpoint core/orbs or weapon edges)."
+  ]
+}

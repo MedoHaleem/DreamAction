@@ -1,0 +1,23 @@
+{
+  "thing": "Orthographic front view of an isolated symmetrical pair of mechanical locomotive steam-piston arms hanging vertically side by side (no torso, no weapons): faceted riveted black-iron shoulder pauldron plates on top, each descending into dual parallel silver-steel hydraulic piston rods, a horizontal cylindrical brass flywheel elbow pin, a heavy riveted rectangular black-iron forearm gauntlet, and a chunky faceted iron gripping fist at the bottom. Square-on front technical elevation. Same black riveted iron, dark rust patches, tarnished brass, copper pipes, bright glowing amber core/orbs, and glowing ember-red heat accents, designed as a stylised low-poly 3D game model with big crisp flat facets and hand-painted oil brushwork. Plain light green background, one even colour to every edge, flat colours, no shadows. One single isolated subject, centred, nothing cropped. No text, no letters, no numbers, no arrows, no watermark.",
+  "height": 1.85,
+  "person": false,
+  "page": "light green",
+  "solid": false,
+  "project": "b6ff895f-4044-48a5-b6dd-953a66767000",
+  "model": "nano2",
+  "views": {
+    "front": {
+      "from": "words",
+      "prompt": "Orthographic front view of an isolated symmetrical pair of mechanical locomotive steam-piston arms hanging vertically side by side (no torso, no weapons): faceted riveted black-iron shoulder pauldron plates on top, each descending into dual parallel silver-steel hydraulic piston rods, a horizontal cylindrical brass flywheel elbow pin, a heavy riveted rectangular black-iron forearm gauntlet, and a chunky faceted iron gripping fist at the bottom. Square-on front technical elevation. Same black riveted iron, dark rust patches, tarnished brass, copper pipes, bright glowing amber core/orbs, and glowing ember-red heat accents, designed as a stylised low-poly 3D game model with big crisp flat facets and hand-painted oil brushwork. Plain light green background, one even colour to every edge, flat colours, no shadows. One single isolated subject, centred, nothing cropped. No text, no letters, no numbers, no arrows, no watermark."
+    },
+    "side": {
+      "from": "front.jpg",
+      "prompt": "Pure 90-degree orthographic LEFT-FACING SIDE PROFILE technical elevation of ONE isolated mechanical locomotive steam-piston arm from the reference image (front pointing LEFT): faceted riveted shoulder pauldron at top, twin steel hydraulic piston rods descending to a circular brass elbow pin seen face-on, heavy box-gauntlet forearm, and angular iron fist facing left. Zero perspective. Same black riveted iron, dark rust patches, tarnished brass, copper pipes, bright glowing amber core/orbs, and glowing ember-red heat accents, designed as a stylised low-poly 3D game model with big crisp flat facets and hand-painted oil brushwork. Plain light green background, one even colour to every edge, flat colours, no shadows. One single isolated subject, centred, nothing cropped. No text, no letters, no numbers, no arrows, no watermark."
+    },
+    "back": {
+      "from": "front.jpg",
+      "prompt": "Orthographic back view, turned 180 degrees from the reference image, of the isolated symmetrical pair of mechanical steam-piston arms: riveted rear shoulder pauldrons, dual steel hydraulic rods, brass elbow pins, and rear iron gauntlets and fists. Zero perspective. Same black riveted iron, dark rust patches, tarnished brass, copper pipes, bright glowing amber core/orbs, and glowing ember-red heat accents, designed as a stylised low-poly 3D game model with big crisp flat facets and hand-painted oil brushwork. Plain light green background, one even colour to every edge, flat colours, no shadows. One single isolated subject, centred, nothing cropped. No text, no letters, no numbers, no arrows, no watermark."
+    }
+  }
+}
