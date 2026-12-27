@@ -17,6 +17,8 @@ const CALMS = { after: 3.2, half: 0.22, alert: 0.028 } as const;
 export const BLADE = 0.4;
 /** Seconds from one little habit to the next. */
 const HABIT = 7.5;
+/** Health lost at less than this a second, with nothing that struck him, is a drain and no blow; and how hard it makes him wince, short of shutting his eyes. */
+const DRAIN = { under: 60, winces: 0.5 } as const;
 /** What a shot does to him, next to the revolver's: how far he is thrown back, and to the side of the gun. */
 const HEFT: Readonly<Record<WeaponName, { back: number; turn: number; climb: number }>> = {
   lamplighter: { back: 1, turn: 1, climb: 1 },
@@ -85,7 +87,7 @@ const still: Body = { at: [0, 0, 0], hips: [0, 0, 0], chest: [0, 0, 0], head: [0
 
 export interface Actor {
   update(hero: Hero, input: ActingInput): Acting;
-  /** Something struck him from this place. Without it a blow is read off his health and comes from where he is thrown away from. */
+  /** Something struck him from this place. Without it a blow is read off his health, if he loses much at once, and comes from where he is thrown away from. */
   struck(from: { x: number; z: number }): void;
   /** His feet came down hard, 0..1. */
   landed(hard: number): void;
@@ -115,12 +117,16 @@ export function createActor(): Actor {
       const heft = HEFT[heavy];
 
       // ---- What happened since the last picture.
-      if (hero.health < health - 0.01) {
+      const lost = health - hero.health;
+      // What eats at him takes a little in every step. Each of those as a blow would pile up until he is bent double.
+      const drains = !told && lost > 0 && lost / Math.max(dt, 1 / 60) < DRAIN.under;
+      if (drains) [grimace, quiet] = [Math.max(grimace, DRAIN.winces), 0];
+      else if (lost > 0.01) {
         const thrown = hero as Hero & { kx?: number; kz?: number };
         const from = told ? { x: hero.x - told.x, z: hero.z - told.z } : { x: thrown.kx ?? 0, z: thrown.kz ?? 0 };
         const far = Math.hypot(from.x, from.z);
         const [left, ahead] = far > 0.01 ? local(from.x / far, from.z / far) : [0, -1];
-        const hard = clamp((health - hero.health) / 16, 0.45, 1.5);
+        const hard = clamp(lost / 16, 0.45, 1.5);
         blow.pitch.hit(ahead * 0.55 * hard);
         blow.roll.hit(-left * 0.5 * hard);
         blow.yaw.hit((left >= 0 ? -1 : 1) * (0.24 + 0.3 * Math.abs(left)) * hard);
