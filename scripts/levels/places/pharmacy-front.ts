@@ -1,5 +1,6 @@
 import { hex, type Look, type Rgb, Skin, type Vec3 } from "../../../src/ui/campaign/town/mesh";
 import { BOOTH, CLUTTER, LINE, MACHINE, RACK, ROPE, ROWS } from "../../../src/levels/places/pharmacy-rules";
+import { PASSAGEWAY } from "../../../src/levels/places/pharmacy-scales";
 import { glim } from "../mood";
 import { type Fitter, fine, type Frame, frame, type Range, shaded, TINT } from "./pharmacy-kit";
 
@@ -308,11 +309,25 @@ export function hall(at: Fitter): void {
   const { mesh } = at;
   const [right, left] = [frame(-WIDE, 0, HALF), frame(WIDE, 0, -HALF)];
   // u runs against z on his right, and with it on his left.
-  at.wall(right, [-HALL1, -HALL0], [0, 7.8]);
-  at.wall(left, [HALL0, HALL1], [0, 7.8]);
-  for (const s of [-1, 1] as const) at.wall(frame(s * 7, HALL0, 0), [-2.4, 2.4], [0, 7.8]);
-  for (const s of [-1, 1] as const) at.wall(frame(s * 5.5, HALL1, Math.PI), [-3.6, 3.6], [0, 8.6]);
-  at.wall(frame(0, HALL1, Math.PI), [-1.9, 1.9], [3.6, 8.6]);
+  at.wall(right, [-HALL1, -HALL0], [0, 9]);
+  // Low windows and a door for those who work here: behind them runs their passage.
+  const [from, door] = [14, PASSAGEWAY.door];
+  for (const u of [[HALL0, from], [33, door[0]], [door[1], HALL1]] as const) at.wall(left, u, [0, 9]);
+  at.wall(left, [from, 33], [0, 1], { dado: 1.02 });
+  at.wall(left, [from, 33], [2.14, 9]);
+  at.wall(left, door, [3.2, 9]);
+  at.border(left, door, [0, 3.2], [0, 0.1], 0.14, fine(TINT.steelPale), false);
+  at.sign(left, 36, 3.42, 0.04, 2.3, 0.42, "للموظفين فقط · STAFF", "#8a3f2e", "#f0e6cf", 0.3);
+  for (const s of [-1, 1] as const) at.wall(frame(s * 7, HALL0, 0), [-2.4, 2.4], [0, 9]);
+  const back = frame(0, HALL1, Math.PI);
+  at.wall(back, [-9.1, -1.9], [0, 9]);
+  at.wall(back, [-1.9, 1.9], [3.6, 9]);
+  // On his right there is a hole in it, high over the gate: the gallery goes through.
+  at.wall(back, [5.2, 9.1], [0, 9]);
+  at.wall(back, [1.9, 2.2], [0, 9]);
+  at.wall(back, [2.2, 5.2], [0, 5.42]);
+  at.wall(back, [2.2, 5.2], [8.1, 9]);
+  at.border(back, [2.2, 5.2], [5.5, 8.1], [0, 0.1], 0.12, fine(TINT.steelPale), false);
   for (const s of [-1, 1] as const) {
     at.shade(s < 0 ? [-9.6, -9.1] : [9.1, 9.6], [9.5, 44]);
     at.shade(s < 0 ? [-9.4, -4.6] : [4.6, 9.4], [9.5, 9.75]);
@@ -337,12 +352,13 @@ export function hall(at: Fitter): void {
   }
   // His left: stock up to the ceiling, over the heads of those who sit there.
   for (let i = 0; i < 6; i++) {
+    if (i === 4) continue;
     const z = 11.2 + i * 5.3;
     at.shelf(left, { u: [z, z + 5.1], y: [2.35, 6.9], deep: 0.78, pitch: 0.75, bay: 1.7, kind: "big", full: 0.86 });
     at.slab(left, [z, z + 5.1], [2.16, 2.32], [0, 0.8], fine(TINT.steelDark));
     for (const u of [z + 0.3, z + 2.55, z + 4.8]) mesh.bar(left.at(u, 1.7, 0.02), left.at(u, 2.2, 0.62), 0.03, fine(TINT.steelDark), 4);
   }
-  chairs(at, frame(-8, 0, HALF), [-29, -14]);
+  chairs(at, frame(-8, 0, HALF), [-29, -17.4]);
   chairs(at, frame(-8, 0, HALF), [-41, -35.4]);
   chairs(at, frame(8.1, 0, -HALF), [14, 33]);
   // Two rows back to back in the middle, and what people leave on them.
@@ -402,14 +418,14 @@ export function hall(at: Fitter): void {
     }
   }
   // Overhead: girders, tubes in two rows, bulbs on long cables.
-  for (let z = 13.2; z < 43; z += 5.9) at.truss([-9.1, 7.05, z], [9.1, 7.05, z], 0.6);
+  for (let z = 13.2; z < 43; z += 5.9) at.truss([-9.1, 8.2, z], [9.1, 8.2, z], 0.6);
   for (let i = 0; i < 6; i++) {
     const z = 12.6 + i * 5.7;
-    at.tube(-3.4, 6.1, z, 3.2, { power: 0.84, radius: 7.6, hang: 1 });
-    if (i !== 3) at.tube(4.1, 6.1, z + 1.2, 3.2, { power: 0.7, radius: 7.6, hang: 1 });
+    at.tube(i === 5 ? -0.4 : -3.4, 6.1, z, 3.2, { power: 0.84, radius: 7.6, hang: 2 });
+    if (i !== 3) at.tube(4.1, 6.1, z + 1.2, 3.2, { power: 0.7, radius: 7.6, hang: 2 });
   }
-  for (const [x, z] of [[-6.6, 16.1], [6.9, 25], [-6.6, 27.9], [6.5, 36.7]] as const) at.pendant(x, 4.3, z, 2.8);
-  at.pipe([[-8.8, 6.6, 9.8], [-8.8, 6.6, 36], [-8.8, 7.4, 36.4], [-8.8, 7.4, 43.4]], 0.13, TINT.board);
+  for (const [x, z] of [[-5.3, 16.1], [6.9, 25], [-5.3, 27.9], [6.5, 36.7]] as const) at.pendant(x, 4.3, z, 3.9);
+  at.pipe([[-8.8, 7.9, 9.8], [-8.8, 7.9, 36], [-8.8, 8.4, 36.4], [-8.8, 8.4, 43.4]], 0.13, TINT.board);
 }
 /** The picture of a tablet in two colours, tilted. */
 function capsule(at: Fitter, f: Frame, u: number, y: number, r: number, half: number, tilt: number, a: Rgb, b: Rgb): void {

@@ -1,10 +1,16 @@
 import { Matrix4 } from "three";
-import { ballAt, fallOf, type House, sackAt } from "../../../src/levels/places/opera";
-import { CHAMBER, CROWN, DEG, FLATS, FORESTS, GATES, HOUSE, HUNG, LIFT, LIFT_GATE, SACKS, THUNDER, TROUGHS, VEILS, WEIGHTS } from "../../../src/levels/places/opera-plan";
+import type { House } from "../../../src/levels/places/opera";
+import { LEAP } from "../../../src/levels/places/opera-below";
+import { ballAt, sackAt } from "../../../src/levels/places/opera-thunder";
+import { fallOf } from "../../../src/levels/places/opera-tools";
+import { CHAMBER, CROWN, DEG, FLATS, FORESTS, GATES, HOUSE, HUNG, LIFT, LIFT_GATE, S, SACKS, THUNDER, TROUGHS, VEILS, WEIGHTS } from "../../../src/levels/places/opera-plan";
 import type { Happening, Pose, World, Zone } from "../../../src/levels/world";
 import { hex, PaintMesh, type Rgb, type Vec3 } from "../../../src/ui/campaign/town/mesh";
 import type { Mood } from "../mood";
 import type { Kit, Place, Scene, Thing } from "../things";
+import { aboveMoves } from "./opera-above-moves";
+import { belowMoves } from "./opera-below-moves";
+import { beyondMoves } from "./opera-beyond-moves";
 import { mass, stageBoards, troughs, wheel } from "./opera-chamber";
 import { flat, turntable } from "./opera-dance";
 import { bellows, mirror, showTargets } from "./opera-targets";
@@ -21,20 +27,39 @@ const smooth = (a: number, b: number, v: number): number => {
   return k * k * (3 - 2 * k);
 };
 
-/** The light of each part. The last is the boss's own: her scene leads it. */
-const MOODS: readonly Partial<Omit<Mood, "sky">>[] = [
+type Air = Partial<Omit<Mood, "sky">>;
+const [FOYER, GALLERY, MACHINES, DANCE_, ORGAN]: readonly Air[] = [
   { air: "#4a2742", below: "#6a4657", above: "#8a78a4", moon: "#c9a9d0" },
   { air: "#243059", below: "#4c4a72", above: "#6d80bd", moon: "#a9bdf0", haze: { clear: 24, each: 0.008, most: 0.72 } },
   { air: "#3a2230", below: "#5c4245", above: "#6a6488", moon: "#a08fb4", haze: { clear: 14, each: 0.02, most: 0.85 } },
   { air: "#6a4563", below: "#806574", above: "#a897c4", moon: "#ead2dc" },
   { air: "#38245c", below: "#59477a", above: "#8073bd", moon: "#bfaef2" },
-  {},
 ];
+const [LAMPLIT, CANAL, STALLS, BOOKS, STORM, STORE, DARK, HIGH, FLIES]: readonly Air[] = [
+  { air: "#4d3150", below: "#6e5262", above: "#8d80aa", moon: "#d0b6d6" },
+  { air: "#1b4455", below: "#41707a", above: "#6aa9b4", moon: "#a6e2e2", haze: { clear: 20, each: 0.012, most: 0.74 } },
+  { air: "#2f2350", below: "#5d3f58", above: "#7768a8", moon: "#b7a2e2", haze: { clear: 20, each: 0.01, most: 0.76 } },
+  { air: "#33302e", below: "#5f5040", above: "#73788e", moon: "#b4bccb", haze: { clear: 20, each: 0.012, most: 0.76 } },
+  { air: "#122c44", below: "#2a4a60", above: "#4a7ba0", moon: "#9ecbee", haze: { clear: 18, each: 0.014, most: 0.8 } },
+  { air: "#3b2a2a", below: "#5e4a40", above: "#6f6d86", moon: "#b6a8a8", haze: { clear: 18, each: 0.013, most: 0.78 } },
+  { air: "#22183c", below: "#443058", above: "#5c4a80", moon: "#9684c4", haze: { clear: 16, each: 0.016, most: 0.84 } },
+  { air: "#2a3766", below: "#4c5486", above: "#7f92d0", moon: "#bccdf6", haze: { clear: 30, each: 0.006, most: 0.7 } },
+  { air: "#2c2347", below: "#50405a", above: "#74689c", moon: "#b9a9d8", haze: { clear: 24, each: 0.008, most: 0.74 } },
+];
+/** The light of each part. The last is the boss's own: her scene leads it. */
+/** When the beam has gone out, the Lustres are all the light there is. */
+const [LAMPS_OUT, GLOOM] = [10, { air: "#0b0818", below: "#17112a", above: "#1b1536", moon: "#2a234a", haze: { clear: 5, each: 0.075, most: 0.9 } }] as const;
+const MOODS = [FOYER!, GALLERY!, LAMPLIT!, CANAL!, STALLS!, MACHINES!, DANCE_!, BOOKS!, STORM!, STORE!, DARK!, ORGAN!, ORGAN!, HIGH!, FLIES!, {}] as const;
 /** The cloth of the curtains, by part. */
-const CLOTHS: readonly (readonly [Look, Look, Look])[] = [
+type Cloth = readonly [Look, Look, Look];
+const [RED, BLUE, SACK, ROSE, VIOLET]: readonly Cloth[] = [
   [L.wine, L.crimson, tint(L.scarlet, 0.92)], [tint(L.navy, 0.9), L.blue, tint(L.sky, 0.82)], [tint(L.sack, 0.5), tint(L.sack, 0.74), tint(L.sack, 0.98)],
-  [tint(L.rose, 0.72), L.rose, L.blush], [L.plum, L.violet, tint(L.lilac, 0.95)], [L.wine, L.crimson, tint(L.scarlet, 0.92)],
+  [tint(L.rose, 0.72), L.rose, L.blush], [L.plum, L.violet, tint(L.lilac, 0.95)],
 ];
+const CLOTHS = [RED!, BLUE!, RED!, BLUE!, RED!, SACK!, ROSE!, SACK!, BLUE!, SACK!, ROSE!, VIOLET!, VIOLET!, BLUE!, SACK!, RED!] as const;
+const LAST = CLOTHS.length - 1;
+
+const OWN_ZONES: readonly string[] = ["sweep", "claps", "scale", "trumpet"];
 
 export function moves(kit: Kit): ReturnType<NonNullable<Place["create"]>> {
   const { quick } = kit;
@@ -115,7 +140,7 @@ export function moves(kit: Kit): ReturnType<NonNullable<Place["create"]>> {
   const knots = keep(of((m) => {
     orb(m, 0, 0, 0, 0.2, { color: AMBER, glow: 1.9 }, 9);
     for (const a of [0, 1.05, 2.1]) m.wire(Array.from({ length: 9 }, (_, i): Vec3 => [0.23 * sin((i * PI) / 4) * cos(a), 0.23 * cos((i * PI) / 4), 0.23 * sin((i * PI) / 4) * sin(a)]), 0.045, { color: AMBER, glow: 0.9 });
-  }, HUNG.length + WEIGHTS.length));
+  }, HUNG.length + WEIGHTS.length + 8));
   const crown = [true, false].map((lit) => keep(of((m) => chandelier(m, 0, 0, 0, CROWN.scale, lit))));
   const shards = Array.from({ length: SHARDS }, (_, i) => keep(of((m) => shard(m, i))));
   const spots = Array.from({ length: SHARDS }, (_, i) => shardAt(i));
@@ -131,6 +156,9 @@ export function moves(kit: Kit): ReturnType<NonNullable<Place["create"]>> {
     for (let i = 0; i < 4; i++) m.bar([-0.11, -0.12 + i * 0.08, 0.03], [0.11, -0.12 + i * 0.08, 0.05], 0.006, L.ink, 3);
   }, 30));
 
+  const make = (build: (m: PaintMesh) => void, most = 1): Thing => keep(of(build, most));
+  const detours = [belowMoves(kit, make), beyondMoves(kit, make), aboveMoves(kit, make)];
+
   const [m1, m2, m3] = [new Matrix4(), new Matrix4(), new Matrix4()];
   const put = (one: Thing, { x, y, z, turn }: Pose, flash = 0): void => one.put(m1.makeRotationY(turn).setPosition(x, y, z), flash);
   /** At a place, turned around its own upright and then leaned over. */
@@ -143,9 +171,12 @@ export function moves(kit: Kit): ReturnType<NonNullable<Place["create"]>> {
       [from, part, led] = [part < 0 ? w.part : part, w.part, part < 0 ? 1 : 0];
     }
     led = min(1, led + dt / 2.5);
-    if (w.meet || !kit.mood || part > 4) return;
+    if (w.meet || !kit.mood || part === LAST) return;
     // Out of one light and into the next through the level's own, so that no colour jumps.
-    if (led < 0.5) kit.mood(MOODS[from]!, 1 - led * 2);
+    const lamps = w.beats["last-lamps"]!;
+    const gloom = lamps.begun === null || w.part !== LAMPS_OUT ? 0 : lamps.done === null ? clamp((w.time - lamps.begun) / 1.5) : clamp(1 - (w.time - lamps.done) / 2);
+    if (gloom > 0) kit.mood(GLOOM, gloom);
+    else if (led < 0.5) kit.mood(MOODS[from]!, 1 - led * 2);
     else kit.mood(MOODS[part]!, led * 2 - 1);
   }
 
@@ -157,7 +188,8 @@ export function moves(kit: Kit): ReturnType<NonNullable<Place["create"]>> {
         const { chandelier } = w.own as House;
         state = { begun: state.begun, done: chandelier === null ? null : w.time - chandelier };
       }
-      if (state.begun === null || (state.done !== null && w.time - state.done >= 0.8)) continue;
+      // What was over before he began, as when he starts a part anew, has no curtain left to fly.
+      if (state.begun === null || state.done === 0 || (state.done !== null && w.time - state.done >= 0.8)) continue;
       const up = state.done === null ? 1 - smooth(0, 0.45, w.time - state.begun) : smooth(0, 0.8, w.time - state.done);
       // It is flown into a roll above the way.
       silks[partOf.get(gate.id) ?? 0]!.put(m1.makeRotationY(gate.turn).multiply(m2.makeScale(gate.hw, max(0.03, 1 - up), 1)).setPosition(gate.x, gate.y + 5.9 * up, gate.z));
@@ -166,7 +198,8 @@ export function moves(kit: Kit): ReturnType<NonNullable<Place["create"]>> {
 
   function machines({ w, dream, mover, clock }: Scene, own: House): void {
     const at = mover("lift");
-    if (w.part < 4) put(lift, at);
+    const [front, back] = [w.s < S.wardrobe, w.s > S.caught];
+    if (front) put(lift, at);
     if (!w.off.has(LIFT_GATE)) {
       const down = smooth(0, 0.5, w.time - (w.beats.crossbeat!.begun ?? 0));
       lattice.put(m1.makeTranslation(LIFT.x, LIFT.top + 4 * (1 - down), 351.8));
@@ -179,13 +212,13 @@ export function moves(kit: Kit): ReturnType<NonNullable<Place["create"]>> {
       const up = sunk !== null ? 1 - smooth(0, 0.8, sunk) : canon.done === null ? smooth(0, 0.4, w.time - canon.begun) : 1 - smooth(0, 0.8, w.time - canon.done);
       FLATS.forEach(({ x, z, turn, high }, i) => flats[i]!.put(m1.makeRotationY(floor.turn).setPosition(floor.x, floor.y, floor.z).multiply(m2.makeRotationY(turn).setPosition(x, (up - 1) * (high + 0.2), z))));
     }
-    if (w.part < 4) SACKS.forEach(({ x, z, pivot }, i) => {
+    if (front) SACKS.forEach(({ x, z, pivot }, i) => {
       const { angle, y, x: sx } = sackAt(i, dream);
       sacks.put(m1.makeRotationZ(angle).setPosition(x, pivot, z));
       // Its shadow is a warning: a ring of ember where it passes low.
-      if (w.part === 2 && w.beats.roll!.done === null) quick.hoop([sx, 6.03, z], 0.5, 0.06, EMBER, 0.5 + clamp(1.2 - (y - 7.2)) * 0.6, 14);
+      if (back && w.beats.roll!.done === null) quick.hoop([sx, 6.03, z], 0.5, 0.06, EMBER, 0.5 + clamp(1.2 - (y - 7.2)) * 0.6, 14);
     });
-    if (w.part === 2 && w.beats.countertime!.begun !== null) thunder(w, dream);
+    if (front && w.beats.countertime!.begun !== null) thunder(w, dream);
     if (own.lift !== null && own.lift < LIFT.seconds) {
       // Sparks at the guides while it brakes and lets go.
       if (sin(clock * 5.3) > 0.72) for (const s of [-1, 1]) quick.beam([LIFT.x + s * 5.55, at.y + 0.3, LIFT.z + 4.2 * s], [LIFT.x + s * (5.3 - 0.5 * abs(sin(clock * 31))), at.y + 1.1 + 0.5 * sin(clock * 23), LIFT.z + 4.2 * s + 0.4 * cos(clock * 37)], 0.03, GOLD, 1.8);
@@ -200,7 +233,7 @@ export function moves(kit: Kit): ReturnType<NonNullable<Place["create"]>> {
   function finale({ w, dream, mover }: Scene, { finale: own }: House): void {
     if (w.part < 1) return;
     put(pit, mover("pit"));
-    if (w.part < 5) return;
+    if (w.part < LAST) return;
     const { set, curtain, weights } = own;
     const gone = curtain === null ? 0 : smooth(0, 0.7, curtain);
     if (set !== null && gone < 1) {
@@ -302,8 +335,14 @@ export function moves(kit: Kit): ReturnType<NonNullable<Place["create"]>> {
     });
   }
 
+  /** Every other amber knot: brakes, chains, locks and bolts. */
+  function ties({ w, dream }: Scene): void {
+    if (w.part === LAST) return;
+    for (const { kind, x, y, z } of w.bolts) if (kind === "knot" && !HUNG.some((one) => hypot(one.x - x, one.z - z) < 0.3 && abs(one.y + one.up + one.knot - y) < 0.3)) knots.at(x, y, z, dream, 1.05 + 0.14 * sin(dream * 5));
+  }
+
   function crownFalls({ w, dream }: Scene, own: House): void {
-    if (w.part > 1) return;
+    if (w.part > 5) return;
     const t = own.chandelier;
     const { x, y, z, lies, falls } = CROWN;
     if (t === null) {
@@ -322,7 +361,9 @@ export function moves(kit: Kit): ReturnType<NonNullable<Place["create"]>> {
       return;
     }
     const k = min(1, t / falls);
-    leaned(crown[t < falls ? 0 : 1]!, [x + (lies.x - x) * k, y + (lies.y - y) * k * k, z + (lies.z - z) * k], 0.5 * k, 0.24 * k, -0.2 * k);
+    // It comes to lie level enough to stand on, and later rises with him.
+    const up = t < falls ? 0 : w.movers.crown!.now.y - lies.y;
+    leaned(crown[t < falls ? 0 : 1]!, [x + (lies.x - x) * k, y + (lies.y - y) * k * k + up, z + (lies.z - z) * k], 0.5 * k, 0.03 * k, -0.02 * k);
     if (t >= falls && !fallen) {
       fallen = true;
       if (t < 5) {
@@ -358,6 +399,7 @@ export function moves(kit: Kit): ReturnType<NonNullable<Place["create"]>> {
         else quick.box(at(s * wide * 0.58, h / 2, 0), [0.06, h, deep * 1.84], EMBER, 0.25 + warm * 0.55, [0, turn, 0]);
       }
     } else if (zone.kind === "thunder") rolls(zone);
+    else if (OWN_ZONES.includes(zone.kind)) for (const one of detours) one.danger(zone);
     else if (zone.kind === "breath") {
       const { hw = 9, hd = 1, x, y, z } = zone;
       for (const s of [-1, 1]) quick.box([x, y + 0.05, z + s * hd], [hw * 2, 0.04, 0.07], EMBER, hot);
@@ -383,7 +425,7 @@ export function moves(kit: Kit): ReturnType<NonNullable<Place["create"]>> {
   }
 
   function air({ w, hero, dream }: Scene): void {
-    if (w.meet || (w.part === 5 && w.foes.length)) return;
+    if (w.meet || (w.part === LAST && w.foes.length)) return;
     const falls = (thing: Thing, count: number, wide: number, high: number, speed: number, seed: number): void => {
       for (let i = 0; i < count; i++) {
         const t = dream * (speed + (i % 4) * speed * 0.2) + i * 7.71 + seed;
@@ -393,9 +435,9 @@ export function moves(kit: Kit): ReturnType<NonNullable<Place["create"]>> {
         if (hypot(px - hero.x, pz - hero.z) > 3) thing.at(px, hero.y - 1 + high - (t % high), pz, t * 2.4);
       }
     };
-    if (w.part < 2 || w.part === 5) falls(petals, 44, 14, 10, 0.4, 0);
-    if (w.part === 3) confetti.forEach((one, i) => falls(one, 46, 13, 9, 0.7, i * 11));
-    if (w.part === 4) falls(sheets, 24, 14, 11, 0.6, 3);
+    if (w.part < 2 || w.part === LAST) falls(petals, 44, 14, 10, 0.4, 0);
+    if (w.part === 6 || w.part === 10) confetti.forEach((one, i) => falls(one, 46, 13, 9, 0.7, i * 11));
+    if ([7, 11, 12].includes(w.part)) falls(sheets, 24, 14, 11, 0.6, 3);
   }
 
   /** His steps on the eight white keys before the stair sound; the audience follows him with its eyes. */
@@ -404,8 +446,8 @@ export function moves(kit: Kit): ReturnType<NonNullable<Place["create"]>> {
     if (on !== key && on >= 0) kit.sound("clock-bell", hero, 0.35, [1, 1.122, 1.26, 1.335, 1.498, 1.682, 1.888, 2][on]!);
     key = on;
     if (on >= 0) quick.box([-4.375 + on * 1.25, 0.035, 248.7], [1.14, 0.012, 4.5], GOLD, 0.35);
-    if (w.part !== 1 && w.part !== 0 && w.part !== 5) return;
-    const target = w.meet || w.part === 5 ? { x: 0, z: 345 } : hero;
+    if (w.part > 1 && w.part !== 4 && w.part !== LAST) return;
+    const target = w.meet || w.part === LAST ? { x: 0, z: 345 } : hero;
     const count = [0, 0, 0, 0];
     FACES.forEach(({ at: [x, y, z], kind }, i) => {
       const wish = Math.atan2(target.x - x, target.z - z);
@@ -418,7 +460,7 @@ export function moves(kit: Kit): ReturnType<NonNullable<Place["create"]>> {
   }
 
   return {
-    draws: ["ivory", "breath", "knot", "thunder", "glass", "bellows"],
+    draws: ["ivory", "breath", "knot", "thunder", "glass", "bellows", ...OWN_ZONES],
     show(scene) {
       const { w, dt, clock } = scene;
       const own = w.own as House;
@@ -427,6 +469,8 @@ export function moves(kit: Kit): ReturnType<NonNullable<Place["create"]>> {
       curtains(w);
       machines(scene, own);
       hung(scene, own);
+      ties(scene);
+      for (const one of detours) one.show(scene, own);
       finale(scene, own);
       showTargets(scene, own.goals, targets, quick);
       crownFalls(scene, own);
@@ -434,9 +478,9 @@ export function moves(kit: Kit): ReturnType<NonNullable<Place["create"]>> {
       air(scene);
       listens(scene);
       // Gold marks from where he leaps, for as long as he has not.
-      if (!w.off.has("gap") && w.part === 1) for (const deg of [HOUSE.lip - 0.5, HOUSE.lip - 1.4, HOUSE.lip - 2.3]) {
+      if (!w.off.has(LEAP.id) && w.part === 4) for (const deg of [HOUSE.caught + 0.6, HOUSE.caught + 1.5, HOUSE.caught + 2.4]) {
         const a = deg * DEG;
-        quick.box([HOUSE.x + sin(a) * HOUSE.mid, 6.05, HOUSE.z + cos(a) * HOUSE.mid], [0.08, 0.03, 7.6], GOLD, 0.7 + 0.5 * sin(clock * 5 + deg * 2), [0, a, 0]);
+        quick.box([HOUSE.x + sin(a) * HOUSE.mid, 6.05, HOUSE.z + cos(a) * HOUSE.mid], [0.08, 0.03, 7.6], GOLD, 0.7 + 0.5 * sin(clock * 5 - deg * 2), [0, a, 0]);
       }
       for (const thing of all) thing.show();
     },
@@ -453,6 +497,7 @@ export function moves(kit: Kit): ReturnType<NonNullable<Place["create"]>> {
         return;
       }
       if (event.kind !== "own") return;
+      if (detours.some((one) => one.happen(event))) return;
       const at: Vec3 = [event.x, event.y, event.z];
       const dust = (color: Rgb, count: number, fast: number): void => kit.burst(at, count, color, fast, 0.1, 7);
       switch (event.what) {

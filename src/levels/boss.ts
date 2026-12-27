@@ -1,6 +1,6 @@
 import type { Doing } from "../arena/shape";
 import { barOf, FORM, isBetween, kindOf, planOf, takeForm, tuneOf } from "./bars";
-import { face, gapTo, go, wayTo } from "./minds";
+import { face, gapTo, go, isMoving, wayTo } from "./minds";
 import { type Blow, chance, type Foe, moodOf, type Spot, strikeUp, turnTo, type World } from "./world";
 
 /**
@@ -122,7 +122,7 @@ export function bossMind(w: World, foe: Foe<BossOwn>, dt: number): void {
     if (foe.t >= tune.rise) moodOf(foe, "chase");
     return;
   }
-  if (own.between) {
+  if (isBetween(foe)) {
     plan.breaks?.(w, foe, dt);
     if (foe.t >= FORM.alone && !w.level.beats.some(({ turns }) => turns)) takeForm(w, foe, foe, foe.beat);
     return;
@@ -205,13 +205,13 @@ function bodyTakes(w: World, foe: Foe<BossOwn>, { points, weak, by }: Blow, hide
 
 /** Its act: `idle`, `walk`, `rise`, `stagger`, or one that is called like the attack; with two forms also `breaks` and `shows`. */
 export function bossDoing(foe: Foe<BossOwn>): Doing {
-  if (foe.own.between) return { act: "breaks", t: foe.t };
+  if (isBetween(foe)) return { act: "breaks", t: foe.t };
   if (foe.own.shows > 0) return { act: "shows", t: FORM.shows - foe.own.shows };
   if (foe.attack !== null) return { act: foe.attack, t: foe.at };
   // Dazed, it goes through the same movement in less time.
   if (foe.mood === "stagger" && foe.own.dazed) return { act: "stagger", t: Math.min(1, foe.t / foe.own.dazed) * tuneOf(foe).stagger };
   if (foe.mood === "rise" || foe.mood === "stagger") return { act: foe.mood, t: foe.t };
-  return { act: Math.hypot(foe.pace.ahead, foe.pace.left) > 0.25 ? "walk" : "idle", t: null };
+  return { act: isMoving(foe) ? "walk" : "idle", t: null };
 }
 /** Seconds until what it does can first hurt. */
 export function bossDanger(foe: Foe<BossOwn>): number | null {

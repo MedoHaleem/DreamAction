@@ -52,7 +52,7 @@ export const RACK = { x: 2.75, hd: 1.2, high: 2.7, speed: 1.5, from: 17, to: 30.
 
 /** Those who sit there: grey as the others, and they never get up. `x` and `z` are the middle of the seat, and they look into the hall. */
 export const SEATS: readonly { x: number; z: number; heading: number }[] = [
-  ...[15.1, 18.9, 23.4, 27.1, 37.3, 39.6].map((z) => ({ x: -7.55, z, heading: Math.PI / 2 })), ...[14.4, 20.6, 24.1, 29.4].map((z) => ({ x: 7.65, z, heading: -Math.PI / 2 })),
+  ...[18.9, 23.4, 27.1, 37.3, 39.6].map((z) => ({ x: -7.55, z, heading: Math.PI / 2 })), ...[14.4, 20.6, 24.1, 29.4].map((z) => ({ x: 7.65, z, heading: -Math.PI / 2 })),
   ...[17.1, 19.35, 25.6, 28.6].map((z) => ({ x: -4.24, z, heading: Math.PI / 2 })), ...[18.6, 27.1].map((z) => ({ x: -4.96, z, heading: -Math.PI / 2 })),
 ];
 /** Chairs back to back in the middle of the hall: from where to where. */
@@ -60,10 +60,11 @@ export const ROWS = [[15.6, 21.6], [24.1, 30.1]] as const;
 /** What stands about, outside of the lanes: half its width and depth, and how high it is. */
 export const CLUTTER: readonly { what: "trolley" | "rack" | "pallet" | "ladder" | "plant" | "crates"; x: number; z: number; hw: number; hd: number; high: number; turn?: number }[] = [
   { what: "trolley", x: -2.8, z: 50.4, hw: 0.5, hd: 0.45, high: 0.7, turn: 0.35 }, { what: "trolley", x: 2.8, z: 58.6, hw: 0.5, hd: 0.45, high: 0.7, turn: -2.7 },
+  { what: "rack", x: -8.7, z: 94.35, hw: 0.4, hd: 1.4, high: 6 },
   { what: "ladder", x: -3.36, z: 46.7, hw: 0.14, hd: 0.28, high: 4.2 }, { what: "crates", x: 6.55, z: -8.5, hw: 0.45, hd: 0.75, high: 0.9 }, { what: "crates", x: -6.55, z: -0.85, hw: 0.45, hd: 0.7, high: 0.5 },
   ...[[8.6, 10.35], [-8.6, 10.35], [-8.6, 42.75]].map(([x, z]) => ({ what: "plant", x: x!, z: z!, hw: 0.28, hd: 0.28, high: 1 }) as const),
   ...[-1, 1].flatMap((s) => [
-    { what: "rack", x: s * 8.7, z: 94.35, hw: 0.4, hd: 1.4, high: 6 } as const, { what: "rack", x: s * 8.7, z: 120.2, hw: 0.4, hd: 2.3, high: 6 } as const,
+    { what: "rack", x: s * 8.7, z: 120.2, hw: 0.4, hd: 2.3, high: 6 } as const,
     { what: "pallet", x: s * 8.38, z: 103.5, hw: 0.72, hd: 0.6, high: 1.6 } as const,
   ]),
 ];
@@ -100,7 +101,7 @@ export const DESK = { x0: 4.9, x1: 9.1, y: 2, z0: 107.4, z1: 117.2, ramp: { x1: 
 
 /** The cold room lies lower than the store: a ramp down before the drawer with her name, and one up before the gate. */
 export const COLD = { y: -1, down: [138.4, 143.6], up: [160.4, 164.6] } as const;
-export const MARIAM = { x: 4.5, z: 146, out: 1.1, opens: 2.8, door: 7, sees: 4.6 } as const;
+export const MARIAM = { x: 4.5, z: 146, out: 1.1, opens: 2.8, door: 7, sees: 6.5 } as const;
 /** Seconds of light, of flicker and of dark. */
 export const BLINK = { every: 3, flickers: 1.55, dark: 2, begins: 1.4 } as const;
 
@@ -251,13 +252,15 @@ function placeDoors(w: Pharmacy): void {
     set(w, name, shut.x + moves * smooth(0, 1, w.own.doors[name]), isCold(name) ? COLD.y : 0, shut.z);
   }
 }
-function placePairs(w: Pharmacy): void {
+/** `deep` is how far the last pair has sunk, which goes down with him like a lift. */
+export function placePairs(w: Pharmacy, deep = 0): void {
   const { pairs, shots } = w.own;
   pairs.forEach(({ open }, i) => {
     const z = NARROW.z0 + NARROW.long * (i + 0.5);
     const [left, right] = pairMovers(i);
-    set(w, left, faceOf(i, 1, open) + NARROW.hw, 0, z);
-    set(w, right, faceOf(i, -1, open) - NARROW.hw, 0, z);
+    const y = i === pairs.length - 1 && deep > 0 ? -deep : 0;
+    set(w, left, faceOf(i, 1, open) + NARROW.hw, y, z);
+    set(w, right, faceOf(i, -1, open) - NARROW.hw, y, z);
   });
   SHOTS.forEach(({ pair, z, side, low }, i) => {
     const face = faceOf(pair, side, pairs[pair]!.open);
@@ -281,7 +284,7 @@ export function create(w: Pharmacy): PharmacyOwn {
   const own: PharmacyOwn = {
     clock: 0,
     doors: {
-      "first wall left": past(BEAT.bell), "first wall right": past(BEAT.bell), "second wall left": past(BEAT.bell), "second wall right": past(BEAT.bell), "back wall left": past(BEAT.bell), "back wall right": past(BEAT.bell), "hall gate": past(BEAT.serving), "store gate": past(BEAT.press), "cold door": past(BEAT.quiet), "cold gate": past(BEAT.light),
+      "first wall left": past(BEAT.bell), "first wall right": past(BEAT.bell), "second wall left": past(BEAT.bell), "second wall right": past(BEAT.bell), "back wall left": past(BEAT.bell), "back wall right": past(BEAT.bell), "hall gate": w.part > 2 ? 0 : past(BEAT.serving), "store gate": 0, "cold door": past(BEAT.quiet), "cold gate": past(BEAT.light),
     },
     bell: past(BEAT.bell) ? 9 : null,
     board: { shows: past(BEAT.serving) ? BOARD.his : BOARD.from, t: null, heads: past(BEAT.serving), his: past(BEAT.serving) ? 9 : null },
@@ -374,13 +377,14 @@ const opens = (w: Pharmacy, name: DoorName): boolean => {
     case "back wall left":
     case "back wall right": return w.own.bell !== null && w.own.bell > SLIDES.back;
     case "hall gate": return w.own.board.his !== null && w.own.board.his > BOARD.lets;
-    case "store gate": return isDone(w, BEAT.press);
+    // Frozen shut: the way goes round it, through the glass house.
+    case "store gate": return false;
     case "cold door": return w.own.mariam !== null && w.own.mariam > MARIAM.door - 0.9;
     case "cold gate": return isDone(w, BEAT.light);
   }
 };
-/** While the light fails the cold door is shut behind him, so that he has to stay with them in the dark. */
-const locks = (w: Pharmacy, name: DoorName): boolean => name === "cold door" && isOn(w, BEAT.light) && w.hero.z > DOORS[name].shut.z + 0.8;
+/** While the light fails the cold door is shut behind him, so that he has to stay with them in the dark. Nor does the hall let him through to the aisle again, when he comes into it from the other side. */
+const locks = (w: Pharmacy, name: DoorName): boolean => (name === "hall gate" && w.part > 2) || (name === "cold door" && isOn(w, BEAT.light) && w.hero.z > DOORS[name].shut.z + 0.8);
 function moveDoors(w: Pharmacy, dt: number): void {
   const { doors, bell } = w.own;
   if (bell !== null) w.own.bell = bell + dt;
@@ -394,8 +398,8 @@ function moveDoors(w: Pharmacy, dt: number): void {
     const shut = { ...DOORS[name].shut, y: isCold(name) ? COLD.y + 1 : w.hero.y };
     if (locks(w, name)) {
       doors[name] = Math.max(0, was - dt / 0.7);
-      if (was === 1) says(w, "shelf slides", shut, 1.2);
-      if (was > 0 && doors[name] === 0) says(w, "shelf slams", shut);
+      if (was === 1 && isCold(name)) says(w, "shelf slides", shut, 1.2);
+      if (was > 0 && doors[name] === 0 && isCold(name)) says(w, "shelf slams", shut);
       continue;
     }
     if (was >= 1 || !opens(w, name)) continue;
@@ -415,7 +419,7 @@ const FIGURES = [
 function moveHall(w: Pharmacy, dt: number): void {
   const { board, rack } = w.own;
   for (const { name, at } of FIGURES) if (!w.off.has(name) && w.foes.some(({ who, home }) => who === "queuer" && flatGap(home, at) < 0.1)) w.off.add(name);
-  if (w.beats[BEAT.ticket]!.begun !== null && w.part < 2) {
+  if (w.beats[BEAT.ticket]!.begun !== null && !isDone(w, BEAT.serving)) {
     const [lo, hi] = [RACK.from, RACK.to];
     rack.z += rack.way * RACK.speed * dt;
     if ((rack.z > hi && rack.way > 0) || (rack.z < lo && rack.way < 0)) {
@@ -588,7 +592,7 @@ function moveUnder(w: Pharmacy, dt: number): void {
 function movePairs(w: Pharmacy, dt: number): void {
   const { pairs, shots } = w.own;
   const { hero } = w;
-  if (w.part !== 2 && pairs.every(({ state }) => state === "gone" || state === "shut")) return;
+  if ((!w.beats[BEAT.under]!.begun || isDone(w, BEAT.narrow)) && pairs.every(({ state }) => state === "gone" || state === "shut")) return;
   const may = isDone(w, BEAT.under);
   pairs.forEach((pair, i) => {
     const [z0, z1] = [NARROW.z0 + NARROW.long * i, NARROW.z0 + NARROW.long * (i + 1)];
@@ -667,7 +671,7 @@ function boxAt(belt: "a" | "b", lane: number, t: number): Spot {
 const turnOf = (belt: "a" | "b"): number => BELT.waits + BELT.falls + BELT.sinks + (belt === "a" ? RUN.a * 2 : RUN.b[0] - RUN.b[1]) / BELT[belt].speed;
 function moveBoxes(w: Pharmacy, dt: number): void {
   const { clock } = w.own;
-  const close = w.hero.z > 86 && w.hero.z < 128;
+  const close = w.hero.z > 86 && w.hero.z < 128 && Math.abs(w.hero.x) < 11;
   if (!close && dt > 0) return;
   for (const belt of ["a", "b"] as const) {
     const turn = turnOf(belt);
@@ -716,7 +720,7 @@ function movePress(w: Pharmacy, dt: number): void {
     own.press = PRESS.lifts;
     says(w, "press lifts", middle);
   }
-  if (hero.z > PRESS.z1 + 16) return;
+  if (hero.z > PRESS.z1 + 16 || Math.abs(hero.x) > 14) return;
   feedPress(w, dt);
   const was = own.press % PRESS.every;
   own.press += dt;
@@ -782,7 +786,7 @@ function hurry(w: Pharmacy, beat: string): void {
 function moveCold(w: Pharmacy, dt: number): void {
   const { own, hero } = w;
   if (own.mariam === null) {
-    if (w.part === 4 && Math.abs(hero.z - MARIAM.z) < MARIAM.sees) {
+    if (isOn(w, BEAT.quiet) && Math.hypot(hero.x - MARIAM.x, hero.z - MARIAM.z) < MARIAM.sees) {
       own.mariam = 0;
       says(w, "her drawer opens", { x: MARIAM.x, y: 0, z: MARIAM.z });
     }
@@ -1151,7 +1155,7 @@ export function pilot(w: Pharmacy, orders: Orders): Orders {
     }
   }
   const draft = Math.abs(turnTo(hero.yaw, orders.yaw)) > turnsAt ? looking(w, orders, orders.yaw) : orders;
-  if (hero.z < NARROW.z0 || hero.z > BELT.b.z1 + 1 || w.foes.length > 0 || orders.dodge) return draft;
+  if (hero.z < NARROW.z0 || hero.z > BELT.b.z1 + 1 || Math.abs(hero.x) > 11 || hero.y > 2 || w.foes.length > 0 || orders.dodge) return draft;
   const things = [
     ...boxNames.slice(BOXES.a).map((name) => ({ ...w.movers[name]!.now, hw: BELT.box.half, hd: BELT.box.half })).filter(({ y }) => y > -1 && y < 2),
     ...shotNames.map((name, i) => ({ ...w.movers[name]!.now, hw: SHOT.hw, hd: SHOT.hd, out: own.shots[i]!.out })).filter(({ out }) => out > 0.1),

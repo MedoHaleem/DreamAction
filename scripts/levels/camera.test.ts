@@ -93,7 +93,7 @@ describe("the camera", () => {
   });
 });
 
-/** `LEVEL=train` looks at one alone. A good player goes through each level; the camera must never stand in a wall, nor turn a picture inside out. */
+/** `LEVEL=train` looks at one alone, `SECONDS=900` at the whole way. A good player goes through each level; the camera must never stand in a wall, nor turn a picture inside out. */
 const { LEVEL } = process.env;
 describe.each((Object.keys(LEVELS) as LevelName[]).filter((name) => !LEVEL || name === LEVEL))("in %s", (name) => {
   it("never looks out of a wall, and does not jump away from him", async () => {
@@ -104,7 +104,7 @@ describe.each((Object.keys(LEVELS) as LevelName[]).filter((name) => !LEVEL || na
     const inside: string[] = [];
     const jumps: string[] = [];
     let last: { eye: Readonly<V3>; hero: V3 } | null = null;
-    for (let i = 0; i < 60 * 40 && !w.over; i++) {
+    for (let i = 0; i < 60 * Number(process.env.SECONDS ?? 40) && !w.over && w.won === null; i++) {
       w.hero.health = 100;
       const orders = steer(w, pilot);
       const look = { yaw: orders.yaw, pitch: orders.pitch };
@@ -122,5 +122,5 @@ describe.each((Object.keys(LEVELS) as LevelName[]).filter((name) => !LEVEL || na
     }
     expect(inside).toEqual([]);
     expect(jumps).toEqual([]);
-  }, 60_000);
+  }, 60_000 + 2_000 * Number(process.env.SECONDS ?? 40));
 });

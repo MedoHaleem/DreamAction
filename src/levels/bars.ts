@@ -1,5 +1,5 @@
 import { SPELLS, UPGRADED_SPELLS } from "../arena/cards";
-import type { BossPlan } from "./boss";
+import type { BossOwn, BossPlan } from "./boss";
 import { FOES } from "./foes";
 import { footing } from "./ground";
 import { type Bar, type Foe, type FoeKind, type FoeTune, moodOf, type Spot, strikeUp, type World } from "./world";
@@ -21,9 +21,21 @@ export const FORM = {
   spared: 0.4,
 } as const;
 
-const formOf = (foe: Foe): number => (foe.own as { form?: number }).form ?? 0;
+/** Typed view of a boss's lifecycle fields on `foe.own`; non-bosses leave them undefined. */
+const ownOf = (foe: Foe): Partial<BossOwn> => foe.own;
+const formOf = (foe: Foe): number => ownOf(foe).form ?? 0;
 /** Broken, and not yet there in its next form. */
-export const isBetween = (foe: Foe): boolean => (foe.own as { between?: boolean }).between === true;
+export const isBetween = (foe: Foe): boolean => ownOf(foe).between === true;
+/** Sets a boss as broken between forms without emitting a break event (for scenes that skip the first bar). */
+export function markBetween(foe: Foe<BossOwn>): void {
+  moodOf(foe, "rest");
+  foe.own.between = true;
+}
+/** Ends the new-form display after a meeting scene and keeps at least `wait` seconds before the next attack. */
+export function readyBoss(foe: Foe<BossOwn>, wait: number): void {
+  if (foe.own.shows) foe.own.shows = 0;
+  if (typeof foe.own.wait === "number") foe.own.wait = Math.max(foe.own.wait, wait);
+}
 /** The bar a boss is on. */
 export function barOf(foe: Foe): Bar {
   const { boss, tune } = FOES[foe.who];
@@ -53,7 +65,7 @@ export function breakBar(w: World, foe: Foe): boolean {
   foe.health = 1;
   strikeUp(w, foe, null);
   moodOf(foe, "rest");
-  Object.assign(foe.own, { between: true, dazed: null });
+  Object.assign(ownOf(foe), { between: true, dazed: null } satisfies Partial<BossOwn>);
   Object.assign(foe, { vx: 0, vz: 0, kx: 0, kz: 0 });
   [w.bolts, w.zones] = [[], []];
   if (isSpared(w.sight, SPELLS.sight.lasts) || isSpared(w.blanket, w.blanket?.upgraded ? UPGRADED_SPELLS.blanket.lasts : SPELLS.blanket.lasts)) w.hero.lucidity = Math.min(SPELLS.stars, w.hero.lucidity + 1);
@@ -67,7 +79,7 @@ export function takeForm(w: World, foe: Foe, at: Spot & { heading?: number }, be
   if (!isBetween(foe)) return;
   const { x, y, z } = at;
   Object.assign(foe, { x, y, z, was: { x, y, z }, home: { x, y, z }, vx: 0, vz: 0, vy: 0, kx: 0, kz: 0, beat, heading: at.heading ?? Math.atan2(w.hero.x - x, w.hero.z - z), lost: 0, struck: false });
-  Object.assign(foe.own, { form: formOf(foe) + 1, between: false, shows: FORM.shows, phase: 0, last: null, sore: 0, dazed: null, wait: 0.6, pieces: {} });
+  Object.assign(ownOf(foe), { form: formOf(foe) + 1, between: false, shows: FORM.shows, phase: 0, last: null, sore: 0, dazed: null, wait: 0.6, pieces: {} } satisfies Partial<BossOwn>);
   strikeUp(w, foe, null);
   moodOf(foe, "rest");
   foe.health = barOf(foe).health;

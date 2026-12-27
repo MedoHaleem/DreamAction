@@ -10,8 +10,9 @@ import { createPilot, type Pilot, SKILLS, steer } from "../../src/levels/pilot";
 import { doingOf, type Meeting, sceneOf } from "../../src/levels/meet";
 import { advance, chooseUpgrade, createWorld, grantUpgrade, RULES } from "../../src/levels/play";
 import { type Trial, trialOf } from "../../src/levels/trial";
-import { type Bolt, chance, DRAPED, type Foe, type FoeName, type FoeTune, type Happening, headingTo, type LevelName, STAND, STEP, type World, type Zone } from "../../src/levels/world";
-import { hex, PaintMesh, type Rgb } from "../../src/ui/campaign/town/mesh";
+import { type Bolt, chance, type Cluster, dangerOf, DRAPED, type Foe, type FoeName, type FoeTune, type Happening, headingTo, type LevelName, STAND, STEP, type World, type Zone } from "../../src/levels/world";
+import { breathe, hex, PaintMesh, type Rgb } from "../../src/ui/campaign/town/mesh";
+import { standIn } from "../../src/ui/campaign/town/people-view";
 import { type CameraShot, ease, turnTo } from "../../src/ui/campaign/town/motion";
 import { createPace } from "../../src/ui/campaign/town/pace";
 import { createView } from "../../src/ui/campaign/town/view";
@@ -23,6 +24,8 @@ import { createAmmo } from "../arena/hud/ammo";
 import { createCandles } from "../arena/hud/candles";
 import { openGallery } from "../arena/hud/glass";
 import { createShotEffects } from "../arena/shots";
+import { type BoltSyncItem, type ClusterSyncItem, createCombatVfx, type ImpactBurstKind } from "../arena/vfx/combat";
+import { createQuarksStage } from "../arena/vfx/pool";
 import { createSounds, type Song } from "../arena/sound";
 import { createAngel } from "../arena/spells/angel";
 import { createBlanket } from "../arena/spells/blanket";
@@ -31,6 +34,7 @@ import { createEmbrace } from "../arena/spells/embrace";
 import { createSight } from "../arena/spells/sight";
 import type { SpellView } from "../arena/spells/spell";
 import { createStand } from "../arena/spells/stand";
+import { openDream } from "./campaign";
 import { createGiftCandles } from "./candle";
 import { CAMERA, createCamera, type Look } from "./camera";
 import { CREATURES, EFFECTS, LEAPERS, SOUNDS_STEPS, tellsOf } from "./creatures";
@@ -38,7 +42,7 @@ import { goesOn } from "./cues";
 import { greybox } from "./greybox";
 import { MEETS } from "./meets";
 import { type Met, playMeet } from "./meets/meet";
-import { bakeField, mixMood, raise, type Raised, readyMood, setField, setMood, setSky, takeMood } from "./mood";
+import { bakeField, mixMood, raise, type Raised, readyMood, setField, setMood, setSky, takeMood, wearMood } from "./mood";
 import { tunesOf } from "./music";
 import { PLACES } from "./places";
 import { createThing, type Kit, lerpPose, quickOf, type Scene, type Shown, type Stage } from "./things";
@@ -54,18 +58,8 @@ const MAX_PIXELS = 2_600_000;
 const LEAST_LINES = 420;
 const [EMBER, AMBER, GOLD, DUST] = [hex("#ff4a22"), hex("#ffb02e"), hex("#ffd75e"), hex("#aab2cc")];
 const mix = (a: number, b: number, k: number): number => a + (b - a) * k;
+const backDir = (from: V3, to: V3): V3 => [from[0] - to[0], from[1] - to[1], from[2] - to[2]];
 
-interface Bit {
-  at: [number, number, number];
-  v: [number, number, number];
-  size: number;
-  spin: number;
-  t: number;
-  lasts: number;
-  color: Rgb;
-  weight: number;
-  floor: number;
-}
 interface Acting {
   /** How far a boss's fight has gone, and which of its pieces are gone: its body may show it. */
   phase?: number;
@@ -114,6 +108,8 @@ export interface Opening {
 export async function openLevel(root: HTMLElement, { level: name, part: firstPart, grey = false }: Opening): Promise<void> {
   const level = typeof name === "string" ? LEVELS[name] : trialOf(name);
   const find = <T extends HTMLElement>(part: string): T => root.querySelector<T>(`[data-part="${part}"]`)!;
+  // Asked first: a night of the campaign that does not open still needs its way back to the town.
+  const dream = openDream(root, name);
   const [made, { place: painted }, scene_] = await Promise.all([createView(), typeof name === "string" ? PLACES[name]() : { place: greybox(level) }, typeof name === "string" && level.meeting ? MEETS[name]?.() : undefined]);
   if (!made) throw new Error("This browser has no WebGL 2");
   const view = made;
@@ -125,17 +121,36 @@ export async function openLevel(root: HTMLElement, { level: name, part: firstPar
   const [boxes, spare] = [createBoxes(view), createBoxes(view)];
   const quick = quickOf(spare);
   const own = quickOf(boxes);
+  const vfxStage = createQuarksStage(view.vfx);
+  const shotEffects = createShotEffects(undefined, view, vfxStage);
+  const combatVfx = createCombatVfx(vfxStage);
+  const onPageHide = (event: PageTransitionEvent): void => {
+    if (event.persisted) return;
+    window.removeEventListener("pagehide", onPageHide);
+    shotEffects.dispose?.();
+    combatVfx.clear();
+    vfxStage.dispose();
+  };
+  window.addEventListener("pagehide", onPageHide);
+  // The graphics card needs seconds for its shaders. It begins on each as soon as it is there, while the rest is built.
+  const soon = async (more: Parameters<typeof view.rehearse>[0] = [], later = false): Promise<void> => {
+    view.rehearse(more, (twin) => wearMood(view, twin), later);
+    await breathe();
+  };
+  const person = standIn(view);
+  await soon([...person.meshes, ...(place.early?.(view) ?? [])]);
   const him = await raise(view, () => createGunman(view));
+  await soon();
   const built = place.build(level);
   view.elsewhere({ mesh: built.mesh, lamps: [], walls: [], river: false })(true);
   const xs = level.path.map(({ x }) => x);
   const zs = level.path.map(({ z }) => z);
   setField(view, bakeField(built.lamps, built.shades ?? [], built.bounds ?? [Math.min(...xs) - 16, Math.max(...xs) + 16, Math.min(...zs) - 16, Math.max(...zs) + 16], built.storeys));
   setMood(view, place.mood);
+  await breathe();
   setSky(view, place.mood.sky);
-  const kinds = new Set<FoeName>([...level.beats.flatMap(({ comes = [] }) => comes.map(({ who }) => who)), ...(level.calls ?? [])]);
-  await Promise.all([...kinds].map((who) => CREATURES[who].skin?.load()));
-  const herds = new Map<FoeName, Herd>([...kinds].map((who) => [who, createHerd(view, CREATURES[who], FOES[who].boss ? 2 : 12)]));
+  await breathe();
+  await soon();
   const spells: Record<Spell, Raised<SpellView>> = {
     sight: await raise(view, () => createSight(view, root)),
     embrace: await raise(view, () => createEmbrace(view, root)),
@@ -144,24 +159,39 @@ export async function openLevel(root: HTMLElement, { level: name, part: firstPar
     blanket: await raise(view, () => createBlanket(view, root)),
     collapse: await raise(view, () => createCollapse(view, root)),
   };
+  // Nobody casts one in the first seconds, and together they take two: they are finished behind the title.
+  await soon([], true);
+  const kinds = new Set<FoeName>([...level.beats.flatMap(({ comes = [] }) => comes.map(({ who }) => who)), ...(level.calls ?? [])]);
+  await Promise.all([...kinds].map((who) => CREATURES[who].skin?.load()));
+  const herds = new Map<FoeName, Herd>();
+  for (const who of kinds) {
+    herds.set(who, createHerd(view, CREATURES[who], FOES[who].boss ? 2 : 12));
+    await soon();
+  }
 
   const sounds = createSounds(typeof name === "string" ? tunesOf(name) : undefined);
-  let w: World = createWorld(level, { seed: Date.now() % 100_000, part: firstPart });
+  dream?.sound((off) => {
+    sounds.mute(off);
+    sounds.wake();
+  });
+  let w: World = createWorld(level, { seed: Date.now() % 100_000, part: firstPart, upgrades: dream?.upgrades ?? [] });
   let [yaw, pitch] = [w.hero.yaw, 0.06];
+  /** Steps have been played without a picture, by a test or a film. */
+  let unseen = false;
   const from = (sound: string, at: { x: number; y?: number; z: number }, loud = 1, pace = 1): (() => void) => {
     const [dx, dz] = [at.x - w.hero.x, at.z - w.hero.z];
     const far = Math.hypot(dx, dz, (at.y ?? w.hero.y) - w.hero.y);
     const side = far > 0.3 ? -Math.sin(Math.atan2(dx, dz) - yaw) : 0;
     return sounds.play(sound, loud / (1 + (far / 7) ** 2), side * 0.7, paceOf(w) * pace);
   };
-  let bits: Bit[] = [];
   let shake = 0;
   const burst = (at: V3, count: number, color: Rgb, fast: number, size: number, weight = 9): void => {
-    for (let i = 0; i < count; i++) {
-      const [a, u] = [Math.random() * Math.PI * 2, Math.random() * 1.6 - 0.5];
-      const v = fast * (0.4 + Math.random() * 0.8);
-      bits.push({ at: [...at], v: [Math.cos(a) * v, u * v + fast * 0.4, Math.sin(a) * v], size: size * (0.6 + Math.random() * 0.8), spin: Math.random() * 14 - 7, t: 0, lasts: 0.35 + Math.random() * 0.4, color, weight, floor: w.hero.y });
-    }
+    const isDust =
+      color === DUST ||
+      (Math.abs(color[0] - DUST[0]) < 0.03 && Math.abs(color[1] - DUST[1]) < 0.03 && Math.abs(color[2] - DUST[2]) < 0.03);
+    const kind: ImpactBurstKind = isDust ? (size >= 0.1 ? "slam" : "dust") : weight <= 2 && count >= 20 ? "fall" : "hit";
+    const scale = Math.max(0.55, Math.min(1.85, (size / 0.08) * (0.75 + Math.min(1.5, fast / 6) * 0.25)));
+    combatVfx.burst(at, kind, { color, scale, count: Math.max(4, Math.min(40, count)) });
   };
   const kit: Kit = {
     view, level, root, quick, burst, thing: (mesh: PaintMesh, most) => createThing(view, mesh, most),
@@ -184,6 +214,7 @@ export async function openLevel(root: HTMLElement, { level: name, part: firstPar
   /** Above 0 for as long as a scene has changed the air. */
   let moody = 0;
   const drawn = place.create?.(kit);
+  await soon();
   const giftCandles = createGiftCandles(kit, Math.max(1, (level.gifts ?? []).filter(({ what }) => what === "star").length));
   const stageOf = (): Stage | null => met.reduce<Stage | null>((found, one) => found ?? one.stage(w), null) ?? drawn?.stage?.(w) ?? null;
   const scenery: Shown[] = drawn ? [drawn] : [];
@@ -200,6 +231,7 @@ export async function openLevel(root: HTMLElement, { level: name, part: firstPar
   scenery.push(...met);
   takeMood(view);
   await view.warmUp();
+  person.dispose();
   const { canvas } = view;
   root.prepend(canvas);
 
@@ -222,7 +254,7 @@ export async function openLevel(root: HTMLElement, { level: name, part: firstPar
   const upgradeHeading = upgradeModal.querySelector<HTMLElement>('[data-upgrade="heading"]')!;
   const upgradeSub = upgradeModal.querySelector<HTMLElement>('[data-upgrade="sub"]')!;
   const upgradeCards = upgradeModal.querySelector<HTMLElement>('[data-upgrade="cards"]')!;
-  const ROMAN = ["I", "II", "III", "IV", "V", "VI", "VII", "VIII"] as const;
+  const ROMAN = ["I", "II", "III", "IV", "V", "VI", "VII", "VIII", "IX", "X", "XI", "XII", "XIII", "XIV", "XV", "XVI", "XVII", "XVIII", "XIX", "XX"] as const;
   let upgradeOpen = false;
   let upgradePicking = false;
   let upgradeCloseTimer: number | null = null;
@@ -342,7 +374,7 @@ export async function openLevel(root: HTMLElement, { level: name, part: firstPar
       closeUpgradeModal();
       const at = part ?? (w.won !== null ? 0 : w.part);
       const retryingPart = part === undefined && w.won === null;
-      const keepUpgrades = retryingPart ? [...w.upgrades] : [];
+      const keepUpgrades = retryingPart ? [...w.upgrades] : (dream?.upgrades ?? []);
       if (retryingPart) tries++;
       else [spent, tries] = [0, 1];
       // Whoever fell to the boss has seen how he arrives, and sees only the end of it.
@@ -351,8 +383,10 @@ export async function openLevel(root: HTMLElement, { level: name, part: firstPar
       w = createWorld(level, { seed: Date.now() % 100_000, part: at, met: knew, returned, meet, upgrades: keepUpgrades });
       [yaw, pitch] = [w.hero.yaw, 0.06];
       if (auto) auto = createPilot(w, auto.skill, Date.now() % 1000);
-      [gone, bits, later] = [[], [], []];
+      [gone, later] = [[], []];
       shotEffects.clear();
+      combatVfx.clear();
+      vfxStage.clear();
       for (const map of [acting, struck, silent, steps]) map.clear();
       hidden.clear();
       [kick, kickLeft, blanketPulseClock] = [0, 0, -10];
@@ -402,6 +436,7 @@ export async function openLevel(root: HTMLElement, { level: name, part: firstPar
     const on = find<HTMLAnchorElement>("next");
     on.hidden = !next;
     if (next) [on.href, on.textContent] = [`?level=${next.name}`, `Next night: ${next.title}`];
+    dream?.veil(w);
   };
   const grab = async (): Promise<void> => {
     try {
@@ -514,7 +549,17 @@ export async function openLevel(root: HTMLElement, { level: name, part: firstPar
 
   // ---------- What happens ----------
 
-  const shotEffects = createShotEffects();
+  /** Stable per-cluster IDs so bouncing bomblets keep continuous fuse trails across frames. */
+  const clusterIds = new WeakMap<Cluster, number>();
+  let nextClusterId = 1;
+  const clusterIdOf = (cluster: Cluster): number => {
+    let id = clusterIds.get(cluster);
+    if (id === undefined) {
+      id = nextClusterId++;
+      clusterIds.set(cluster, id);
+    }
+    return id;
+  };
   let gone: Gone[] = [];
   let later: { t: number; run: () => void }[] = [];
   const acting = new Map<number, Acting>();
@@ -564,30 +609,35 @@ export async function openLevel(root: HTMLElement, { level: name, part: firstPar
         if (event.resonance && event.resonance.length > 0) {
           sounds.play("constellation-arc", 1.15);
           for (const link of event.resonance) {
-            burst(link.to, 9, hex("#7ce8ff"), 4.2, 0.07);
-            burst(link.to, 4, GOLD, 3.2, 0.06);
+            combatVfx.burst(link.to, "weak", { dir: backDir(link.from, link.to), color: hex("#7ce8ff"), scale: 0.85 });
           }
         }
         for (const { to, hit, id } of event.more) {
-          if (hit === "stone") burst(to, 2, DUST, 2, 0.045);
-          else if (hit !== "air") burst(to, hit === "weak" ? 5 : 3, hit === "weak" ? GOLD : AMBER, 3.4, 0.055);
+          const dir = backDir(event.from, to);
+          if (hit === "stone") combatVfx.burst(to, "stone", { dir, scale: 0.72, count: 6 });
+          else if (hit !== "air") combatVfx.burst(to, hit === "weak" ? "weak" : "hit", { dir, color: hit === "weak" ? GOLD : AMBER, scale: hit === "weak" ? 0.92 : 0.78 });
           if (id !== null) struck.set(id, 0);
         }
         if (event.bounces) {
+          let prev = event.to;
           for (const bounce of event.bounces) {
-            burst(bounce.to, 6, hex("#7ce8ff"), 3.8, 0.06);
+            const weak = bounce.hit === "weak";
+            combatVfx.burst(bounce.to, "mirror", { dir: backDir(prev, bounce.to), color: weak ? hex("#f4fbff") : hex("#7ce8ff"), scale: weak ? 1.15 : 0.9 });
             from("mirror-bounce", { x: bounce.to[0], y: bounce.to[1], z: bounce.to[2] }, 1.1);
             struck.set(bounce.id, 0);
+            prev = bounce.to;
           }
         }
         const at = { x: event.to[0], y: event.to[1], z: event.to[2] };
+        const hitDir = backDir(event.from, event.to);
         if (event.hit === "stone") {
-          burst(event.to, 5, DUST, 2.4, 0.05);
+          combatVfx.burst(event.to, "stone", { dir: hitDir, scale: 0.9 });
           from("stone", at);
         } else if (event.hit !== "air") {
           const weak = event.hit === "weak";
           const sparkColor = event.weapon === "mirror" ? (weak ? hex("#f4fbff") : hex("#7ce8ff")) : (weak ? GOLD : AMBER);
-          burst(event.to, weak ? 14 : 7, sparkColor, weak ? 5 : 3, weak ? 0.075 : 0.055);
+          const kind: ImpactBurstKind = event.weapon === "mirror" ? "mirror" : weak ? "weak" : "hit";
+          combatVfx.burst(event.to, kind, { dir: hitDir, color: sparkColor, scale: weak ? 1.15 : 0.95 });
           from(weak ? "weak" : "hit", at, 1.2);
           showMark(event.hit);
           if (weak) stop = 0.03;
@@ -630,7 +680,7 @@ export async function openLevel(root: HTMLElement, { level: name, part: firstPar
       case "fall": {
         silent.get(event.id)?.();
         const { boss } = FOES[event.who];
-        if (event.by !== "embrace") burst([event.x, event.y + 0.8, event.z], boss ? 60 : 24, GOLD, boss ? 7 : 4.2, boss ? 0.2 : 0.15, 1.5);
+        if (event.by !== "embrace") combatVfx.burst([event.x, event.y + 0.8, event.z], "fall", { color: GOLD, scale: boss ? 1.8 : 1.1 });
         if (boss) {
           sounds.play("boss-fall", 1.2);
           shake = Math.max(shake, 2);
@@ -658,18 +708,49 @@ export async function openLevel(root: HTMLElement, { level: name, part: firstPar
         else if (event.who === "pursuer") from("pursuer-charge", event, 1.2);
         else from("slash", event, 1.2);
         return;
-      case "attack":
+      case "deflect":
+        combatVfx.burst([event.x, event.y, event.z], "stone", { scale: 0.95 });
+        from("armor-deflect", event, 1.05);
+        return;
+      case "bark": {
+        const loud = event.tier === 1 ? 0.75 : event.tier === 2 ? 0.52 : 0.34;
+        const soundName =
+          event.bark === "flank" ? "foe-bark-flank" : event.bark === "answer" ? "foe-bark-answer" : "foe-bark-alert";
+        from(soundName, event, loud);
+        return;
+      }
+      case "attack": {
+        const tellKind =
+          /sweep|slash|rake|swipe|cut|whip|spin|whirl/i.test(event.attack)
+            ? "sweep"
+            : /leap|drop|charge|lunge|rush|pounce|jump|slam|stomp/i.test(event.attack)
+              ? "leap"
+              : /cast|toll|ring|pour|flood|spray|wave|beam|song|call|chime|vent|steam/i.test(event.attack)
+                ? "cast"
+                : "heavy";
         if (!event.blow) {
-          from("boss-creak", event, 1.6);
+          const tellSound =
+            tellKind === "sweep" ? "boss-tell-sweep" : tellKind === "leap" ? "boss-tell-leap" : tellKind === "cast" ? "boss-tell-cast" : "boss-creak";
+          from(tellSound, event, 1.6);
+          combatVfx.burst([event.x, event.y + 1.4, event.z], "bolt-pop", {
+            color: tellKind === "cast" ? AMBER : EMBER,
+            scale: tellKind === "leap" ? 1.3 : 1.0,
+          });
           return;
         }
-        sounds.thump("pursuer-slam", 0.9, -Math.sin(nextBit([event.x, event.y, event.z]) - yaw) * 0.4);
-        burst([event.x, event.y + 0.1, event.z], 26, DUST, 6, 0.13);
-        shake = Math.max(shake, 1.1);
+        const pan = -Math.sin(nextBit([event.x, event.y, event.z]) - yaw) * 0.4;
+        const thumpLoud = tellKind === "leap" ? 1.0 : tellKind === "sweep" ? 0.85 : tellKind === "cast" ? 0.82 : 0.9;
+        sounds.thump("pursuer-slam", thumpLoud, pan);
+        if (tellKind === "sweep") from("slash", event, 1.05, 0.9);
+        else if (tellKind === "leap") from("pursuer-charge", event, 0.85, 1.08);
+        else if (tellKind === "cast") from("boss-tell-cast", event, 0.7, 0.82);
+        combatVfx.burst([event.x, event.y + 0.1, event.z], "slam", { scale: tellKind === "leap" ? 1.45 : 1.2 });
+        shake = Math.max(shake, tellKind === "leap" ? 1.25 : 1.0);
         return;
+      }
       case "bolt":
         from(event.what === "thrown" ? "slash" : event.what === "broken" ? "weak" : "stone", event, event.what === "thrown" ? 0.7 : 1);
-        if (event.what !== "thrown") burst([event.x, event.y, event.z], 9, event.what === "broken" ? GOLD : EMBER, 3.6, 0.07);
+        if (event.what !== "thrown") combatVfx.burst([event.x, event.y, event.z], "bolt-pop", { color: event.what === "broken" ? GOLD : EMBER, scale: event.what === "broken" ? 1.1 : 0.95 });
         return;
       case "zone":
         from("stone", event, 1.2);
@@ -697,6 +778,7 @@ export async function openLevel(root: HTMLElement, { level: name, part: firstPar
       case "won":
         spent += w.time;
         sounds.sting("victory");
+        dream?.won();
         pause();
         return;
       case "part": {
@@ -815,7 +897,7 @@ export async function openLevel(root: HTMLElement, { level: name, part: firstPar
         return;
       case "diveLand":
         sounds.play("step", 1.1, 0, event.slowMo ? 0.65 : 1);
-        burst([event.x, event.y + 0.08, event.z], 14, DUST, 3.2, 0.08);
+        combatVfx.burst([event.x, event.y + 0.08, event.z], "dust", { scale: 0.95 });
         shake = Math.max(shake, 0.35);
         return;
       case "own":
@@ -931,30 +1013,12 @@ export async function openLevel(root: HTMLElement, { level: name, part: firstPar
     giftCandles.show();
   };
   const showFlying = (dt: number, eye: V3): void => {
-    for (const bit of bits) {
-      bit.t += dt;
-      bit.v[1] -= bit.weight * dt;
-      for (let i = 0; i < 3; i++) bit.at[i]! += bit.v[i]! * dt;
-      if (bit.at[1] < bit.floor + 0.03 && bit.v[1] < 0 && bit.at[1] > bit.floor - 0.3) [bit.at[1], bit.v[1]] = [bit.floor + 0.03, Math.abs(bit.v[1]) * 0.35];
-      const left = Math.max(0, 1 - bit.t / bit.lasts);
-      // What flies past the lens would cover the picture.
-      const wide = bit.size * Math.sqrt(left) * Math.min(1, Math.max(0, Math.hypot(bit.at[0] - eye[0], bit.at[1] - eye[1], bit.at[2] - eye[2]) - 0.7));
-      if (bit.color === DUST) {
-        own.box(bit.at, [wide * 1.1, wide * 0.6, wide * 0.8], bit.color, 0, [bit.t * bit.spin, bit.t * bit.spin * 0.7, 0]);
-        continue;
-      }
-      // A spark is a stroke along its flight, thick in front and thin behind.
-      const back = (much: number): V3 => [bit.at[0] - bit.v[0] * much, bit.at[1] - bit.v[1] * much, bit.at[2] - bit.v[2] * much];
-      const long = (wide * 1.6) / Math.max(1, Math.hypot(...bit.v)) + 0.018 * left;
-      own.beam(back(long), bit.at, wide * 0.36, bit.color, 1.5);
-      own.beam(back(long * 2.4), back(long), wide * 0.16, bit.color, 1.2);
-    }
-    bits = bits.filter(({ t, lasts }) => t < lasts);
-    for (const cluster of w.clusters) {
-      const pulse = 1 + 0.3 * Math.sin(cluster.t * 36);
-      own.box([cluster.x, cluster.y + 0.12, cluster.z], [0.22 * pulse, 0.22 * pulse, 0.22 * pulse], GOLD, 2.2, [cluster.t * 14, cluster.t * 11, 0]);
-      own.box([cluster.x, cluster.y + 0.12, cluster.z], [0.28, 0.08, 0.08], AMBER, 2.4, [0, cluster.t * 18, cluster.t * 9]);
-    }
+    const clusterItems: ClusterSyncItem[] = w.clusters.map((cluster) => ({
+      id: clusterIdOf(cluster),
+      pos: [cluster.x, cluster.y + 0.12, cluster.z],
+      age: cluster.t,
+    }));
+    combatVfx.syncClusters(clusterItems);
     const [mx, my, mz] = him.made.muzzle();
     const muzzle: V3 = [mx, my + him.y, mz];
     const [lx, ly, lz] = him.made.muzzleLeft();
@@ -1035,8 +1099,7 @@ export async function openLevel(root: HTMLElement, { level: name, part: firstPar
     const unseen = (x: number, z: number): boolean => Math.abs(turnTo(yaw, Math.atan2(x - eye[0], z - eye[2]))) > wide;
     const seen: { x: number; z: number; soon: number }[] = [];
     for (const foe of w.foes) {
-      const { danger, tune } = kindOf(foe);
-      const soon = danger ? danger(foe) : foe.mood === "windup" ? tune.windup - foe.t : foe.mood === "lunge" && !tune.ranged ? 0 : null;
+      const soon = dangerOf(foe, kindOf(foe), hero, { includeLunge: true });
       if (soon !== null && soon < 1.6 && (hidden.has(foe.id) || unseen(foe.x, foe.z))) seen.push({ x: foe.x, z: foe.z, soon });
     }
     for (const bolt of w.bolts) {
@@ -1157,15 +1220,22 @@ export async function openLevel(root: HTMLElement, { level: name, part: firstPar
     gone = gone.filter(({ who, t }) => t < (CREATURES[who].acts.death?.seconds ?? 0));
     if (!draw) {
       for (const one of acting.values()) [one.t, one.since] = [one.t + slowly, one.since + slowly];
-      bits = [];
-      shotEffects.clear();
+      unseen = true;
       return;
+    }
+    // Nobody saw what was fired in the steps that were not drawn. Once is enough: emptying the effects is slow.
+    if (unseen) {
+      shotEffects.clear();
+      combatVfx.clear();
+      vfxStage.clear();
+      unseen = false;
     }
 
     boxes.clear();
     spare.clear();
     const staged = stage?.staged ?? null;
     him.y = at.y;
+    him.made.pale(Math.max(0, ...scenery.map((one) => one.pale?.(w) ?? 0)));
     him.made.show(
       hero,
       at,
@@ -1188,7 +1258,26 @@ export async function openLevel(root: HTMLElement, { level: name, part: firstPar
       for (const one of gone) hide(one.id, one, slim(one.who, one.tune) * 1.3, one.tune.tall, shot.eye, at);
     }
     showFoes(k, slowly, shot.eye);
-    for (const bolt of w.bolts) if (!draws.has(bolt.kind)) showBolt(bolt, k);
+    const boltItems: BoltSyncItem[] = [];
+    for (const bolt of w.bolts) {
+      const hasCustom = draws.has(bolt.kind);
+      if (bolt.by >= 0) {
+        boltItems.push({
+          id: bolt.id,
+          kind: bolt.kind,
+          by: bolt.by,
+          pos: [mix(bolt.was.x, bolt.x, k), mix(bolt.was.y, bolt.y, k), mix(bolt.was.z, bolt.z, k)],
+          vel: [bolt.vx, bolt.vy, bolt.vz],
+          radius: bolt.kind === "ring" ? Math.min(bolt.r, 0.2 + bolt.t * 1.6) : bolt.r,
+          age: bolt.t,
+          hasCustomMesh: hasCustom,
+        });
+      } else if (!hasCustom) {
+        // Static shootable goals (bolt.by < 0) without a custom renderer still draw via showBolt.
+        showBolt(bolt, k);
+      }
+    }
+    combatVfx.syncBolts(boltItems);
     for (const zone of w.zones) if (!draws.has(zone.kind)) showZone(zone);
     if (!w.meet) showGifts();
     showFlying(live, shot.eye);
@@ -1198,6 +1287,8 @@ export async function openLevel(root: HTMLElement, { level: name, part: firstPar
     };
     if (moody > 0 && --moody === 0) setMood(view, place.mood);
     for (const one of scenery) one.show(scene);
+    combatVfx.update(live);
+    vfxStage.update(live);
     const victim = w.embrace && w.foes.find(({ id }) => id === w.embrace!.id);
     const extraVictim = w.embrace?.extraId != null ? w.foes.find(({ id }) => id === w.embrace!.extraId) : undefined;
     const extraHeld = extraVictim
@@ -1258,6 +1349,7 @@ export async function openLevel(root: HTMLElement, { level: name, part: firstPar
   // The first pictures show the start of the level behind the veil.
   showVeil();
   requestAnimationFrame(tick);
+  void view.rest();
 
   // For trying things out from the console, and for the scripts that film.
   const pictures = () => (w.meet && w.meet.plan === level.second ? scene_?.second : scene_?.meet);

@@ -1,4 +1,5 @@
-import { BOARDS, BROKEN, DEG, DIAL, LAST, LEDGE, MEET, NOTCH, postsOf, RAIL, RAILS, S, STAIR, TREADS, TURN, way, WHEELS, WIDE, Y } from "../../../src/levels/places/stairwell-plan";
+import { BOARDS, BROKEN, DEG, DIAL, LAST, LEDGE, MEET, NOTCH, postsOf, RAIL, RAILS, STAIR, TORN, TREADS, TURN, WHEELS, WIDE, Y } from "../../../src/levels/places/stairwell-plan";
+import { S, way } from "../../../src/levels/places/stairwell-way";
 import { FINE_STROKES, type Look, type PaintMesh, random, type Rgb, scale, Skin, type Vec3 } from "../../../src/ui/campaign/town/mesh";
 import { face, type Four, type Frame, frameAt, mixTone, P, type Site, solid, stone, stoneTone, TONE, wedge } from "./stairwell-kit";
 
@@ -16,7 +17,7 @@ export function inlay(mesh: PaintMesh, r: number, from: number, to: number, y0: 
   }
 }
 /** The same along the way itself, wherever that bends; `mine` says which pieces belong to what is being built. */
-function trail(mesh: PaintMesh, from: number, to: number, y: number | null, mine: (r: number, deg: number) => boolean = () => true): void {
+export function trail(mesh: PaintMesh, from: number, to: number, y: number | null, mine: (r: number, deg: number) => boolean = () => true): void {
   const look = { ...INLAY, id: mesh.freshId() };
   const corners: { at: Vec3; s: number }[] = [];
   let s = 0;
@@ -304,7 +305,7 @@ function railing({ mesh, next }: Site): void {
 }
 
 export function ways(site: Site): void {
-  const { mesh, next } = site;
+  const { mesh } = site;
   const cold = mixTone(TONE.step, TONE.cool, 0.2);
   const sand = mixTone(TONE.step, TONE.warm, 0.35);
   // Attic, broken stair, gallery.
@@ -334,17 +335,40 @@ export function ways(site: Site): void {
   // The works, and the balcony behind them.
   paved(site, { from: TURN.stage[0], to: TURN.stage[1], r0: STAIR.r0, r1: STAIR.r1 + 0.1, y: Y.gears, broken: [false, true], bands: 4 });
   planks(site, { ...WHEELS.a }, MEET.on, 4.56, 7.05, 1.4);
-  paved(site, { from: TURN.balcony[0], to: TURN.balcony[1], r0: STAIR.r0, r1: STAIR.r1 + 0.1, y: Y.gears, broken: [true, false], bands: 4, line: STAIR.mid });
-  flight(site, { from: TURN.balcony[1], to: TURN.near[0], high: Y.gears, low: Y.hanging, r0: STAIR.r0, r1: STAIR.r1, line: STAIR.mid });
-  for (const [from, to] of [TURN.near, TURN.far]) paved(site, { from, to, r0: BOARDS.r0, r1: BOARDS.r1 + 0.15, y: Y.hanging, bands: 6, arms: 5 });
+  paved(site, { from: TURN.balcony[0], to: TURN.balcony[1], r0: STAIR.r0, r1: STAIR.r1 + 0.1, y: Y.gears, broken: [true, true], bands: 4, line: STAIR.mid });
+  // The flights down from there lie in the wall until he comes by for the second time.
+  brokenEnd(site, TURN.balcony[1], -1, STAIR.r0 + 0.3, STAIR.r1, Y.gears, 7);
+  for (const [from, to] of [TURN.near, TURN.far]) paved(site, { from, to, r0: BOARDS.r0, r1: BOARDS.r1 + 0.15, y: Y.hanging, bands: 6, arms: 5, broken: [from === TURN.near[0], false] });
+  brokenEnd(site, TURN.near[0], 1, STAIR.r0 + 0.2, STAIR.r1, Y.hanging, 6);
   trail(mesh, S.window - 6, S.chains + 16, Y.hanging + 0.004, (_, deg) => !overBoards(deg));
-  // The last stair keeps to the wall; what is below it, is walled up.
-  flight(site, { from: TURN.far[1], to: TURN.foot, high: Y.hanging, low: Y.dial, r0: LAST.r0, r1: LAST.r1, line: LAST.mid, arms: 0, ragged: 0.12, tone: sand });
-  const long = TURN.foot - TURN.far[1];
-  const count = 44;
-  for (let i = 0; i < count; i++) {
-    const [a, b] = [TURN.far[1] + (long * i) / count, TURN.far[1] + (long * (i + 1)) / count];
-    const top = Y.hanging + ((Y.dial - Y.hanging) * (i + 1)) / count - 0.3;
+  lastStair(site);
+
+  // Around the glass of the dial.
+  paved(site, { from: 0, to: -360, r0: DIAL.r + 0.32, r1: DIAL.rim + 0.1, y: Y.dial, bands: 2, arms: 0, tone: mixTone(TONE.step, TONE.red, 0.16) });
+}
+
+/** What is left of the last stair: twelve degrees of it, the landing before the door in the wall, and a torn end. Below and behind that it is walled up. */
+function lastStair(site: Site): void {
+  const { mesh, next } = site;
+  const sand = mixTone(TONE.step, TONE.warm, 0.35);
+  const [head, shut] = [TURN.far[1], -472];
+  flight(site, { from: head, to: TORN.from, high: Y.hanging, low: TORN.y, r0: LAST.r0, r1: LAST.r1, line: LAST.mid, arms: 0, ragged: 0.12, tone: sand });
+  paved(site, { from: TORN.from, to: TORN.to, r0: LAST.r0, r1: LAST.r1 + 0.2, y: TORN.y, tone: sand, broken: [false, true], bands: 3, arms: 0 });
+  trail(mesh, S.ledge, S.ledge + 3.6, null);
+  brokenEnd(site, TORN.to, -1, LAST.r0 + 0.2, LAST.r1, TORN.y, 5);
+  // The masonry goes on where the stair is gone, ragged on top.
+  const long = shut - head;
+  const count = 36;
+  const old = (deg: number): number => Y.hanging + ((Y.dial - Y.hanging) * (deg - head)) / (TURN.foot - head);
+  const tops = Array.from({ length: count }, (_, i) => {
+    const deg = head + (long * (i + 1)) / count;
+    if (deg > TORN.from) return old(deg) - 0.3;
+    if (deg > TORN.to) return TORN.y - 0.35;
+    return Math.max(Y.dial + 3.2, old(deg)) - next() * 0.9;
+  });
+  const dark: Look = { color: scale(TONE.dark, 0.7), skin: Skin.stone };
+  for (const [i, top] of tops.entries()) {
+    const [a, b] = [head + (long * i) / count, head + (long * (i + 1)) / count];
     let y: number = Y.dial;
     for (let row = 0; y < top - 0.05; row++) {
       const y1 = Math.min(top, y + 0.62);
@@ -355,18 +379,12 @@ export function ways(site: Site): void {
       stone(mesh, back, f, { color: stoneTone(next, scale(TONE.stone, 0.85), 0.8), skin: Skin.stone }, { bevel: 0.05, skip: "0" });
       y = y1;
     }
+    face(mesh, [P(LAST.r0 + 0.12, a, Y.dial), P(LAST.r0 + 0.12, b, Y.dial), P(LAST.r0 + 0.12, b, top), P(LAST.r0 + 0.12, a, top)], P(-1, a, 0), dark);
+    // Rubble fills it behind.
+    if (b < TORN.to) wedge(mesh, LAST.r0 + 0.1, LAST.r1 + 0.2, a, b, top - next() * 0.3, top - next() * 0.3, 0.5, { color: stoneTone(next, TONE.under), skin: Skin.stone }, { bevel: 0.08 });
   }
-  const dark: Look = { color: scale(TONE.dark, 0.7), skin: Skin.stone };
-  for (let i = 0; i < count; i++) {
-    const [a, b] = [TURN.far[1] + (long * i) / count, TURN.far[1] + (long * (i + 1)) / count];
-    const top = Y.hanging + ((Y.dial - Y.hanging) * (i + 1)) / count - 0.3;
-    if (top > Y.dial + 0.05) face(mesh, [P(LAST.r0 + 0.12, a, Y.dial), P(LAST.r0 + 0.12, b, Y.dial), P(LAST.r0 + 0.12, b, top), P(LAST.r0 + 0.12, a, top)], P(-1, a, 0), dark);
-  }
-  const headWall = frameAt(mesh, ...P((LAST.r0 + LAST.r1) / 2, TURN.far[1] + 0.4, Y.dial), (TURN.far[1] + 0.4) * DEG);
-  for (let y = 0; y < 7.4; y += 0.62) headWall.box(0, y, 0, 0.3, 0.6, LAST.r1 - LAST.r0 + 0.1, { color: stoneTone(next), skin: Skin.stone }, { bevel: 0.05, skip: "0" });
-
-  // Around the glass of the dial.
-  paved(site, { from: 0, to: -360, r0: DIAL.r + 0.32, r1: DIAL.rim + 0.1, y: Y.dial, bands: 2, arms: 0, tone: mixTone(TONE.step, TONE.red, 0.16) });
+  const end = frameAt(mesh, ...P((LAST.r0 + LAST.r1) / 2, shut - 0.4, Y.dial), (shut - 0.4) * DEG);
+  for (let y = 0; y < 3.2; y += 0.62) end.box(0, y, 0, 0.3, 0.6, LAST.r1 - LAST.r0 + 0.1, { color: stoneTone(next), skin: Skin.stone }, { bevel: 0.05, skip: "0" });
 }
 
 /** Where a plank leads over from the third wheel, in the metres of its mover. */

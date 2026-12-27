@@ -11,7 +11,7 @@ import type { TownView } from "../../../src/ui/campaign/town/view";
  */
 
 /** x and z between which there is anything. */
-export const BOUNDS = [-16, 16, -36, 221] as const;
+export const BOUNDS = [-58, 56, -36, 221] as const;
 
 const add = (view: TownView, geometry: THREE.BufferGeometry, vertexShader: string, fragmentShader: string, own: Record<string, THREE.IUniform> = {}, side: THREE.Side = THREE.FrontSide): THREE.Mesh => {
   const mesh = new THREE.Mesh(geometry, new THREE.RawShaderMaterial({ glslVersion: THREE.GLSL3, vertexShader, fragmentShader, uniforms: { ...view.shared, ...own }, side, blending: THREE.NoBlending }));
@@ -40,7 +40,10 @@ const EDDIES = Array.from({ length: 46 }, (_, i): readonly [number, number, numb
   const wide = i * 3.7 > 40 && i * 3.7 < 92 ? 2 : 3.9;
   return [side * wide * (0.62 + 0.6 * h1(i, 1)), i * 3.7 + (h1(i, 2) - 0.5) * 3.4 + (side > 0 ? 1.1 : 0), 1.25 + 1.55 * h1(i, 3), h1(i, 4) > 0.24 ? side : -side];
 });
-const SWIRL_CELL = 0.2;
+/** The same in the rooms beside the way through the middle: x, z, size. */
+const ASIDE = [[17, 95, 2.4], [22, 90, 1.9], [27, 98, 2.6], [33, 91.5, 2.4], [38, 98, 1.8], [44, 98, 2.4], [49, 91, 2.6], [43, 84, 2.2], [49, 78, 2.4], [42, 66, 2.6], [50, 66, 2.2], [46, 58, 2.9], [41, 53, 1.8], [51, 54, 2.2], [46, 44, 1.6], [42, 33, 2.4], [50, 31, 2.7], [46, 24, 2.4], [40, 24, 1.6], [33, 24, 2], [24, 28, 2.4], [18, 21, 2.3], [23, 18, 1.7], [17, 29, 1.7], [21, 12, 1.3], [12, 14, 1.3], [11.4, 22, 1.2], [12, 31, 1.3], [-49, 138, 2.5], [-43, 143, 2.2], [-33, 144, 2.2], [-22, 144, 2.4], [-32, 154, 2.6], [-22, 153, 2.7], [-12, 156, 1.4], [-12, 149, 1.3], [-8, 145, 1.3]] as const;
+EDDIES.push(...ASIDE.map(([x, z, size], i): readonly [number, number, number, number] => [x, z, size, i % 2 ? 1 : -1]));
+const SWIRL_CELL = 0.25;
 
 /** Red and green say which way the paint runs, blue how pale it is. */
 function bakeSwirls(): THREE.DataTexture {
@@ -203,7 +206,7 @@ export interface Tube {
   hd: number;
   color: Rgb;
 }
-const SHINE_CELL = 0.2;
+const SHINE_CELL = 0.25;
 function bakeShine(tubes: readonly Tube[]): THREE.DataTexture {
   const [x0, x1, z0, z1] = BOUNDS;
   const [w, h] = [Math.round((x1 - x0) / SHINE_CELL), Math.round((z1 - z0) / SHINE_CELL)];
@@ -305,17 +308,20 @@ export interface Lights {
   show(sparks: readonly Spark[], left: readonly number[]): void;
 }
 /** Changes the lamplight that was worked out for the level. Call it after the page has laid it. */
-export function wakeLights({ shared }: TownView, rooms: readonly (readonly [z0: number, z1: number])[]): Lights {
+export function wakeLights({ shared }: TownView, rooms: readonly (readonly [z0: number, z1: number, x0?: number, x1?: number])[]): Lights {
   const texture = shared.tLamp!.value as THREE.DataTexture;
   const { data, width, height } = texture.image as { data: Uint16Array; width: number; height: number };
   const field = shared.uField!.value as THREE.Vector4;
   const [cellX, cellZ] = [1 / (field.z * width), 1 / (field.w * height)];
   const base = Float32Array.from(data, (v) => THREE.DataUtils.fromHalfFloat(v));
-  const dims = rooms.map((room) => ({ from: Math.round((room[0] - field.y) / cellZ), to: Math.round((room[1] - field.y) / cellZ), was: 1 }));
+  const dims = rooms.map((room) => ({
+    from: Math.round((room[0] - field.y) / cellZ), to: Math.round((room[1] - field.y) / cellZ), was: 1,
+    left: room[2] === undefined ? 0 : Math.round((room[2] - field.x) / cellX), right: room[3] === undefined ? width : Math.round((room[3] - field.x) / cellX),
+  }));
   let dirty: (readonly [number, number, number, number])[] = [];
-  const share = (row: number): number => dims.find(({ from, to }) => row >= from && row < to)?.was ?? 1;
+  const share = (row: number, column: number): number => dims.find(({ from, to, left, right }) => row >= from && row < to && column >= left && column < right)?.was ?? 1;
   const lay = ([i0, i1, j0, j1]: readonly [number, number, number, number]): void => {
-    for (let j = j0; j <= j1; j++) for (let i = i0; i <= i1; i++) for (let n = 0; n < 3; n++) data[(j * width + i) * 4 + n] = THREE.DataUtils.toHalfFloat(base[(j * width + i) * 4 + n]! * share(j));
+    for (let j = j0; j <= j1; j++) for (let i = i0; i <= i1; i++) for (let n = 0; n < 3; n++) data[(j * width + i) * 4 + n] = THREE.DataUtils.toHalfFloat(base[(j * width + i) * 4 + n]! * share(j, i));
   };
   const box = ({ x, z, radius }: Spark): readonly [number, number, number, number] => {
     const fit = (v: number, most: number): number => Math.max(0, Math.min(most - 1, Math.floor(v)));

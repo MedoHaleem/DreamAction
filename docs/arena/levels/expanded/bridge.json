@@ -1,0 +1,1711 @@
+{
+  "title": "The Storm Bridge",
+  "level": "bridge",
+  "from": {
+    "long": 246
+  },
+  "idea": "One sign, three meanings: when the river draws back, it will come. Over the deck it means hide (cars). On the river it means go, because it bares the bed (barges, dead ships, lighthouse). Under the river he turns the wheels himself, and it means that the way is free (span, tram stop, sluices, dock). The new ways lie in the crook of the old bridge and beneath it, round one lighthouse; the serpent comes closer each time: beside him, under him, round him, behind one pane, before him.",
+  "landmark": "The lighthouse in the crook of the bridge. Its light from the promenade, 75 m; its tower from the torn edge and the barges, 45 m; over the bared bed, 20 m; under his feet; its beam on the gate from the pier, the hut and the drowned deck; and behind the Leviathan at the end.",
+  "turns": [
+    {
+      "name": "Over the deck: hide from it",
+      "parts": "Promenade, Stranded cars",
+      "ends": "The last wave tears the left railing off, and with that opens the way to the river."
+    },
+    {
+      "name": "On the river: go when it goes",
+      "parts": "Barges to Top of the girders",
+      "ends": "The champion on the gallery; the lamp now lies on the gate, and the hanging girder can be reached from above."
+    },
+    {
+      "name": "Under the river: let it go",
+      "parts": "Broken gap to Far gate",
+      "ends": "The wheels lower the river, the drowned deck comes up, and the beast is caught in a dock without water."
+    }
+  ],
+  "parts": [
+    {
+      "name": "Promenade",
+      "at": 0,
+      "plain": false,
+      "line": "The lamps are going out."
+    },
+    {
+      "name": "Stranded cars",
+      "at": 43,
+      "plain": false,
+      "line": "Nobody came back for them."
+    },
+    {
+      "name": "Barges",
+      "at": 77.7,
+      "plain": true,
+      "line": "The river carries, for now."
+    },
+    {
+      "name": "Ship graveyard",
+      "at": 153.3,
+      "plain": false,
+      "line": "They lie as if they slept."
+    },
+    {
+      "name": "Bared river bed",
+      "at": 215.8,
+      "plain": true,
+      "line": "It holds its breath. Run."
+    },
+    {
+      "name": "Lighthouse",
+      "at": 265.7,
+      "plain": false,
+      "line": "One lamp is still on."
+    },
+    {
+      "name": "Gallery",
+      "at": 307.3,
+      "plain": true,
+      "line": "He came to put it out."
+    },
+    {
+      "name": "Top of the girders",
+      "at": 324.6,
+      "plain": false,
+      "line": "The same road, from above."
+    },
+    {
+      "name": "Broken gap",
+      "at": 377.9,
+      "plain": true,
+      "line": "It was one bridge once."
+    },
+    {
+      "name": "Swing span",
+      "at": 422,
+      "plain": false,
+      "line": "Built to let ships through."
+    },
+    {
+      "name": "Tram stop",
+      "at": 451.9,
+      "plain": true,
+      "line": "The last one left years ago."
+    },
+    {
+      "name": "Three wheels",
+      "at": 522.9,
+      "plain": false,
+      "line": "Whoever can let the river in can let it go."
+    },
+    {
+      "name": "Sunken deck",
+      "at": 615.7,
+      "plain": true,
+      "line": "Here the river won, once."
+    },
+    {
+      "name": "Far gate",
+      "at": 670.5,
+      "plain": false,
+      "line": "The other bank, and what guards it."
+    }
+  ],
+  "path": [
+    {
+      "x": 0,
+      "y": 0,
+      "z": -8
+    },
+    {
+      "x": 0,
+      "y": 0,
+      "z": 61.5
+    },
+    {
+      "x": -0.95,
+      "y": 0,
+      "z": 64.4
+    },
+    {
+      "x": -0.95,
+      "y": 0,
+      "z": 66.1
+    },
+    {
+      "x": 0.6,
+      "y": 0,
+      "z": 69.2
+    },
+    {
+      "x": 0.9,
+      "y": 0,
+      "z": 71.3
+    },
+    {
+      "x": 4.3,
+      "y": 0,
+      "z": 71.3
+    },
+    {
+      "x": 6.4,
+      "y": -0.15,
+      "z": 70
+    },
+    {
+      "x": 13,
+      "y": -0.9,
+      "z": 70
+    },
+    {
+      "x": 25,
+      "y": -0.9,
+      "z": 69.4
+    },
+    {
+      "x": 25,
+      "y": -0.9,
+      "z": 66.3
+    },
+    {
+      "x": 25,
+      "y": -0.9,
+      "z": 62
+    },
+    {
+      "x": 27.4,
+      "y": -0.9,
+      "z": 57
+    },
+    {
+      "x": 27.4,
+      "y": -0.9,
+      "z": 50
+    },
+    {
+      "x": 24,
+      "y": -0.9,
+      "z": 44.7
+    },
+    {
+      "x": 24,
+      "y": -0.9,
+      "z": 41
+    },
+    {
+      "x": 24,
+      "y": -0.9,
+      "z": 27.2
+    },
+    {
+      "x": 24,
+      "y": -1.3,
+      "z": 22
+    },
+    {
+      "x": 14.5,
+      "y": -1.3,
+      "z": 13
+    },
+    {
+      "x": 12.5,
+      "y": -1.3,
+      "z": 2
+    },
+    {
+      "x": 24,
+      "y": -1.3,
+      "z": 2.3
+    },
+    {
+      "x": 37.5,
+      "y": -1.3,
+      "z": 2.8
+    },
+    {
+      "x": 43.5,
+      "y": 1,
+      "z": 2.8
+    },
+    {
+      "x": 50,
+      "y": 1,
+      "z": 4.9
+    },
+    {
+      "x": 51.5,
+      "y": 1,
+      "z": 4.9
+    },
+    {
+      "x": 57.5,
+      "y": -1.75,
+      "z": 4.9
+    },
+    {
+      "x": 58.8,
+      "y": -1.75,
+      "z": 6.6
+    },
+    {
+      "x": 58.9,
+      "y": -2.6,
+      "z": 9
+    },
+    {
+      "x": 58.5,
+      "y": -1.3,
+      "z": 17.5
+    },
+    {
+      "x": 60,
+      "y": -2.6,
+      "z": 23
+    },
+    {
+      "x": 57.5,
+      "y": -1.3,
+      "z": 31
+    },
+    {
+      "x": 53.4,
+      "y": -2.6,
+      "z": 37.4
+    },
+    {
+      "x": 50.4,
+      "y": -0.4,
+      "z": 42.6
+    },
+    {
+      "x": 48.15,
+      "y": -0.4,
+      "z": 46.08
+    },
+    {
+      "x": 44.48,
+      "y": 0.54,
+      "z": 45.89
+    },
+    {
+      "x": 41.32,
+      "y": 1.48,
+      "z": 47.78
+    },
+    {
+      "x": 39.76,
+      "y": 2.42,
+      "z": 51.12
+    },
+    {
+      "x": 40.34,
+      "y": 3.36,
+      "z": 54.76
+    },
+    {
+      "x": 42.85,
+      "y": 4.3,
+      "z": 57.46
+    },
+    {
+      "x": 46.44,
+      "y": 5.24,
+      "z": 58.28
+    },
+    {
+      "x": 49.88,
+      "y": 6.18,
+      "z": 56.96
+    },
+    {
+      "x": 51.99,
+      "y": 7.12,
+      "z": 53.95
+    },
+    {
+      "x": 52.06,
+      "y": 8.06,
+      "z": 50.26
+    },
+    {
+      "x": 50.05,
+      "y": 9,
+      "z": 47.17
+    },
+    {
+      "x": 46.86,
+      "y": 9,
+      "z": 45.86
+    },
+    {
+      "x": 43.38,
+      "y": 9,
+      "z": 46.38
+    },
+    {
+      "x": 40.74,
+      "y": 9,
+      "z": 48.71
+    },
+    {
+      "x": 39.8,
+      "y": 9,
+      "z": 52
+    },
+    {
+      "x": 37.5,
+      "y": 9,
+      "z": 52
+    },
+    {
+      "x": 1.5,
+      "y": 6.9,
+      "z": 52
+    },
+    {
+      "x": 0,
+      "y": 6.9,
+      "z": 52
+    },
+    {
+      "x": 0,
+      "y": 6.9,
+      "z": 73.9
+    },
+    {
+      "x": -0.8,
+      "y": 5.5,
+      "z": 76
+    },
+    {
+      "x": -0.8,
+      "y": 5.5,
+      "z": 77.2
+    },
+    {
+      "x": -0.8,
+      "y": 0,
+      "z": 77.3
+    },
+    {
+      "x": -0.8,
+      "y": 0,
+      "z": 79.3
+    },
+    {
+      "x": 0.6,
+      "y": -0.4,
+      "z": 82.4
+    },
+    {
+      "x": 0.6,
+      "y": -0.7,
+      "z": 90.8
+    },
+    {
+      "x": 0,
+      "y": 0,
+      "z": 94
+    },
+    {
+      "x": 0,
+      "y": 0,
+      "z": 116
+    },
+    {
+      "x": 20.4,
+      "y": 0,
+      "z": 116
+    },
+    {
+      "x": 20.4,
+      "y": 0,
+      "z": 120.5
+    },
+    {
+      "x": 20.4,
+      "y": -9,
+      "z": 143
+    },
+    {
+      "x": 21.5,
+      "y": -9,
+      "z": 149
+    },
+    {
+      "x": 26,
+      "y": -9,
+      "z": 150
+    },
+    {
+      "x": 32,
+      "y": -9,
+      "z": 150
+    },
+    {
+      "x": 57,
+      "y": -9,
+      "z": 150
+    },
+    {
+      "x": 62.5,
+      "y": -9,
+      "z": 142
+    },
+    {
+      "x": 62,
+      "y": -9,
+      "z": 137
+    },
+    {
+      "x": 62,
+      "y": -9,
+      "z": 109
+    },
+    {
+      "x": 59,
+      "y": -9,
+      "z": 106
+    },
+    {
+      "x": 44,
+      "y": -9,
+      "z": 106
+    },
+    {
+      "x": 22,
+      "y": 0,
+      "z": 106
+    },
+    {
+      "x": 20.4,
+      "y": 0,
+      "z": 107.4
+    },
+    {
+      "x": 20.4,
+      "y": 0,
+      "z": 115.2
+    },
+    {
+      "x": 21.5,
+      "y": 0,
+      "z": 116
+    },
+    {
+      "x": 27,
+      "y": -2.1,
+      "z": 116
+    },
+    {
+      "x": 31.7,
+      "y": -1.3,
+      "z": 115
+    },
+    {
+      "x": 38.2,
+      "y": -1.3,
+      "z": 118
+    },
+    {
+      "x": 44,
+      "y": -1.3,
+      "z": 114.4
+    },
+    {
+      "x": 48,
+      "y": -2.1,
+      "z": 116
+    },
+    {
+      "x": 51,
+      "y": -1,
+      "z": 116
+    },
+    {
+      "x": 86.5,
+      "y": -1,
+      "z": 116
+    },
+    {
+      "x": 86.5,
+      "y": -1,
+      "z": 122.8
+    },
+    {
+      "x": 86.5,
+      "y": -1.15,
+      "z": 127.1
+    },
+    {
+      "x": 86.5,
+      "y": -1.39,
+      "z": 130.3
+    },
+    {
+      "x": 86.5,
+      "y": -2.6,
+      "z": 135
+    },
+    {
+      "x": 90,
+      "y": -2.6,
+      "z": 137.6
+    },
+    {
+      "x": 90,
+      "y": -2.1,
+      "z": 138.4
+    },
+    {
+      "x": 90,
+      "y": -2.1,
+      "z": 146
+    }
+  ],
+  "places": [
+    {
+      "name": "Stair down",
+      "shape": "box",
+      "x": 20.4,
+      "y": -4.5,
+      "z": 132,
+      "hw": 1.8,
+      "hd": 11,
+      "kind": "new"
+    },
+    {
+      "name": "Tram stop",
+      "shape": "box",
+      "x": 23,
+      "y": -9,
+      "z": 149,
+      "hw": 9,
+      "hd": 6,
+      "kind": "new"
+    },
+    {
+      "name": "Tram tube",
+      "shape": "box",
+      "x": 43.5,
+      "y": -9,
+      "z": 150,
+      "hw": 11.5,
+      "hd": 3,
+      "kind": "new"
+    },
+    {
+      "name": "Sluice hall",
+      "shape": "box",
+      "x": 62,
+      "y": -9,
+      "z": 145.5,
+      "hw": 8,
+      "hd": 8.5,
+      "kind": "new"
+    },
+    {
+      "name": "Panes",
+      "shape": "box",
+      "x": 62,
+      "y": -9,
+      "z": 123,
+      "hw": 2.5,
+      "hd": 14,
+      "kind": "new"
+    },
+    {
+      "name": "",
+      "shape": "box",
+      "x": 54.25,
+      "y": -9,
+      "z": 106.2,
+      "hw": 10.25,
+      "hd": 2.8,
+      "kind": "new"
+    },
+    {
+      "name": "Stair up",
+      "shape": "box",
+      "x": 33,
+      "y": -4.5,
+      "z": 106,
+      "hw": 11,
+      "hd": 2,
+      "kind": "new"
+    },
+    {
+      "name": "",
+      "shape": "box",
+      "x": 20.4,
+      "y": 0,
+      "z": 107.75,
+      "hw": 1.6,
+      "hd": 3.75,
+      "kind": "new"
+    },
+    {
+      "name": "Promenade",
+      "shape": "box",
+      "x": 0,
+      "y": 0,
+      "z": 1,
+      "hw": 7,
+      "hd": 12,
+      "kind": "changed"
+    },
+    {
+      "name": "",
+      "shape": "box",
+      "x": 0,
+      "y": 0,
+      "z": 23.5,
+      "hw": 5,
+      "hd": 10.5,
+      "kind": "kept"
+    },
+    {
+      "name": "Stranded cars",
+      "shape": "box",
+      "x": 0,
+      "y": 0,
+      "z": 40,
+      "hw": 5,
+      "hd": 6,
+      "kind": "kept"
+    },
+    {
+      "name": "",
+      "shape": "box",
+      "x": 0,
+      "y": 0,
+      "z": 59,
+      "hw": 5,
+      "hd": 13,
+      "kind": "changed"
+    },
+    {
+      "name": "",
+      "shape": "box",
+      "x": -1.6,
+      "y": 5.5,
+      "z": 77.25,
+      "hw": 1.5,
+      "hd": 2.45,
+      "kind": "changed",
+      "goes": true
+    },
+    {
+      "name": "Two girders",
+      "shape": "box",
+      "x": 0.6,
+      "y": -0.4,
+      "z": 86.4,
+      "hw": 0.9,
+      "hd": 4.8,
+      "kind": "kept",
+      "goes": true
+    },
+    {
+      "name": "Two lamps",
+      "shape": "box",
+      "x": 0,
+      "y": 0,
+      "z": 98.6,
+      "hw": 5,
+      "hd": 5.4,
+      "kind": "kept"
+    },
+    {
+      "name": "",
+      "shape": "box",
+      "x": 6.25,
+      "y": 1.6,
+      "z": 99.4,
+      "hw": 1.3,
+      "hd": 4,
+      "kind": "kept"
+    },
+    {
+      "name": "Swing span",
+      "shape": "ring",
+      "x": 0,
+      "y": 0,
+      "z": 116,
+      "r": 12.7,
+      "inner": 0,
+      "kind": "kept"
+    },
+    {
+      "name": "Hut",
+      "shape": "box",
+      "x": 16.75,
+      "y": 0,
+      "z": 116,
+      "hw": 4.75,
+      "hd": 4.5,
+      "kind": "changed"
+    },
+    {
+      "name": "Sunken deck",
+      "shape": "box",
+      "x": 36.25,
+      "y": -2.1,
+      "z": 116,
+      "hw": 14.75,
+      "hd": 5,
+      "kind": "changed"
+    },
+    {
+      "name": "Jammed gate",
+      "shape": "box",
+      "x": 60,
+      "y": -1,
+      "z": 116,
+      "hw": 9,
+      "hd": 5.5,
+      "kind": "kept"
+    },
+    {
+      "name": "Landing",
+      "shape": "box",
+      "x": 81,
+      "y": -1,
+      "z": 116,
+      "hw": 12,
+      "hd": 7,
+      "kind": "kept",
+      "goes": true
+    },
+    {
+      "name": "",
+      "shape": "box",
+      "x": 86.5,
+      "y": -1.1,
+      "z": 128.7,
+      "hw": 2.7,
+      "hd": 1.9,
+      "kind": "kept",
+      "goes": true
+    },
+    {
+      "name": "Drained dock",
+      "shape": "box",
+      "x": 90,
+      "y": -2.6,
+      "z": 144.8,
+      "hw": 12,
+      "hd": 11,
+      "kind": "kept"
+    },
+    {
+      "name": "Gangway",
+      "shape": "box",
+      "x": 9,
+      "y": -0.4,
+      "z": 70,
+      "hw": 4,
+      "hd": 1.4,
+      "kind": "new"
+    },
+    {
+      "name": "Coal barge",
+      "shape": "box",
+      "x": 20.5,
+      "y": -0.9,
+      "z": 70,
+      "hw": 7.5,
+      "hd": 4.5,
+      "kind": "new"
+    },
+    {
+      "name": "Winch barge",
+      "shape": "box",
+      "x": 24.5,
+      "y": -0.9,
+      "z": 53.35,
+      "hw": 5,
+      "hd": 9.05,
+      "kind": "new"
+    },
+    {
+      "name": "Barge that sinks",
+      "shape": "box",
+      "x": 24,
+      "y": -0.9,
+      "z": 33.95,
+      "hw": 3.5,
+      "hd": 7.45,
+      "kind": "new",
+      "goes": true
+    },
+    {
+      "name": "Ship graveyard",
+      "shape": "poly",
+      "points": [
+        [
+          8.4,
+          -2.6
+        ],
+        [
+          44,
+          -2.6
+        ],
+        [
+          44,
+          11
+        ],
+        [
+          31,
+          25.5
+        ],
+        [
+          18,
+          25.5
+        ],
+        [
+          8.4,
+          17
+        ]
+      ],
+      "y": -1.3,
+      "kind": "new"
+    },
+    {
+      "name": "Steamer's hold",
+      "shape": "box",
+      "x": 32.5,
+      "y": -1.3,
+      "z": 2.6,
+      "hw": 8.5,
+      "hd": 4,
+      "kind": "new"
+    },
+    {
+      "name": "Bow",
+      "shape": "box",
+      "x": 46.25,
+      "y": 1,
+      "z": 2.9,
+      "hw": 5.25,
+      "hd": 4.5,
+      "kind": "new"
+    },
+    {
+      "name": "Bared river bed",
+      "shape": "poly",
+      "points": [
+        [
+          51.5,
+          2
+        ],
+        [
+          58,
+          5
+        ],
+        [
+          65,
+          14
+        ],
+        [
+          65,
+          32
+        ],
+        [
+          58,
+          41
+        ],
+        [
+          51,
+          44
+        ],
+        [
+          47,
+          41
+        ],
+        [
+          53,
+          30
+        ],
+        [
+          53,
+          14
+        ]
+      ],
+      "y": -2.6,
+      "kind": "new",
+      "goes": true
+    },
+    {
+      "name": "",
+      "shape": "ring",
+      "x": 58.5,
+      "y": -1.3,
+      "z": 17.5,
+      "r": 2.4,
+      "inner": 0,
+      "kind": "new"
+    },
+    {
+      "name": "",
+      "shape": "ring",
+      "x": 57.5,
+      "y": -1.3,
+      "z": 31,
+      "r": 2.4,
+      "inner": 0,
+      "kind": "new"
+    },
+    {
+      "name": "",
+      "shape": "ring",
+      "x": 46,
+      "y": -0.4,
+      "z": 52,
+      "r": 10.5,
+      "inner": 0,
+      "kind": "new"
+    },
+    {
+      "name": "Lighthouse",
+      "shape": "ring",
+      "x": 46,
+      "y": 9,
+      "z": 52,
+      "r": 8.6,
+      "inner": 2.4,
+      "kind": "new"
+    },
+    {
+      "name": "Signal wire bridge",
+      "shape": "box",
+      "x": 19.6,
+      "y": 8,
+      "z": 52,
+      "hw": 18.2,
+      "hd": 1.5,
+      "kind": "new"
+    },
+    {
+      "name": "Painters' plank",
+      "shape": "box",
+      "x": 20,
+      "y": 7.1,
+      "z": 49.1,
+      "hw": 4.25,
+      "hd": 0.62,
+      "kind": "new"
+    },
+    {
+      "name": "Top of the girders",
+      "shape": "box",
+      "x": 0,
+      "y": 6.9,
+      "z": 61.35,
+      "hw": 1.8,
+      "hd": 12.95,
+      "kind": "new"
+    }
+  ],
+  "beats": [
+    {
+      "id": "goes-along",
+      "name": "It goes along",
+      "at": 0.5,
+      "kind": "travel",
+      "heat": 1,
+      "is": "kept",
+      "idea": "Coils rise and sink beside the bridge as he walks; the street lamps go out one after another as it passes. On his left, behind the masts of dead ships, a lighthouse still turns: its beam goes over him every nine seconds."
+    },
+    {
+      "id": "lamp-too-many",
+      "name": "A lamp too many",
+      "at": 28.5,
+      "kind": "fight",
+      "heat": 3,
+      "is": "kept",
+      "idea": "One street lamp stands in the middle of the way, and is held by a mouth.",
+      "who": [
+        "lampeel ×1"
+      ]
+    },
+    {
+      "id": "one-walks",
+      "name": "One of these cars walks",
+      "at": 47.5,
+      "kind": "fight",
+      "heat": 4,
+      "is": "kept",
+      "idea": "Between eight stranded cars stands a ninth. Swells break at the left rail only: the river practises.",
+      "who": [
+        "crab ×1"
+      ]
+    },
+    {
+      "id": "waves",
+      "name": "Waves",
+      "at": 61.5,
+      "kind": "fight",
+      "heat": 6,
+      "is": "changed",
+      "idea": "TAUGHT: the water draws back, and then it comes. Behind a car one keeps standing, in the open one is carried to the rail. New: the fourth jaw comes with the wave, not before it.",
+      "who": [
+        "teeth ×3",
+        "lampeel ×1"
+      ]
+    },
+    {
+      "id": "no-way-over",
+      "name": "No way over",
+      "at": 77.7,
+      "kind": "quiet",
+      "heat": 1,
+      "is": "new",
+      "idea": "The deck is torn, and the girder that should carry him hangs five metres above the gap, out of reach. Behind it he sees the span, the hut and the gate. The last wave has taken the left railing along: a gangway lies there, down to the barges. A heart."
+    },
+    {
+      "id": "barges-breathe",
+      "name": "The barges breathe",
+      "at": 93.4,
+      "kind": "puzzle",
+      "heat": 3,
+      "is": "new",
+      "idea": "Two barges rise and sink with the swell, one up while the other is down. The gap can be leaped only while they pass each other: gold shows it."
+    },
+    {
+      "id": "first-hook",
+      "name": "The first hook",
+      "at": 112.4,
+      "kind": "fight",
+      "heat": 4,
+      "is": "new",
+      "idea": "A Diver climbs out of the river, for ten seconds alone, on a deck with one winch house in the middle. A rope from his hook draws a line of rust over the planks before he throws. Behind the winch house he has nothing to catch. Then two shells follow his wet prints over the edge.",
+      "who": [
+        "diver ×1",
+        "cloche ×2"
+      ]
+    },
+    {
+      "id": "pressed-down",
+      "name": "It leans on the barge",
+      "at": 134.3,
+      "kind": "travel",
+      "heat": 4,
+      "is": "new",
+      "idea": "A coil lays itself over the stern of the third barge, as one leans on a table, and presses it under. The water runs up the deck behind him and casks roll down it: uphill to the bow, and off. Whoever waits goes down with it."
+    },
+    {
+      "id": "boats-asleep",
+      "name": "Boats asleep",
+      "at": 153.8,
+      "kind": "quiet",
+      "heat": 1,
+      "is": "new",
+      "idea": "Boats lie on the mud in rows like beds, each with a blanket of net drawn up to its bow. In one wheelhouse the light is on: a star, for whoever goes round behind it."
+    },
+    {
+      "id": "under-the-lamps",
+      "name": "Under the lamps",
+      "at": 165.4,
+      "kind": "fight",
+      "heat": 6,
+      "is": "new",
+      "idea": "The promenade again, now from below: two Eels lean down over its rail, from where he stood an hour ago, and light the mud. At the foot of the wall they do not reach him, and that is where the Diver pulls him out.",
+      "who": [
+        "lampeel ×2",
+        "diver ×2",
+        "wellwalker ×2",
+        "cloche ×1"
+      ]
+    },
+    {
+      "id": "cargo-slides",
+      "name": "The cargo slides",
+      "at": 190.6,
+      "kind": "puzzle",
+      "heat": 4,
+      "is": "new",
+      "idea": "The way goes through a steamer that lies on her side. With each wave she rolls, and three crates on chains slide across the hold. They creak first; between her ribs there is room for one man. Nobody else is in here, and for once that is worse."
+    },
+    {
+      "id": "one-listens",
+      "name": "One of the vents listens",
+      "at": 209.5,
+      "kind": "fight",
+      "heat": 5,
+      "is": "new",
+      "idea": "Six ventilators stand on the bow, bent like ears, and one of them is one. It plays his own shots back at him, the faster the more he fires: aim, and wait. Behind the real ones its rings do not reach him.",
+      "who": [
+        "earhorn ×1",
+        "cloche ×1",
+        "wellwalker ×1",
+        "diver ×1"
+      ]
+    },
+    {
+      "id": "ebb",
+      "name": "The river takes a breath",
+      "at": 216.4,
+      "kind": "puzzle",
+      "heat": 3,
+      "is": "new",
+      "idea": "TWISTED: here the drawing back is the way. From a shoal of gravel he sees the river go out and bare its bed for five seconds: eleven metres to the first hump. What made him hide on the bridge now says run. Nobody is here; whoever is too late comes out on the hump behind him."
+    },
+    {
+      "id": "mussels",
+      "name": "Mussels",
+      "at": 234.9,
+      "kind": "fight",
+      "heat": 5,
+      "is": "new",
+      "idea": "Between the two humps lie shells as big as tubs. Three of them are Silver-Cloches. They lift their lids only while the river is out, the same five seconds in which he has to pass: shoot from the hump, or go between them.",
+      "who": [
+        "cloche ×3"
+      ]
+    },
+    {
+      "id": "under-the-arch",
+      "name": "Under its arch",
+      "at": 249.6,
+      "kind": "set",
+      "heat": 6,
+      "is": "new",
+      "idea": "Between the last hump and the rock lies the Leviathan itself, half asleep, one coil across the way like a gate. When the river goes out its back stands clear of the ground: under it, before the water comes back and it sinks."
+    },
+    {
+      "id": "wet-boots",
+      "name": "Wet boots",
+      "at": 265.7,
+      "kind": "quiet",
+      "heat": 1,
+      "is": "new",
+      "idea": "The keeper's rock: nets, a bench, a kettle still warm, a heart. Prints of lead boots go up the outer stair, full of water, and none come down."
+    },
+    {
+      "id": "squeezed",
+      "name": "It holds the tower",
+      "at": 271.3,
+      "kind": "set",
+      "heat": 7,
+      "is": "new",
+      "idea": "The stair winds once round the tower, and so does the Leviathan. It draws tight: stones start out of the wall, and turn by turn the steps behind him go. Where its back crosses the stair he leaps over it. Upwards, without a stop."
+    },
+    {
+      "id": "who-put-it-out",
+      "name": "Champion: who came to put the light out",
+      "at": 308.7,
+      "kind": "fight",
+      "heat": 8,
+      "is": "new",
+      "idea": "TESTED: a Diver who can stand more, on a round gallery with the lamp in the middle and four iron posts. Every nine seconds the beam comes round, and blinds whoever does not have a post between it and himself, the Diver as well. What helps here, the beast at the end will ask for: a post between them, then shoot.",
+      "who": [
+        "diver ×1 (champion)",
+        "cloche ×3"
+      ]
+    },
+    {
+      "id": "all-of-it",
+      "name": "All of it",
+      "at": 313.3,
+      "kind": "quiet",
+      "heat": 1,
+      "is": "new",
+      "idea": "From up here he sees the whole way: the cars, the gap, the span, the drowned deck, the gate. The lamp turns until its beam lies on the gate, and there it stays; then the wire gate opens. A star behind the lens."
+    },
+    {
+      "id": "on-the-wire",
+      "name": "On the wire",
+      "at": 328.1,
+      "kind": "fight",
+      "heat": 5,
+      "is": "new",
+      "idea": "A straight foot bridge for the signalman, high over the barges, with two platforms, and between them a second way: a narrow painters' plank, lower, behind a cloth that hides him, with a star on it. Two Telephones hang on its wire, and at its end an Ear-Horn takes down every shot. They have to be hit, and he must not be loud; two shells keep him from standing still.",
+      "who": [
+        "phone ×2",
+        "earhorn ×1",
+        "cloche ×2"
+      ]
+    },
+    {
+      "id": "above-the-cars",
+      "name": "Above the cars",
+      "at": 362.6,
+      "kind": "travel",
+      "heat": 4,
+      "is": "new",
+      "idea": "The road again, from the top of its girders. The wave still comes, only higher now, and strikes up between the frames: it draws back below, and then he stands on a frame and not between two. The cars have moved closer together, as if they were cold."
+    },
+    {
+      "id": "rides-down",
+      "name": "It carries him",
+      "at": 378.5,
+      "kind": "puzzle",
+      "heat": 3,
+      "is": "new",
+      "idea": "The girder that hung out of reach is now under his feet. It lets go under his weight, and goes down with him in three jerks, past an eye that opens in the water and closes again."
+    },
+    {
+      "id": "leap",
+      "name": "The leap",
+      "at": 394.3,
+      "kind": "set",
+      "heat": 5,
+      "is": "kept",
+      "idea": "The girder that tips, and the head that rises beside it. Run, and he leaps."
+    },
+    {
+      "id": "two-lamps",
+      "name": "Between two lamps",
+      "at": 411.4,
+      "kind": "fight",
+      "heat": 5,
+      "is": "changed",
+      "idea": "Two Eels light one another: only the dark one can be hurt well. A Telephone hangs in the old gantry. As long as it rings both lamps burn: first silence, then the dark one. Later two who walk come into their light.",
+      "who": [
+        "lampeel ×2",
+        "phone ×1",
+        "wellwalker ×1",
+        "cloche ×1"
+      ]
+    },
+    {
+      "id": "turns",
+      "name": "The bridge turns",
+      "at": 426.5,
+      "kind": "fight",
+      "heat": 7,
+      "is": "changed",
+      "idea": "USED: the river pushes, and this time where he wants to go. Hold out until the far end of the span meets the bank. New: a second Bellows on the bank that comes nearer, and draws him towards the edge.",
+      "who": [
+        "crab ×2",
+        "wheezer ×3",
+        "cloche ×2",
+        "diver ×1",
+        "intruder ×1"
+      ]
+    },
+    {
+      "id": "quiet",
+      "name": "The keeper's hut",
+      "at": 444.5,
+      "kind": "quiet",
+      "heat": 1,
+      "is": "kept",
+      "idea": "A dry place, a lantern, rain on tin. A coil goes by outside the window. A heart."
+    },
+    {
+      "id": "river-stands",
+      "name": "The river stands up",
+      "at": 451.9,
+      "kind": "travel",
+      "heat": 2,
+      "is": "new",
+      "idea": "Behind the hut the road goes down into the river, and the river stands a metre higher than before. Of the bus, the ferry and the lorry only the tips look out. The gate lies in the beam, sixty metres off. A tram sign swings over a stair that leads down."
+    },
+    {
+      "id": "last-stop",
+      "name": "Last stop",
+      "at": 482.7,
+      "kind": "fight",
+      "heat": 5,
+      "is": "new",
+      "idea": "A tram stop under the river, tiles and a bench, and four who have waited too long. Seen, they are stone. Each time the river strikes the roof the lamps go out for a second and a half, and they come. The dark tells when: dust falls first. What the river has brought in with it comes after them.",
+      "who": [
+        "queuer ×5",
+        "wellwalker ×1",
+        "cloche ×1",
+        "diver ×1"
+      ]
+    },
+    {
+      "id": "breath-in-the-tube",
+      "name": "The breath in the tube",
+      "at": 498.4,
+      "kind": "set",
+      "heat": 6,
+      "is": "new",
+      "idea": "The river has found the tube. It sucks the air out, and all paper runs away from him; then it comes, wall to wall. Every eight metres there is a niche for the man who once walked the rails. At the far end a Bell-Shroud tolls, and a niche hides him from that as well.",
+      "who": [
+        "mourner ×1",
+        "queuer ×3",
+        "cloche ×1",
+        "wellwalker ×1"
+      ]
+    },
+    {
+      "id": "third-door",
+      "name": "The third door",
+      "at": 507.9,
+      "kind": "fight",
+      "heat": 5,
+      "is": "new",
+      "idea": "Three iron doors at the end of the tube, side by side. Two are painted on the wall by the damp. The third opens by itself, and it has not been opened by anybody. On the bench beside it two more wait their turn: whoever watches the door does not watch them.",
+      "who": [
+        "latchjaw ×1",
+        "queuer ×2",
+        "wellwalker ×1",
+        "diver ×1",
+        "cloche ×1"
+      ]
+    },
+    {
+      "id": "sluices",
+      "name": "The three wheels",
+      "at": 523.5,
+      "kind": "fight",
+      "heat": 8,
+      "is": "new",
+      "idea": "USED: now he is the one who lets the river go. Three wheels in the corners of the hall, four seconds each with his back to the room. After each, the water in the hall leaves by the drains, and comes back once: up on the plinth of the pumps. One of the drains walks.",
+      "who": [
+        "diver ×2",
+        "wellwalker ×2",
+        "cloche ×2",
+        "lampeel ×1"
+      ]
+    },
+    {
+      "id": "one-pane",
+      "name": "One pane",
+      "at": 536.6,
+      "kind": "quiet",
+      "heat": 2,
+      "is": "new",
+      "idea": "A passage with five thick round panes, and behind them, against lit water, all of it: it swims beside him with its head a little ahead, and whoever stays sees it go by to the tail. At the last pane is the eye. A star lies under the third, where one has to stand still to see it."
+    },
+    {
+      "id": "river-falls",
+      "name": "The river has fallen",
+      "at": 583.4,
+      "kind": "travel",
+      "heat": 2,
+      "is": "new",
+      "idea": "Up towards the rain. With each landing the walls are wetter and higher than the river: it runs down outside. On top he stands beside the hut again, and where water was, there is a road with a bus on it, half a metre deep."
+    },
+    {
+      "id": "under-water",
+      "name": "Under water",
+      "at": 624.8,
+      "kind": "fight",
+      "heat": 7,
+      "is": "changed",
+      "idea": "He is slower in the water, the wrecks are dry, and Eels come only out of the water. New: a Diver between the second wreck and the third, who pulls him off the dry places.",
+      "who": [
+        "lampeel ×2",
+        "wellwalker ×2",
+        "diver ×2",
+        "earhorn ×1",
+        "cloche ×1"
+      ]
+    },
+    {
+      "id": "hammer",
+      "name": "A crab for a hammer",
+      "at": 660.7,
+      "kind": "fight",
+      "heat": 6,
+      "is": "changed",
+      "idea": "The gate is jammed with wrecks, and only the Crab's charge breaks it: stand in front of it, and step aside. New: a Silver-Cloche that spits at whoever stands still, so that he may not wait before the gate for long.",
+      "who": [
+        "crab ×1",
+        "cloche ×2",
+        "diver ×1"
+      ]
+    },
+    {
+      "id": "beam-goes-out",
+      "name": "The beam goes out",
+      "at": 666.7,
+      "kind": "quiet",
+      "heat": 1,
+      "is": "new",
+      "idea": "Behind the broken gate it is still, for nine seconds. The beam of the lighthouse comes over his shoulder and shows him the landing; then a coil rises out of the river between him and the lamp, and for the first time tonight it is dark."
+    },
+    {
+      "id": "leviathan",
+      "name": "Boss: the Leviathan",
+      "at": 674.4,
+      "kind": "boss",
+      "heat": 9,
+      "is": "kept",
+      "idea": "A deck with water on three sides. Behind it, small and far away, the lighthouse: it burns on. Whenever the beast dives its beam comes back, and rests on the place where it will rise.",
+      "who": [
+        "leviathan"
+      ]
+    },
+    {
+      "id": "span-collapse",
+      "name": "The landing goes",
+      "at": 683.4,
+      "kind": "set",
+      "heat": 7,
+      "is": "kept",
+      "idea": "The landing tears apart behind him: over a sinking scow he leaps down into a drained dock, and it comes in after him."
+    },
+    {
+      "id": "leviathan-beached",
+      "name": "The Leviathan on dry stone",
+      "at": 703.1,
+      "kind": "boss",
+      "heat": 10,
+      "is": "kept",
+      "idea": "TESTED: with all of its length on dry stone. A post between them, as with the Diver; high ground when the water comes, as in the hall of the sluices.",
+      "who": [
+        "leviathan"
+      ]
+    }
+  ],
+  "sights": [
+    {
+      "from": {
+        "x": 0,
+        "z": 2
+      },
+      "to": {
+        "x": 39,
+        "z": 46
+      },
+      "label": "The lighthouse turns behind the masts"
+    },
+    {
+      "from": {
+        "x": 3,
+        "z": 71
+      },
+      "to": {
+        "x": -0.8,
+        "z": 110
+      },
+      "label": "The span and the hut, behind the gap"
+    },
+    {
+      "from": {
+        "x": 58,
+        "z": 14
+      },
+      "to": {
+        "x": 49,
+        "z": 44
+      },
+      "label": "The tower over the bared bed"
+    },
+    {
+      "from": {
+        "x": 48,
+        "z": 60
+      },
+      "to": {
+        "x": 66,
+        "z": 111
+      },
+      "label": "From the gallery: the gate"
+    },
+    {
+      "from": {
+        "x": 86,
+        "z": 110
+      },
+      "to": {
+        "x": 54,
+        "z": 57
+      },
+      "label": "From the landing: the lighthouse behind it"
+    }
+  ],
+  "loops": [
+    {
+      "from": {
+        "x": 12.4,
+        "z": 6
+      },
+      "to": {
+        "x": 6,
+        "z": 4
+      },
+      "label": "the promenade from below"
+    },
+    {
+      "from": {
+        "x": 13,
+        "z": 47
+      },
+      "to": {
+        "x": 5.5,
+        "z": 40
+      },
+      "label": "the road from above"
+    },
+    {
+      "from": {
+        "x": 19,
+        "z": 101
+      },
+      "to": {
+        "x": 14.5,
+        "z": 110
+      },
+      "label": "the yard, river fallen"
+    }
+  ],
+  "gifts": [
+    {
+      "what": "star",
+      "where": "Promenade, by the notice board (kept)"
+    },
+    {
+      "what": "heart",
+      "where": "Before the torn edge (kept)"
+    },
+    {
+      "what": "star",
+      "where": "Wheelhouse in the graveyard, off the way (tucked away 1)"
+    },
+    {
+      "what": "heart",
+      "where": "Foot of the steamer, before the hold"
+    },
+    {
+      "what": "heart",
+      "where": "Keeper's rock"
+    },
+    {
+      "what": "star",
+      "where": "Behind the lens"
+    },
+    {
+      "what": "star",
+      "where": "On the painters' plank beside the foot bridge"
+    },
+    {
+      "what": "star",
+      "where": "Girder above the two lamps (kept, tucked away 2)"
+    },
+    {
+      "what": "heart",
+      "where": "Hut (kept)"
+    },
+    {
+      "what": "heart",
+      "where": "In the second niche of the tube"
+    },
+    {
+      "what": "heart",
+      "where": "Behind the sluice hall, before the panes"
+    },
+    {
+      "what": "star",
+      "where": "Under the third pane"
+    },
+    {
+      "what": "heart",
+      "where": "Foot of the stair up"
+    },
+    {
+      "what": "star",
+      "where": "Raft (kept)"
+    },
+    {
+      "what": "heart",
+      "where": "Roof of the lorry, the third wreck"
+    },
+    {
+      "what": "heart",
+      "where": "Behind the gate, on the neck of the landing"
+    },
+    {
+      "what": "heart",
+      "where": "Dock (kept)"
+    },
+    {
+      "what": "star",
+      "where": "Dock (kept)"
+    }
+  ],
+  "heights": [
+    {
+      "y": -9,
+      "what": "Tram stop, tube, sluice hall, panes; ceiling at -5.4 or lower than the river's bed"
+    },
+    {
+      "y": -2.6,
+      "what": "River bed, dock"
+    },
+    {
+      "y": -2.1,
+      "what": "Sunken deck"
+    },
+    {
+      "y": -1.3,
+      "what": "Mud of the graveyard, humps, wrecks"
+    },
+    {
+      "y": -0.9,
+      "what": "Barges"
+    },
+    {
+      "y": 0,
+      "what": "Road"
+    },
+    {
+      "y": 6.9,
+      "what": "Top of the girders"
+    },
+    {
+      "y": 9,
+      "what": "Gallery"
+    }
+  ],
+  "storeys": {
+    "from": -12.4,
+    "each": 9.2,
+    "count": 3,
+    "why": "Below -3.2 the tube, up to 6 the road, the river and the dock, above it the girders and the gallery."
+  },
+  "moves": [
+    {
+      "what": "Nothing of the old level is shifted: every floor, wall and boss's place keeps its coordinates (shift 0 m)."
+    },
+    {
+      "what": "Left railing of the road, z 68.6 to 71.4",
+      "how": "Becomes a wall with a name; the last wave takes it along. Already drawn torn there."
+    },
+    {
+      "what": "Hanging girder",
+      "how": "No longer comes down by itself after the waves, but with him on it, from y 5.5 to 0. The leap to it from the road (to-hanger) goes, and his way ends at the torn edge."
+    },
+    {
+      "what": "Cross girders over the gap at z 75 and 79.4, y 7.05 and 7.55",
+      "how": "Go up by 2 m, for his head."
+    },
+    {
+      "what": "Railings of the hut's yard at x 19 to 21.5, both sides",
+      "how": "Opened: north to the stair down, south from the stair up. A gate stands before the drowned deck (x 21.5) until the wheels are turned."
+    },
+    {
+      "what": "The river",
+      "how": "A metre higher from the end of `turns` until the third wheel, through the same number that sinks it in the scene with the Leviathan."
+    },
+    {
+      "what": "Coils in part 3 to 5",
+      "how": "`coil-1` at (38, 107.4) would lie in the stair up: to z 101."
+    },
+    {
+      "what": "Town bank",
+      "how": "Its quay wall and houses go on from x 34 to 62, behind the graveyard."
+    }
+  ],
+  "pictures": [
+    {
+      "file": "bridge-riverbed.jpg",
+      "takes": "The river as a tall dark wall on the right with foam on its lip; the coil as a gate behind the second hump; the lighthouse at the end of the line, its beam in the puddles.",
+      "wrong": "The water stands too high beside him, and the two humps he runs to are missing: in the game each is a dry round rock with a rim of weed, seen from the one before."
+    },
+    {
+      "file": "bridge-gallery.jpg",
+      "takes": "A round walk of flagstones, the lens behind bars in the middle, warm light on one side and storm on the other, and the whole bridge below.",
+      "wrong": "The lens is larger than the walk leaves room for, the railing reaches only to his knee, the bridge is whole where it is torn, and both the four posts that shelter him and the hole of the stair are missing."
+    },
+    {
+      "file": "bridge-tube.jpg",
+      "takes": "Green tiles with a pale band, a vault in rings, niches with candles, papers that blow along the floor, rails under water, and a light at the end.",
+      "wrong": "A tram bars the way, and the round window with the eye sits in the tube: it belongs to the passage behind the sluices, where nobody fights."
+    }
+  ]
+}

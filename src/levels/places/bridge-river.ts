@@ -3,7 +3,9 @@ import { fell } from "../blows";
 import { kindOf } from "../bars";
 import { FALLEN, shovesHim, WHEN } from "../foes/leviathan";
 import { clamp, hurt, isSafe, layZone, near, passes, type Pose, smooth, type Spot, type Wall, type WallBox, type World } from "../world";
-import { type BridgeOwn, CARS, HUB, isOpen, LAMPS, say, SPAN, WATER, WAVES } from "./bridge-plan";
+import { ARCH, baredOf } from "./bridge-bed";
+import { type BridgeOwn, CARS, HUB, isOpen, LAMPS, PART, say, SPAN, WATER, WAVES } from "./bridge-plan";
+import { TOWER } from "./bridge-way";
 
 /** The river of the Storm Bridge: waves over the deck, the swinging span that they push, and what swims beside him. */
 
@@ -177,7 +179,7 @@ export function moveSerpent(w: World<BridgeOwn>, dt: number): void {
     head.y = near(head.y, jumps ? WATER - 8 : y, half, dt);
   };
   switch (w.part) {
-    case 0: {
+    case PART.promenade: {
       const was = own.swims;
       // It comes from the town's quay, soon overtakes him, and takes the light away before him.
       if (was < 46 && (was > 2 || hero.z > -4)) own.swims += clamp((hero.z + 26 - was) * 1.3, 1.2, 10.5) * dt;
@@ -194,7 +196,7 @@ export function moveSerpent(w: World<BridgeOwn>, dt: number): void {
       });
       return;
     }
-    case 1: {
+    case PART.cars: {
       // It is what strikes the water: the coil rises while the river draws back, and falls as the wave comes.
       const { phase, t: at } = own.wave;
       const up = phase === "draw" ? smooth(0, WAVES.draws * 0.8, at) : 0;
@@ -204,7 +206,46 @@ export function moveSerpent(w: World<BridgeOwn>, dt: number): void {
       headTo(-16, WATER - 8, 60, 0.6);
       return;
     }
-    case 2: {
+    case PART.barges: {
+      // Over the stern of the third barge, as one leans on a table; the rest of it goes round them.
+      const { leans, gone } = own.barges;
+      coilTo(one, 24, 41.1, Math.PI / 2, leans === null || gone !== null ? 0 : smooth(0.1, 1.6, leans), dt);
+      coilTo(two, 36, 58, 0.3, breathes(t, 7), dt);
+      coilTo(three, 11.5, 47, -0.2, breathes(t, 7, 2.6), dt);
+      headTo(36, WATER - 8, 66, 0.4);
+      return;
+    }
+    case PART.graveyard:
+      coilTo(one, 64, 8, 0.3, breathes(t, 8), dt);
+      coilTo(two, 62, 14, 0.2, breathes(t, 8, 3), dt);
+      coilTo(three, 40, 32, 1.2, breathes(t, 9, 5), dt);
+      headTo(64, WATER - 8, 20, 0);
+      return;
+    case PART.bed: {
+      // One of them is the gate he goes under; the others lie further out, where the river has gone.
+      coilTo(one, 71, 12, 0.1, 0.4 + 0.3 * breathes(t, 8), dt);
+      Object.assign(two, { x: ARCH.x, z: ARCH.z, turn: ARCH.turn, y: near(two.y, WATER - 2.6 + 2.6 * baredOf(own.bed), 0.12, dt) });
+      coilTo(three, 72, 27, -0.1, 0.4 + 0.3 * breathes(t, 8, 4), dt);
+      headTo(70, WATER - 8, 20, 0);
+      return;
+    }
+    case PART.tower:
+    case PART.gallery: {
+      // What of it is not on the tower lies about the rock.
+      [one, two, three].forEach((coil, i) => {
+        const way = 0.6 + i * 1.25;
+        coilTo(coil, TOWER.x + 13 * Math.sin(way), TOWER.z + 13 * Math.cos(way), way + Math.PI / 2, 0.45 + 0.35 * breathes(t, 7, i * 2.2), dt);
+      });
+      headTo(62, WATER - 8, 60, 0);
+      return;
+    }
+    case PART.girders:
+      coilTo(one, 20, 60 - ((t * 1.4) % 24), 0, breathes(t, 6), dt);
+      coilTo(two, 9.5, 66, 0.2, breathes(t, 8, 2), dt);
+      coilTo(three, -11, 60, 0, breathes(t, 8, 4), dt);
+      headTo(-12, WATER - 8, 70, 0);
+      return;
+    case PART.gap: {
       coilTo(one, 8.5, 80, 0.4, breathes(t, 6), dt);
       coilTo(two, -9, 84, -0.3, own.bite === null ? breathes(t, 6, 2) : 1, dt);
       coilTo(three, -13, 98, 0, breathes(t, 8, 1), dt);
@@ -213,7 +254,7 @@ export function moveSerpent(w: World<BridgeOwn>, dt: number): void {
       else headTo(-6.4, WATER + 1.2, 93.4, 2.2, 0.22);
       return;
     }
-    case 3: {
+    case PART.span: {
       const { span } = own;
       if (isOpen(w, "turns")) {
         // On the side that the far end comes from: it pushes.
@@ -232,13 +273,21 @@ export function moveSerpent(w: World<BridgeOwn>, dt: number): void {
       headTo(40 + goes, WATER - (w.beats.turns!.done === null ? 8 : 2.2), 140, Math.PI / 2, 0.5);
       return;
     }
-    case 4:
-      coilTo(one, 38, HUB.z - 8.6, Math.PI / 2, 0.55 + 0.45 * breathes(t, 6), dt);
+    case PART.tram:
+    case PART.wheels:
+      // The river stands high, and it goes to and fro over the drowned road.
+      coilTo(one, 38, HUB.z - 15, Math.PI / 2, breathes(t, 7), dt);
+      coilTo(two, 34 + ((t * 1.2) % 22), HUB.z + 3, Math.PI / 2, hero.y > -2 ? breathes(t, 6, 2) : 0, dt);
+      coilTo(three, 29 + ((t * 1.2) % 22), HUB.z + 4, Math.PI / 2, hero.y > -2 ? breathes(t, 6, 3.4) : 0, dt);
+      headTo(60, WATER - 8, 132, 0);
+      return;
+    case PART.sunken:
+      coilTo(one, 38, HUB.z - 15, Math.PI / 2, 0.55 + 0.45 * breathes(t, 6), dt);
       coilTo(two, 31, HUB.z + 9, Math.PI / 2, breathes(t, 7, 2), dt);
       coilTo(three, 47, HUB.z + 9.6, Math.PI / 2, 0.4 + 0.6 * breathes(t, 8, 4), dt);
       headTo(60, WATER - 8, 132, 0);
       return;
-    default: {
+    case PART.gate: {
       // Once it has let go of the landing all of it is under him, and then in the dock.
       const there = own.dock.t === null ? 1 : 0;
       coilTo(one, 71, HUB.z - 11, Math.PI / 2, there * breathes(t, 9), dt);
@@ -271,17 +320,6 @@ export function moveHut(w: World<BridgeOwn>, dt: number): void {
 export const BITE = { warns: 1.9, back: 3 } as const;
 export function moveGap(w: World<BridgeOwn>, dt: number, across: number): void {
   const { own, hero } = w;
-  const hanger = w.movers.hanger!.now;
-  if (w.beats.waves!.done !== null && own.lowers < 1) {
-    if (own.lowers === 0) say(w, "girder-down", { x: hanger.x, y: hanger.y, z: hanger.z });
-    own.lowers = Math.min(1, own.lowers + dt / 1.1);
-    hanger.y = 5.5 * (1 - own.lowers ** 2);
-    if (own.lowers === 1) {
-      w.off.delete("to-hanger");
-      say(w, "girder-set", hanger);
-    }
-  }
-  if (own.lowers === 1) hanger.x = Math.sin(w.dream * 1.1) * 0.12;
   const { tip } = own;
   const on = hero.on === tip.floor;
   const far = on ? clamp((hero.z - tip.floor.z) / tip.floor.hd, -1, 1) : 0;

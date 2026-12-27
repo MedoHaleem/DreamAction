@@ -3,9 +3,9 @@
  *
  *   node scripts/prop-views.mjs <folder> --at=<x>,<z> --radius=<metres> [--heading=<radians>]
  *        [--high=<metres>] [--views=front,side,back,top,three-quarter] [--settled=mariam|kamal]
- *   node scripts/prop-views.mjs <folder> --model=<name> [--views=...]
- *        A model of src/ui/campaign/town/dream-models.ts by the name of its function, which is built around the
- *        origin and stands in no street: no other option is needed.
+ *   node scripts/prop-views.mjs <folder> --model=<name> [--module=<path>] [--views=...]
+ *        A model of src/ui/campaign/town/dream-models.ts (or `--module`) by the name of its function, which is
+ *        built around the origin and stands in no street: no other option is needed.
  *
  * Write the numbers with "=", since a minus after a space reads as another option. The prop is every triangle
  * wholly within `radius` of (x, z), measured in a square turned by `heading`: layout.ts has places and headings,
@@ -35,6 +35,7 @@ const { positionals, values } = parseArgs({
   options: {
     at: { type: "string" }, radius: { type: "string" }, high: { type: "string", default: "99" }, heading: { type: "string", default: "0" },
     views: { type: "string", default: "front,side,back,top,three-quarter" }, settled: { type: "string" }, model: { type: "string" },
+    module: { type: "string", default: "/src/ui/campaign/town/dream-models.ts" },
   },
 });
 const [folder] = positionals;
@@ -57,19 +58,35 @@ if (!folder || ![x, z, radius, high, heading].every(Number.isFinite) || strange.
   process.exit(1);
 }
 
+const normalizeModule = (spec) => {
+  if (spec.startsWith("/")) return spec;
+  const rel = path.isAbsolute(spec) ? path.relative(root, spec) : spec;
+  return `/${rel.replace(/\\/g, "/").replace(/^\.\//, "").replace(/^\/+/, "")}`;
+};
+
 const cacheDir = mkdtempSync(path.join(tmpdir(), "prop-views-"));
 const server = await createServer({ root, cacheDir, logLevel: "error", server: { middlewareMode: true, ws: false, hmr: false, watch: null }, appType: "custom" });
-const { groundY } = model ? { groundY: () => 0 } : await server.ssrLoadModule("/src/ui/campaign/town/layout.ts");
-const { STRIDE } = await server.ssrLoadModule("/src/ui/campaign/town/mesh.ts");
-const alone = async () => {
-  const models = await server.ssrLoadModule("/src/ui/campaign/town/dream-models.ts");
-  if (typeof models[model] !== "function") throw new Error(`No model ${model}. Known: ${Object.keys(models).filter((name) => typeof models[name] === "function")}`);
-  return { mesh: models[model](), loose: [] };
-};
-const town = model ? await alone() : (await server.ssrLoadModule("/src/ui/campaign/town/town.ts")).buildTown();
-const counters = `paint id  ${town.mesh.freshId()}, rounds ${town.mesh.rounds.length}`;
-await server.close();
-rmSync(cacheDir, { recursive: true, force: true });
+let groundY;
+let STRIDE;
+let town;
+let counters;
+try {
+  ({ groundY } = model ? { groundY: () => 0 } : await server.ssrLoadModule("/src/ui/campaign/town/layout.ts"));
+  ({ STRIDE } = await server.ssrLoadModule("/src/ui/campaign/town/mesh.ts"));
+  const alone = async () => {
+    const modPath = normalizeModule(values.module);
+    const models = await server.ssrLoadModule(modPath);
+    if (typeof models[model] !== "function") {
+      throw new Error(`No model ${model} in ${modPath}. Known: ${Object.keys(models).filter((name) => typeof models[name] === "function")}`);
+    }
+    return { mesh: models[model](), loose: [] };
+  };
+  town = model ? await alone() : (await server.ssrLoadModule("/src/ui/campaign/town/town.ts")).buildTown();
+  counters = `paint id  ${town.mesh.freshId()}, rounds ${town.mesh.rounds.length}`;
+} finally {
+  await server.close();
+  rmSync(cacheDir, { recursive: true, force: true, maxRetries: 5, retryDelay: 200 });
+}
 
 // ---------- The prop, in its own axes ----------
 

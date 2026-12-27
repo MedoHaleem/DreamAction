@@ -4,7 +4,7 @@ import { barOf, BROKEN, FORM, isBetween, tuneOf } from "./bars";
 import { FOES } from "./foes";
 import { fell } from "./blows";
 import { isAloft, shoot, strike } from "./hits";
-import { advance, bring, createWorld } from "./play";
+import { advance, bring, createWorld, settleRise } from "./play";
 import { trialOf } from "./trial";
 import { ahead, type Foe, type FoeKind, layZone, type Level, moodOf, STAND, strikeUp, type Volume, type World } from "./world";
 
@@ -191,5 +191,25 @@ describe("the Mirror", () => {
     const event = w.events.find((one) => one.kind === "shot");
     expect(event?.kind === "shot" && event.bounces?.map(({ hit }) => hit)).toEqual(["stone", "stone"]);
     advance(w, STAND);
+  });
+});
+
+describe("settleRise", () => {
+  test("exits rise quietly without mutating w.meet or emitting events", () => {
+    const level: Level = { ...trialOf({ who: "leviathan" }), beats: [{ id: "none", part: 0, at: 99, idea: "" }] };
+    const w = createWorld(level);
+    const foe = bring(w, { who: "leviathan", x: 0, z: 0, heading: Math.PI }, "none") as Foe<BossOwn>;
+    const meet = {
+      plan: { beat: "none", lasts: 5, stages: 0, hero: { x: 0, y: 0, z: -8, heading: 0 }, rises: 0, again: 0, doing: () => ({ act: "idle", t: null }) },
+      t: 1, staged: true, risen: true, told: 0, skips: false,
+    };
+    w.meet = meet;
+    const before = [...w.events];
+    const eventsRef = w.events;
+    settleRise(w, foe);
+    expect(foe.mood).toBe("chase");
+    expect(w.meet).toBe(meet);
+    expect(w.events).toBe(eventsRef);
+    expect(w.events).toEqual(before);
   });
 });

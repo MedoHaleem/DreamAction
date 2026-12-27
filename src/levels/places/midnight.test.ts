@@ -1,8 +1,10 @@
 import { expect, test } from "vitest";
 import { advance, bring, createWorld } from "../play";
 import { flatGap, moodOf, STAND, STEP } from "../world";
-import { crankAt, cranks, liesAt, midnight, type MidnightOwn, STONE_AT } from "./midnight";
-import { BENCH, DOMINO, DOMINOES, GALLERY, HAND, handAt, HORSES, horseAt, JACK, JACKS, LATCHES, LIMELIGHTS, limelightAt, LIT, PAPER, PAPERS, PENDULUMS, pendulumAt, POLES, QUAY, RING, round, STAGE, WAITS, WALK, Y } from "./midnight-plan";
+import { crankAt, cranks, HALTS, liesAt, midnight, type MidnightOwn, STONE_AT } from "./midnight";
+import { BENCH, DOMINO, DOMINOES, GALLERY, HAND, handAt, HORSES, horseAt, JACK, JACKS, LATCHES, LIMELIGHTS, limelightAt, PAPER, PAPERS, PENDULUMS, pendulumAt, POLES, QUAY, RING, round, STAGE, WAITS, WALK, Y } from "./midnight-plan";
+import { LIT } from "./midnight-own";
+import { P } from "./midnight-way";
 
 type Midnight = ReturnType<typeof createWorld> & { own: MidnightOwn };
 const opened = (part: number): Midnight => createWorld(midnight, { part }) as Midnight;
@@ -79,7 +81,7 @@ test("three volleys tear a paper screen, and there is a way past each that still
 });
 
 test("the horses gallop only after a warning, and leave room inside their ring and outside it", () => {
-  const w = opened(3);
+  const w = opened(P.carousel);
   playing(w, "b-gallop");
   const at = horseAt(0, w.own.turned + 0.05);
   const stay = (): void => void Object.assign(w.hero, { x: at.x, y: Y.carousel, z: at.z });
@@ -93,22 +95,22 @@ test("the horses gallop only after a warning, and leave room inside their ring a
 });
 
 test("the hand waits for him, carries him over the void, and lies at the quay for whoever begins there", () => {
-  const w = opened(3);
+  const w = opened(P.backwards);
   steps(w, 1);
   expect(w.own.ride).toBeNull();
   playing(w, "b-hand");
   Object.assign(w.hero, { ...HAND.from });
-  steps(w, HAND.seconds / 2 + 0.7);
+  steps(w, HAND.seconds / 2 + 0.7 + HALTS / 2);
   expect(w.hero.y).toBeGreaterThan(HAND.from.y + 1);
   expect(flatGap(w.hero, w.movers.hand!.now)).toBeLessThan(HAND.r);
-  steps(w, HAND.seconds / 2 + 0.5);
+  steps(w, HAND.seconds / 2 + 0.5 + HALTS / 2);
   expect(w.hero.y).toBeCloseTo(HAND.to.y, 1);
   expect(HAND.to.x - HAND.r).toBeLessThanOrEqual(QUAY.x + QUAY.hw + 0.4);
-  expect(opened(4).movers.hand!.now).toEqual(handAt(HAND.seconds));
+  expect(opened(P.dominoes).movers.hand!.now).toEqual(handAt(HAND.seconds));
 });
 
 test("the dominoes lie down one after another and make one bridge without a gap to leap", () => {
-  const w = opened(4);
+  const w = opened(P.dominoes);
   Object.assign(w.beats["b-quay"]!, { begun: 0, done: 0, queue: [] });
   playing(w, "b-dominoes");
   Object.assign(w.hero, { x: QUAY.x, y: Y.quay, z: QUAY.z });
@@ -189,13 +191,15 @@ test("a crank can be shot only while its box is at work, and a jammed box strike
   expect(w.beats["b-jacks"]!.done).not.toBeNull();
 });
 
-test("the old nightmares are guests: in at most four beats, at most three at once, and never alone", () => {
+test("the old nightmares are guests: at most a third of all who come, and never alone but on the way", () => {
   const old = ["intruder", "teeth", "phone", "pursuer"];
-  const theirs = midnight.beats.filter(({ comes = [] }) => comes.some(({ who }) => old.includes(who)));
-  expect(theirs.length).toBeLessThanOrEqual(4);
-  for (const { comes = [] } of theirs) {
-    expect(comes.some(({ who }) => !old.includes(who))).toBe(true);
-    expect(comes.filter(({ who }) => old.includes(who)).length).toBeLessThanOrEqual(3);
-  }
-  expect(midnight.beats.some(({ comes = [] }) => comes.some(({ who }) => who === "winder"))).toBe(false);
+  const all = midnight.beats.flatMap(({ comes = [] }) => comes);
+  expect(all.filter(({ who }) => old.includes(who)).length).toBeLessThan(all.length / 3);
+  for (const { comes = [] } of midnight.beats) if (comes.some(({ who }) => old.includes(who))) expect(comes.some(({ who }) => !old.includes(who))).toBe(true);
+});
+
+test("no fight mixes more than four kinds, and the large doll comes alone the first time", () => {
+  for (const { id, comes = [] } of midnight.beats) expect(new Set(comes.map(({ who }) => who)).size, id).toBeLessThanOrEqual(4);
+  const first = midnight.beats.find(({ comes = [] }) => comes.some(({ who }) => who === "nestdoll"))!;
+  expect(first.comes).toHaveLength(1);
 });

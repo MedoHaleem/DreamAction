@@ -1,11 +1,19 @@
+import { random } from "../../../src/ui/campaign/town/mesh";
 import type { Mood } from "../mood";
 import type { Place } from "../things";
 import { type Lights, siteOf, STOREYS } from "./stairwell-kit";
+import { chimes } from "./stairwell-chimes";
+import { escapement } from "./stairwell-escapement";
+import { foundry } from "./stairwell-foundry";
+import { glasses } from "./stairwell-glasses";
 import { hours } from "./stairwell-hours";
+import { ledge } from "./stairwell-ledge";
+import { loft, parade } from "./stairwell-loft";
 import { moves } from "./stairwell-moves";
 import { outside } from "./stairwell-outside";
 import { rooms } from "./stairwell-rooms";
 import { shop } from "./stairwell-shop";
+import { under } from "./stairwell-under";
 import { walls } from "./stairwell-walls";
 import { ways } from "./stairwell-ways";
 
@@ -38,8 +46,9 @@ export const place: Place = {
     shop(site);
     hours(site);
     outside(site);
+    for (const [i, build] of [chimes, foundry, glasses, loft, parade, ledge, under, escapement].entries()) build({ ...site, next: random(60 + i) });
     ({ halos } = site);
-    return { mesh: site.mesh, lamps: site.lamps, bounds: [-24, 24, -24, 24], storeys: STOREYS };
+    return { mesh: site.mesh, lamps: site.lamps, bounds: [-24, 60, -48, 24], storeys: STOREYS };
   },
   create: (kit) => moves(kit, halos, mood, deep),
 };

@@ -1,0 +1,1731 @@
+{
+  "title": "The Endless Pharmacy",
+  "level": "pharmacy",
+  "from": {
+    "long": 220
+  },
+  "idea": "He has the number, but not the prescription; then the prescription, but not the medicine. The level's own rule, the shelves move, comes three times: first they move as they like (he waits), then it is he who moves them (he seeks), at last they move only when he does not look, like those who wait there (he collects).",
+  "landmark": "The great green cross on the roof of the round hall, at (0, 21, 181.5), 8 m wide. It blinks once in 3 s and never lies: where a small one like it hangs over a door, that door leads on. Seen small over the shop door; through the skylight of the store from the grille (88 m off); through the long window from the shelf tops (110 to 90 m, higher and free); from the glass house, over the roofs (55 m); and through the dome, straight above, before the boss.",
+  "parts": [
+    {
+      "name": "Street door",
+      "at": 0,
+      "plain": false
+    },
+    {
+      "name": "Waiting hall",
+      "at": 17.6,
+      "plain": false
+    },
+    {
+      "name": "Long aisle",
+      "at": 51.8,
+      "plain": true
+    },
+    {
+      "name": "Rolling stacks",
+      "at": 105.8,
+      "plain": false
+    },
+    {
+      "name": "Tube hall",
+      "at": 181.9,
+      "plain": true
+    },
+    {
+      "name": "Laboratory",
+      "at": 221.5,
+      "plain": false
+    },
+    {
+      "name": "Great scales",
+      "at": 267.6,
+      "plain": true
+    },
+    {
+      "name": "Behind the windows",
+      "at": 309.0,
+      "plain": false
+    },
+    {
+      "name": "Shelf tops",
+      "at": 403.4,
+      "plain": true
+    },
+    {
+      "name": "Conveyor store",
+      "at": 477.4,
+      "plain": false
+    },
+    {
+      "name": "Glass house",
+      "at": 526.8,
+      "plain": true
+    },
+    {
+      "name": "Watched shelves",
+      "at": 598.7,
+      "plain": false
+    },
+    {
+      "name": "Cold room",
+      "at": 635.4,
+      "plain": true
+    },
+    {
+      "name": "Round counter",
+      "at": 677.1,
+      "plain": false
+    }
+  ],
+  "path": [
+    {
+      "x": 0,
+      "y": 0,
+      "z": -7
+    },
+    {
+      "x": 0,
+      "y": 0,
+      "z": 11
+    },
+    {
+      "x": 1.4,
+      "y": 0,
+      "z": 18
+    },
+    {
+      "x": 1.4,
+      "y": 0,
+      "z": 31
+    },
+    {
+      "x": 0,
+      "y": 0,
+      "z": 40
+    },
+    {
+      "x": 0,
+      "y": 0,
+      "z": 44.6
+    },
+    {
+      "x": 0,
+      "y": 0,
+      "z": 65
+    },
+    {
+      "x": 0,
+      "y": 0,
+      "z": 94.4
+    },
+    {
+      "x": 14,
+      "y": 0,
+      "z": 94.4
+    },
+    {
+      "x": 17,
+      "y": 0,
+      "z": 90
+    },
+    {
+      "x": 26.6,
+      "y": 0,
+      "z": 90
+    },
+    {
+      "x": 29,
+      "y": 0,
+      "z": 98.6
+    },
+    {
+      "x": 37.5,
+      "y": 0,
+      "z": 98.6
+    },
+    {
+      "x": 46,
+      "y": 0,
+      "z": 98.6
+    },
+    {
+      "x": 46,
+      "y": 0,
+      "z": 95
+    },
+    {
+      "x": 46,
+      "y": 2.5,
+      "z": 89
+    },
+    {
+      "x": 43,
+      "y": 2.5,
+      "z": 86.4
+    },
+    {
+      "x": 43,
+      "y": 2.5,
+      "z": 85
+    },
+    {
+      "x": 43,
+      "y": 5,
+      "z": 79
+    },
+    {
+      "x": 46,
+      "y": 5,
+      "z": 76
+    },
+    {
+      "x": 46,
+      "y": 5,
+      "z": 71
+    },
+    {
+      "x": 50.6,
+      "y": 5,
+      "z": 64
+    },
+    {
+      "x": 49.6,
+      "y": 5,
+      "z": 56.6
+    },
+    {
+      "x": 46,
+      "y": 5,
+      "z": 50
+    },
+    {
+      "x": 46,
+      "y": 0,
+      "z": 37
+    },
+    {
+      "x": 46,
+      "y": 0,
+      "z": 30
+    },
+    {
+      "x": 42,
+      "y": 0,
+      "z": 24
+    },
+    {
+      "x": 38,
+      "y": 0,
+      "z": 24
+    },
+    {
+      "x": 28,
+      "y": 0,
+      "z": 24
+    },
+    {
+      "x": 21,
+      "y": 0,
+      "z": 23
+    },
+    {
+      "x": 21,
+      "y": 0,
+      "z": 13.6
+    },
+    {
+      "x": 23.4,
+      "y": 0,
+      "z": 9
+    },
+    {
+      "x": 29,
+      "y": 0,
+      "z": -1
+    },
+    {
+      "x": 23,
+      "y": 0,
+      "z": -5.5
+    },
+    {
+      "x": 15.5,
+      "y": 0,
+      "z": 4
+    },
+    {
+      "x": 11.6,
+      "y": 0,
+      "z": 8
+    },
+    {
+      "x": 11.6,
+      "y": 0,
+      "z": 36
+    },
+    {
+      "x": 9,
+      "y": 0,
+      "z": 36
+    },
+    {
+      "x": 4.8,
+      "y": 0,
+      "z": 35.6
+    },
+    {
+      "x": 0.4,
+      "y": 0,
+      "z": 33
+    },
+    {
+      "x": 0.4,
+      "y": 0,
+      "z": 14
+    },
+    {
+      "x": -4,
+      "y": 0,
+      "z": 11.8
+    },
+    {
+      "x": -7.6,
+      "y": 0,
+      "z": 12.4
+    },
+    {
+      "x": -7.6,
+      "y": 0,
+      "z": 13.5
+    },
+    {
+      "x": -7.6,
+      "y": 5.5,
+      "z": 27.5
+    },
+    {
+      "x": -7.6,
+      "y": 5.5,
+      "z": 39.4
+    },
+    {
+      "x": -3.8,
+      "y": 5.5,
+      "z": 43.8
+    },
+    {
+      "x": -3.7,
+      "y": 5.5,
+      "z": 54.6
+    },
+    {
+      "x": -2.2,
+      "y": 5.5,
+      "z": 55.4
+    },
+    {
+      "x": 2.2,
+      "y": 5.5,
+      "z": 55.4
+    },
+    {
+      "x": 3.7,
+      "y": 5.5,
+      "z": 57
+    },
+    {
+      "x": 3.7,
+      "y": 5.5,
+      "z": 61
+    },
+    {
+      "x": 0,
+      "y": 5.5,
+      "z": 64
+    },
+    {
+      "x": 0,
+      "y": 5,
+      "z": 66
+    },
+    {
+      "x": 0,
+      "y": 5,
+      "z": 90.3
+    },
+    {
+      "x": 0,
+      "y": 0,
+      "z": 90.3
+    },
+    {
+      "x": 0,
+      "y": 0,
+      "z": 94.4
+    },
+    {
+      "x": 0,
+      "y": 0,
+      "z": 97
+    },
+    {
+      "x": 0,
+      "y": 0,
+      "z": 119
+    },
+    {
+      "x": 0,
+      "y": 0,
+      "z": 128.6
+    },
+    {
+      "x": -3,
+      "y": 0,
+      "z": 131.4
+    },
+    {
+      "x": -9.4,
+      "y": 0,
+      "z": 131.4
+    },
+    {
+      "x": -14,
+      "y": 0,
+      "z": 131.4
+    },
+    {
+      "x": -20,
+      "y": 0,
+      "z": 130
+    },
+    {
+      "x": -25,
+      "y": 0,
+      "z": 123
+    },
+    {
+      "x": -34,
+      "y": 0,
+      "z": 119
+    },
+    {
+      "x": -38,
+      "y": 0,
+      "z": 119
+    },
+    {
+      "x": -44,
+      "y": 0,
+      "z": 117.2
+    },
+    {
+      "x": -51,
+      "y": 0,
+      "z": 121
+    },
+    {
+      "x": -51,
+      "y": 0,
+      "z": 128
+    },
+    {
+      "x": -46,
+      "y": 0,
+      "z": 133.4
+    },
+    {
+      "x": -46,
+      "y": 0,
+      "z": 139
+    },
+    {
+      "x": -39,
+      "y": 0,
+      "z": 142.5
+    },
+    {
+      "x": -36,
+      "y": 0,
+      "z": 142.5
+    },
+    {
+      "x": -28,
+      "y": 0,
+      "z": 144
+    },
+    {
+      "x": -31,
+      "y": 0,
+      "z": 151
+    },
+    {
+      "x": -23,
+      "y": 0,
+      "z": 157
+    },
+    {
+      "x": -17,
+      "y": 0,
+      "z": 157
+    },
+    {
+      "x": -14,
+      "y": -1,
+      "z": 157
+    },
+    {
+      "x": -12,
+      "y": -1,
+      "z": 155.4
+    },
+    {
+      "x": -12,
+      "y": -1,
+      "z": 145.4
+    },
+    {
+      "x": -4.9,
+      "y": -1,
+      "z": 145.4
+    },
+    {
+      "x": 0,
+      "y": -1,
+      "z": 145.4
+    },
+    {
+      "x": 0,
+      "y": -1,
+      "z": 149.4
+    },
+    {
+      "x": 0,
+      "y": -1,
+      "z": 160.4
+    },
+    {
+      "x": 0,
+      "y": 0,
+      "z": 164.6
+    },
+    {
+      "x": 0,
+      "y": 0,
+      "z": 165.8
+    },
+    {
+      "x": 0,
+      "y": 0,
+      "z": 172
+    },
+    {
+      "x": 0,
+      "y": 0,
+      "z": 178
+    },
+    {
+      "x": 0,
+      "y": -2.7,
+      "z": 185
+    },
+    {
+      "x": 0,
+      "y": -3.8,
+      "z": 191
+    },
+    {
+      "x": 0,
+      "y": -3.8,
+      "z": 197
+    },
+    {
+      "x": 0,
+      "y": -3.8,
+      "z": 210.5
+    }
+  ],
+  "places": [
+    {
+      "shape": "box",
+      "x": 0,
+      "y": 0,
+      "z": -5.2,
+      "hw": 7.2,
+      "hd": 5.3,
+      "kind": "kept"
+    },
+    {
+      "name": "Shop",
+      "shape": "box",
+      "x": 0,
+      "y": 0,
+      "z": 4.7,
+      "hw": 4.8,
+      "hd": 4.7,
+      "kind": "kept"
+    },
+    {
+      "shape": "box",
+      "x": 0,
+      "y": 0,
+      "z": 26.7,
+      "hw": 9.4,
+      "hd": 17.3,
+      "kind": "changed"
+    },
+    {
+      "shape": "box",
+      "x": 0,
+      "y": 0,
+      "z": 54.5,
+      "hw": 5.2,
+      "hd": 10.5,
+      "kind": "kept"
+    },
+    {
+      "shape": "box",
+      "x": 0,
+      "y": 0,
+      "z": 78.8,
+      "hw": 5.8,
+      "hd": 13.8,
+      "kind": "kept"
+    },
+    {
+      "shape": "box",
+      "x": 0,
+      "y": 0,
+      "z": 94.3,
+      "hw": 9.4,
+      "hd": 1.7,
+      "kind": "changed"
+    },
+    {
+      "name": "Conveyor store",
+      "shape": "box",
+      "x": 0,
+      "y": 0,
+      "z": 116.7,
+      "hw": 9.4,
+      "hd": 20.7,
+      "kind": "kept"
+    },
+    {
+      "shape": "box",
+      "x": 0,
+      "y": -1,
+      "z": 142.9,
+      "hw": 4.9,
+      "hd": 5.5,
+      "kind": "changed"
+    },
+    {
+      "name": "Cold room",
+      "shape": "box",
+      "x": 0,
+      "y": -1,
+      "z": 156.9,
+      "hw": 8.4,
+      "hd": 8.5,
+      "kind": "kept"
+    },
+    {
+      "shape": "box",
+      "x": 0,
+      "y": 0,
+      "z": 166.7,
+      "hw": 2,
+      "hd": 1.3,
+      "kind": "kept"
+    },
+    {
+      "name": "Round counter",
+      "shape": "ring",
+      "x": 0,
+      "y": 0,
+      "z": 181.5,
+      "r": 14,
+      "inner": 0,
+      "kind": "kept"
+    },
+    {
+      "name": "Cellar",
+      "shape": "box",
+      "x": 0,
+      "y": -3.8,
+      "z": 208,
+      "hw": 11,
+      "hd": 11,
+      "kind": "kept"
+    },
+    {
+      "shape": "box",
+      "x": 11.7,
+      "y": 0,
+      "z": 94.4,
+      "hw": 2.3,
+      "hd": 1.5,
+      "kind": "new"
+    },
+    {
+      "shape": "box",
+      "x": 27,
+      "y": 0,
+      "z": 94.2,
+      "hw": 13,
+      "hd": 7.2,
+      "kind": "new"
+    },
+    {
+      "name": "Rolling stacks",
+      "shape": "box",
+      "x": 21.7,
+      "y": 0,
+      "z": 94.2,
+      "hw": 3.7,
+      "hd": 7.2,
+      "kind": "new",
+      "goes": true
+    },
+    {
+      "shape": "box",
+      "x": 32.9,
+      "y": 0,
+      "z": 94.2,
+      "hw": 3.7,
+      "hd": 7.2,
+      "kind": "new",
+      "goes": true
+    },
+    {
+      "name": "Ladder hall",
+      "shape": "box",
+      "x": 46,
+      "y": 0,
+      "z": 88.3,
+      "hw": 6,
+      "hd": 13.8,
+      "kind": "new"
+    },
+    {
+      "shape": "box",
+      "x": 46,
+      "y": 2.5,
+      "z": 86,
+      "hw": 6,
+      "hd": 3,
+      "kind": "new"
+    },
+    {
+      "shape": "box",
+      "x": 46,
+      "y": 5,
+      "z": 76.8,
+      "hw": 6,
+      "hd": 2.3,
+      "kind": "new"
+    },
+    {
+      "shape": "box",
+      "x": 46,
+      "y": 5,
+      "z": 72.8,
+      "hw": 1.6,
+      "hd": 1.8,
+      "kind": "new"
+    },
+    {
+      "shape": "box",
+      "x": 46,
+      "y": 5,
+      "z": 60.5,
+      "hw": 8,
+      "hd": 10.5,
+      "kind": "new"
+    },
+    {
+      "name": "Tube hall",
+      "shape": "ring",
+      "x": 45.6,
+      "y": 5,
+      "z": 60.6,
+      "r": 2.4,
+      "inner": 0,
+      "kind": "new"
+    },
+    {
+      "name": "Pill slide",
+      "shape": "box",
+      "x": 46,
+      "y": 2.5,
+      "z": 43.5,
+      "hw": 2,
+      "hd": 6.5,
+      "kind": "new"
+    },
+    {
+      "name": "Mortar room",
+      "shape": "box",
+      "x": 46,
+      "y": 0,
+      "z": 28.5,
+      "hw": 8,
+      "hd": 8.5,
+      "kind": "new"
+    },
+    {
+      "name": "Drip lines",
+      "shape": "box",
+      "x": 33,
+      "y": 0,
+      "z": 24,
+      "hw": 5,
+      "hd": 3.4,
+      "kind": "new"
+    },
+    {
+      "name": "Jar room",
+      "shape": "box",
+      "x": 21,
+      "y": 0,
+      "z": 24,
+      "hw": 7,
+      "hd": 8,
+      "kind": "new"
+    },
+    {
+      "shape": "box",
+      "x": 21,
+      "y": 0,
+      "z": 12.4,
+      "hw": 1.6,
+      "hd": 3.6,
+      "kind": "new"
+    },
+    {
+      "name": "Great scales",
+      "shape": "ring",
+      "x": 25,
+      "y": 0,
+      "z": 0,
+      "r": 10.4,
+      "inner": 0,
+      "kind": "new"
+    },
+    {
+      "shape": "box",
+      "x": 13.2,
+      "y": 0,
+      "z": 5.2,
+      "hw": 3.2,
+      "hd": 3.2,
+      "kind": "new"
+    },
+    {
+      "name": "Behind the windows",
+      "shape": "box",
+      "x": 11.7,
+      "y": 0,
+      "z": 23.2,
+      "hw": 1.7,
+      "hd": 14.8,
+      "kind": "new"
+    },
+    {
+      "name": "Fallen shelf",
+      "shape": "box",
+      "x": -7.6,
+      "y": 2.7,
+      "z": 20.5,
+      "hw": 1.5,
+      "hd": 7,
+      "kind": "changed"
+    },
+    {
+      "shape": "box",
+      "x": -7.6,
+      "y": 5.5,
+      "z": 35.5,
+      "hw": 1.5,
+      "hd": 8,
+      "kind": "new"
+    },
+    {
+      "shape": "box",
+      "x": -4.1,
+      "y": 5.5,
+      "z": 41.9,
+      "hw": 1.9,
+      "hd": 1.5,
+      "kind": "new"
+    },
+    {
+      "name": "Shelf tops",
+      "shape": "box",
+      "x": -3.7,
+      "y": 5.5,
+      "z": 50.2,
+      "hw": 1.5,
+      "hd": 6.8,
+      "kind": "new"
+    },
+    {
+      "shape": "box",
+      "x": 3.7,
+      "y": 5.5,
+      "z": 59.2,
+      "hw": 1.5,
+      "hd": 5.8,
+      "kind": "new"
+    },
+    {
+      "shape": "box",
+      "x": 0.1,
+      "y": 5.5,
+      "z": 63.5,
+      "hw": 2.1,
+      "hd": 1.5,
+      "kind": "new"
+    },
+    {
+      "name": "Over the narrow aisle",
+      "shape": "box",
+      "x": 0,
+      "y": 5,
+      "z": 78.8,
+      "hw": 3,
+      "hd": 13.8,
+      "kind": "changed",
+      "goes": true
+    },
+    {
+      "shape": "box",
+      "x": -11.7,
+      "y": 0,
+      "z": 131.4,
+      "hw": 2.3,
+      "hd": 1.5,
+      "kind": "new"
+    },
+    {
+      "name": "Glass house",
+      "shape": "box",
+      "x": -24,
+      "y": 0,
+      "z": 125,
+      "hw": 10,
+      "hd": 11,
+      "kind": "new"
+    },
+    {
+      "shape": "box",
+      "x": -36.3,
+      "y": 0,
+      "z": 119,
+      "hw": 2.3,
+      "hd": 1.6,
+      "kind": "new"
+    },
+    {
+      "name": "Poppy house",
+      "shape": "ring",
+      "x": -46,
+      "y": 0,
+      "z": 124,
+      "r": 9,
+      "inner": 0,
+      "kind": "new"
+    },
+    {
+      "shape": "box",
+      "x": -46,
+      "y": 0,
+      "z": 133.7,
+      "hw": 1.6,
+      "hd": 1.3,
+      "kind": "new"
+    },
+    {
+      "name": "Drying loft",
+      "shape": "box",
+      "x": -46,
+      "y": 0,
+      "z": 140.3,
+      "hw": 7,
+      "hd": 5.7,
+      "kind": "new"
+    },
+    {
+      "shape": "box",
+      "x": -37.5,
+      "y": 0,
+      "z": 142.5,
+      "hw": 1.5,
+      "hd": 1.5,
+      "kind": "new"
+    },
+    {
+      "name": "Watched shelves",
+      "shape": "box",
+      "x": -26.5,
+      "y": 0,
+      "z": 149.5,
+      "hw": 9.5,
+      "hd": 9.5,
+      "kind": "new"
+    },
+    {
+      "shape": "box",
+      "x": -15.4,
+      "y": -0.5,
+      "z": 157,
+      "hw": 1.6,
+      "hd": 1.6,
+      "kind": "new"
+    },
+    {
+      "name": "Ice duct",
+      "shape": "box",
+      "x": -12.1,
+      "y": -1,
+      "z": 151.2,
+      "hw": 1.7,
+      "hd": 7.4,
+      "kind": "new"
+    },
+    {
+      "shape": "box",
+      "x": -7.6,
+      "y": -1,
+      "z": 145.4,
+      "hw": 2.8,
+      "hd": 1.6,
+      "kind": "new"
+    },
+    {
+      "shape": "box",
+      "x": 9.7,
+      "y": 0,
+      "z": 36,
+      "hw": 0.3,
+      "hd": 1.5,
+      "kind": "new"
+    },
+    {
+      "shape": "box",
+      "x": 0,
+      "y": -3.4,
+      "z": 191,
+      "hw": 1.8,
+      "hd": 6,
+      "kind": "kept"
+    },
+    {
+      "name": "Waiting hall",
+      "shape": "box",
+      "x": -4.6,
+      "y": 0,
+      "z": 22.8,
+      "hw": 0.8,
+      "hd": 7.3,
+      "kind": "changed"
+    }
+  ],
+  "beats": [
+    {
+      "id": "the bell over the door",
+      "name": "The bell over the door",
+      "at": 0,
+      "kind": "travel",
+      "heat": 1,
+      "is": "kept",
+      "idea": "He enters the small shop from the street. The back wall slides away, and the one behind it, and the one behind that: it is endless. A small green cross blinks over the door."
+    },
+    {
+      "id": "take a number",
+      "name": "Take a number",
+      "at": 20.5,
+      "kind": "fight",
+      "heat": 3,
+      "is": "kept",
+      "idea": "Rows of still figures in line, all with their backs to him. They move only when he does not look.",
+      "who": [
+        "queuer ×3"
+      ]
+    },
+    {
+      "id": "now serving",
+      "name": "Now serving",
+      "at": 37.1,
+      "kind": "fight",
+      "heat": 5,
+      "is": "changed",
+      "idea": "The board calls a number, and those with it turn their heads to him. More get up until its three relays are shorted.",
+      "who": [
+        "queuer ×3"
+      ]
+    },
+    {
+      "id": "under the shelves",
+      "name": "Under the shelves",
+      "at": 54.2,
+      "kind": "fight",
+      "heat": 4,
+      "is": "kept",
+      "idea": "Something runs in the gap below the shelves. Lines of light show where it will come out.",
+      "who": [
+        "blister ×1"
+      ]
+    },
+    {
+      "id": "the aisle narrows",
+      "name": "The aisle narrows",
+      "at": 68.2,
+      "kind": "travel",
+      "heat": 4,
+      "is": "kept",
+      "idea": "Shelves slide together behind him and open in front of him; drawers shoot out after a rattle. Here the shelves move as they like."
+    },
+    {
+      "id": "prescription, please",
+      "name": "Prescription, please",
+      "at": 100.0,
+      "kind": "quiet",
+      "heat": 1,
+      "is": "new",
+      "idea": "A grille is down before the belts. Through it he sees the store at work, the frosted gate behind it, and through the skylight the great green cross. He has no prescription. A shelf at his side rolls away: that is where they are kept."
+    },
+    {
+      "id": "turn the wheel",
+      "name": "Turn the wheel",
+      "at": 116.3,
+      "kind": "puzzle",
+      "heat": 2,
+      "is": "new",
+      "idea": "Stacks on rails with one gap between them. A shot at an amber hand wheel makes them roll: the gap goes to another place. From here on it is he who moves the shelves."
+    },
+    {
+      "id": "misfiled",
+      "name": "Misfiled",
+      "at": 129.5,
+      "kind": "fight",
+      "heat": 6,
+      "is": "new",
+      "idea": "Between two banks of stacks they come through whatever gap is open. He shoots the wheel while they are in it, and the stacks close on them; the Clack-Dummy is heard in one aisle and comes out of another.",
+      "who": [
+        "queuer ×3",
+        "clacker ×2",
+        "blister ×1"
+      ]
+    },
+    {
+      "id": "the rolling stairs",
+      "name": "The rolling stairs",
+      "at": 149.5,
+      "kind": "puzzle",
+      "heat": 3,
+      "is": "new",
+      "idea": "Shelves three floors high. Two stairs on rails, each held by an amber brake: shoot it, and the stair rolls to where it meets the next ledge. The upper one passes a niche with a star."
+    },
+    {
+      "id": "reader on the top shelf",
+      "name": "The reader on the top shelf",
+      "at": 161.5,
+      "kind": "fight",
+      "heat": 5,
+      "is": "new",
+      "idea": "The Phoropter reads from the uppermost ledge, over his head. The stair itself is the cover: shot loose, it rolls along between him and its light.",
+      "who": [
+        "phoropter ×1",
+        "queuer ×2"
+      ]
+    },
+    {
+      "id": "his paper goes ahead",
+      "name": "His paper goes ahead",
+      "at": 182.3,
+      "kind": "travel",
+      "heat": 1,
+      "is": "new",
+      "idea": "Glass tubes as thick as a man. His prescription lies in one of them in a lit capsule, runs a little way ahead, waits at a bend, and shows him the way. A heart."
+    },
+    {
+      "id": "return to sender",
+      "name": "Return to sender",
+      "at": 193.2,
+      "kind": "fight",
+      "heat": 5,
+      "is": "new",
+      "idea": "The Ear-Horn stands at the end of the tubes: every shot he fires is heard, and comes back as a ring. Few shots, well aimed, from behind the pumps.",
+      "who": [
+        "earhorn ×1"
+      ]
+    },
+    {
+      "id": "under pressure",
+      "name": "Under pressure",
+      "at": 204.1,
+      "kind": "fight",
+      "heat": 7,
+      "is": "new",
+      "idea": "The pump in the middle is somebody: the Mouth-Bellows draws him in while Queuers come. Three tube mouths have an amber valve; shot, it fires a capsule across the hall, through everybody in its line.",
+      "who": [
+        "wheezer ×1",
+        "queuer ×4",
+        "clacker ×1"
+      ]
+    },
+    {
+      "id": "the pill slide",
+      "name": "The pill slide",
+      "at": 206.9,
+      "kind": "travel",
+      "heat": 3,
+      "is": "new",
+      "idea": "A chute full of loose pills runs down to the laboratory. He slides, and steers between the posts and the drums that stick out of it."
+    },
+    {
+      "id": "the mortar",
+      "name": "The mortar",
+      "at": 222.5,
+      "kind": "fight",
+      "heat": 5,
+      "is": "new",
+      "idea": "A mortar as tall as he is, among other mortars. It lifts its pestle. The first Pestle alone: rings run through the floor, and where it struck hangs mint powder that dulls his hands. Keep moving, and stay out of the cloud.",
+      "who": [
+        "pestle ×1"
+      ]
+    },
+    {
+      "id": "drip by drip",
+      "name": "Drip by drip",
+      "at": 237.8,
+      "kind": "puzzle",
+      "heat": 3,
+      "is": "new",
+      "idea": "Bottles hang in five rows over the way and drip in turn, row after row, one beat apart. What they drip on, burns red. Go with the dry row."
+    },
+    {
+      "id": "nine jars",
+      "name": "Nine bell jars",
+      "at": 251.4,
+      "kind": "fight",
+      "heat": 6,
+      "is": "new",
+      "idea": "Nine glass bells on nine tables, something under each. One lid lifts, and it is not the one that rattles: the Silver-Cloche scuttles under the tables and spits over them, and a Blister goes round the other way.",
+      "who": [
+        "cloche ×3",
+        "blister ×1",
+        "clacker ×1"
+      ]
+    },
+    {
+      "id": "weighed",
+      "name": "Weighed",
+      "at": 268.4,
+      "kind": "quiet",
+      "heat": 2,
+      "is": "new",
+      "idea": "Two brass pans as wide as rooms, hung from one beam. He steps on the near one and it hardly sinks; on the other lies one small white packet, and it lies heavier. A star and a heart by the door."
+    },
+    {
+      "id": "the dispenser",
+      "name": "The Dispenser",
+      "at": 277.4,
+      "kind": "set",
+      "heat": 8,
+      "is": "new",
+      "idea": "The champion: a Pestle that stands one and a half times as much, and two Blisters that spit over the pans. Lured onto a pan, it is his: he shoots the amber catch of the beam, the pan falls, throws it over and leaves its eye open for 2 s. The boss will ask for the same: lure, then shoot what the house gives him.",
+      "who": [
+        "pestle ×1",
+        "blister ×2",
+        "cloche ×1",
+        "clacker ×1"
+      ]
+    },
+    {
+      "id": "behind the windows",
+      "name": "Behind the windows",
+      "at": 312.4,
+      "kind": "quiet",
+      "heat": 1,
+      "is": "new",
+      "idea": "The passage of those who worked here: a warm lamp, tea in a glass, coats on hooks, his stamped prescription in the tray. Low windows look into the hall, on the line that waits, face to the board as ever. The tube flickers once, and they all look at him."
+    },
+    {
+      "id": "the queue has turned",
+      "name": "The queue has turned",
+      "at": 342.2,
+      "kind": "set",
+      "heat": 7,
+      "is": "changed",
+      "idea": "The waiting hall again, by night light, its board dark. Every figure has turned round and faces him. Whenever he looks away the whole crowd takes one step towards him, and fewer ways are open; four of them are no patients, and the Whisper-Grille has opened a window for them. The tall shelf at the end of the hall creaks, leans and falls against the stump of a ramp: the way out.",
+      "who": [
+        "queuer ×4",
+        "confessor ×1",
+        "clacker ×1"
+      ]
+    },
+    {
+      "id": "heads below",
+      "name": "Heads below",
+      "at": 381.6,
+      "kind": "travel",
+      "heat": 2,
+      "is": "new",
+      "idea": "Up the fallen shelf and along the wall, over the hall. Nobody follows. All heads do, one row after the other, as he walks above them."
+    },
+    {
+      "id": "top shelf",
+      "name": "The top shelf",
+      "at": 415.6,
+      "kind": "fight",
+      "heat": 5,
+      "is": "new",
+      "idea": "On top of the long aisle, on boards and cartons. What ran under the shelves runs behind the boxes now, and pushes them off the edge as it comes. In the middle he has to leap across the aisle.",
+      "who": [
+        "blister ×2",
+        "eyewall ×2",
+        "phoropter ×1"
+      ]
+    },
+    {
+      "id": "the shelves breathe",
+      "name": "The shelves breathe",
+      "at": 441.1,
+      "kind": "puzzle",
+      "heat": 4,
+      "is": "changed",
+      "idea": "He walks on the shelves of the narrow aisle. Pair after pair rattles, parts under his feet and closes again: go when they come together. Through the long window in front the green cross is seen, twice as large."
+    },
+    {
+      "id": "the last one sinks",
+      "name": "The last one sinks",
+      "at": 466.1,
+      "kind": "quiet",
+      "heat": 1,
+      "is": "new",
+      "idea": "The last pair goes down with him like a lift, and he stands before the grille again. The slot takes the paper; the grille goes up. A star."
+    },
+    {
+      "id": "against the belt",
+      "name": "Against the belt",
+      "at": 477.7,
+      "kind": "fight",
+      "heat": 6,
+      "is": "changed",
+      "idea": "Two belts carry him sideways and back; boxes come along them, as cover that travels.",
+      "who": [
+        "phoropter ×1",
+        "formalin ×1",
+        "clacker ×2",
+        "queuer ×1",
+        "blister ×1"
+      ]
+    },
+    {
+      "id": "the press",
+      "name": "The press",
+      "at": 500.5,
+      "kind": "set",
+      "heat": 6,
+      "is": "kept",
+      "idea": "A stamp comes down every 4 s. It wants two of the nightmares, lured under it, before it lets him by.",
+      "who": [
+        "queuer ×3"
+      ]
+    },
+    {
+      "id": "frozen shut",
+      "name": "Frozen shut",
+      "at": 512.1,
+      "kind": "travel",
+      "heat": 1,
+      "is": "new",
+      "idea": "The gate of the cold room is iced over. Through its window he sees one drawer with a light on it, twelve metres off. A pipe with warm drops leads out at the side, under a small green cross."
+    },
+    {
+      "id": "the glass house",
+      "name": "The glass house",
+      "at": 527.0,
+      "kind": "quiet",
+      "heat": 1,
+      "is": "new",
+      "idea": "The only place with a sky: beds of foxglove, poppy and henbane under glass, and over the roofs the green cross, as large as a house. Its light goes over the leaves once in 3 s. A heart among the pots, off the way."
+    },
+    {
+      "id": "watering time",
+      "name": "Watering time",
+      "at": 535.0,
+      "kind": "fight",
+      "heat": 7,
+      "is": "new",
+      "idea": "Pestle and Formalin among the beds: powder in the air and puddles on the ground. Shot, the amber taps let it rain from the roof for some seconds: the rain washes the powder away and thins the puddles.",
+      "who": [
+        "pestle ×1",
+        "formalin ×1",
+        "blister ×2",
+        "clacker ×2"
+      ]
+    },
+    {
+      "id": "the poppies breathe",
+      "name": "The poppies breathe",
+      "at": 556.4,
+      "kind": "travel",
+      "heat": 3,
+      "is": "new",
+      "idea": "A round house full of poppies as tall as he is, about a still pool. Bed after bed they open and let go a haze that makes his hands slow. Walk past those that are shut. Straight ahead, behind the panes and the haze, one house has a light on, and Mariam stands at its window. A heart by the pool."
+    },
+    {
+      "id": "one bundle too many",
+      "name": "One bundle too many",
+      "at": 585.9,
+      "kind": "fight",
+      "heat": 5,
+      "is": "new",
+      "idea": "Bundles hang from the rafters to dry. One of eleven has feet: the Attic-Swaddler lets itself down behind the third row and swings what it carries, and the bundles swing with it.",
+      "who": [
+        "swaddler ×1",
+        "queuer ×2"
+      ]
+    },
+    {
+      "id": "only when unseen",
+      "name": "Only when unseen",
+      "at": 601.5,
+      "kind": "puzzle",
+      "heat": 3,
+      "is": "new",
+      "idea": "Now the shelves have learnt it from the Queuers. The way on is shut while he looks at it, and opens as soon as he turns his back. He walks through backwards, or by looking at something else. Whoever goes on staring sees its eyes begin to glow, and then has its goods thrown at his place."
+    },
+    {
+      "id": "between two looks",
+      "name": "Between two looks",
+      "at": 612.3,
+      "kind": "fight",
+      "heat": 7,
+      "is": "new",
+      "idea": "The same shelves with somebody between them. To hold the Queuers he has to look at them; to have a way round he has to look away. The Night-Nurse does not care where he looks.",
+      "who": [
+        "queuer ×3",
+        "warder ×1"
+      ]
+    },
+    {
+      "id": "the warm drops end",
+      "name": "The warm drops end",
+      "at": 636.2,
+      "kind": "quiet",
+      "heat": 1,
+      "is": "new",
+      "idea": "A duct of ice, breath in the air. The pipe he followed is frozen here; on the wall the numbers of all who were asked to wait, scratched one below the other. The last is his. A star, seen behind the frozen gate."
+    },
+    {
+      "id": "quiet, and cold",
+      "name": "Quiet, and cold",
+      "at": 651.0,
+      "kind": "quiet",
+      "heat": 0,
+      "is": "kept",
+      "idea": "Blue light, breath in the air, one drawer with Mariam's name. A heart."
+    },
+    {
+      "id": "the light fails",
+      "name": "The light fails",
+      "at": 661.5,
+      "kind": "fight",
+      "heat": 8,
+      "is": "changed",
+      "idea": "The room blinks: dark for 1 s in every 3, and Queuers cover ground in the dark. Of the last one only an amber eye and the red ring of its stamp are seen: a Pestle.",
+      "who": [
+        "queuer ×3",
+        "warder ×1",
+        "pestle ×1",
+        "clacker ×1"
+      ]
+    },
+    {
+      "id": "name, please",
+      "name": "Name, please",
+      "at": 677.5,
+      "kind": "quiet",
+      "heat": 1,
+      "is": "new",
+      "idea": "The passage to the round counter: hundreds of slips with names, all struck out. Under the dome the green cross stands straight above him, and stops blinking. Some 25 s without a sound, until he goes up to the counter. A heart and a star."
+    },
+    {
+      "id": "the wall of drawers",
+      "name": "The wall of drawers",
+      "at": 684.1,
+      "kind": "puzzle",
+      "heat": 5,
+      "is": "kept",
+      "idea": "A ring of drawers opens in turn, and Blisters come out of the open one, unless he shoots its knob.",
+      "who": [
+        "blister ×3"
+      ]
+    },
+    {
+      "id": "the wrong name",
+      "name": "The Wrong Name",
+      "at": 690.4,
+      "kind": "boss",
+      "heat": 10,
+      "is": "kept",
+      "idea": "The Wrong Name, in the round hall, with the counter as cover until it breaks. A drawer comes up behind it: lure it there, and shoot the knob.",
+      "who": [
+        "wrongname"
+      ]
+    },
+    {
+      "id": "cold-collapse",
+      "name": "Cold collapse",
+      "at": 695.4,
+      "kind": "travel",
+      "heat": 3,
+      "is": "kept",
+      "idea": "The counter falls in with all that lay on it. The way goes down after it, past what was put aside, and a shutter falls behind him."
+    },
+    {
+      "id": "unclaimed-dose",
+      "name": "The Unclaimed Dose",
+      "at": 712,
+      "kind": "boss",
+      "heat": 9,
+      "is": "kept",
+      "idea": "Without its boxes it is thin and quick, and in the dark only its bottle is seen.",
+      "who": [
+        "wrongname (second form)"
+      ]
+    }
+  ],
+  "sights": [
+    {
+      "from": {
+        "x": 2,
+        "z": 94
+      },
+      "to": {
+        "x": 1,
+        "z": 172
+      },
+      "label": "The green cross through the skylight of the store"
+    },
+    {
+      "from": {
+        "x": -1,
+        "z": 70
+      },
+      "to": {
+        "x": -1.5,
+        "z": 170
+      },
+      "label": "The green cross from the shelf tops, twice as large"
+    },
+    {
+      "from": {
+        "x": -18,
+        "z": 131
+      },
+      "to": {
+        "x": -6,
+        "z": 172
+      },
+      "label": "The green cross over the roofs, from the glass house"
+    },
+    {
+      "from": {
+        "x": -5,
+        "z": 131.5
+      },
+      "to": {
+        "x": 3.5,
+        "z": 146
+      },
+      "label": "Her drawer through the window of the frozen gate"
+    },
+    {
+      "from": {
+        "x": 11.6,
+        "z": 24
+      },
+      "to": {
+        "x": 2,
+        "z": 24
+      },
+      "label": "Those who wait, seen from behind the windows"
+    }
+  ],
+  "loops": [
+    {
+      "from": {
+        "x": 5,
+        "z": 34
+      },
+      "to": {
+        "x": 5,
+        "z": 13
+      },
+      "label": "the hall again, turned round"
+    },
+    {
+      "from": {
+        "x": -5,
+        "z": 66
+      },
+      "to": {
+        "x": -5,
+        "z": 93
+      },
+      "label": "over the aisle, down to the grille"
+    },
+    {
+      "from": {
+        "x": -12.6,
+        "z": 134
+      },
+      "to": {
+        "x": -12.6,
+        "z": 145
+      },
+      "label": "round the ice"
+    }
+  ],
+  "gifts": [
+    {
+      "what": "star",
+      "tucked": true,
+      "where": "Ladder hall: a niche that the upper stair passes on its way",
+      "x": 50.6,
+      "y": 2.5,
+      "z": 84
+    },
+    {
+      "what": "star",
+      "tucked": true,
+      "where": "Cold room: on the old ramp, behind the frozen gate; seen from the store, reached from below",
+      "x": 0,
+      "y": 0,
+      "z": 138.4
+    },
+    {
+      "what": "heart",
+      "tucked": true,
+      "where": "Glass house: among the pots in a corner",
+      "x": -16,
+      "y": 0,
+      "z": 116
+    },
+    {
+      "what": "heart",
+      "where": "Ladder hall, last ledge",
+      "x": 49.6,
+      "y": 5,
+      "z": 76.6
+    },
+    {
+      "what": "star",
+      "where": "Mortar room, by the way out",
+      "x": 39.4,
+      "y": 0,
+      "z": 26
+    },
+    {
+      "what": "heart",
+      "where": "Before the great scales",
+      "x": 20,
+      "y": 0,
+      "z": 14.6
+    },
+    {
+      "what": "heart",
+      "where": "Behind the windows, beside the tea",
+      "x": 12.8,
+      "y": 0,
+      "z": 22
+    },
+    {
+      "what": "star",
+      "where": "Behind the windows, in the tray",
+      "x": 12.8,
+      "y": 0,
+      "z": 30
+    },
+    {
+      "what": "heart",
+      "where": "Gallery over the hall",
+      "x": -7.6,
+      "y": 5.5,
+      "z": 38
+    },
+    {
+      "what": "star",
+      "where": "Before the grille, as it goes up",
+      "x": -2.4,
+      "y": 0,
+      "z": 94.4
+    },
+    {
+      "what": "heart",
+      "where": "Poppy house, by the pool",
+      "x": -48.6,
+      "y": 0,
+      "z": 124
+    },
+    {
+      "what": "star",
+      "where": "Drying loft",
+      "x": -51,
+      "y": 0,
+      "z": 144
+    },
+    {
+      "what": "heart",
+      "where": "Watched shelves, by the way out",
+      "x": -18.4,
+      "y": 0,
+      "z": 154
+    },
+    {
+      "what": "heart",
+      "where": "Those of the present level stay where they are (hall, store, her drawer, desk, round counter, passage)",
+      "x": -5,
+      "y": 0,
+      "z": 134
+    }
+  ],
+  "moves": [
+    "No old coordinate moves: hall, aisles, store, cold room, round hall and cellar stay where they are. Only metres along the way change, so `s(z)` has to be told by place and turn, not by z alone.",
+    "Store: a grille (shots and looks go through) at z 96 across the strip before belt A; a door 3 m wide in the wall on his left at z 92.9 to 95.9, for which one rack at (8.7, 94.35) goes.",
+    "Waiting hall: a door in the wall on his left at z 34.5 to 37.5. For the second visit the chairs along the right wall at z 14 to 29 and those who sit there make room for the fallen shelf, and all figures stand on movers.",
+    "Wall between hall and long aisle: open above 5.5 m at x -5.2 to -2.2. Behind the last pair of the narrow aisle its shelves sink into the floor.",
+    "Roofs of the hall, the long and the narrow aisle go up to about 9.4 m (now 7.6, 6.5 and 6.45), so that he and the lens have room on the shelf tops; trusses and tubes go up with them.",
+    "Store after the press: a door on his right at z 129.9 to 132.9. The old gate at z 137.1 stays shut, with a window in it, and is no longer opened by the press.",
+    "Cold room: an opening on his right at z 143.8 to 147, 1 m below the store, across from her drawer. The old ramp stays as a dead end with a star on it.",
+    "Light and paint: BOUNDS from (-16, 16) to about (-58, 56) in x; storeys of light, so that lamps below do not shine on the shelf tops and the tube hall; the air of a place (`NIGHTS`) told by metres along the way and no longer by z.",
+    "Rules that ask for `w.part` or for z alone (`moveHall`, `movePairs`, `moveCold`, `movePress`, the pilot) have to ask for the beat instead, because he comes through the hall and over the narrow aisle twice and the parts are counted anew."
+  ],
+  "mixtures": {
+    "pestle": "alone (the mortar), with Blisters (the Dispenser), in a mixture (watering time), once more in the dark (the light fails)",
+    "queuer": "the kind he knows best: backs to him, then their faces, then with shelves that follow the same rule"
+  },
+  "pictures": [
+    {
+      "file": "pharmacy-great-scales.jpg",
+      "takes": "The round hall of brown bottles without a window, one shaft of mint light from the eye of the dome, the brass beam leaning from pan to pan with an amber stone in its middle, thick chains, the bright way in and the way on under a green cross.",
+      "wrong": "The door is behind the monster, where nobody could run round it; the pans hang free, in the game they lie on the floor and he walks over them. Iron weights as high as a man, which give him cover, are missing."
+    },
+    {
+      "file": "(not painted) pharmacy-turned-hall",
+      "takes": "Held against its text in the game: grey figures all turned to him, the lane of floor between them, three tubes of eleven still burning and one of them flickering, the fallen shelf up to the gallery.",
+      "wrong": "The shelf rises along the wall on the right as he comes in, and no cross hangs over its top."
+    },
+    {
+      "file": "(not painted) pharmacy-glass-house",
+      "takes": "Held against its text in the game: raised beds with two ways round, foxgloves, amber taps, rain, the giant cross over black roofs, the one place with a sky.",
+      "wrong": "Its light does not fall in beams over the leaves; it only lies over them as a green tint. Poppies grow in the round house next door."
+    }
+  ]
+}

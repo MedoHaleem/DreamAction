@@ -1,6 +1,6 @@
 import * as THREE from "three";
 import { KEPT, SLEPT } from "../../../src/levels/meets/shuttered";
-import { SHAFT, UNDER, Y } from "../../../src/levels/places/shuttered-plan";
+import { CISTERN, SHAFT, UNDER, Y } from "../../../src/levels/places/shuttered-plan";
 import { hex, PaintMesh } from "../../../src/ui/campaign/town/mesh";
 import { createHerd } from "../../arena/creatures/herd";
 import { creature } from "../creatures/shuttered-sleeper";
@@ -24,10 +24,10 @@ function leaf(): PaintMesh {
 }
 /** The five floors, from the roof down, in the order of `KEPT.slams`: how high their shutters hang. */
 const FLOORS = [Y.top, Y.paper, Y.ward, Y.flue, Y.court].map((y) => y + LEAF.high + 0.1);
-const SPOTS = [0, 1, 2, 3].flatMap((side) => Array.from({ length: 6 }, (_, i) => {
-  const [turn, along] = [(side * Math.PI) / 2, (i - 2.5) * LEAF.wide];
+const SPOTS = [0, 1, 2, 3].flatMap((side) => Array.from({ length: 10 }, (_, i) => {
+  const [turn, along] = [(side * Math.PI) / 2, (i - 4.5) * LEAF.wide];
   const out = SHAFT.half - 0.12;
-  return { x: SHAFT.x + Math.sin(turn) * out + Math.cos(turn) * along, z: SHAFT.z + Math.cos(turn) * out - Math.sin(turn) * along, turn, own: odd(side * 7 + i) };
+  return { x: SHAFT.x + Math.sin(turn) * out + Math.cos(turn) * along, z: SHAFT.z + Math.cos(turn) * out - Math.sin(turn) * along, turn, own: odd(side * 10 + i) };
 }));
 
 export function createShutters(kit: Kit): { show(t: number): void; hide(): void } {
@@ -65,13 +65,14 @@ export function ash({ quick }: Kit, t: number, [x, y, z]: readonly number[], muc
   }
 }
 export function drips({ quick }: Kit, t: number): void {
+  const hit = Math.sqrt((CISTERN.high - 0.1) / 4.9);
   for (let i = 0; i < 9; i++) {
     const [every, own] = [1.3 + 1.5 * odd(i + 0.4), odd(i + 0.2)];
     const k = ((t / every + own) % 1) * every;
-    const [x, z] = [(odd(i + 0.6) - 0.5) * 11, 41.5 + odd(i + 0.8) * 8];
+    const [x, z] = [(odd(i + 0.6) - 0.5) * 11, CISTERN.z0 + 5 + odd(i + 0.8) * 16];
     const fall = 4.9 * k * k;
-    if (fall < 6.4) quick.box([x, Y.cistern + 6.5 - fall, z], [0.014, 0.1 + fall * 0.05, 0.014], DROP, 0.5);
-    else if (k < 1.9) quick.hoop([x, Y.cistern + 0.03, z], (k - 1.14) * 0.8, 0.02, DROP, 0.5 * (1 - (k - 1.14) / 0.76), 16);
+    if (fall < CISTERN.high - 0.1) quick.box([x, Y.cistern + CISTERN.high - fall, z], [0.014, 0.1 + fall * 0.05, 0.014], DROP, 0.5);
+    else if (k < hit + 0.76) quick.hoop([x, Y.cistern + 0.03, z], (k - hit) * 0.8, 0.02, DROP, 0.5 * (1 - (k - hit) / 0.76), 16);
   }
 }
 

@@ -4,7 +4,8 @@ import { FIRST_HOUR } from "../../../src/arena/waves";
 import { FOES } from "../../../src/levels/foes";
 import { drawnAs, type MarionetteOwn, slackAs } from "../../../src/levels/foes/marionette";
 import { midnightHour, type MidnightOwn, skipMidnightScene } from "../../../src/levels/places/midnight";
-import { GATES, pendulumAt, PENDULUMS, WAITS } from "../../../src/levels/places/midnight-plan";
+import { pendulumAt, PENDULUMS, WAITS } from "../../../src/levels/places/midnight-plan";
+import { ALL_GATES, P } from "../../../src/levels/places/midnight-way";
 import type { Block } from "../../../src/arena/fight";
 import { rowOf } from "../../../src/levels/hits";
 import type { Foe, Happening, World } from "../../../src/levels/world";
@@ -14,7 +15,10 @@ import { createBossEffects } from "../../arena/marionette/effects";
 import { createGreatClock } from "../../arena/midnight/clock";
 import { createMidnight, shotAt } from "../../arena/midnight/scene";
 import type { Kit, Place, Scene, Stage } from "../things";
+import { omens } from "./midnight-omens";
 import { play } from "./midnight-play";
+import { underMoves } from "./midnight-under-moves";
+import { westMoves } from "./midnight-west-moves";
 
 /**
  * Dynamic systems for "The Puppet Causeway" (`midnight`): the swinging brass pendulums, the sliding portcullises, the
@@ -95,6 +99,8 @@ function buildPendulumMesh(length: number, bobWide: number, bobThick: number): P
   return mesh;
 }
 
+/** Doors below a ceiling, and their heights. */
+const LINTELS: Readonly<Record<string, number>> = { "gate-shop": 4.3, "gate-stair": 5.3, "gate-nursery": 2.8, "gate-ship": 4.6, "gate-back": 6.1 };
 function buildGateMesh(): PaintMesh {
   const mesh = new PaintMesh();
   const iron = { color: hex("#2b3044"), skin: Skin.stone, id: mesh.freshId(), map: FINE_STROKES };
@@ -117,6 +123,9 @@ function buildGateMesh(): PaintMesh {
 
 export function midnightMoves(kit: Kit): ReturnType<NonNullable<Place["create"]>> {
   const toys = play(kit);
+  const west = westMoves(kit);
+  const under = underMoves(kit);
+  const pass = omens(kit);
   const { view, root } = kit;
   const greatClock = createGreatClock(view);
   const midnight = createMidnight(view, root);
@@ -126,7 +135,7 @@ export function midnightMoves(kit: Kit): ReturnType<NonNullable<Place["create"]>
     plan,
     thing: kit.thing(buildPendulumMesh(plan.length, plan.hw * 0.92, plan.hd * 0.72), 1),
   }));
-  const gate = kit.thing(buildGateMesh(), GATES.length);
+  const gate = kit.thing(buildGateMesh(), ALL_GATES.length);
   const place = new THREE.Matrix4();
   const lean = new THREE.Matrix4();
   const shift = new THREE.Matrix4();
@@ -162,9 +171,14 @@ export function midnightMoves(kit: Kit): ReturnType<NonNullable<Place["create"]>
 
   return {
     stage,
-    draws: ["jack", "crank"],
+    draws: ["jack", "crank", "pot", "fuse", "knot", "trough", "ball", "sandbag"],
+    looks(w) {
+      // Something hangs before the dial, while the hand stops for a breath.
+      const { begun } = w.beats["b-face"]!;
+      return w.part === P.backwards && begun !== null && w.time - begun < 5.5 ? { x: 0, z: 78 } : null;
+    },
     happen(event: Happening, w: World<MidnightOwn>) {
-      if (toys.happen?.(event, w)) return true;
+      if (toys.happen?.(event, w) || west.happen?.(event, w) || under.happen?.(event, w)) return true;
       if (event.kind === "attack" && event.who === "marionette" && event.blow) return true;
       if (event.kind !== "own") return;
       const { what, x, y, z } = event;
@@ -245,6 +259,9 @@ export function midnightMoves(kit: Kit): ReturnType<NonNullable<Place["create"]>
 
       const staged = own.phase === "midnight" ? own.sceneT : null;
       toys.show(scene);
+      west.show(scene);
+      under.show(scene);
+      pass(scene);
 
       // Swinging brass pendulums, where the rules have them (hide hall blade behind the cutscene cameras).
       for (const { plan, thing } of pendulums) {
@@ -262,7 +279,7 @@ export function midnightMoves(kit: Kit): ReturnType<NonNullable<Place["create"]>
 
       // Sliding brass portcullis gates (don't block cutscene cameras parked behind the arena entrance).
       gate.clear();
-      for (const spec of GATES) {
+      for (const spec of ALL_GATES) {
         // The shutter before the stage goes up slowly, and is out of his way when the rules let him through.
         const slow = spec.id === "gate-wings";
         const closed = !w.off.has(spec.id) && !(slow && w.time - (w.beats["b-wake"]!.begun ?? 0) > WAITS.shutter - 1.7);
@@ -270,7 +287,10 @@ export function midnightMoves(kit: Kit): ReturnType<NonNullable<Place["create"]>
         gateDrops.set(spec.id, drop);
         if (spec.id === "arena-gate" && staged !== null && scene.eye[2] < spec.z + 0.5) continue;
         if (drop > 0.01) {
-          place.makeRotationY(spec.turn).multiply(shift.makeScale(spec.hw / 4.05, 1, 1)).setPosition(spec.x, spec.y + mix(6.2, 0, drop * drop), spec.z);
+          // Under a ceiling it folds up into the lintel.
+          const door = LINTELS[spec.id];
+          const [high, up] = door ? [(door / 5.5) * drop, door * (1 - drop)] : [1, mix(6.2, 0, drop * drop)];
+          place.makeRotationY(spec.turn).multiply(shift.makeScale(spec.hw / 4.05, high, 1)).setPosition(spec.x, spec.y + up, spec.z);
           gate.put(place);
         }
       }

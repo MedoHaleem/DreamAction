@@ -1,4 +1,5 @@
 import { BASKETS, CORE, DISH_WOOD, DISHES, type Edges, FAR_DISH, FAR_MASTS, FLANK, LANDING, LAUNDRY, LINES_ROOF, LEAN, LOFT, PEN, POCKET, ROOF_FIGHTS, ROOF_WAITS, SHEET_LINES, SKYLIGHT, TERRACE, TIPPING, TOP, TOWER, WEB } from "../../../src/levels/places/rooftops";
+import { BITE } from "../../../src/levels/places/rooftops-heights";
 import type { Level } from "../../../src/levels/world";
 import { blend, FINE_STROKES, hex, LONG_STROKES, type Look, PaintMesh, random, type Rgb, scale, Skin, STRIDE, type Vec3 } from "../../../src/ui/campaign/town/mesh";
 import { glim, type Shade } from "../mood";
@@ -10,6 +11,8 @@ import {
 import { LANTERNS } from "./rooftops-drift";
 import { basket, site, skylight } from "./rooftops-site";
 import { SEA } from "./rooftops-sky";
+import { heights } from "./rooftops-heights";
+import { under } from "./rooftops-under";
 
 /** All that stands still, part by part. What the rules know of it is where they have it; the rest hangs outside the edges or lies flat. */
 
@@ -295,26 +298,32 @@ function pigeonLoft(yard: Yard, perches: Perch[]): void {
   }
 }
 
-function loftRoof(yard: Yard, perches: Perch[]): void {
+/** The loft as far as its rim in the east, which breaks off the second time; and the foot of the wall that stands on that. */
+const LOFT_HOLDS: Edges = { ...LOFT, x1: LOFT.x1 - BITE.wide };
+const EAST: Vec3 = [LOFT.x1 - 0.15, LOFT.y, (LOFT.z0 + LOFT.z1) / 2];
+/** `east` is all that goes down with the eastern wall. */
+function loftRoof(yard: Yard, east: Yard, perches: Perch[]): void {
   const { mesh, next } = yard;
   const { x0, x1, z0, z1, y } = LOFT;
   chimney(yard, 22.6, 60.6, 0.5, 1.3, y, 2.4);
   tank(yard, 28.9, 63.6, 1.1, y, 3, TINT.slate);
   // A garden has grown over the edges and hangs down the house.
-  creeper(yard, [x1 + 0.02, y + 0.5, z0], [x1 + 0.02, y + 0.5, z1], [1, 0], 3.2);
+  creeper(east, [x1 + 0.02, y + 0.5, z0], [x1 + 0.02, y + 0.5, z1], [1, 0], 3.2);
   creeper(yard, [x0, y + 0.45, z0 - 0.04], [25.1, y + 0.45, z0 - 0.04], [0, -1], 3.6);
   creeper(yard, [27.9, y + 0.45, z0 - 0.04], [x1, y + 0.45, z0 - 0.04], [0, -1], 3);
   for (const [a, b] of [[55.6, 57.5], [60.1, 60.9], [68.7, 69.6]] as const) creeper(yard, [x0 - 0.02, y + 0.45, a], [x0 - 0.02, y + 0.45, b], [-1, 0], 2.8);
   creeper(yard, [x0 - 0.06, y - 0.1, 61], [x0 - 0.06, y - 0.1, 68.6], [-1, 0], 1.8);
   for (const [x, z, r] of [[19, 55.75, 0.17], [20.6, 55.75, 0.15], [22.3, 55.75, 0.18], [24, 55.75, 0.15], [29, 55.75, 0.17], [30.8, 55.75, 0.15], [32.5, 55.75, 0.18], [33.35, 58, 0.17], [33.35, 60.4, 0.15], [33.35, 62.6, 0.18], [33.35, 65, 0.16], [33.35, 67.4, 0.18], [19.2, 69.45, 0.17], [21, 69.45, 0.15], [31.2, 69.45, 0.16], [32.8, 69.45, 0.18]] as const) {
-    const top = pot(yard, x, y + PARAPET_HIGH, z, r);
-    if (next() > 0.4) fern(yard, x, top, z, 0.5 + next() * 0.4, 12);
-    else shrub(yard, x, top, z, 0.26 + next() * 0.1, 26);
+    const on = x > 33 ? east : yard;
+    const top = pot(on, x, y + PARAPET_HIGH, z, r);
+    if (next() > 0.4) fern(on, x, top, z, 0.5 + next() * 0.4, 12);
+    else shrub(on, x, top, z, 0.26 + next() * 0.1, 26);
   }
   // Great ferns stand on brackets outside, taller than he is.
   for (const [x, z, size] of [[34.3, 57, 1.5], [34.4, 61.5, 1.9], [34.3, 66.3, 1.6], [17.9, 56.2, 1.3], [17.8, 69, 1.5], [21.4, 54.9, 1.2], [30.6, 54.9, 1.4]] as const) {
-    mesh.box(x, y - 0.35, z, 0.9, 0.5, 0.9, { color: scale(TINT.clay, 0.8), skin: Skin.stone }, "");
-    fern(yard, x, y + 0.1, z, size, 17);
+    const on = x > 33 ? east : yard;
+    on.mesh.box(x, y - 0.35, z, 0.9, 0.5, 0.9, { color: scale(TINT.clay, 0.8), skin: Skin.stone }, "");
+    fern(on, x, y + 0.1, z, size, 17);
   }
   lampPost(yard, 24.9, y + 0.5, 55.75, 0.4, 2.2, { power: 1.5, radius: 9 });
   for (const s of [-1, 1]) {
@@ -327,10 +336,11 @@ function loftRoof(yard: Yard, perches: Perch[]): void {
   for (const [x, a, b] of [[33.3, 56.6, 69.3], [18.3, 56.8, 69.3]] as const) {
     for (const z of [a, b]) {
       const low = x > 30 ? y + PARAPET_HIGH - 0.05 : y - 0.9;
-      mesh.bar([x, low, z], [x, y + 2.5, z], 0.045, plain(mesh, TINT.wood, Skin.wood), 5);
+      const own = (x > 30 ? east : yard).mesh;
+      own.bar([x, low, z], [x, y + 2.5, z], 0.045, plain(own, TINT.wood, Skin.wood), 5);
       if (x < 30) mesh.bar([x, y - 0.8, z], [x0 + 0.1, y - 0.4, z], 0.04, plain(mesh, TINT.wood, Skin.wood), 4);
     }
-    rope(yard, [x, y + 2.35, a], [x, y + 2.35, b], 0.03, 0.018);
+    rope(x > 30 ? east : yard, [x, y + 2.35, a], [x, y + 2.35, b], 0.03, 0.018);
   }
   // Their pen, with corn in it and what they left of that.
   for (const x of [PEN.x0, PEN.x1]) {
@@ -339,7 +349,7 @@ function loftRoof(yard: Yard, perches: Perch[]): void {
     place(mesh, own, [x, y, PEN.z], -Math.PI / 2);
   }
   for (let i = 0; i < 6; i++) blot(mesh, [24.7 + next() * 2.6, y + 0.012, 67.7 + next() * 1.2], 0.2 + next() * 0.3, { color: scale(TINT.rope, 0.55 + next() * 0.2), map: FINE_STROKES, id: mesh.freshId() }, next);
-  bucket(yard, 32.6, y, 68.7, 0.2);
+  bucket(yard, 31.3, y, 68.9, 0.2);
   pigeonLoft(yard, perches);
   terrace(yard);
 }
@@ -486,7 +496,7 @@ function pillars(yard: Yard, level: Level): void {
   // The floors below: what is left of them, far enough aside that a falling slab passes.
   for (const [x, y, z, hw, hd] of [[19.4, -0.3, 140, 2.2, 2.4], [30.4, -0.2, 134.6, 2.4, 3.6], [30.6, -3.8, 136, 2.8, 4.6], [19, -3.9, 139.6, 2.4, 3.2], [24, -0.4, 150.2, 5.4, 1.4], [23, -4, 150.6, 6, 1.6], [33, 3.2, 149.4, 1.4, 2]] as const) rawSlab(yard, x, y, z, hw, hd);
   for (const [x, z] of [[31.9, 131.7], [31.9, 138.6], [17.6, 142.6], [31.8, 151]] as const) column(yard, x, z, 0.24, -8, 2.2 + next() * 2);
-  scaffold(yard, 32.4, 35.2, 138.6, 1.3, -6, 5.4);
+  scaffold(yard, 32.4, 35.2, 138.6, 1.3, -6, 1.4);
   scaffold(yard, 14.6, 17.2, 136.4, 1.2, -5, 3.4);
   sacks(yard, 19.2, -0.3, 140.6, 6);
   bricks(yard, 30.4, -0.2, 133, 0.4);
@@ -643,15 +653,17 @@ function distance(yard: Yard): void {
   const { mesh, next } = yard;
   // Floating houses on both sides of the way, never on it. The tall one draws the eye from the start.
   for (const [x, z, w, d, top, floors, turn] of [
-    [-27, 62, 9, 8, 17, 6, 0.3], [-24, 26, 8, 7, -3, 3, -0.2], [27, 14, 9, 8, -2, 4, 0.25], [44, 40, 10, 9, 9, 5, -0.3], [-20, 96, 8, 8, 1, 4, 0.5], [50, 82, 9, 8, 3, 4, 0.2], [-34, 128, 10, 9, 12, 6, -0.4], [2, 104, 7, 7, -4, 3, 0.15],
-    [52, 132, 9, 9, 13, 6, 0.35], [-19, 166, 9, 8, 0, 4, 0.3], [4, 214, 10, 8, -1, 4, 0.2], [34, 222, 9, 9, 8, 5, -0.25], [-26, 232, 10, 9, 14, 6, 0.4], [-30, -14, 9, 8, 4, 4, 0.2], [28, -24, 9, 9, 6, 5, -0.3], [0, -38, 10, 9, 1, 4, 0.1],
+    [-38, 58, 9, 8, 17, 6, 0.3], [-24, 26, 8, 7, -3, 3, -0.2], [27, 14, 9, 8, -2, 4, 0.25], [44, 40, 10, 9, 9, 5, -0.3], [-33, 98, 8, 8, 4, 4, 0.5], [50, 82, 9, 8, 3, 4, 0.2], [-34, 128, 10, 9, 12, 6, -0.4], [-6, 126, 7, 7, 0, 3, 0.15],
+    [62, 112, 9, 9, 13, 6, 0.35], [86, 118, 9, 8, 4, 5, -0.2], [122, 128, 9, 9, 6, 5, 0.3], [126, 164, 10, 9, 15, 6, -0.3], [118, 198, 9, 8, 6, 5, 0.2], [82, 156, 8, 8, -9, 3, 0.4], [84, 204, 10, 9, 10, 5, 0.15], [58, 208, 8, 8, 2, 4, -0.3], [-19, 166, 9, 8, 0, 4, 0.3], [4, 214, 10, 8, -1, 4, 0.2], [34, 222, 9, 9, 8, 5, -0.25], [-26, 232, 10, 9, 14, 6, 0.4], [-30, -14, 9, 8, 4, 4, 0.2], [28, -24, 9, 9, 6, 5, -0.3], [0, -38, 10, 9, 1, 4, 0.1],
   ] as const) farHouse(yard, x, z, [w, d], top, floors, turn);
   // Ropes from roof to roof, with washing that nobody will take in.
-  washing(yard, [-23, 15.5, 58.6], [-4.7, 4.6, 48.6], { sag: 2.2, size: 1.3, gap: 0.9 });
+  washing(yard, [-34, 15.5, 54.6], [-4.7, 4.6, 44.6], { sag: 2.2, size: 1.3, gap: 0.9 });
   washing(yard, [-6.6, -0.9, 25.4], [-20.6, -3.4, 28], { sag: 1.4, size: 1.2, gap: 0.8 });
   washing(yard, [14, 5.4, 50.8], [21.8, 4.6, 45], { sag: 0.9, gap: 0.7 });
   washing(yard, [34.2, 5, 66], [46, 3.4, 80], { sag: 1.8, size: 1.2, gap: 0.9 });
-  washing(yard, [34, 6, 145], [48, 14.6, 134], { sag: 1.6, size: 1.2, gap: 0.8 });
+  washing(yard, [33, 6, 150.5], [38, 14, 118], { sag: 1.6, size: 1.2, gap: 0.8 });
+  washing(yard, [77.6, 2.6, 134.8], [82.5, 7.6, 121.8], { sag: 1.2, size: 1.2, gap: 0.8 });
+  washing(yard, [106.2, -1, 158], [121, 15, 160.5], { sag: 1.8, size: 1.25, gap: 0.8 });
   washing(yard, [13.6, 3.2, 35.2], [23, 1, 17], { sag: 1.7, size: 1.2, gap: 0.8 });
 
   // The town that stayed below: a dark shore on both sides, with its lamps.
@@ -689,6 +701,8 @@ export const PIVOT: Vec3 = [(TOP.x0 + TOP.x1) / 2, TOWER.y, LEAN.about];
 export interface Built extends Yard {
   /** The last house with all that stands on it, round `PIVOT`; its halos lie where they are at first. */
   crown: Pick<Yard, "mesh" | "halos">;
+  /** What goes down with the eastern wall of the loft, told from the foot of that. */
+  east: PaintMesh;
   perches: Perch[];
   shades: Shade[];
 }
@@ -698,29 +712,31 @@ export function buildParts(level: Level): Built {
   const perches: Perch[] = [];
   // The last house will lean, all of it, so it is a piece of its own round the place about which it turns.
   const crown: Yard = { mesh: new PaintMesh([[0, 0, 0, 0]], { next: 77 }), next: random(1890), lamps: yard.lamps, halos: [] };
+  const east: Yard = { mesh: new PaintMesh([[0, 0, 0, 0]], { next: 133 }), next: random(1891), lamps: yard.lamps, halos: [] };
   const roofs: [Edges, Parameters<typeof house>[2]][] = [
     [LAUNDRY, { floors: 3, seed: 4, front: "south" }], [LINES_ROOF, { floors: 3, seed: 5, wall: "brick" }], [DISHES, { floors: 4, seed: 8 }], [FAR_DISH, { floors: 2, seed: 9 }],
-    [LOFT, { floors: 3, seed: 12, wall: "brick" }], [TERRACE, { floors: 2, seed: 15, front: "south" }],
+    [LOFT_HOLDS, { floors: 3, seed: 12, wall: "brick" }], [TERRACE, { floors: 2, seed: 15, front: "south" }],
   ];
   for (const [edges, how] of roofs) house(mesh, edges, how);
-  for (const [i, edges] of [LAUNDRY, LINES_ROOF, DISHES, FAR_DISH, LOFT, TERRACE].entries()) roofFloor(mesh, edges, i + 40);
+  for (const [i, edges] of [LAUNDRY, LINES_ROOF, DISHES, FAR_DISH, LOFT_HOLDS, TERRACE].entries()) roofFloor(mesh, edges, i + 40);
   level.walls.forEach((wall, i) => {
-    if (wall.tag === "parapet" && !wall.mover) parapet(wall.z > TOWER.z0 ? crown.mesh : mesh, wall, i);
+    if (wall.tag === "parapet" && !wall.mover) parapet(wall.id === "loft-east" ? east.mesh : wall.z > TOWER.z0 && wall.x < TOWER.x1 ? crown.mesh : mesh, wall, i);
   });
   laundryRoof(yard);
   linesRoof(yard);
   dishRoof(yard);
-  loftRoof(yard, perches);
+  loftRoof(yard, east, perches);
   crossing(yard);
   pillars(yard, level);
   pocket(yard);
+  heights(yard, perches);
+  under(yard, level, rawSlab);
   house(crown.mesh, TOP, { floors: 4, seed: 21 });
   tower(crown);
   settle(crown.mesh);
-  const { data } = crown.mesh;
-  for (let at = 0; at < data.length; at += STRIDE) for (const [k, middle] of PIVOT.entries()) data[at + k]! -= middle;
+  for (const [{ data }, from] of [[crown.mesh, PIVOT], [east.mesh, EAST]] as const) for (let at = 0; at < data.length; at += STRIDE) for (const [k, middle] of from.entries()) data[at + k]! -= middle;
   distance(yard);
   settle(mesh);
   const shades = level.walls.flatMap((wall): Shade[] => (wall.mover || wall.id || !["stairhead", "chimney", "tank", "vent", "loft"].includes(wall.tag ?? "") ? [] : [wall.shape === "box" ? { x: wall.x, z: wall.z, hw: wall.hw, hd: wall.hd } : { x: wall.x, z: wall.z, hw: wall.r * 0.85, hd: wall.r * 0.85 }]));
-  return { ...yard, crown, perches, shades };
+  return { ...yard, crown, east: east.mesh, perches, shades };
 }

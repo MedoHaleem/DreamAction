@@ -1,15 +1,23 @@
-import type { Orders } from "../../arena/banisher";
 import { type BossOwn, press } from "../boss";
 import { kindOf } from "../bars";
 import { type BellOwn, blowsLeft } from "../foes/bell";
 import type { Winder } from "../foes/winder";
-import { into } from "../ground";
+import { footing, into, isClear } from "../ground";
 import { deal, fell } from "../blows";
 import { isAloft } from "../hits";
-import { type Bolt, clamp, type Foe, headingTo, hurt, inZone, passes, pathAt, type Pose, smooth, type Spot, turnTo, type World, type Zone } from "../world";
-import { at, BOARDS, CHAINS, CLOCKS, DEG, HANDS, HINGE, HOUSE, LAST, MASTERS, MEET, off, PENDULUM, PERCHES, PLATE, RIDE, S, STAIR, TREADS, TURN, WHEELS, WINDOW, Y } from "./stairwell-plan";
+import { type Bolt, clamp, type Foe, headingTo, hurt, inZone, moodOf, passes, type Pose, smooth, type Spot, strikeUp, tell, turnTo, type World, type Zone } from "../world";
+import { at, BOARDS, CHAINS, CLOCKS, DEG, FLIGHTS, HANDS, HINGE, HOUSE, MASTERS, MEET, off, PENDULUM, PERCHES, PLATE, RIDE, STAIR, TREADS, TURN, WHEELS, WINDOW, Y } from "./stairwell-plan";
+import { hasBegun, HURRY, isDone, isOn, rateOf, say as own, ticked } from "./stairwell-beat";
+import { movers as behindMovers } from "./stairwell-behind-plan";
+import { createWorks, placeWorks, stepWorks, type Works } from "./stairwell-behind-rules";
+import { BARS, BARS_NAMES, type BarsName, barsMovers, RISES } from "./stairwell-gates";
+import { movers as underMovers, OUT, QUICK } from "./stairwell-under-plan";
+import { createUnder, placeUnder, stepUnder, type Under } from "./stairwell-under-rules";
 
-/** What only the clock tower does: one beat a second, and everything that moves in it moves on that beat. */
+/**
+ * What only the clock tower does: it keeps a beat, and everything that moves in it moves on that beat. The shaft and the dial are here;
+ * `stairwell-behind-rules.ts` has what lies behind its wall, `stairwell-under-rules.ts` what lies outside and under the dial.
+ */
 
 /** One of the forty clocks. */
 export interface ClockState {
@@ -32,7 +40,7 @@ export interface ChainState {
   sure: boolean;
 }
 export interface Tower {
-  /** Seconds on the clock of the tower. Its beat falls on every whole one. */
+  /** Beats on the clock of the tower. One falls on every whole one; how fast they go says `rateOf`. */
   t: number;
   /** Metres of the pendulum from the middle, towards the gap where they are above 0. */
   swing: number;
@@ -64,8 +72,18 @@ export interface Tower {
   aligned: Set<string>;
   /** Seconds that he has stood at the open louvre and looked out. */
   gazes: number;
+  /** How far each flight between the balcony and the hanging stair has come out, 0 to 1, and when the first did. */
+  flights: number[];
+  flightsFrom: number | null;
+  /** Seconds for which nobody could meet a nightmare, by its number. */
+  away: Map<number, number>;
+  /** The bars of the new stretches, 0 down to 1 up. */
+  bars: Record<BarsName, number>;
+  works: Works;
+  under: Under;
 }
 
+/** The gates of the old way, and the beats that open them. */
 const GATES = { grille: "cuckoo", case: "clocks", drawbridge: "wheel", hatch: "chains" } as const;
 type GateName = keyof typeof GATES;
 
@@ -79,13 +97,15 @@ const DOORS_STAY = 1.6;
  */
 const HEART = { health: 24, r: 0.3, each: 0.13 } as const;
 const HACKS = 5;
-/** So long the hanging stair has to be held: with every beat the hatch at its end sinks a notch, as far as `opens`, and then for good. */
+/** Seconds for which the hanging stair has to be held, twenty of its hurried beats: with every one of them the hatch at its end sinks a notch, as far as `opens`, and then for good. */
 export const HOLD = { seconds: 15, opens: 0.4 } as const;
 /** Degrees around the shaft that the first cuckoos do not fly past. */
 const STAYS = TURN.grille + 7;
-const LOUVRE = at(WINDOW.r, WINDOW.deg, Y.hanging);
+export const LOUVRE = at(WINDOW.r, WINDOW.deg, Y.hanging);
 /** The share of a shot that the first Winder feels at most until he winds himself for the first time, and less the fewer points he has left: what he is about has to be seen. */
 const FRESH = 0.45;
+/** The share of every shot that a nightmare feels, by the part it comes in: the works wind them tighter the nearer they are to the beat. */
+const HARDENS: Readonly<Record<number, number>> = { 3: 0.8, 4: 0.7, 5: 0.65, 6: 0.65, 7: 0.65, 8: 0.65, 9: 0.65, 10: 0.75, 11: 0.7, 12: 0.75 };
 /** Instead of a cuckoo: the one that hacked at this chain has let go of it, or has cut it. */
 const GONE = -1;
 /** Seconds after which the attic door swings open: as the first step falls. */
@@ -101,12 +121,6 @@ export const ESCAPE = { turns: 30, warn: 1, jerks: 0.24, every: 3, damage: 16, p
 /** Where the hands stand at first: well away from where he comes on to the dial. */
 const HANDS_AT = { minute: TURN.foot + 100, hour: TURN.foot + 215 } as const;
 
-/** Beats gone by, with the pause of an escapement in each: it jerks on, and then stands. */
-const ticked = (t: number): number => Math.floor(t) + smooth(0, 0.8, t - Math.floor(t));
-const own = (w: World, what: string, { x, y, z }: Spot, loud = 1): void => void w.events.push({ kind: "own", what, x, y, z, loud });
-const isDone = (w: World, beat: string): boolean => w.beats[beat]!.done !== null;
-const isOn = (w: World, beat: string): boolean => w.beats[beat]!.begun !== null && !isDone(w, beat);
-
 /**
  * How far the pendulum is out at a time, and how high its blade is then. It begins on the side of the ledge, so that it is there
  * again, right beside him, as he comes past.
@@ -115,7 +129,7 @@ export const swingAt = (t: number): number => -Math.cos((t * Math.PI * 2) / PEND
 export const bladeAt = (out: number): Spot => at(out, PENDULUM.deg, PENDULUM.pivot - Math.sqrt(PENDULUM.long ** 2 - out ** 2));
 
 /** Whether a wheel has a plate of its rim at a heading, `deg`, at a time. */
-function hasPlate(which: "a" | "b", deg: number, t: number, spare = 0): boolean {
+export function hasPlate(which: "a" | "b", deg: number, t: number, spare = 0): boolean {
   const middle = (which === "a" ? MEET.ab : MEET.ab + 180) + WHEELS[which].beat * ticked(t);
   const beside = (((deg - middle) % 90) + 90) % 90;
   return Math.min(beside, 90 - beside) < PLATE - spare;
@@ -128,7 +142,10 @@ export function create(w: World): Tower {
     t: 0, swing: swingAt(0), doors: { open: 0, t: null, lived: -1, seen: new Set() }, treads: Array.from({ length: TREADS }, () => out), treadsFrom: out ? -99 : null,
     clocks: CLOCKS.map(() => ({ silent: false, hush: null, heart: null, bolt: null, zone: null })), round: 0.5, next: null, struck: null, birds: [],
     chains: CHAINS.map(() => ({ cut: false, foe: null, hacks: 0, health: 0, sure: false })), held: new Set(), sag: 0, hands: { run: 0, warn: 0, move: null, marks: 0, hit: new Map(), tick: null, ticked: -9 }, gates, opened: new Set(), aligned: new Set(), gazes: 0,
+    flights: Array.from({ length: FLIGHTS }, () => (isDone(w, "overwound") ? 1 : 0)), flightsFrom: isDone(w, "overwound") ? -99 : null,
+    away: new Map(), bars: Object.fromEntries(BARS_NAMES.map((name) => [name, isRaised(w, name) ? 1 : 0])) as Record<BarsName, number>, works: createWorks(w), under: createUnder(w),
   };
+  if (isDone(w, "overwound")) for (let i = 0; i < FLIGHTS; i++) w.off.delete(`flight-${i}`);
   if (out) for (let i = 0; i < TREADS; i++) w.off.delete(`tread-${i}`);
   // Behind another door each time.
   const { queue } = w.beats.cuckoo!;
@@ -143,6 +160,11 @@ export function create(w: World): Tower {
   for (const mover of Object.values(w.movers)) mover.was = { ...mover.now };
   return tower;
 }
+/** Whether the bars are up: from the end of one beat to the beginning of another, if they fall shut again. */
+const isRaised = (w: World, name: BarsName): boolean => {
+  const { opens, shuts } = BARS[name] as (typeof BARS)[BarsName] & { shuts?: string };
+  return isDone(w, opens) && !(shuts && hasBegun(w, shuts));
+};
 /** Before the little door of an hour, 0 being one o'clock. */
 function doorAt(hour: number): Spot {
   const turn = (hour + 1) * 30 * DEG;
@@ -155,7 +177,7 @@ function place(w: World, tower: Tower): void {
   const { t, gates, sag } = tower;
   const set = (name: string, pose: Partial<Pose>): void => void Object.assign(w.movers[name]!.now, pose);
   set("pendulum", { ...bladeAt(tower.swing), turn: PENDULUM.deg * DEG });
-  for (const which of ["a", "b", "c"] as const) set(`wheel-${which}`, { turn: WHEELS[which].beat * ticked(t) * DEG });
+  for (const which of ["a", "b"] as const) set(`wheel-${which}`, { turn: WHEELS[which].beat * ticked(t) * DEG });
   // The second wheel falls away as soon as he is on the third: there is no way back.
   const { begun } = w.beats.wheel!;
   set("wheel-b", { y: Y.gears - (begun === null ? 0 : smooth(0.3, 2.4, isDone(w, "wheel") ? 9 : w.time - begun) * 3) });
@@ -169,6 +191,9 @@ function place(w: World, tower: Tower): void {
     const sway = Math.sin(((t - i * 0.08) * Math.PI * 2) / PENDULUM.period) * BOARDS.sways;
     set(`board-${i}`, { y: Y.hanging - (sag * (BOARDS.count - 1 - i)) / (BOARDS.count - 1), turn: sway });
   }
+  for (const name of BARS_NAMES) set(`bars-${name}`, { y: BARS[name].y + tower.bars[name] * RISES });
+  placeWorks(w, tower.works, t);
+  placeUnder(w, tower.under);
   const { begun: onDial } = w.beats.hands!;
   set("grate", { y: Y.dial + (onDial === null ? 3.2 : 3.2 * (1 - smooth(0, 0.35, w.time - onDial))) });
 }
@@ -177,7 +202,7 @@ export function step(w: World<Tower>, dt: number): void {
   const tower = w.own;
   const { hero } = w;
   const before = tower.t;
-  tower.t += dt;
+  tower.t += dt * rateOf(w);
   const beat = Math.floor(tower.t) > Math.floor(before);
   if (beat) own(w, Math.floor(tower.t) % 2 ? "tick" : "tock", { x: 0, y: hero.y, z: 0 }, 0.5);
 
@@ -185,10 +210,15 @@ export function step(w: World<Tower>, dt: number): void {
   for (const [id, state] of Object.entries(w.beats)) {
     if (state.begun === null || state.done !== null || tower.aligned.has(id)) continue;
     tower.aligned.add(id);
-    const late = Math.ceil(tower.t) - tower.t;
+    const rate = rateOf(w);
+    const late = rate > 0 ? (Math.ceil(tower.t) - tower.t) / rate : 0;
     state.queue = state.queue.map((one) => ({ ...one, after: (one.after ?? 0) + late }));
   }
 
+  for (const foe of w.foes) if (foe.who !== "bell" && foe.who !== "sandglass" && foe.beat !== "winder" && foe.beat !== "rises") foe.guard ??= HARDENS[w.level.beats.find(({ id }) => id === foe.beat)?.part ?? 0] ?? 1;
+
+  closer(w);
+  strays(w, dt);
   arrivals(w);
   // The first two stay on this side of the gate, where he can see and reach them.
   if (isOn(w, "cuckoo")) {
@@ -227,6 +257,8 @@ export function step(w: World<Tower>, dt: number): void {
   clocks(w, tower, dt);
   chains(w, tower, beat, dt);
   hands(w, tower, dt);
+  stepWorks(w, tower.works, tower.t, before, dt);
+  stepUnder(w, tower.under, tower.t, before, dt);
   place(w, tower);
   for (const which of ["ab", "bc"] as const) {
     const ready = (which === "ab"
@@ -243,6 +275,52 @@ const places = (n: number, middle: Spot, r: number): Spot[] => Array.from({ leng
 const ELSEWHERE: Readonly<Record<string, readonly Spot[]>> = {
   wheel: places(8, WHEELS.c, 4.7), chains: [at(10.5, -396, Y.hanging), at(10.5, -344, Y.hanging)], hands: places(8, at(0, 0, Y.dial), 8), toll: places(12, at(0, 0, Y.dial), 5.5),
 };
+/** In these fights whoever comes later comes out near him, before him and behind him by turns: so nobody is shot on a long way to him. */
+const CLOSER: Readonly<Record<string, number>> = { foundry: 1, numerals: 2, sinks: 2, rises: 2, figures: 3, overwound: 2, gusts: 2, shadows: 1, escapement: 1, unhook: 0, hands: 1 };
+const NEARBY = { wish: 5, turns: 14 } as const;
+function closer(w: World<Tower>): void {
+  const { hero } = w;
+  for (const [id, first] of Object.entries(CLOSER)) {
+    if (!isOn(w, id)) continue;
+    const state = w.beats[id]!;
+    for (const one of state.queue) {
+      if (one.who === "cuckoo" || one.who === "sandglass" || (one.after ?? 0) <= first || one.after! > w.time - state.begun! + 0.05 || Math.hypot(one.x - hero.x, one.z - hero.z) < NEARBY.wish + 1.5) continue;
+      const spot = nearHim(w, state.queue.length % 2 ? 1 : -1);
+      if (spot) Object.assign(one, { ...spot, y: spot.y + (one.who === "mourner" ? 0.3 : 0) });
+    }
+  }
+}
+/** A place in his sight, a leap away from him and before all before him, or null: where there is a floor as high as his, and nothing between them. */
+function nearHim(w: World, side: 1 | -1): Spot | null {
+  const { hero } = w;
+  for (let i = 0; i < NEARBY.turns; i++) {
+    const a = hero.yaw + side * 0.9 + (i % 2 ? 1 : -1) * Math.ceil(i / 2) * ((Math.PI * 2) / NEARBY.turns);
+    const spot = { x: hero.x + Math.sin(a) * NEARBY.wish, y: hero.y, z: hero.z + Math.cos(a) * NEARBY.wish };
+    const under = footing(w, { ...spot, y: hero.y + 0.6 }, 0.4);
+    if (under && Math.abs(under.y - hero.y) < 0.9 && isClear(w, [hero.x, hero.y + 1.2, hero.z], [spot.x, under.y + 1.2, spot.z])) return { ...spot, y: under.y };
+  }
+  return null;
+}
+/** Seconds after which somebody whom he cannot see, or who is on another floor than he, comes out again where he can be met: or a beat would never end. */
+const STRAYS = 7;
+const STAY: ReadonlySet<string> = new Set(["cuckoo", "clocks", "chains", "hand", "sandglass", "sister", "toll"]);
+function strays(w: World<Tower>, dt: number): void {
+  const { hero, own: { away } } = w;
+  for (const foe of w.foes) {
+    const meets = STAY.has(foe.beat ?? "") || foe.mood === "rise" || foe.mood === "held" || (Math.abs(foe.y - hero.y) < 2.6 && isClear(w, [hero.x, hero.y + 1.5, hero.z], [foe.x, foe.y + 1.2, foe.z]));
+    const gone = meets ? 0 : (away.get(foe.id) ?? 0) + dt;
+    away.set(foe.id, gone);
+    if (gone < STRAYS || hero.leap || !hero.on) continue;
+    const spot = nearHim(w, foe.id % 2 ? 1 : -1);
+    if (!spot) continue;
+    Object.assign(foe, { ...spot, was: { ...spot }, vx: 0, vy: 0, vz: 0, kx: 0, kz: 0, lost: 0 });
+    foe.on = footing(w, foe, 1)?.floor ?? null;
+    strikeUp(w, foe, null);
+    moodOf(foe, "rise");
+    tell(w, "rise", foe);
+    away.delete(foe.id);
+  }
+}
 /** Nobody comes up beside him, and best of all he sees it. */
 function arrivals(w: World<Tower>): void {
   const { hero } = w;
@@ -303,12 +381,35 @@ function swings(w: World<Tower>, tower: Tower): void {
 function gatesOpen(w: World<Tower>, tower: Tower, dt: number): void {
   const places: Record<GateName, Spot> = { grille: at(STAIR.mid, TURN.grille, Y.attic), case: at(STAIR.mid, TURN.doors, Y.gallery), drawbridge: off(WHEELS.c, MEET.off, 7), hatch: at(14.4, TURN.hatch, Y.hanging) };
   // While he holds the stair the hatch goes down with the beats, a notch at a time.
-  if (isOn(w, "chains")) tower.gates.hatch = (HOLD.opens * Math.min(HOLD.seconds, ticked(Math.max(0, w.time - w.beats.chains!.begun!)))) / HOLD.seconds;
+  if (isOn(w, "chains")) tower.gates.hatch = (HOLD.opens * Math.min(HOLD.seconds, ticked(Math.max(0, w.time - w.beats.chains!.begun!) * HURRY) / HURRY)) / HOLD.seconds;
   for (const name of Object.keys(GATES) as GateName[]) {
+    // While the Overwound is at it there is no way off his wheel.
+    if (name === "drawbridge" && isOn(w, "overwound")) {
+      if (tower.gates[name] === 1) own(w, "bars-fall", places[name]);
+      tower.gates[name] = Math.max(0, tower.gates[name] - dt / 0.8);
+      tower.opened.delete(name);
+      continue;
+    }
     if (!isDone(w, GATES[name]) || tower.gates[name] >= 1) continue;
     if (!tower.opened.has(name)) own(w, `opens-${name}`, places[name]);
     tower.opened.add(name);
     tower.gates[name] = Math.min(1, tower.gates[name] + dt / 1.1);
+  }
+  for (const name of BARS_NAMES) {
+    const wish = isRaised(w, name) ? 1 : 0;
+    if (tower.bars[name] === wish) continue;
+    if (tower.bars[name] === 1 - wish) own(w, wish ? "bars-rise" : "bars-fall", BARS[name]);
+    tower.bars[name] = clamp(tower.bars[name] + (wish ? dt / 1.1 : -dt / 0.45), 0, 1);
+  }
+  // The flights that he saw gone come out for him, although no clock goes.
+  if (isDone(w, "overwound") && tower.flights.at(-1)! < 1) {
+    tower.flightsFrom ??= w.time + 1;
+    for (let i = 0; i < FLIGHTS; i++) {
+      const out = clamp((w.time - tower.flightsFrom - i * 0.7) / 0.35, 0, 1);
+      if (out > 0 && tower.flights[i] === 0) own(w, "tread", at(STAIR.mid, TURN.balcony[1] - 4 - i * 8, Y.gears - i * 0.5));
+      tower.flights[i] = out;
+      if (out >= 1) w.off.delete(`flight-${i}`);
+    }
   }
   // The second stair comes out of the wall, one flight at each beat.
   if (!isDone(w, "winder")) return;
@@ -580,6 +681,7 @@ function hands(w: World<Tower>, tower: Tower, dt: number): void {
 }
 
 export const movers: Readonly<Record<string, Pose>> = {
+  ...behindMovers, ...underMovers, ...barsMovers,
   "attic-door": HINGE,
   pendulum: { x: 0, y: 0, z: 0, turn: 0 },
   grille: { x: 0, y: 0, z: 0, turn: 0 },
@@ -596,112 +698,11 @@ export const movers: Readonly<Record<string, Pose>> = {
   "hand-hour": { x: 0, y: Y.dial, z: 0, turn: HANDS_AT.hour * DEG },
 };
 
-// ---------- The machine that plays ----------
-
-/** Seconds for which it enjoys the view. */
-const GAZE = 3.4;
-/** It waits for the pendulum, rides on the rims, and dodges through the hands: all of it from what one sees. */
-export function pilot(w: World<Tower>, draft: Orders): Orders {
-  const { hero } = w;
-  const { t } = w.own;
-  const goes = (heading: number | null): Orders => (heading === null ? { ...draft, ahead: 0, right: 0, dodge: false } : { ...draft, ahead: Math.cos(heading - draft.yaw), right: -Math.sin(heading - draft.yaw), dodge: false, aim: false });
-  if (hero.leap) return draft;
-  // It has nothing left to do, and nobody runs into whatever falls or comes up.
-  if (isDone(w, "toll")) return goes(null);
-  const rises = w.foes.length > 0 && w.foes.every(({ mood }) => mood === "rise") ? w.foes.find((foe) => foe.who !== "cuckoo" && Math.hypot(foe.x - hero.x, foe.z - hero.z) < 6.5) : undefined;
-  if (rises && !hero.on?.mover) {
-    const to = headingTo(hero, rises);
-    return { ...goes(Math.hypot(rises.x - hero.x, rises.z - hero.z) < 5 ? to + Math.PI : null), yaw: draft.yaw + clamp(turnTo(draft.yaw, to), -0.09, 0.09) };
-  }
-  // What there is to see, it looks at: down the shaft as it comes out, and out of the louvre.
-  const looks = (heading: number, down: number, k: number): Pick<Orders, "yaw" | "pitch"> => ({ yaw: draft.yaw + turnTo(draft.yaw, heading) * k, pitch: draft.pitch + (down - draft.pitch) * k });
-  if (isOn(w, "down") && w.s > 3.5) {
-    const k = smooth(3.5, 5.5, w.s) * (1 - smooth(S.cuckoo - 1.6, S.cuckoo, w.s));
-    // Its eyes follow the blade, as far as a head turns that wants to see its way as well.
-    const blade = bladeAt(w.own.swing);
-    const on = headingTo(hero, pathAt(w.level, w.s + 3));
-    const down = Math.atan2(hero.y + 1.6 - blade.y, Math.hypot(blade.x - hero.x, blade.z - hero.z));
-    const seen = looks(on + clamp(turnTo(on, headingTo(hero, blade)), -0.95, 0.95), clamp(down, 0.1, 0.62), k * 0.85);
-    const to = headingTo(hero, pathAt(w.level, w.s + 2)) - seen.yaw;
-    // Nobody runs past that.
-    const slow = 1 - 0.38 * k;
-    return { ...draft, ...seen, ahead: Math.cos(to) * slow, right: -Math.sin(to) * slow };
-  }
-  if (isOn(w, "quiet") && w.own.gazes === 0 && w.s > S.window - 5) return goes(headingTo(hero, LOUVRE));
-  if (isOn(w, "quiet") && w.own.gazes > 0 && w.own.gazes < GAZE) {
-    return { ...draft, ...looks((WINDOW.deg - 28) * DEG, 0.06, smooth(0, 0.7, w.own.gazes) * (1 - smooth(GAZE - 0.6, GAZE, w.own.gazes))), ahead: 0, right: 0 };
-  }
-  // Where a wide place becomes a stair, it keeps away from the corner.
-  const [r, deg] = [Math.hypot(hero.x, hero.z), Math.atan2(hero.x, hero.z) / DEG];
-  if (w.foes.length === 0 && r < 9.7 && hero.on && !hero.on.mover && [S.broken - 0.5, S.clocks, S.gears - 1].some((s) => w.s > s - 4 && w.s < s + 0.5)) return goes(headingTo(hero, at(11, deg - 3, 0)));
-  if (w.s > S.gap - 3.2 && w.s < S.gap + 0.6 && hero.y < Y.landing + 0.4 && hero.y > Y.landing - 0.4) {
-    const edge = at(clamp(Math.hypot(hero.x, hero.z), 10.5, 13.5), TURN.gap[0], Y.landing);
-    const far = Math.hypot(edge.x - hero.x, edge.z - hero.z);
-    const free = [0, 0.15, 0.3, 0.45, 0.6, 0.75, 0.9].every((s) => swingAt(t + s) < 9.2);
-    if (far < 1.7) return goes(free ? (TURN.gap[0] - 90) * DEG : far < 1.1 ? (TURN.gap[0] + 90) * DEG : null);
-  }
-  // Nobody loads anew after every shot at a wall full of clocks.
-  if (isOn(w, "clocks") && hero.shots > 0 && w.bolts.length > 0) draft.reload = false;
-  // While others are still to come it stays in the middle of the place, and not with its nose at the gate.
-  const middle = isOn(w, "cuckoo") ? at(11.8, -26, Y.attic) : isOn(w, "clocks") ? at(12.4, -328, Y.gallery) : isOn(w, "chains") ? at(12, -372, Y.hanging) : isOn(w, "hands") || isOn(w, "toll") ? at(6, TURN.foot - 9, Y.dial) : null;
-  if (middle && w.foes.length === 0 && w.zones.length === 0) {
-    return { ...goes(Math.hypot(middle.x - hero.x, middle.z - hero.z) < 1 ? null : headingTo(hero, middle)), dodge: draft.dodge };
-  }
-  // On the dial it does not fight with its back to the last gate.
-  const gate = at(LAST.mid, TURN.grate, Y.dial);
-  if (hero.y < Y.dial + 0.5 && Math.hypot(gate.x - hero.x, gate.z - hero.z) < 4) return { ...goes(headingTo(hero, at(11, TURN.foot - 26, Y.dial))), dodge: draft.dodge };
-  const { a, b } = WHEELS;
-  if (w.part === 3 && w.s > S.stage - 1.5 && !isOn(w, "wheel") && !isDone(w, "wheel")) {
-    const mover = hero.on?.mover;
-    if (mover === undefined) {
-      const board = off(a, MEET.on, RIDE);
-      const lip = off(a, MEET.on, 5.3);
-      const ready = [0, 0.2, 0.4, 0.6].every((s) => hasPlate("a", MEET.on, t + s, 9));
-      if (Math.hypot(lip.x - hero.x, lip.z - hero.z) > 0.7 && Math.hypot(a.x - hero.x, a.z - hero.z) > 5.2) return goes(headingTo(hero, lip));
-      return goes(ready ? headingTo(hero, board) : null);
-    }
-    const [wheel, which, meet] = mover === "wheel-a" ? [a, "a" as const, MEET.ab] : [b, "b" as const, MEET.bc];
-    const from = off(wheel, meet, RIDE);
-    const near = Math.hypot(from.x - hero.x, from.z - hero.z);
-    if (near < 1.5 && !w.off.has(which === "a" ? "leap-ab" : "leap-bc")) return goes(near < 0.7 ? meet * DEG : headingTo(hero, from));
-    // Otherwise it stands on the middle of the plate that carries it, and a little ahead.
-    const local = into(w.movers[mover]!.now, hero);
-    const deg = Math.atan2(local.x, local.z) / DEG;
-    const base = which === "a" ? MEET.ab : MEET.ab + 180;
-    const middle = base + Math.round((deg - base) / 90) * 90 + Math.sign(wheel.beat) * 12;
-    const wish = off({ x: 0, y: 0, z: 0 }, middle, RIDE);
-    const to = Math.atan2(wish.x - local.x, wish.z - local.z) + w.movers[mover]!.now.turn;
-    return goes(Math.hypot(wish.x - local.x, wish.z - local.z) < 0.35 ? null : to);
-  }
-  // What hangs askew is stood on at the wall.
-  if (hero.on?.tag === "board" && Math.hypot(hero.x, hero.z) < 8.6 + w.own.sag) return { ...goes(Math.atan2(hero.x, hero.z)), dodge: draft.dodge };
-  // Out of the way of the big hand's next tick, whichever side is nearer, once it has seen the flash.
-  const { tick } = w.own.hands;
-  const big = w.movers["hand-minute"]!.now;
-  if (tick !== null && tick > 0.35 && tick < ESCAPE.warn && inTick(big, hero, 0.5) && hero.dodging === null) {
-    const beside = turnTo(big.turn, Math.atan2(hero.x, hero.z)) / DEG;
-    return goes(Math.atan2(hero.x, hero.z) + (beside > ESCAPE.turns / 2 ? 1 : -1) * (Math.PI / 2));
-  }
-  if (w.part === 5 && hero.dodging === null && hero.dodgeWait === 0 && hero.on) {
-    for (const [name, way] of [["hand-minute", 1], ["hand-hour", -1]] as const) {
-      const { now, was } = w.movers[name]!;
-      const speed = Math.abs(turnTo(was.turn, now.turn)) * 60;
-      if (speed < 0.05 || r > (name === "hand-minute" ? HANDS.minute.long : HANDS.hour.long) + 0.2) continue;
-      const gap = turnTo(now.turn, Math.atan2(hero.x, hero.z)) * way * r - 0.5;
-      // Now and then it sees them too late, as one does.
-      if (gap < 0 || gap / (speed * r) > 0.11 || Math.floor(w.own.t / 3) % 5 === 0) continue;
-      const against = [-Math.cos(now.turn) * way, Math.sin(now.turn) * way] as const;
-      const right = (-Math.cos(draft.yaw) * against[0] + Math.sin(draft.yaw) * against[1]);
-      const back = -Math.sin(draft.yaw) * against[0] - Math.cos(draft.yaw) * against[1];
-      return { ...draft, dodge: true, ahead: 0, right: back > Math.abs(right) ? 0 : Math.sign(right) };
-    }
-  }
-  return draft;
-}
-
 /** Where he leaps; those between the wheels are there only while both rims are. */
 export const LEAPS = [
   { from: at(12, TURN.gap[0] - 0.4, Y.landing), to: at(12, TURN.gap[1] - 4, Y.landing), wide: 3, lasts: 0.72 },
+  { id: "leap-wind", from: at(OUT.path, OUT.gap[0], OUT.first.low), to: at(19.6, OUT.gap[1] - 5, OUT.broad.y), wide: 2.2, lasts: 0.95, high: 0.7 },
+  { from: at(12, QUICK.gap[0] + 0.3, QUICK.brink), to: at(12.2, QUICK.gap[1] - 4, QUICK.y), wide: 3, lasts: 0.62, high: 0.7 },
   { id: "leap-ab", from: off(WHEELS.a, MEET.ab, RIDE), to: off(WHEELS.b, MEET.ab + 180, 3.3), wide: 1, lasts: 0.45, high: 0.5 },
   { id: "leap-bc", from: off(WHEELS.b, MEET.bc, RIDE), to: off(WHEELS.c, MEET.bc + 180, 4.6), wide: 1, lasts: 0.5, high: 0.5 },
 ];

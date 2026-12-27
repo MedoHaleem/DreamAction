@@ -1,4 +1,4 @@
-import { face, go, plainMind } from "../minds";
+import { face, go, isMoving, plainMind } from "../minds";
 import { type FoeKind, headingTo, hurt, moodOf, PLAIN, sees } from "../world";
 import { shapes } from "./drum-shapes";
 
@@ -32,7 +32,7 @@ export const drum: FoeKind = {
     } else go(foe, foe.heading, 1, 0, tune.lungeSpeed);
   },
   doing({ mood, t, pace }) {
-    if (mood === "held" || mood === "chase") return { act: mood === "chase" && Math.hypot(pace.ahead, pace.left) > 0.25 ? "roll" : "idle", t: null };
+    if (mood === "held" || mood === "chase") return { act: mood === "chase" && isMoving({ pace }) ? "roll" : "idle", t: null };
     return { act: mood === "lunge" ? "charge" : mood, t };
   },
 };

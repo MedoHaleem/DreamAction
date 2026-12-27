@@ -33,11 +33,11 @@ export function backdrop(kit: Kit, build: (b: Brush) => void, most = 1): Thing {
 /** One arch of the viaduct, with the rails and sleepers on it. */
 export const SPAN = 13;
 const DECK = { half: 7.1, y: -1.95 } as const;
-export function span(b: Brush): void {
-  const [l, y, x] = [SPAN, DECK.y, DECK.half];
+export function span(b: Brush, { half: x = DECK.half, sides = SIDES, rails = [-5.35, -2.3, 2.3, 5.35] }: { half?: number; sides?: readonly (1 | -1)[]; rails?: readonly number[] } = {}): void {
+  const [l, y] = [SPAN, DECK.y];
   const [r, spring] = [4.6, y - 1.1 - 4.6];
   b.quad([-x, y, l / 2], [x, y, l / 2], [x, y, -l / 2], [-x, y, -l / 2], INK.stoneDeep);
-  for (const s of SIDES) {
+  for (const s of sides) {
     b.box(s * (x - 0.2), y, 0, 0.55, 0.3, l, INK.stone, "bns");
     b.box(s * (x - 0.2), y + 0.3, 0, 0.7, 0.1, l, INK.stoneLight, "ns");
     b.box(s * (x + 0.02), y - 0.5, 0, 0.3, 0.32, l, INK.stoneLight, "ns");
@@ -64,8 +64,8 @@ export function span(b: Brush): void {
     b.quad(at(a0, 1), at(a1, 1), at(a1, -1), at(a0, -1), INK.stoneDeep);
   }
   for (const e of SIDES) b.quad(...((e > 0 ? [[x, -40, r], [x, spring, r], [-x, spring, r], [-x, -40, r]] : [[-x, -40, -r], [-x, spring, -r], [x, spring, -r], [x, -40, -r]]) as [Vec3, Vec3, Vec3, Vec3]), INK.stoneDeep);
-  for (let i = 0; i < 10; i++) b.slab(0, y, -l / 2 + ((i + 0.5) * l) / 10, 11.6, 0.2, 0.55, 0.04, i % 3 ? INK.planksDeep : INK.planks, INK.planks);
-  for (const at of [-5.35, -2.3, 2.3, 5.35]) {
+  for (let i = 0; i < 10; i++) b.slab(0, y, -l / 2 + ((i + 0.5) * l) / 10, x * 1.63, 0.2, 0.55, 0.04, i % 3 ? INK.planksDeep : INK.planks, INK.planks);
+  for (const at of rails) {
     b.box(at, y + 0.2, 0, 0.13, 0.17, l, INK.iron, "bns");
     b.box(at, y + 0.36, 0, 0.17, 0.05, l, INK.steel, "bns");
   }
@@ -110,8 +110,8 @@ export function tower(b: Brush): void {
 }
 
 /** An iron gate over the whole viaduct, like the one in the concept: two worked pillars, a beam and a walk on top. */
-export function portal(b: Brush): void {
-  const [x, y, low] = [7.9, 11.2, DECK.y - 0.6];
+export function portal(b: Brush, x = 7.9): void {
+  const [y, low] = [11.2, DECK.y - 0.6];
   for (const s of SIDES) {
     b.slab(s * x, low, 0, 1.25, 1.5, 1.25, 0.08, INK.stone, INK.stoneLight);
     b.slab(s * x, low + 1.5, 0, 0.95, y - low - 1.5, 0.95, 0.07, INK.iron, INK.ironLight);

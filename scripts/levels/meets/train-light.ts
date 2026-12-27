@@ -72,32 +72,32 @@ function airAt(t: number): Partial<Omit<Mood, "sky">> {
 
 const LEVELS = 14;
 const MOST = 3;
-const BOUNDS = [-14, 14, 156, 222] as const;
+const BOUNDS = [-14, 14, 244, 310] as const;
 /** Firelight over the tender, worked out beforehand for each brightness of the furnace. */
 const bakeFires = (): Field[] => Array.from({ length: LEVELS }, (_, i) => {
   const power = (i / (LEVELS - 1)) * MOST;
   const fire = power < 1 ? "#ff5a24" : power < 2 ? "#ff7a36" : "#ff9a4e";
   return bakeField([
-    glim(0, 1.3, 190.2, fire, 1.15 * power, 9 + 4 * Math.min(2, power)), glim(0, 1.6, 183, fire, 0.4 * power, 13), glim(0, 1.8, 176, "#6a5cc0", 0.42 * Math.min(1, 0.3 + power), 12), glim(0, 3, 206, "#6a5cc0", 0.35, 14),
-    glim(-4.5, 1.4, 183, "#7a6ad0", 0.3, 7), glim(4.5, 1.4, 183, "#7a6ad0", 0.3, 7),
+    glim(0, 1.3, 278.2, fire, 1.15 * power, 9 + 4 * Math.min(2, power)), glim(0, 1.6, 271, fire, 0.4 * power, 13), glim(0, 1.8, 264, "#6a5cc0", 0.42 * Math.min(1, 0.3 + power), 12), glim(0, 3, 294, "#6a5cc0", 0.35, 14),
+    glim(-4.5, 1.4, 271, "#7a6ad0", 0.3, 7), glim(4.5, 1.4, 271, "#7a6ad0", 0.3, 7),
   ], [], BOUNDS);
 });
 /** The burning wall alone: everything before it is black, with a bright edge. */
-const bakeWall = (): Field => bakeField([glim(0, 2.4, 194.5, "#ff8a3c", 1.5, 30), glim(0, 2, 186, "#ff7a34", 0.35, 12)], [], BOUNDS);
+const bakeWall = (): Field => bakeField([glim(0, 2.4, 282.5, "#ff8a3c", 1.5, 30), glim(0, 2, 274, "#ff7a34", 0.35, 12)], [], BOUNDS);
 /** From above: the fire of the train runs over the hills on both sides of the line. */
-const bakeCountry = (): Field => bakeField(Array.from({ length: 9 }, (_, i) => glim(0, 2, 212 - 17 * i, i < 3 ? "#ff9a40" : "#ff5a24", 1.7 - 0.14 * i, 24)), [], [-48, 48, 40, 250]);
+const bakeCountry = (): Field => bakeField(Array.from({ length: 9 }, (_, i) => glim(0, 2, 300 - 17 * i, i < 3 ? "#ff9a40" : "#ff5a24", 1.7 - 0.14 * i, 24)), [], [-48, 48, 128, 338]);
 /** The same, seen from so far that nobody has a face: only what is behind them burns. */
-const bakeBlack = (): Field => bakeField([glim(0, 3, 206, "#ff6a28", 0.8, 13)], [], BOUNDS);
+const bakeBlack = (): Field => bakeField([glim(0, 3, 294, "#ff6a28", 0.8, 13)], [], BOUNDS);
 /** What falls on whoever stands before them both. */
-const bakeFront = (): Field => bakeField([glim(0.6, 1.6, 182.6, "#ff8a40", 2.4, 11), glim(0, 2, 187, "#ff6a28", 1, 14)], [], BOUNDS);
+const bakeFront = (): Field => bakeField([glim(0.6, 1.6, 270.6, "#ff8a40", 2.4, 11), glim(0, 2, 275, "#ff6a28", 1, 14)], [], BOUNDS);
 /** And the fire in his own belly, that lights the plates before him, for each step of his roar. */
 const ROARS = (k: number): Glim[] => {
   const power = k * 2.4;
-  return [glim(0, 1.3, 184.6, "#ff7a34", 1.2 * power, 12), glim(0, 1, 180, "#ff6a2c", 0.6 * power, 12), glim(0, 2.2, 192.4, "#ff6a30", 0.6, 9), glim(-4.4, 1.6, 184, "#8a78e0", 0.3, 8), glim(4.4, 1.6, 184, "#8a78e0", 0.3, 8), glim(0, 2, 176, "#6a5cc0", 0.5, 12)];
+  return [glim(0, 1.3, 272.6, "#ff7a34", 1.2 * power, 12), glim(0, 1, 268, "#ff6a2c", 0.6 * power, 12), glim(0, 2.2, 280.4, "#ff6a30", 0.6, 9), glim(-4.4, 1.6, 272, "#8a78e0", 0.3, 8), glim(4.4, 1.6, 272, "#8a78e0", 0.3, 8), glim(0, 2, 264, "#6a5cc0", 0.5, 12)];
 };
 const bakeRoars = (): Field[] => Array.from({ length: LEVELS }, (_, i) => bakeField(ROARS(i / (LEVELS - 1)), [], BOUNDS));
 /** The furnace with its mouth open, before it is shut: it reddens the whole car. */
-const GLARE = [glim(0, 1.4, 189.8, "#ff7430", 2.2, 15), glim(0, 1.6, 181, "#ff6a2c", 1.1, 14), glim(0, 1.8, 172, "#ff6428", 0.55, 13)];
+const GLARE = [glim(0, 1.4, 277.8, "#ff7430", 2.2, 15), glim(0, 1.6, 269, "#ff6a2c", 1.1, 14), glim(0, 1.8, 260, "#ff6428", 0.55, 13)];
 const WAY = 9;
 /** From the fire in his belly to the lamps of the level, in small steps: both are laid on the grid of the level's own field. */
 function bakeWay({ lamp, toward, uField, uStorey }: Field, lamps: readonly Glim[], steps: number): Field[] {
@@ -107,7 +107,9 @@ function bakeWay({ lamp, toward, uField, uStorey }: Field, lamps: readonly Glim[
   const { fromHalfFloat, toHalfFloat } = THREE.DataUtils;
   const between = (from: THREE.DataTexture, to: THREE.DataTexture, k: number): THREE.DataTexture => {
     const [a, b] = [from.image.data as Uint16Array, to.image.data as Uint16Array];
-    const made = new THREE.DataTexture(Uint16Array.from(b, (v, i) => (a[i] === v ? v : toHalfFloat(mix(fromHalfFloat(a[i]!), fromHalfFloat(v), k)))), width, height, THREE.RGBAFormat, THREE.HalfFloatType);
+    const data = b.slice();
+    for (let i = 0; i < data.length; i++) if (a[i] !== b[i]) data[i] = toHalfFloat(mix(fromHalfFloat(a[i]!), fromHalfFloat(b[i]!), k));
+    const made = new THREE.DataTexture(data, width, height, THREE.RGBAFormat, THREE.HalfFloatType);
     made.minFilter = made.magFilter = THREE.LinearFilter;
     made.needsUpdate = true;
     return made;

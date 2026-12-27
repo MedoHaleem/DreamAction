@@ -2,16 +2,19 @@ import { canSprint, DIVE, DIVE_BAR, diveOn, divePaceOf, dives, HERO, loads, runs
 import { paceOf, slowOf, SPELLS, UPGRADED_SPELLS } from "../arena/cards";
 import { rollUpgradeChoices, type UpgradeId, UPGRADES } from "../arena/upgrades";
 import { WEAPON_NAMES, type WeaponName, weaponStats } from "../arena/weapons";
+import { createAiState, recordAttackEnd, recordAttackStart, stepCoordinator, stepPerception, traceTeleport } from "./ai";
+import { canTrickle, createDirector, stepDirector } from "./director";
+import { lodInterval, shapeMotion } from "./nav";
 import { cast, moveCards } from "./cards";
-import { isBetween, kindOf, takeForm, tuneOf } from "./bars";
+import { isBetween, kindOf, markBetween, takeForm, tuneOf } from "./bars";
 import { FOES } from "./foes";
-import { carry, castRay, footing, isSteady, pushOut, walk } from "./ground";
+import { carry, castRay, footing, isClear, isSteady, pushOut, walk } from "./ground";
 import { fell } from "./blows";
 import { detonateCluster, gain, isAloft, shoot } from "./hits";
 import { isMeeting, ordersIn, sceneOf, startMeeting, stepMeeting } from "./meet";
 import {
   alongPath, type Arrival, type Banisher, type Beat, type Bolt, chance, type Change, clamp, type Cluster, flatGap, floorAt, type Foe, headingTo, heal, hurt, inZone, isSafe, type Level, moodOf, near, type Orders,
-  pathAt, PINNED, shove, tell, turnTo, type World, type Zone,
+  pathAt, PINNED, recordMoodTransition, shove, tell, turnTo, type World, type Zone,
   type Spot,
 } from "./world";
 
@@ -45,9 +48,11 @@ export interface Start {
   upgrades?: Iterable<UpgradeId>;
   /** Skip section-transition upgrade offers (for baseline un-upgraded pacing tests). */
   skipUpgradeOffer?: boolean;
+  /** Disable dynamic intensity pacing in the director for deterministic trials. */
+  directorStatic?: boolean;
 }
 /** A level from the start of one of its parts on: that is where he goes on when he falls. */
-export function createWorld<Own>(level: Level<Own>, { seed = 1, part: from = 0, met = false, returned = false, meet = false, upgrades, skipUpgradeOffer = false }: Start = {}): World<Own> {
+export function createWorld<Own>(level: Level<Own>, { seed = 1, part: from = 0, met = false, returned = false, meet = false, upgrades, skipUpgradeOffer = false, directorStatic = false }: Start = {}): World<Own> {
   const scene = meet === "second" ? level.second : meet ? level.meeting : undefined;
   const last = scene ? level.beats.findIndex(({ id }) => id === scene.beat) : -1;
   const part = last < 0 ? from : level.beats[last]!.part;
@@ -61,7 +66,7 @@ export function createWorld<Own>(level: Level<Own>, { seed = 1, part: from = 0, 
     felled: 0, fired: 0, landed: 0, lostHealth: 0, over: false, won: null, events: [], luck: seed >>> 0, ids: 1,
     sight: null, embrace: null, angel: null, stand: null, blanket: null, collapse: null,
     upgrades: owned, pendingChoices: null, ...(skipUpgradeOffer ? { skipUpgradeOffer: true } : {}), sanctuary: null, clusters: [],
-    meet: null, met, returned, own: undefined as Own,
+    meet: null, met, returned, ai: createAiState(), director: createDirector(directorStatic), own: undefined as Own,
     hero: {
       x: at.x, y: at.y, z: at.z, was: { x: at.x, y: at.y, z: at.z }, vx: 0, vz: 0, vy: 0, on: null, yaw: at.heading, pitch: 0, aiming: false, sprinting: false, diving: null, diveBar: DIVE_BAR.max, health: HERO.health,
       weapon: "lamplighter", shots: rounds.lamplighter, rounds, drawing: 0,
@@ -281,6 +286,18 @@ export function bring(w: World, one: Arrival, beat: string): Foe {
   return foe;
 }
 
+/** Steps a boss out of its arrival without emitting events or leaving `w.meet` changed. */
+export function settleRise(w: World, boss: Foe): void {
+  const { events, meet } = w;
+  [w.events, w.meet] = [[], null];
+  try {
+    for (let i = 0; boss.mood === "rise" && i < 900; i++) moveFoe(w, boss, STEP);
+  } finally {
+    [w.events, w.meet] = [events, meet];
+  }
+  if (boss.mood === "rise") moodOf(boss, "chase");
+}
+
 export function moveFoe(w: World, foe: Foe, dt: number): void {
   const { think, boss, tune } = kindOf(foe);
   // A scene that moves the boss has said where he was.
@@ -295,8 +312,21 @@ export function moveFoe(w: World, foe: Foe, dt: number): void {
     foe.pace = { ahead: 0, left: 0 };
     return;
   }
+  if (!boss && foe.mood !== "rise") {
+    const interval = lodInterval(w, foe);
+    if (interval === 1 || (Math.round(w.time / STEP) + foe.id) % interval === 0) {
+      stepPerception(w, foe, dt * interval);
+    }
+  }
+  const prevMood = foe.mood;
   think(w, foe, dt);
   if (!w.foes.includes(foe)) return;
+  if (foe.mood !== prevMood) {
+    recordMoodTransition(w, foe, prevMood, foe.mood);
+    if (!boss && prevMood !== "windup" && foe.mood === "windup") recordAttackStart(w, foe);
+    if (!boss && prevMood === "lunge" && foe.mood !== "lunge") recordAttackEnd(w, foe);
+  }
+  if (foe.steer?.waitMode !== undefined) shapeMotion(foe, dt);
   const [sin, cos] = [Math.sin(foe.heading), Math.cos(foe.heading)];
   const before = { x: foe.x, z: foe.z };
   if (!tune.rooted) {
@@ -332,11 +362,18 @@ export function moveFoe(w: World, foe: Foe, dt: number): void {
   foe.lost = stuck ? foe.lost + dt : 0;
   if (foe.mood === "chase" && flatGap(foe, w.hero) > 30) foe.lost += dt;
   if (foe.lost < RULES.lost) return;
-  const on = flatGap(foe.home, w.hero) > 16 ? pathAt(w.level, w.s + 5) : foe.home;
+  traceTeleport(w, foe, "lost-failsafe");
+  const on = flatGap(foe.home, w.hero) > 16 ? meetingPlace(w) : foe.home;
   Object.assign(foe, { x: on.x, y: on.y, z: on.z, was: { x: on.x, y: on.y, z: on.z }, vy: 0, lost: 0 });
   foe.on = footing(w, foe, 1)?.floor ?? null;
-  moodOf(foe, "rise");
+  moodOf(foe, "rise", "lost-failsafe", w);
   tell(w, "rise", foe);
+}
+
+/** A little ahead of him, or behind him when something stands between: never beyond a gate that may be waiting for this very one to fall. */
+function meetingPlace(w: World): ReturnType<typeof pathAt> {
+  const chest = (at: Spot): [number, number, number] => [at.x, at.y + 1, at.z];
+  return [5, 3].map((far) => pathAt(w.level, w.s + far)).find((at) => isClear(w, chest(w.hero), chest(at))) ?? pathAt(w.level, Math.max(0, w.s - 5));
 }
 
 function moveBolt(w: World, bolt: Bolt, dt: number): boolean {
@@ -413,8 +450,7 @@ function breaksFirst(w: World, at: Spot): Foe | undefined {
   const arrival = w.level.beats.find(({ id }) => id === w.level.meeting?.beat)?.comes?.[0];
   if (!arrival) return undefined;
   const boss = bring(w, { ...arrival, x: at.x, y: at.y, z: at.z }, "");
-  moodOf(boss, "rest");
-  boss.own.between = true;
+  markBetween(boss);
   return boss;
 }
 
@@ -429,7 +465,7 @@ function moveBeats(w: World): void {
     gain(w, RULES.part.stars);
     w.hero.diveBar = DIVE_BAR.max;
     w.events.push({ kind: "part", part: w.part });
-    if (!w.skipUpgradeOffer) {
+    if (!w.skipUpgradeOffer && !next.plain) {
       const choices = rollUpgradeChoices(w.upgrades, () => chance(w), 3);
       if (choices.length > 0) {
         w.pendingChoices = choices;
@@ -453,13 +489,15 @@ function moveBeats(w: World): void {
       if (scene) startMeeting(w, scene);
     }
     if (isMeeting(w, beat.id)) continue;
-    const here = w.foes.filter((foe) => foe.beat === beat.id).length;
+    let here = w.foes.filter((foe) => foe.beat === beat.id).length;
     let room = (beat.most ?? 5) - here;
     for (const one of [...state.queue]) {
       if (room <= 0) break;
       if (w.time - state.begun < (one.after ?? 0) || here > (one.left ?? Infinity)) continue;
+      if (here > 0 && !FOES[one.who].boss && !canTrickle(w, beat.id, beat.most ?? 5)) break;
       state.queue.splice(state.queue.indexOf(one), 1);
       bring(w, one, beat.id);
+      here++;
       room--;
     }
     if (!isDone(w, beat)) continue;
@@ -531,9 +569,11 @@ export function advance(w: World, orders: Orders): void {
   moveHero(w, orders);
   moveCards(w);
   if (w.clusters.length > 0) w.clusters = w.clusters.filter((cluster) => moveCluster(w, cluster));
+  stepCoordinator(w, dt);
   for (const foe of [...w.foes]) if (w.foes.includes(foe)) moveFoe(w, foe, dt * slowOf(w, foe));
   w.bolts = w.bolts.filter((bolt) => moveBolt(w, bolt, dt));
   w.zones = w.zones.filter((zone) => moveZone(w, zone, dt));
+  stepDirector(w, dt);
   moveBeats(w);
   if (w.won === null && w.level.beats.every(({ id }) => w.beats[id]!.done !== null)) {
     w.won = 0;

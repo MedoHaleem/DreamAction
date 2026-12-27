@@ -3,7 +3,10 @@ import type { V3 } from "../../../src/arena/banisher";
 import { type Eel, lampOf } from "../../../src/levels/foes/lampeel";
 import { DOCK } from "../../../src/levels/places/bridge-dock";
 import { BITE } from "../../../src/levels/places/bridge-river";
-import { type BridgeOwn, CARS, FALSE_CAR, FALSE_LAMP, HUB, JAM, LAMPS, SPAN, WATER, WAVES, WINCHES } from "../../../src/levels/places/bridge-plan";
+import { type BridgeOwn, CARS, FALSE_CAR, FALSE_LAMP, HUB, JAM, LAMPS, PART, SPAN, WATER, WAVES, WINCHES } from "../../../src/levels/places/bridge-plan";
+import { BOW, MUD } from "../../../src/levels/places/bridge-ships";
+import { HALL, PASSAGE, TURN } from "../../../src/levels/places/bridge-sluices";
+import { DEEP, STOP, TUBE } from "../../../src/levels/places/bridge-tram";
 import type { Happening, World } from "../../../src/levels/world";
 import { hex, type Rgb, type Vec3 } from "../../../src/ui/campaign/town/mesh";
 import { createHerd } from "../../arena/creatures/herd";
@@ -20,6 +23,8 @@ import { arch, FEET } from "./bridge-serpent";
 import { createCollapse } from "./bridge-collapse";
 import { GUTTERS } from "./bridge-dockyard";
 import { createRiver } from "./bridge-water";
+import { createFar, isUnderRoof } from "./bridge-far-moves";
+import { createUnder } from "./bridge-under-moves";
 import { HUT, IN_THE_RIVER } from "./bridge-water-side";
 import { HIS_LAMPS, type Weather, weatherIn } from "./bridge-weather";
 
@@ -41,6 +46,8 @@ function several(make: () => Carried, count: number): Pick<Thing, "clear" | "put
   let used = 0;
   return { clear: () => void (used = 0), put: (place) => all[used++]?.put(place), show: () => all.slice(used).forEach((one) => one.put(null)) };
 }
+/** Below the river, on it, and high over it: lamps light only what lies on their own storey. */
+export const STOREYS = { from: -12.4, each: 9.2, count: 3 } as const;
 /** The way the storm blows: from the left of the bridge to its right. */
 const WIND = [-4.6, 1.3] as const;
 
@@ -80,13 +87,15 @@ export function moves(kit: Kit, site: Site, bounds: readonly [number, number, nu
   const { view, quick } = kit;
   const river = createRiver(view, IN_THE_RIVER);
   river.lees(CARS);
-  const [dabs, halos] = [createDabs(view, 2100), createHalos(view, 48)];
+  const [dabs, halos] = [createDabs(view, 2600), createHalos(view, 150)];
   const [Z, up_] = [HUB.z, 0.019];
   const pools = createPools(view, [
     { x0: -4.55, x1: 4.55, z0: -10.9, z1: 13, y: up_, wet: 0.92 }, { x0: -4.2, x1: 4.2, z0: 13, z1: 34, y: up_, wet: 0.88 }, { x0: -4.34, x1: 4.34, z0: 35.9, z1: 71.9, y: up_, wet: 0.8 },
     { x0: -4.34, x1: 4.34, z0: 93.3, z1: 103.3, y: up_, wet: 0.85 }, { x0: 12.8, x1: 13.8, z0: Z - 4.4, z1: Z + 4.4, y: up_, wet: 0.82 }, { x0: 19.6, x1: 21.5, z0: Z - 4.4, z1: Z + 4.4, y: up_, wet: 0.78 },
     { x0: 51, x1: 65.6, z0: Z - 4.9, z1: Z + 4.9, y: FAR + up_, wet: 0.8 },
-    { x0: DOCK.x0, x1: DOCK.x1, z0: DOCK.z0, z1: DOCK.z1, y: DOCK.y + 0.02, wet: 0.94 }, ...GUTTERS.map(([x0, x1]) => ({ x0: x0 + 0.12, x1: x1 - 0.12, z0: DOCK.z0, z1: DOCK.z1, y: DOCK.y + 0.024, wet: 0.1 })),
+    { x0: DOCK.x0, x1: DOCK.x1, z0: DOCK.z0, z1: DOCK.z1, y: DOCK.y + 0.02, wet: 0.94 },
+    { x0: 8.6, x1: 23.6, z0: -2.4, z1: 16.6, y: MUD + 0.05, wet: 0.95 }, { x0: 23.6, x1: 35, z0: 7.3, z1: 16.6, y: MUD + 0.05, wet: 0.95 }, { x0: BOW.x0 + 0.2, x1: BOW.x1 - 0.2, z0: BOW.z0 + 0.2, z1: BOW.z1 - 0.2, y: BOW.y + 0.03, wet: 1 },
+    { ...STOP, y: DEEP + 0.03, wet: 1 }, { ...TUBE, y: DEEP + 0.034, wet: 0.82 }, { ...HALL, y: DEEP + 0.03, wet: 0.94 }, { ...PASSAGE, y: DEEP + 0.03, wet: 0.95 }, { ...TURN, y: DEEP + 0.031, wet: 0.95 }, ...GUTTERS.map(([x0, x1]) => ({ x0: x0 + 0.12, x1: x1 - 0.12, z0: DOCK.z0, z1: DOCK.z1, y: DOCK.y + 0.024, wet: 0.1 })),
   ]);
   const gaze = new THREE.Vector4();
   createCarried(view, site.edge.mesh, gaze).put(new THREE.Matrix4());
@@ -144,6 +153,8 @@ export function moves(kit: Kit, site: Site, bounds: readonly [number, number, nu
     }
   };
   const collapse = createCollapse(kit, { river, splash, drop }, gaze);
+  const far_ = createFar(kit, { river, splash, drop, dabs, halos }, gaze);
+  const under = createUnder(kit, { river, splash, drop, dabs, halos }, gaze);
   const flow = (dt: number, eye: V3): void => {
     for (const one_ of drops) {
       one_.t += dt;
@@ -159,7 +170,7 @@ export function moves(kit: Kit, site: Site, bounds: readonly [number, number, nu
     drops = drops.filter(({ t, lasts, at: [, y] }) => t < lasts && y > WATER - 0.5);
   };
 
-  const dry = (x: number, y: number, z: number): boolean => x > 13.6 && x < 19.95 && Math.abs(z - HUB.z) < 2.65 && y < 4;
+  const dry = (x: number, y: number, z: number): boolean => x > 13.6 && x < 19.95 && Math.abs(z - HUB.z) < 2.65 && y < 4 || isUnderRoof(x, y, z);
   const rain = (clock: number, eye: V3, hero: { x: number; y: number; z: number }, hangs = 0, v: Vec3 = [WIND[0], -17, WIND[1]]): void => {
     const [w, h] = [20, 11];
     for (let i = 0; i < 420; i++) {
@@ -204,12 +215,13 @@ export function moves(kit: Kit, site: Site, bounds: readonly [number, number, nu
     const part = [x0 + i0 * cell, x0 + i1 * cell - cell / 2, z0 + j0 * cell, z0 + j1 * cell - cell / 2] as const;
     const near = (at: { x: number; z: number }, more: number): boolean => Math.abs(at.x - x) < radius + more && Math.abs(at.z - z) < radius + more;
     const lights = [...site.lamps.filter((one) => !quenched.has(one)), ...switches.filter(({ on }) => on).map(({ light }) => light)].filter((one) => near(one, one.radius));
-    const { lamp, toward } = bakeField(lights, site.shades.filter((shade) => near(shade, 14)), part);
+    const { lamp, toward } = bakeField(lights, site.shades.filter((shade) => near(shade, 14)), part, STOREYS);
     for (const [from, name] of [[lamp, "tLamp"], [toward, "tLampDir"]] as const) {
       const whole = view.shared[name]!.value as THREE.DataTexture;
       const [target, source] = [whole.image.data as unknown as Uint16Array, from.image.data as unknown as Uint16Array];
       const { width } = from.image;
-      for (let j = 0; j < from.image.height; j++) target.set(source.subarray(j * width * 4, (j + 1) * width * 4), ((j0 + j) * wide + i0) * 4);
+      const rows = from.image.height / STOREYS.count;
+      for (let n = 0; n < STOREYS.count; n++) for (let j = 0; j < rows; j++) target.set(source.subarray((n * rows + j) * width * 4, (n * rows + j + 1) * width * 4), ((n * deep + j0 + j) * wide + i0) * 4);
       whole.needsUpdate = true;
       from.dispose();
     }
@@ -222,11 +234,11 @@ export function moves(kit: Kit, site: Site, bounds: readonly [number, number, nu
     const falseShines = !w.off.has("false-lamp");
     // Until the one that was too many is gone, no other light burns as far as one can see.
     const gone = w.beats["lamp-too-many"]!.done !== null;
-    const gloom = w.part === 0 && !gone && out === LAMPS.length;
+    const gloom = w.part === PART.promenade && !gone && out === LAMPS.length;
     if (!gone) relit = Infinity;
-    else if (relit === Infinity) relit = w.part > 0 ? -99 : clock + 0.4;
+    else if (relit === Infinity) relit = w.part > PART.promenade ? -99 : clock + 0.4;
     const burns = [
-      ...LAMPS.map((_, i) => i >= out), falseShines && w.part === 0, ...[-1, 1].map(() => w.part === 0 && out < LAMPS.length),
+      ...LAMPS.map((_, i) => i >= out), falseShines && w.part === PART.promenade, ...[-1, 1].map(() => w.part === PART.promenade && out < LAMPS.length),
       ...ROAD_LAMPS.map((_, i) => (gone ? clock - relit > i * 0.42 : out < LAMPS.length)),
     ];
     switches.forEach((one, i) => {
@@ -243,7 +255,7 @@ export function moves(kit: Kit, site: Site, bounds: readonly [number, number, nu
     }
     lit.clear();
     dark.clear();
-    if (w.part <= 1) LAMPS.forEach(({ x, z }, i) => {
+    if (w.part <= PART.cars) LAMPS.forEach(({ x, z }, i) => {
       const since = clock - died[i]!;
       // It flares up once more, flickers, and is gone.
       const strong = i >= out ? 1 : since < 0.5 ? (since < 0.14 ? 1.5 : Math.sin(since * 90) > 0.1 ? 0.8 : 0) : 0;
@@ -280,10 +292,10 @@ export function moves(kit: Kit, site: Site, bounds: readonly [number, number, nu
       shine.push({ at: [FALSE_LAMP.x, 2.76, FALSE_LAMP.z], strong: 1.1 });
     }
     if (!gloom) {
-      for (const { at: [x, y, z], size } of site.halos) if (Math.hypot(x - eye[0], z - eye[2]) < 130) {
+      for (const { at: [x, y, z], size } of site.halos) if (Math.hypot(x - eye[0], z - eye[2]) < 130 && y < -3.2 === hero.y < -3) {
         const burns = told && x > HIS_LAMPS.from && x < HIS_LAMPS.to ? told.burns(x, z) : 1;
         halos.add([x, y, z], size * burns * (1 + 0.02 * Math.sin(clock * 11 + x + z)), P.lamp);
-        if (y < 9 && burns > 0) shine.push({ at: [x, y, z], strong: burns });
+        if (Math.abs(y - hero.y) < 9 && burns > 0) shine.push({ at: [x, y, z], strong: burns });
       }
       for (const [y, size] of [[4.2, 1.15], [11.5, 1.7]] as const) halos.add([HUB.x, y, HUB.z], size, P.lamp);
       shine.push({ at: [HUB.x, 4.2, HUB.z], strong: 0.8 });
@@ -306,7 +318,7 @@ export function moves(kit: Kit, site: Site, bounds: readonly [number, number, nu
     // Shut, it rattles in every gust; then one of them throws it against the wall, and it comes back a little.
     const gust = Math.max(0, Math.sin(clock * 1.7) + Math.sin(clock * 2.9) - 0.7);
     const turn_ = !open ? 0.035 * gust * Math.abs(Math.sin(clock * 23)) : blown < 0 ? 2.75 : 2.75 * smooth(0, 0.34, since) - 0.5 * Math.sin(Math.min(Math.PI, Math.max(0, since - 0.3) * 4)) * Math.exp(-since) + 0.08 * Math.sin(clock * 2.1);
-    door.put(w.part >= 3 && w.part <= 4 || hero.z > 90 ? at(HUT.x1 + 0.1, 0, HUB.z - HUT.door, 0, turn_) : null);
+    door.put(w.part >= PART.span && w.part <= PART.sunken || hero.z > 90 ? at(HUT.x1 + 0.1, 0, HUB.z - HUT.door, 0, turn_) : null);
     const wind = open ? 0.26 * Math.exp(-Math.max(0, since) * 0.4) + 0.1 : 0.07;
     const [rx, rz] = [wind * Math.sin(clock * 3.1), wind * 0.8 * Math.sin(clock * 2.6 + 1)];
     swing.clear();
@@ -375,7 +387,7 @@ export function moves(kit: Kit, site: Site, bounds: readonly [number, number, nu
       return;
     }
     const { bite } = w.own;
-    const next = w.part === 2 && bite !== null && bite >= BITES && bite < BITES + 3.5 ? { act: "bite", t: bite - BITES } : { act: w.part === 2 ? "idle" : "walk", t: headAct.act === "bite" ? 0 : headAct.t + dt };
+    const next = w.part === PART.gap && bite !== null && bite >= BITES && bite < BITES + 3.5 ? { act: "bite", t: bite - BITES } : { act: w.part === PART.gap ? "idle" : "walk", t: headAct.act === "bite" ? 0 : headAct.t + dt };
     headAct = next;
     heads.add({ x: head.x, y: head.y, z: head.z, heading: head.turn }, { ...next, time: dream, seed: 5, way: 8, speed: { ahead: 0, left: 0 } });
     if (Math.random() < dt * 30) splash(head.x, river.at(head.x, head.z, dream), head.z, 0.9, 0.9, 2, 3.8);
@@ -408,7 +420,7 @@ export function moves(kit: Kit, site: Site, bounds: readonly [number, number, nu
   const waves = (w: World<BridgeOwn>, dt: number, hero: { x: number; z: number }): void => {
     const { wave } = w.own;
     const { phase, t } = wave;
-    const on = w.part === 1;
+    const on = w.part === PART.cars;
     if (on && phase === "draw") {
       const k = t / WAVES.draws;
       river.surge(17 - 9.5 * k ** 2.4, 3.1 * smooth(0.12, 0.95, k), 1.15 * smooth(0, 0.6, k));
@@ -432,11 +444,11 @@ export function moves(kit: Kit, site: Site, bounds: readonly [number, number, nu
     nextSwell -= dt;
     if (nextSwell < 0) {
       nextSwell = 0.7 + Math.random() * 1.6;
-      if (w.part < 3 && hero.z < 104) {
+      if ((w.part <= PART.cars || w.part === PART.gap) && hero.z < 104) {
         const z = hero.z + 3 + Math.random() * 16;
         const x = z < 13 ? 7.3 : 5.5;
         if (z < 104 && !(z > 72 && z < 94)) splash(x, -0.7, z, 0.3, 1.7, 38, 7, 0.7);
-      } else if (w.part >= 3) {
+      } else if (w.part >= PART.span && w.hero.y > -3) {
         const x = hero.x + 2 + Math.random() * 14;
         const s = Math.random() < 0.6 ? 1 : -1;
         const half = x < 21 ? 4.9 : x < 51 ? 5.4 : x < 66 ? 5.9 : 7.6;
@@ -462,12 +474,12 @@ export function moves(kit: Kit, site: Site, bounds: readonly [number, number, nu
     up.near = ease(up.near, w.off.has("span-near") ? 1 : 0, 1.3);
     up.far = ease(up.far, w.off.has("span-far") ? 1 : 0, 0.9);
     arms.clear();
-    if (w.part <= 1) gate(arms, 0, 0.05, 34, 0, up.barrier, 4.95);
+    if (w.part <= PART.cars) gate(arms, 0, 0.05, 34, 0, up.barrier, 4.95);
     arms.show();
     // The great gate gives way once nobody guards it any longer.
     const guarded = w.foes.some(({ who }) => who === "leviathan");
     kept ||= guarded;
-    if (kept && !guarded && w.part === 5) {
+    if (kept && !guarded && w.part === PART.gate) {
       if (opened === Infinity) kit.sound("boss-creak", { x: GATE.x - 8, y: 1, z: HUB.z }, 2.2, 0.5);
       opened = Math.min(opened, dream);
     }
@@ -491,7 +503,7 @@ export function moves(kit: Kit, site: Site, bounds: readonly [number, number, nu
         local.compose(pos.set(Math.sin(a) * (r - 0.46) + Math.cos(a) * t, y, Math.cos(a) * (r - 0.46) - Math.sin(a) * t), spin.setFromEuler(turn.set(0, a, big ? runs : -runs * 3.1)), big ? one : small);
         cogs.put(new THREE.Matrix4().makeRotationY(span_.turn).setPosition(span_.x, span_.y, span_.z).multiply(local));
       }
-      if (w.part >= 2 && w.part <= 4) halos.add([span_.x + Math.sin(way_) * (r + 0.12), 1.74, span_.z + Math.cos(way_) * (r + 0.12)], 0.42, P.lamp);
+      if (w.part >= PART.gap && w.part <= PART.sunken) halos.add([span_.x + Math.sin(way_) * (r + 0.12), 1.74, span_.z + Math.cos(way_) * (r + 0.12)], 0.42, P.lamp);
     });
     cogs.show();
     if (w.own.span.moves) for (const e of [-1, 1]) {
@@ -504,11 +516,11 @@ export function moves(kit: Kit, site: Site, bounds: readonly [number, number, nu
     spanArms.show();
 
     const hangs = mover("hanger");
-    const lowers = w.own.lowers;
-    const swings = 0.02 * Math.sin(dream * 1.1) * (lowers === 1 ? 1 : 0.6);
-    hanger.put(w.part <= 3 ? at(hangs.x, hangs.y, hangs.z, 0, 0, swings) : null);
+    const set = w.flags.has("girder-set");
+    const swings = 0.02 * Math.sin(dream * 1.1) * (set ? 1 : 0.6);
+    hanger.put(w.part <= PART.span ? at(hangs.x, hangs.y, hangs.z, 0, 0, swings) : null);
     cable.clear();
-    if (w.part <= 3) for (const x of [-1.44, 1.44]) for (const [z, top, zTop] of [[-2.2, 6.86, 75], [2.2, 7.36, 79.4]] as const) {
+    if (w.part <= PART.span) for (const x of [-1.44, 1.44]) for (const [z, top, zTop] of [[-2.2, 8.15, 75], [2.2, 9.65, 79.4]] as const) {
       // One right before the eye would hide everything.
       if (Math.hypot(hangs.x + x - scene.eye[0], hangs.z + z - scene.eye[2]) < 1.5) continue;
       const [from, to] = [new THREE.Vector3(hangs.x + x, hangs.y + 0.12 + x * swings, hangs.z + z), new THREE.Vector3(-0.8 + x, top, zTop)];
@@ -521,7 +533,7 @@ export function moves(kit: Kit, site: Site, bounds: readonly [number, number, nu
     const { floor, rest } = w.own.tip;
     const tilt = Math.atan2(floor.rise ?? 0, floor.hd * 2);
     const there = !w.off.has("tip");
-    tip.put(there && w.part <= 3 ? at(floor.x, rest, floor.z, -tilt) : null);
+    tip.put(there && w.part <= PART.span ? at(floor.x, rest, floor.z, -tilt) : null);
     const since = dream - bitten;
     halves.forEach((half, i) => {
       if (there || since > 2.4 || since < 0) return half.put(null);
@@ -549,7 +561,7 @@ export function moves(kit: Kit, site: Site, bounds: readonly [number, number, nu
     }
     for (const thing of Object.values(wrecks)) thing.show();
     falseCar.clear();
-    if (!w.off.has("false-car") && w.part <= 1) falseCar.add({ x: FALSE_CAR.x, y: 0, z: FALSE_CAR.z, heading: FALSE_CAR.turn + Math.PI }, { act: "wake", t: 0, time: 0, seed: 0, way: 0, speed: { ahead: 0, left: 0 } });
+    if (!w.off.has("false-car") && w.part <= PART.cars) falseCar.add({ x: FALSE_CAR.x, y: 0, z: FALSE_CAR.z, heading: FALSE_CAR.turn + Math.PI }, { act: "wake", t: 0, time: 0, seed: 0, way: 0, speed: { ahead: 0, left: 0 } });
     falseCar.show();
   };
 
@@ -720,7 +732,7 @@ export function moves(kit: Kit, site: Site, bounds: readonly [number, number, nu
   let clockNow = 0;
 
   return {
-    draws: ["wave", "bite", ...collapse.draws],
+    draws: ["wave", "bite", ...collapse.draws, ...far_.draws, ...under.draws],
     // It comes into the dock behind his back.
     looks: (any) => (any as World<BridgeOwn>).foes.find((foe) => foe.who === "leviathan" && foe.own.pours) ?? null,
     show(scene) {
@@ -737,6 +749,7 @@ export function moves(kit: Kit, site: Site, bounds: readonly [number, number, nu
         died.fill(-99);
         Object.assign(up, { barrier: w.off.has("barrier") ? 1 : 0, near: w.off.has("span-near") ? 1 : 0, far: w.off.has("span-far") ? 1 : 0 });
       }
+      under.begins();
       dabs.clear();
       halos.clear();
       gaze.set(hero.x, hero.y + 1.15, hero.z, 1);
@@ -750,6 +763,8 @@ export function moves(kit: Kit, site: Site, bounds: readonly [number, number, nu
       if (!told) waves(w, dt, hero);
       dangers(w);
       collapse.show(w, scene);
+      far_.show(w, scene);
+      under.show(w, scene);
       flow(dt, eye);
       rain(told?.falls ?? clock, eye, hero, told?.hangs, told?.wind);
       // In the scene the river, its spray and the lightning are its own.
@@ -761,12 +776,12 @@ export function moves(kit: Kit, site: Site, bounds: readonly [number, number, nu
       storm(dt, eye);
       // The river breaks against the quay, and against the landing, and comes over the rail in rags.
       quays -= dt;
-      if (quays < 0 && (w.part === 0 || w.part === 5)) {
+      if (quays < 0 && (w.part === PART.promenade || w.part === PART.gate)) {
         quays = 1.1 + Math.random() * 1.7;
         const ahead = 4 + Math.random() * 9;
         const side = Math.random() < 0.65 ? 1 : -1;
-        const [x, z, y] = w.part === 0 ? [side * (hero.z + ahead < 13 ? 7.3 : 5.3), Math.min(33, hero.z + ahead), -0.5] : [Math.min(92, hero.x + ahead), HUB.z + side * 7.3, FAR - 0.4];
-        splash(x, y, z, w.part === 0 ? 0.25 : 1.6, w.part === 0 ? 1.6 : 0.25, 150, 8.2);
+        const [x, z, y] = w.part === PART.promenade ? [side * (hero.z + ahead < 13 ? 7.3 : 5.3), Math.min(33, hero.z + ahead), -0.5] : [Math.min(92, hero.x + ahead), HUB.z + side * 7.3, FAR - 0.4];
+        splash(x, y, z, w.part === PART.promenade ? 0.25 : 1.6, w.part === PART.promenade ? 1.6 : 0.25, 150, 8.2);
         kit.sound("wave", { x, y, z }, 0.7, 0.8 + Math.random() * 0.3);
       }
       splashes += dt;
@@ -779,7 +794,7 @@ export function moves(kit: Kit, site: Site, bounds: readonly [number, number, nu
     },
     happen(event) {
       if (event.kind !== "own") return false;
-      if (!collapse.happen(event)) answer(event);
+      if (!collapse.happen(event) && !far_.happen(event) && !under.happen(event)) answer(event);
       return true;
     },
   };

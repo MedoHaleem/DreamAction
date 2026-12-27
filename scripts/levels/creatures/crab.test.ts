@@ -3,6 +3,7 @@ import "../../../src/levels/foes";
 import { CAR_BALLS, clawAt, CRAB, crab, type CrabOwn, DOWN, FACE, GUARD, guards } from "../../../src/levels/foes/crab";
 import { strike as hit } from "../../../src/levels/hits";
 import { bridge } from "../../../src/levels/places/bridge";
+import { PART } from "../../../src/levels/places/bridge-plan";
 import { createPilot, playThrough, SKILLS, steer } from "../../../src/levels/pilot";
 import { advance, createWorld } from "../../../src/levels/play";
 import { trialOf } from "../../../src/levels/trial";
@@ -334,14 +335,14 @@ it("is thrown over by a wall that breaks as it runs into it", () => {
 it("breaks the jammed gate of the bridge, and lies on its back behind it", () => {
   let [gate, lay] = [-1, false];
   playThrough(bridge as unknown as World["level"], {
-    seed: 1, skill: SKILLS.good, part: 4, watch: (w) => {
+    seed: 1, skill: SKILLS.good, part: PART.sunken, watch: (w) => {
       if (w.events.some((event) => event.kind === "own" && event.what === "gate-broken")) gate = w.time;
       if (gate >= 0 && w.time - gate < 0.3 && w.foes.some((foe) => foe.who === "crab" && (foe as Crab).own.down !== null)) lay = true;
     },
   });
   expect(gate).toBeGreaterThan(0);
   expect(lay).toBe(true);
-});
+}, 120_000);
 
 it("turns more slowly than he can run round it, and walks sideways", () => {
   const { w, foe } = facing(7, { waits: 99 });

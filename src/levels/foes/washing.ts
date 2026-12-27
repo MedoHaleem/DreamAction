@@ -1,6 +1,6 @@
 import { footing, pushOut } from "../ground";
 import { rowOf } from "../hits";
-import { face, gapTo, go, hover, mayAttack, nearerThan, wayTo } from "../minds";
+import { face, gapTo, go, hover, isMoving, mayAttack, nearerThan, wayTo } from "../minds";
 import {
   ahead, chance, clamp, flatGap, floorAt, type Foe, type FoeKind, headingTo, hurt, leadOn, moodOf, near, passes, PLAIN, sees, smooth, type Spot, tell, turnTo, type Volume, type World,
 } from "../world";
@@ -613,8 +613,8 @@ export const washing: FoeKind = {
     return wraps ? WASHING.wrap.warn - t + comes : WASHING.lash.warn - t + (WASHING.lash.swings[0] + WASHING.lash.swings[1]) / 2;
   },
   doing(foe: Washing) {
-    const { mood, t, own, pace, side } = foe;
-    const moves = Math.hypot(pace.ahead, pace.left) > 0.25;
+    const { mood, t, own, side } = foe;
+    const moves = isMoving(foe);
     switch (mood) {
       case "rise": return own.hangs ? { act: "hang", t: null } : { act: own.wakes ? "wake" : "rise", t };
       case "chase": return { act: own.foot !== null ? "crawl" : own.road ? "slide" : moves ? "glide" : "idle", t: null };

@@ -14,8 +14,9 @@ const made = (build: (mesh: PaintMesh) => void): PaintMesh => {
 };
 
 /** The pendulum hangs from 0 down along y and swings along z: a scythe on a chain. `burns` on the side where it hurts. */
-export const pendulum = (burns: boolean): PaintMesh => made((mesh) => {
-  const low = -PENDULUM.long;
+/** `size` is that of its blade: the little sister, under the dial, has a smaller one. */
+export const pendulum = (burns: boolean, long: number = PENDULUM.long, size = 1): PaintMesh => made((mesh) => {
+  const low = -long;
   chain(mesh, [0, -0.35, 0], [0, low + 2.05, 0], 0.34, { color: scale(TONE.ironLit, 0.95) });
   // The blade, as two sides that meet in an edge: from its back over a shoulder to where it cuts.
   const n = 26;
@@ -25,7 +26,7 @@ export const pendulum = (burns: boolean): PaintMesh => made((mesh) => {
     const turn = k * 1.72;
     const reach = k < 0 ? 1.62 + 0.5 * k ** 4 : 1.62 - 0.1 * k * k;
     const broad = 0.98 * (1 - Math.abs(k) ** 1.7) + 0.02;
-    const p = (r: number): Vec3 => [0, low + 0.1 - Math.cos(turn) * r * 0.98, Math.sin(turn) * r];
+    const p = (r: number): Vec3 => [0, low + 0.1 - Math.cos(turn) * r * 0.98 * size, Math.sin(turn) * r * size];
     return { back: p(reach - broad), mid: p(reach - broad * 0.45), hot: p(reach - Math.min(0.13, broad * 0.4)), edge: p(reach) };
   };
   const push = ([, y, z]: Vec3, x: number): Vec3 => [x, y, z];

@@ -140,6 +140,8 @@ export interface Shown {
   stage?(w: World): Stage | null;
   /** What he should not miss: the camera turns there by itself, as long as the player leaves the mouse alone. */
   looks?(w: World): { x: number; z: number } | null;
+  /** How much of his colour is gone, 0..1. */
+  pale?(w: World): number;
 }
 
 /** How a level looks. */
@@ -149,6 +151,8 @@ export interface Place {
   keeps?: readonly Wall[];
   /** Metres by which the camera steps back and rises before a giant here, more than before any other. */
   giants?: { back: number; up: number };
+  /** Meshes with shaders that take the graphics card long, to begin on before anything is built. They are not shown. */
+  early?(view: TownView): readonly THREE.Mesh[];
   /** All that stands still, in the level's own metres. `Skin.water` is not drawn. Light keeps to the bounds of x and z. */
   build(level: Level): {
     mesh: PaintMesh;

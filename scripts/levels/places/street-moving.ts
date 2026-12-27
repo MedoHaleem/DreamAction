@@ -3,10 +3,10 @@ import { CHALKS, type StreetOwn } from "../../../src/levels/places/street";
 import { onSpine, WHITE, wideOf } from "../../../src/levels/places/street-white";
 import { clamp, type Spot, type WallBox, type World } from "../../../src/levels/world";
 import { FINE_STROKES, hex, PaintMesh, type Vec3 } from "../../../src/ui/campaign/town/mesh";
-import type { Kit, Place, Scene, Thing } from "../things";
-import { canvasOf, createBareSky, createFlakes, createHalos, createLines, createPiece, createSheet, createSigns, type Line, type Piece, takeCanvas } from "./street-canvas";
+import type { Kit, Place, Scene, Shown, Thing } from "../things";
+import { type Canvas, canvasOf, createBareSky, createFlakes, createHalos, createLines, createPiece, createSheet, createSigns, type Line, type Piece, takeCanvas } from "./street-canvas";
 import { createSet, inPlace, type Placing, sketchOf, stampAt, streetLamp } from "./street-kit";
-import { streetSet } from "./street-houses";
+import { type Grown, streetSet } from "./street-houses";
 import { STOOP_MIDDLE, stoopEdges, stoopPieces, stoopPlan } from "./street-steps";
 import { bucket, carPiece, coveredCar, crates, fountain, fruitCart, gateLeaf, kiosk, saloon, strippedCar, table, van } from "./street-objects";
 
@@ -142,6 +142,17 @@ interface Gone {
   gone: number;
   way: number | "down";
 }
+/** What a longer night adds to the pictures of this one. Its own things come first, and may answer for what happens. */
+export interface Longer {
+  grown: Grown;
+  /** Whether the last square has been reached; whether he has been through the yard; how far off the white beside the terrace is held while there is nothing behind the gate. */
+  coffee(w: World): boolean;
+  yard(w: World): boolean;
+  beside(w: World): number | null;
+  /** Whether a place lies behind the houses or in the school, where the white of the town never comes. */
+  apart(at: { x: number; z: number }): boolean;
+  create(kit: Kit, canvas: Canvas): Shown;
+}
 /** What the pictures remember from one to the next; all of it is forgotten with the world it belongs to. */
 interface Memory {
   w: World;
@@ -171,13 +182,17 @@ interface Memory {
   ghosts: string;
 }
 
-export function createStreet(kit: Kit): Shows {
+export function createStreet(kit: Kit, longer?: Longer): Shows {
   const { view } = kit;
-  const set = streetSet();
+  const set = streetSet(longer?.grown);
+  const coffee = (w: World): boolean => (longer ? longer.coffee(w) : w.part > 4);
+  const inYard = (w: World): boolean => (longer ? longer.yard(w) : w.part >= 4);
   const canvas = canvasOf(view);
   const { uniforms } = canvas;
   takeCanvas(view);
   createBareSky(view);
+  if (longer) uniforms.uApart!.value = 1;
+  const more = longer?.create(kit, canvas);
   const flakes = createFlakes(view);
   const pencil = createLines(view, set.pencil.length);
   pencil.set(set.pencil);
@@ -219,12 +234,13 @@ export function createStreet(kit: Kit): Shows {
       thing.piece.wipe(thing.gone);
     }
     return {
-      w, dream: Infinity, front: w.own.white.front, strokes: STROKES.map(({ id }) => (w.off.has(id) ? 0 : 1)), slabs: PAVING.map(({ id }) => (w.off.has(id) ? 0 : 1)), round: w.off.has("round") ? 0 : 1, sides: 30, heat: 0, yard: w.part > 4 ? 1 : 0, left: w.beats.quiet!.done !== null && w.part > 4 ? 1 : 0, end: 0, run: 0,
+      w, dream: Infinity, front: w.own.white.front, strokes: STROKES.map(({ id }) => (w.off.has(id) ? 0 : 1)), slabs: PAVING.map(({ id }) => (w.off.has(id) ? 0 : 1)), round: w.off.has("round") ? 0 : 1, sides: 30, heat: 0, yard: coffee(w) ? 1 : 0, left: w.beats.quiet!.done !== null && coffee(w) ? 1 : 0, end: 0, run: 0,
       gates: gates.map(({ id }) => (w.off.has(id) ? 1 : 0)), sheets: SHEETS.map(({ id }) => ({ fall: w.off.has(id) ? 2 : 0, hit: 0, way: 1 })), splats: [], chalk: DOGS.map(() => 0), stoop: STEPS.map(({ id }) => (w.off.has(id) ? 1 : 0)), plan: w.off.has(STEPS[0]!.id) ? 0 : 1, trails: new Map(), ghosts: "",
     };
   };
 
-  const show = ({ w: world, dream, hero }: Scene): void => {
+  const show = (scene: Scene): void => {
+    const { w: world, dream, hero } = scene;
     const w = world as World<StreetOwn>;
     const { own, off } = w;
     if (memory?.w !== world) memory = begin(w);
@@ -234,9 +250,11 @@ export function createStreet(kit: Kit): Shows {
     m.dream = dream;
 
     // The edge glides where the rules let it leap.
-    m.front = Math.abs(white.front - m.front) > 40 ? white.front : m.front + clamp(white.front - m.front, -40 * dt, 38 * dt);
+    const town = (white as { line?: string }).line === "west" ? m.front : white.front;
+    m.front = Math.abs(town - m.front) > 40 ? town : m.front + clamp(town - m.front, -40 * dt, 38 * dt);
     const front = onSpine(m.front);
     canvas.front(front);
+    canvas.sky(front);
     const ahead = Number.isFinite(own.drawn) && own.drawn < 200 ? own.drawn + 30 : null;
     const far = ahead === null ? null : onSpine(ahead);
     if (far) canvas.ahead(far);
@@ -249,9 +267,12 @@ export function createStreet(kit: Kit): Shows {
 
     // Beside the terrace it comes over the houses as he reaches the gate of the yard.
     const forth = inFrame(YARD, w.hero).forth;
-    const near = w.part >= 5 || forth > 29 || w.beats.chalk!.done !== null;
-    m.sides = near ? Math.max(white.sides, m.sides - dt * Math.max(2, (m.sides - white.sides) * 1.6)) : 30;
-    if (w.beats.chalk!.done !== null && forth > YARD_ENDS + 1) m.yard = ease(m.yard, 1, 1.5, dt);
+    const near = longer ? coffee(w) : w.part >= 5 || forth > 29 || w.beats.chalk!.done !== null;
+    const beside = longer?.beside(w) ?? null;
+    if (beside !== null) m.sides = beside;
+    else if (near && m.sides < white.sides) m.sides = Math.min(white.sides, m.sides + dt * 5);
+    else m.sides = near ? Math.max(white.sides, m.sides - dt * Math.max(2, (m.sides - white.sides) * 1.6)) : 30;
+    if ((longer ? coffee(w) : w.beats.chalk!.done !== null) && forth > YARD_ENDS + 1) m.yard = ease(m.yard, 1, 1.5, dt);
     uniforms.uYardEnds!.value = YARD_ENDS - m.yard * 44;
     m.round = ease(m.round, off.has("round") ? 0 : 1, 1.5, dt);
     const [gathers, bites, closes] = [white.gathers !== null || white.runs, white.inside > 0, white.sides < WHITE.sides[0] && white.sides > WHITE.sides[1] || white.ring < WHITE.ring[0] && white.ring > WHITE.ring[1]];
@@ -287,7 +308,7 @@ export function createStreet(kit: Kit): Shows {
       const { side, forth } = inFrame(TERRACE, at);
       return m.end > 0.02 && Math.hypot(side, forth - 28) > white.ring && Math.abs(Math.atan2(side, forth - 28)) > 3.6 + (0.43 - 3.6) * uniforms.uEnd!.value;
     };
-    const passed = (at: { x: number; z: number }): boolean => around(at) || inFrame(front, at).forth < 0.2 || (far !== null && inFrame(far, at).forth > -0.5);
+    const passed = (at: { x: number; z: number }): boolean => (around(at) ? true : longer?.apart(at) ? false : inFrame(front, at).forth < 0.2 || (far !== null && inFrame(far, at).forth > -0.5));
     halos.show(([x, , z], i) => !passed({ x, z }) && !(i === set.halos.length && off.has(LAMP)));
 
     showSheets(w, m, dt);
@@ -308,6 +329,7 @@ export function createStreet(kit: Kit): Shows {
       stoop[i]!.wipe(m.stoop[i]!, YARD.turn + Math.PI);
     });
     showChalk(w, m, dt, hero);
+    more?.show(scene);
   };
 
   /** Whoever stands behind the washing is seen on it as the lamp at the end of the alley throws him there. */
@@ -391,7 +413,7 @@ export function createStreet(kit: Kit): Shows {
     // He turns his head after whoever goes by, a little too late.
     const looks = clamp((inFrame(YARD, DRAWING).side - at.side) * 0.5, -1, 1) * clamp(1.4 - Math.abs(at.forth - 6) * 0.08, 0, 1);
     // As he comes near, the old man is rubbed out, line by line from his feet up. The chair stays, and is empty.
-    if (w.part >= 4 && at.forth > 4.4) m.left = ease(m.left, 1, 2.6, dt);
+    if (inYard(w) && at.forth > 4.4) m.left = ease(m.left, 1, 2.6, dt);
     const man = oldMan(Math.round(looks * 3) / 3);
     const cream: Line["color"] = [0.95, 0.92, 0.76];
     const lines: Line[] = onGround(DRAWING, DRAWN.turn, DRAWN.size, CHAIR, { wide: 0.06 + 0.02 * m.left, long: DRAWN.long, color: cream });
@@ -424,7 +446,7 @@ export function createStreet(kit: Kit): Shows {
     const begun = w.beats.quiet!.begun;
     m.plan = w.off.has(STEPS[0]!.id) ? (begun === null ? 0 : clamp((w.time - begun) / CHALKS.outline, 0, 1)) : 1;
     if (m.stoop.some((left) => left > 0)) lines.push(...stoopPlan(m.plan));
-    m.stoop.forEach((left, i) => left < 0.4 && lines.push(...stoopEdges(i)));
+    if (uniforms.uBares!.value.y < 0.5) m.stoop.forEach((left, i) => left < 0.4 && lines.push(...stoopEdges(i)));
     for (const foe of w.foes) if (foe.who === "hound" && foe.beat === "chalk" && foe.mood !== "rise") {
       if (!m.trails.has(foe.id)) m.trails.set(foe.id, []);
       const trail = m.trails.get(foe.id)!;
@@ -446,7 +468,9 @@ export function createStreet(kit: Kit): Shows {
   return {
     draws: ["bucket"],
     show,
+    ...(more?.pale && { pale: more.pale }),
     happen(event, world) {
+      if (more?.happen?.(event, world)) return true;
       if (event.kind !== "own") return;
       const w = world as World<StreetOwn>;
       if (memory?.w !== world) memory = begin(w);

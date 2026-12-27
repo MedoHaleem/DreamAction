@@ -1,10 +1,17 @@
+import type { BargesOwn } from "./bridge-barges";
+import type { BedOwn } from "./bridge-bed";
 import type { DockOwn } from "./bridge-dock";
+import type { GirdersOwn } from "./bridge-girders";
+import type { HoldOwn } from "./bridge-ships";
+import type { HallOwn } from "./bridge-sluices";
+import type { TowerOwn } from "./bridge-tower";
+import type { TramOwn } from "./bridge-tram";
 import type { Foe, FloorBox, Spot, Wall, WallBox, World } from "../world";
 
 /**
  * Numbers of the Storm Bridge that its rules and its picture share, and what its rules keep in mind.
  *
- * Movers: `hanger` (girder on cables, comes down after the waves), `span` (turns by 90 degrees), and four that carry no floor:
+ * Movers: `hanger` (girder on cables; high above the gap until he stands on it, then it goes down with him), `span` (turns by 90 degrees), and four that carry no floor:
  * `coil-1` to `coil-3` (arches of the serpent along their own z; at y = WATER wholly out, 5 m lower hidden) and `head` (neck
  * and head, its foot at y; at WATER wholly out, 8 m lower hidden).
  * Floors that go: `tip` (its height and slope are in `own.tip.floor`, not in the plan), `neck` (torn off as the boss comes).
@@ -16,7 +23,7 @@ import type { Foe, FloorBox, Spot, Wall, WallBox, World } from "../world";
  * What it says with `own` events:
  * `lamp-out` a street lamp dies, at its light. `swell` a wave breaks at the left rail only. `wave-draw` the river goes back,
  * 1.5 s before `wave-strike`, when it comes over the left rail; `wave-hit` it has him; `swept` it takes a nightmare over the edge.
- * `girder-down`, `girder-set` the hanger comes down, and hangs. `head-up` the head rises beside the tipping girder,
+ * `girder-down`, `girder-set` the hanger jerks down, and hangs. `head-up` the head rises beside the tipping girder,
  * `girder-bitten` its jaws take the girder, `girder-back` another bobs up. `lamp-passes` the other eel shines now.
  * `span-sweep` its tail comes up over the span, `span-swept` it falls on it.
  * `span-draw` the coil rises to push, `span-struck` the span turns on, `span-met` it meets the bank with a jolt.
@@ -81,6 +88,9 @@ export const GIRDER = {
 /** The wrecks in the gate. */
 export const JAM = { x: 65, z: HUB.z, hw: 0.9, hd: 5.5 } as const;
 
+/** The parts, by name: what the rules and the picture do depends on where he is. */
+export const PART = { promenade: 0, cars: 1, barges: 2, graveyard: 3, bed: 4, tower: 5, gallery: 6, girders: 7, gap: 8, span: 9, tram: 10, wheels: 11, sunken: 12, gate: 13 } as const;
+
 export interface BridgeOwn {
   /** Metres along z that the serpent has come beside the promenade, and how many lamps are out. */
   swims: number;
@@ -91,8 +101,6 @@ export interface BridgeOwn {
   /** Seconds for which it still carries him, and nightmares by their ids. */
   carried: number;
   swept: Map<number, number>;
-  /** 0 to 1: how far the hanging girder has come down. */
-  lowers: number;
   /** The girder that tips: its own floor, which changes in every step. `tilt` is how much higher its far end is than its middle. */
   tip: { floor: FloorBox; rest: number; tilt: number; held: number };
   /** Seconds since the head rose beside the girder, or null. */
@@ -108,8 +116,19 @@ export interface BridgeOwn {
   sweep: { x: number; y: number; z: number; turn: number; t: number } | null;
   sweeps: number;
   dock: DockOwn;
+  barges: BargesOwn;
+  hold: HoldOwn;
+  bed: BedOwn;
+  tower: TowerOwn;
+  girders: GirdersOwn;
+  tram: TramOwn;
+  hall: HallOwn;
+  /** 0 to 1: how much of a metre the river stands higher than it did, from the hut until the wheels are turned. */
+  flood: number;
   /** For the machine that plays: whether it waits at the gate to be charged, or runs a round first. */
   lures: boolean;
+  /** Seconds for which each nightmare that walks has not been able to reach him, by its id. */
+  lost: Map<number, number>;
   /** Beats whose beginning has been answered. */
   seen: Set<string>;
 }

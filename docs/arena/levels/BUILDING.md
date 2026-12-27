@@ -89,3 +89,15 @@ node node_modules/typescript/bin/tsc -p scripts/levels/tsconfig.json            
 Parts of `--part` and `?part=` count from 0. Look at every picture with the Read tool, beside the concept.
 
 Done: the level test passes; every beat of the blueprint is there and does what it says; every part has been looked at from his own camera and beside the concept; what is drawn and what the rules know agree; `tsc` has nothing about your files.
+
+## Opening quickly
+
+A level opens in 8 to 13 seconds in a browser that has nothing kept, and in about half of that the next time. Most of that is shaders.
+
+- Windows compiles every shader twice: side by side when it is made, and then again, one after another, when it is first drawn, because each paints two pictures at once. A usual one costs 70 ms, one with much noise in it a second or more.
+- The page begins on them while the level is still being built (`view.rehearse`, `soon` in `page.ts`). The spells come later, behind the title (`view.rest`).
+- A shader that takes long goes into `early` of its place, so that it is begun first; see `heavyOnes` in `street-canvas.ts`.
+- One text for things that differ little: a uniform, or a number in the geometry, and not a second shader. Creatures all share theirs.
+- Functions are written out at every call, and loops of a known length at every turn. Call noise from one place, in a loop whose length is told by a uniform; see `ask` and `brush` in `street-canvas.ts`.
+- Whatever is drawn in numbers and has none yet is readied with a stand-in triangle, so that it does not halt the picture when the first one comes.
+- Pictures that the processor paints: what depends on the column only is worked out once for each column. Names of places in a `Map` are numbers and not text (`cornerKey`).

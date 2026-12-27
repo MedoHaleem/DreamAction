@@ -8,7 +8,7 @@ const triangles = ({ data }: { data: readonly number[] }): number => data.length
 
 describe("the scenery of the rooftops", () => {
   it("keeps to its triangles, the house that leans counted in", () => {
-    expect(triangles(built.mesh) + triangles(built.crown.mesh)).toBeLessThanOrEqual(350_000);
+    expect(triangles(built.mesh) + triangles(built.crown.mesh)).toBeLessThanOrEqual(650_000);
     expect(triangles(built.crown.mesh)).toBeLessThanOrEqual(45_000);
   });
   it("turns the last house about the middle of its roof, and leaves nothing of it behind", () => {

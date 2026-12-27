@@ -36,11 +36,17 @@ export const NIGHT_TERRORS = [
   "phoropter", "sootling", "earhorn", "locket", "clacker", "swaddler", "cloche", "formalin", "confessor", "crone",
 ] as const;
 export type NightTerror = (typeof NIGHT_TERRORS)[number];
+/** Those that came with the longer nights, one to each level. Any level may have any of them. */
+export const NEWCOMERS = {
+  train: "porter", street: "kite", pharmacy: "pestle", rooftops: "weathercock", stairwell: "sandglass", bridge: "diver", midnight: "nestdoll", opera: "lustre", shuttered: "doorway",
+} as const satisfies Record<LevelName, string>;
+export type Newcomer = (typeof NEWCOMERS)[LevelName];
 export const NEW_FOES = [
   "conductor", "trunk", "blank", "hound", "queuer", "blister", "washing", "dish", "cuckoo", "winder", "crab", "lampeel", "tin_hussar",
   "stoker", "chair", "wrongname", "cistern", "bell", "leviathan", "marionette",
   "metronome", "horn", "harp", "drum", "masque", "organ", "scream",
   "sleeper",
+  "porter", "kite", "pestle", "weathercock", "sandglass", "diver", "nestdoll", "lustre", "doorway",
   ...NIGHT_TERRORS,
 ] as const;
 export type NewFoe = (typeof NEW_FOES)[number];
@@ -74,7 +80,7 @@ export interface Change {
  */
 export interface Beat {
   id: string;
-  /** 0 to 5. */
+  /** The part it belongs to, counted from 0. */
   part: number;
   at?: number;
   after?: string;
@@ -113,6 +119,8 @@ export interface PartOf {
   at: number;
   /** One line under its name. */
   line: string;
+  /** A place to go on from after a fall, and no more: no new gift is offered as it begins. */
+  plain?: boolean;
 }
 
 export interface Level<Own = any> {
@@ -184,6 +192,77 @@ export interface Blow {
   pieces?: Readonly<Record<string, number>>;
 }
 
+export type ReelKind = "always" | "light" | "open" | "shot" | "never";
+export type DeflectReason = "armor" | "firm" | "stone";
+export type DeflectVerdict = DeflectReason | { reason: DeflectReason; noPush: true } | true;
+export type BarkKind = "alert" | "flank" | "lost" | "answer";
+export type AlertLevel = "calm" | "wary" | "alert" | "search";
+
+/** Sensory awareness and last-seen memory for a nightmare. */
+export interface SenseState {
+  lastSeen: Spot | null;
+  seenAt: number;
+  awareness: number;
+  alert: AlertLevel;
+  firsthand: boolean;
+  searchTime: number;
+  openedFire?: boolean;
+}
+
+/** Persistent Context Steering, slot allocation, and commitment state for a nightmare. */
+export interface SteerState {
+  map?: number[];
+  heading?: number;
+  tick?: number;
+  hazardKey?: number;
+  slot?: number;
+  commit?: number;
+  smoothedVx?: number;
+  smoothedVz?: number;
+  waitMode?: boolean;
+}
+
+export interface AiTraceEntry {
+  t: number;
+  id: number;
+  who: FoeName;
+  kind: "mood" | "reject" | "bark" | "teleport";
+  from?: string;
+  to: string;
+  reason: string;
+}
+
+/** Ring-buffered observability, coordinator budgets, and 3-tier bark decay state. */
+export interface AiDiagnostics {
+  trace: AiTraceEntry[];
+  maxTrace: number;
+  oscillations: number;
+  teleports: number;
+  deflections: number;
+  barks: number;
+  attacks: Record<string, number>;
+  toggles: Record<number, number[]>;
+  barkHistory: Record<string, { count: number; last: number }>;
+  nearCadence: number;
+  farCadence: number;
+  grants: Record<number, number>;
+  slots: Record<number, number>;
+  lastStep: number;
+}
+
+export type DirectorPhase = "buildup" | "sustain" | "fade" | "relax";
+
+/** Frequency-based pacing director with static opt-out. */
+export interface DirectorState {
+  phase: DirectorPhase;
+  intensity: number;
+  timer: number;
+  peakCount: number;
+  lastHealth: number;
+  lastProgress: number;
+  static: boolean;
+}
+
 /** What there is to know of one kind: numbers, where it can be hit, and how it thinks. */
 export interface FoeKind {
   tune: FoeTune;
@@ -197,6 +276,8 @@ export interface FoeKind {
   starts?(w: World, foe: Foe, own: Record<string, unknown>): void;
   /** Points a blow really costs it. It may also answer to the blow here. */
   takes?(w: World, foe: Foe, blow: Blow, way: V3): number;
+  /** Whether a blow may make it reel: return `true` to reel normally, or a `DeflectVerdict` to hold stance and emit a deflection event. */
+  canReel?(w: World, foe: Foe, blow: Blow, reels: ReelKind): DeflectVerdict;
   /** Instead of the measured shape: balls, for whatever is no upright figure. */
   volumes?(foe: Foe, w: World): readonly Volume[];
   /** How many times larger than its model it is just now; its body has to be drawn as large. 1 when left out. */
@@ -269,6 +350,12 @@ export interface Foe<Own = any> extends Walker {
   /** Where it arrived, and seconds for which it has had no way to him. */
   home: Spot;
   lost: number;
+  /** Optional perception/memory, steering, staggered reaction, and attack-history state. */
+  sense?: SenseState;
+  steer?: SteerState;
+  react?: number;
+  lastAttackAt?: number;
+  attackStreak?: number;
   /** What only its own rules know. */
   own: Own;
 }
@@ -412,6 +499,10 @@ export type Happening =
   | { kind: "fell" }
   | { kind: "hurt"; x: number; y: number; z: number; damage: number }
   | { kind: "rise" | "windup" | "lunge"; who: FoeName; id: number; x: number; y: number; z: number; heading: number }
+  /** A nightmare holds its stance against a staggering/flinching blow because of super-armour or stone form. */
+  | { kind: "deflect"; who: FoeName; id: number; reason: DeflectReason; x: number; y: number; z: number }
+  /** A 3-tier decaying combat callout emitted on mood/awareness transitions so internal intent stays legible. */
+  | { kind: "bark"; who: FoeName; id: number; bark: BarkKind; tier: 1 | 2 | 3; x: number; y: number; z: number }
   /** A named attack begins, or strikes. */
   | { kind: "attack"; who: FoeName; id: number; attack: string; blow: boolean; x: number; y: number; z: number }
   /** A piece of a boss breaks. */
@@ -515,6 +606,9 @@ export interface World<Own = any> extends Ground {
   met: boolean;
   /** The same for the scene in which it comes again. */
   returned: boolean;
+  /** Optional AI coordinator/observability diagnostics and pacing director state. */
+  ai?: AiDiagnostics;
+  director?: DirectorState;
   own: Own;
 }
 
@@ -544,12 +638,16 @@ export const headingTo = (a: { x: number; z: number }, b: { x: number; z: number
 /** Hurt by nothing: while he dodges or leaps, and for a moment after a blow. */
 export const isSafe = ({ dodging, safe, leap }: Banisher): boolean => safe > 0 || leap !== null || (dodging !== null && dodging <= DODGE.safe);
 
+/** The night grows bolder with every upgrade he owns, up to `most` of them: `blow` is how much more each makes a blow cost him. */
+export const BOLD = { most: 6, blow: 0.07 } as const;
+export const boldness = (w: World): number => Math.min(BOLD.most, w.upgrades.size);
+
 /** Hurts him, unless he is safe. The answer says whether it did. `safe` is how long nothing else hurts him then: less for what burns on. */
 export function hurt(w: World, damage: number, from: { x: number; y?: number; z: number }, push = 0, safe: number = HERO.safe): boolean {
   const { hero } = w;
   if (isSafe(hero) || w.over || w.won !== null) return false;
   const armor = w.blanket ? (w.blanket.upgraded ? UPGRADED_SPELLS.blanket.armor : SPELLS.blanket.armor) : 1;
-  const dealt = damage * armor;
+  const dealt = damage * armor * (1 + BOLD.blow * boldness(w));
   hero.health = Math.max(0, hero.health - dealt);
   w.lostHealth += dealt;
   hero.safe = safe;
@@ -579,8 +677,46 @@ export function heal(w: World, points: number): void {
   w.hero.health = Math.min(HERO.health, w.hero.health + points);
 }
 
-export function moodOf(foe: Foe, mood: Mood): void {
+export function recordMoodTransition(w: World, foe: Foe, prev: Mood, next: Mood, reason = "mood", fromBlow = false): void {
+  const ai = w.ai;
+  if (!ai || prev === next) return;
+  const last = ai.trace.at(-1);
+  if (last && last.kind === "mood" && last.t === w.time && last.id === foe.id && last.to === next) return;
+  if (ai.maxTrace > 0) {
+    while (ai.trace.length >= ai.maxTrace) ai.trace.shift();
+    ai.trace.push({ t: w.time, id: foe.id, who: foe.who, kind: "mood", from: prev, to: next, reason });
+  }
+  const isDamageInterrupt = fromBlow || next === "flinch" || next === "stagger" || prev === "flinch" || prev === "stagger";
+  const isForwardAttack =
+    (prev === "rise" && next === "chase") || (prev === "windup" && next === "lunge") || (prev === "lunge" && next === "rest");
+  if (isDamageInterrupt || isForwardAttack) return;
+  const times = (ai.toggles[foe.id] ??= []);
+  times.push(w.time);
+  while (times.length > 0 && w.time - times[0]! > 1) times.shift();
+  if (times.length > 3) ai.oscillations++;
+}
+
+export function moodOf(foe: Foe, mood: Mood, reason?: string, w?: World, fromBlow = false): void {
+  const prev = foe.mood;
   [foe.mood, foe.t, foe.struck] = [mood, 0, false];
+  if (w) recordMoodTransition(w, foe, prev, mood, reason ?? "mood", fromBlow);
+}
+/** Unified seconds-until-impact danger calculation shared by threat indicators and pilot bots. */
+export function dangerOf(
+  foe: Foe,
+  kind: Pick<FoeKind, "tune" | "danger" | "boss">,
+  hero: Spot,
+  { includeLunge = false }: { includeLunge?: boolean } = {},
+): number | null {
+  if (kind.danger) return kind.danger(foe);
+  if (foe.mood === "windup") {
+    const gap = flatGap(foe, hero);
+    if (!kind.boss && gap > kind.tune.near + 2) return null;
+    const travel = kind.tune.ranged ? 0 : Math.max(0, gap - kind.tune.reach) / Math.max(1, kind.tune.lungeSpeed);
+    return kind.tune.windup - foe.t + travel;
+  }
+  if (includeLunge && foe.mood === "lunge" && !kind.tune.ranged && !foe.struck) return 0;
+  return null;
 }
 const told = (foe: Foe): { who: FoeName; id: number; x: number; y: number; z: number; heading: number } => ({ who: foe.who, id: foe.id, x: foe.x, y: foe.y, z: foe.z, heading: foe.heading });
 export const tell = (w: World, kind: "rise" | "windup" | "lunge", foe: Foe): void => void w.events.push({ kind, ...told(foe) });

@@ -1,4 +1,5 @@
 import * as THREE from "three";
+import { SHIFT } from "../../../src/levels/places/train-plan";
 import { hex, type Rgb } from "../../../src/ui/campaign/town/mesh";
 import { LIGHT, NOISE, TILE } from "../../../src/ui/campaign/town/shaders";
 import type { TownView } from "../../../src/ui/campaign/town/view";
@@ -30,14 +31,18 @@ const WHIRLS = [[0.36, 0.42, 0.21, 1], [-0.17, 0.31, 0.105, 1], [2.1, 0.55, 0.26
 const around = (a: number, b: number): number => Math.atan2(Math.sin(a - b), Math.cos(a - b));
 /** Middle of the stream of light that runs around the whole sky: it comes down from the left and sweeps under the great whirl. */
 const stream = (a: number): number => 0.5 + 0.1 * Math.sin(a * 2 - 0.9) + 0.06 * Math.sin(a * 3 + 1.4) - 0.17 * Math.exp(-((around(a, 0.36) / 0.4) ** 2));
-/** How far a strand lies above the middle of the stream. Colours follow it and strokes run along it, whirls and all. */
-const strandAt = (a: number, up: number): number => {
-  let off = up - stream(a) + 0.014 * Math.sin(a * 11 + up * 9);
-  for (const [x, y, size, turn] of WHIRLS) {
-    const [dx, dy] = [around(a, x), up - y];
-    off += turn * size * 1.75 * Math.exp((-(dx * dx + dy * dy) / (size * size)) * 1.1);
-  }
-  return off;
+/** How far a strand lies above the middle of the stream. Colours follow it and strokes run along it, whirls and all. The heading comes first: a column of the picture shares it. */
+const strandAt = (a: number): ((up: number) => number) => {
+  const [middle, turned] = [stream(a), WHIRLS.map(([x]) => around(a, x))];
+  return (up) => {
+    let off = up - middle + 0.014 * Math.sin(a * 11 + up * 9);
+    for (let n = 0; n < WHIRLS.length; n++) {
+      const [, y, size, turn] = WHIRLS[n]!;
+      const [dx, dy] = [turned[n]!, up - y];
+      off += turn * size * 1.75 * Math.exp((-(dx * dx + dy * dy) / (size * size)) * 1.1);
+    }
+    return off;
+  };
 };
 
 export function paintSky({ shared }: TownView): void {
@@ -49,16 +54,23 @@ export function paintSky({ shared }: TownView): void {
     for (let i = 0; i < 3; i++) c[i] = c[i]! + (to[i]! * bright - c[i]!) * k;
   };
   const stars = Array.from({ length: 70 }, (_, i) => [((i + hash(i, 3)) / 70) * Math.PI * 2, 0.16 + hash(i, 7) * 1.05, 0.0075 + 0.008 * hash(i, 11) ** 2] as const);
+  const columns = Array.from({ length: w }, (_, i) => {
+    const a = ((i + 0.5) / w) * Math.PI * 2;
+    return { a, strand: strandAt(a), beside: strandAt(a + 0.004), whirls: WHIRLS.map(([x]) => around(a, x)), stars: stars.map(([x]) => around(a, x)), flows: 1 - 0.85 * Math.exp(-((around(a, -0.95) / 0.5) ** 2)), behind: Math.exp(-((around(a, Math.PI) / 1.15) ** 4)), ahead: around(a, 0) };
+  });
   for (let j = 0; j < h; j++) {
     const up = ((j + 0.5) / h) * 1.5 - 0.12;
+    const close = stars.flatMap(([, y, size], n) => (Math.abs(up - y) / size < 3 ? [n] : []));
     for (let i = 0; i < w; i++) {
-      const a = ((i + 0.5) / w) * Math.PI * 2;
+      const column = columns[i]!;
+      const { a, flows, behind, ahead } = column;
       const [rx, ry] = [Math.cos(a), Math.sin(a)];
-      const off = strandAt(a, up);
-      let [fx, fy] = [(strandAt(a, up + 0.004) - off) / 0.004, (off - strandAt(a + 0.004, up)) / 0.004];
+      const off = column.strand(up);
+      let [fx, fy] = [(column.strand(up + 0.004) - off) / 0.004, (off - column.beside(up)) / 0.004];
       let [near, arm] = [0, 0];
-      for (const [x, y, size, turn] of WHIRLS) {
-        const [dx, dy] = [around(a, x), up - y];
+      for (let n = 0; n < WHIRLS.length; n++) {
+        const [, y, size, turn] = WHIRLS[n]!;
+        const [dx, dy] = [column.whirls[n]!, up - y];
         const r = Math.hypot(dx, dy) / size;
         const k = Math.exp(-((r / 0.95) ** 4));
         if (k <= near) continue;
@@ -78,7 +90,6 @@ export function paintSky({ shared }: TownView): void {
       over(deep, ramp(0.5, 0.95, strand) * 0.5);
       over(blue, ramp(0.6, 0.95, fine) * 0.2);
       // Right of the smaller whirl the stream runs out into the smoke.
-      const flows = 1 - 0.85 * Math.exp(-((around(a, -0.95) / 0.5) ** 2));
       const bright = Math.max(Math.exp(-(((up - stream(a)) / 0.11) ** 2)) * flows, near * (0.25 + 0.75 * arm));
       over(blue, bright * (0.3 + 0.5 * strand));
       over(pale, bright * ramp(0.4, 0.8, strand) * 0.8);
@@ -91,17 +102,16 @@ export function paintSky({ shared }: TownView): void {
       over(low, bank * 0.85);
       over(pale, Math.exp(-(((up - crest) / 0.014) ** 2)) * 0.5 * (0.4 + 0.6 * noise(rx * 9 + 3, ry * 9)));
       // Behind the train the last daylight lies low over the land: what falls back stands against it.
-      const behind = Math.exp(-((around(a, Math.PI) / 1.15) ** 4));
       const dusk = behind * Math.exp(-(((up - 0.1) / 0.085) ** 2));
       over(blue, dusk * (0.35 + 0.45 * strand));
       over(pale, dusk * ramp(0.42, 0.8, noise(rx * 3 + 40, up * 46 + ry * 2.2 + 0.6 * Math.sin(a * 5))) * 0.85);
       over(cream, dusk * ramp(0.6, 0.86, noise(rx * 5 + 60, up * 70 + ry * 3 + 0.6 * Math.sin(a * 5))) * 0.6);
       // The fire of the engine on the clouds in front.
-      const ahead = around(a, 0);
       over(rose, Math.exp(-((ahead / 0.36) ** 2) - (Math.max(0, up - 0.02) / 0.17) ** 2) * (0.2 + 0.5 * strand));
       over(deep, Math.exp(-(((ahead - 0.02) / 0.24) ** 2) - ((up - 0.34) / 0.1) ** 2) * 0.35 * strand);
-      for (const [x, y, size] of stars) {
-        const r = Math.hypot(around(a, x) * Math.cos(up), up - y) / size;
+      for (const n of close) {
+        const [, y, size] = stars[n]!;
+        const r = Math.hypot(column.stars[n]! * Math.cos(up), up - y) / size;
         if (r < 3) over(cream, Math.exp(-r * r * 0.9), 1.25);
       }
       const at = (j * w + i) * 4;
@@ -126,7 +136,7 @@ export function paintSky({ shared }: TownView): void {
 // ---------- Clouds, smoke and steam ----------
 
 /** Where the fire is that colours smoke and clouds, and how far it reaches. */
-const FIRE = { at: [0, 5, 206], far: 58 } as const;
+const FIRE = { at: [0, 5, 206 + SHIFT], far: 58 } as const;
 
 const PUFF_VERTEX = /* glsl */ `
 precision highp float;precision highp int;
@@ -271,7 +281,7 @@ interface Cloud {
 }
 /** How long the piece of cloud sea is that comes round again and again. */
 const ROUND = 440;
-export const FUNNEL = { x: 0, y: 9.9, z: 211.6 } as const;
+export const FUNNEL = { x: 0, y: 9.9, z: 211.6 + SHIFT } as const;
 
 export function createNight(view: TownView): { show(air: Air): void } {
   paintSky(view);
@@ -332,7 +342,7 @@ export function createNight(view: TownView): { show(air: Air): void } {
         const side = i % 2 ? 1 : -1;
         const t = (time * 0.3 + i / 46 + hash(i, 2) * 0.03) % 1;
         const grow = Math.sin(Math.min(1, t * 1.15) * Math.PI);
-        near.add(side * (6.8 + hash(i, 4) * 3.4 + t * 8), -3.4 + hash(i, 6) * 2.8 + t * 5, 219 - t * 48, (2 + hash(i, 8) * 2.6) * grow, 1.1, i, 0.85, i, true, 0.75 * (1 - t));
+        near.add(side * (6.8 + hash(i, 4) * 3.4 + t * 8), -3.4 + hash(i, 6) * 2.8 + t * 5, 219 + SHIFT - t * 48, (2 + hash(i, 8) * 2.6) * grow, 1.1, i, 0.85, i, true, 0.75 * (1 - t));
       }
       if (tail !== null) for (let i = 0; i < 24; i++) {
         const t = (time * 0.5 + i / 24) % 1;

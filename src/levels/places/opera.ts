@@ -1,13 +1,20 @@
-import { BROKEN, kindOf } from "../bars";
+import { kindOf } from "../bars";
 import { type BossOwn, press } from "../boss";
 import { FOES } from "../foes";
 import { deal } from "../blows";
 import { meeting } from "../meets/opera";
-import { type Arrival, type Beat, clamp, type FoeName, flatGap, type Gift, hurt, inZone, layZone, type Level, passes, smooth, type Spot, type World } from "../world";
+import { clamp, flatGap, type Gift, inZone, layZone, type Level, passes, smooth, type World } from "../world";
+import { type Above, openAbove, playAbove } from "./opera-above-play";
+import { type Below, openBelow, playBelow } from "./opera-below-play";
+import { type Beyond, openBeyond, playBeyond } from "./opera-beyond-play";
 import {
-  CHAMBER, CROWN, DANCE, DEG, FLATS, FLOORS, FORESTS, GATES, HOUSE, HUNG, LEAPS, LIFT, LIFT_GATE, MOUTHS, MOVERS, OFF, PATH, PIT, round, S, SACKS, STAGE, TERRACES, THUNDER, TROUGHS, VEILS, WALLS, WEIGHTS, WHEEL,
+  CHAMBER, CROWN, DANCE, DEG, FLOORS, FORESTS, GATES, HOUSE, HUNG, LEAPS, LIFT, MOUTHS, MOVERS, OFF, PATH, PIT, RIDES, round, S, SACKS, STAGE, TERRACES, THUNDER, TROUGHS, VEILS, WALLS, WEIGHTS, WHEEL,
 } from "./opera-plan";
-import { type Goals, goals, goesFor, GROANS, playGoals, tie } from "./opera-goals";
+import { type Goals, goals, GROANS, playGoals } from "./opera-goals";
+import { goesFor } from "./opera-pilot";
+import { beats, PARTS, STANDS } from "./opera-programme";
+import { ballAt, sackAt } from "./opera-thunder";
+import { fallOf, hangOver, isDone, isOn, type Knot, type Opera, say, strikeAll, tie, watch, type Weight } from "./opera-tools";
 
 /**
  * The Hushed Opera: once around a stage on which nobody sings. Every part of the house is an instrument of its own, and
@@ -23,11 +30,15 @@ export interface House {
   /** Radians a second at which the dancing floor turns now. */
   turning: number;
   /** For each thing that hangs: the bolt that stands for its knot, or the seconds since it was shot; null before its beat. */
-  hung: ({ bolt: number } | { fell: number } | null)[];
+  hung: Knot[];
   /** How far he is with what ends a number: see `opera-goals.ts`. */
   goals: Goals;
   /** What the last stage does: see `Finale`. */
   finale: Finale;
+  /** What the three detours do: see `opera-below-play.ts` and its neighbours. */
+  below: Below;
+  beyond: Beyond;
+  above: Above;
   /** When a sack or a ball last struck a nightmare, by its number. */
   struck: Map<number, number>;
 }
@@ -35,7 +46,7 @@ export interface Finale {
   /** Seconds since she could be met; null before. */
   set: number | null;
   /** Of each counterweight: the bolt of its lit knot, or null; and the seconds since it was let go. */
-  weights: { bolt: number | null; fell: number | null }[];
+  weights: Weight[];
   /** Seconds since the curtain began to fall, and for which the lift has been going down. */
   curtain: number | null;
   sinks: number;
@@ -44,79 +55,7 @@ export interface Finale {
   balls: number;
   pressed: number;
 }
-type Opera = World<House>;
-
-// ---------- The programme ----------
-
-const beats: Beat[] = [];
-/** Marks on the floor for the numbers of the programme, where late players may come in as well. */
-const STANDS: Record<string, readonly Spot[]> = {};
-let last: string | undefined;
-const spots = (y: number, ...all: readonly (readonly [number, number])[]): Spot[] => all.map(([x, z]) => ({ x, y, z }));
-const gallery = (...all: readonly (readonly [deg: number, r: number])[]): Spot[] => all.map(([deg, r]) => round(HOUSE, r, deg, 6));
-
-/** One number: who plays, line by line, and on which marks. The next line joins when at most two are left of the one before. */
-function concert(id: string, part: number, at: number, idea: string, says: string, stands: readonly Spot[], lines: readonly (readonly (readonly [who: FoeName, mark: number])[])[], more: { first?: string[]; then?: string[]; until?: Beat["until"]; keeps?: boolean } = {}): void {
-  STANDS[id] = stands;
-  const comes = lines.flatMap((line, row) => line.map(([who, mark]): Arrival => {
-    const { x, y, z } = stands[mark]!;
-    return { who, x, z, ...(id !== "crossbeat" && { y: y + (FOES[who].tune.flies ? 1.8 : 0) }), ...(row && { after: row * 6, left: 2 }) };
-  }));
-  beats.push({ id, part, at, ...(last && { after: last }), idea, says, comes, most: 5, ...(more.until && { until: more.until }), first: { adds: [`silk-${id}`, ...(more.first ?? [])] }, then: { removes: [...(more.keeps ? [] : [`silk-${id}`]), ...(more.then ?? [])] } });
-  last = id;
-}
-
-concert("tempo", 0, S.foyer + 1, "A metronome keeps time around the box office, and a second one answers it, under a chandelier on an amber knot", "Bring the chandelier down on their beat: shoot its amber knot.",
-  spots(0, [-5, 243], [-9, 235], [5, 247.5]), [[["metronome", 0]], [["metronome", 1]]], { until: { flag: "tempo" } });
-concert("breath", 0, S.stair + 5, "Horns blow across the horseshoe stair while he climbs it, and metronomes come down to meet him", "Horns over the stair. Climb between their notes.",
-  spots(3, [0, 274], [-6, 276], [6, 276], [0, 278]), [[["horn", 0]], [["metronome", 1], ["metronome", 2]]]);
-concert("duet", 0, S.landing + 1, "Two arms of the stair meet: a soloist behind a row of metronomes", "Keep a clear line to the soloist.",
-  spots(3, [-6.5, 279], [0, 279.6], [6.5, 279], [-7, 273.5], [7, 273.5]), [[["metronome", 0], ["horn", 1], ["metronome", 2]], [["horn", 3], ["horn", 4]]]);
-
-concert("strings", 1, S.ring + 3, "Harps cut the curved balcony from wall to rail, and he has to come past them", "Do not stay among the harps. Get past them, to the curtain.",
-  gallery([207, 26.5], [213, 24], [214, 29], [189, 29]), [[["harp", 0], ["harp", 1], ["metronome", 2]], [["metronome", 3]]], { until: { flag: "strings" }, keeps: true });
-beats.push({ id: "gap", part: 1, at: S.caught - 9, after: "strings", idea: "The great chandelier falls and takes a piece of the balcony with it", says: "The great chandelier is coming down! Then leap from the golden edge.", then: { adds: ["gap"], removes: ["piece", "silk-strings"] }, until: { reach: S.caught + 1 } });
-last = "gap";
-concert("downbeat", 1, S.caught + 1.5, "The balcony is a keyboard: red keys strike on the downbeat", "Red keys strike on the downbeat. Lead the harps across them.",
-  gallery([245, 24], [246, 29], [249.5, 26.5], [236, 23.2]), [[["harp", 0], ["harp", 1]], [["horn", 2], ["harp", 3]]]);
-concert("fugue", 1, S.bend + 1, "Around the last bend, two keys at once with one open interval", "Break the strings while the brass takes a breath.",
-  [...gallery([264, 24], [265, 29]), ...spots(6, [-26.5, 327], [-23.4, 324], [-29.6, 324])], [[["horn", 3], ["harp", 2], ["horn", 4]], [["metronome", 0], ["harp", 2], ["metronome", 1]]]);
-
-concert("roll", 2, S.deck + 1, "Drums charge across the rope deck between swinging sacks of sand", "Let the drum commit, then let the sacks have it.",
-  spots(6, [-29, 347], [-34, 343], [-23.5, 347]), [[["drum", 0]], [["drum", 1], ["horn", 2]]]);
-concert("crossbeat", 2, S.ride - 0.8, "The floor of the fight is a lift on its way down under the stage", "Going down. Hold out until it stops.",
-  spots(6, [-26, 362], [-34, 362], [-30, 362.6], [-34.4, 354], [-25.6, 354]), [[["metronome", 0], ["harp", 1]], [["horn", 2], ["metronome", 3], ["metronome", 4]], [["horn", 0]]], { first: [LIFT_GATE], until: { flag: "crossbeat" } });
-concert("countertime", 2, S.trap + 2, "Iron thunder rolls through two troughs in the floor, and bowls over whoever stands in them", "Thunder in the troughs. Lure two drums into its way.",
-  spots(-5, [-34.5, 380], [-28.5, 381.6], [-22, 373.5], [-35.6, 373.4], [-20.6, 367]), [[["drum", 0], ["metronome", 1], ["drum", 2]], [["horn", 4], ["drum", 0]], [["harp", 3]]], { until: { flag: "countertime" } });
-
-concert("mask", 3, S.wardrobe + 1.5, "Masks look out of three mirrors among the costumes: the rails hide him from them, and them from him", "Break the three mirrors. No mask can see you through costumes.",
-  spots(0, [-24, 409], [-24.5, 401.4], [-36, 409.2]), [[["masque", 0]], [["masque", 1], ["stitcher", 2]]], { until: { flag: "mask" } });
-concert("unmasked", 3, S.dance + 4, "The dancing floor turns under everybody", "The floor turns. Stay on it until the waltz is over.",
-  spots(0, [9, 409], [9, 401], [12.6, 405], [2, 417.6], [2, 392.4]), [[["masque", 0], ["drum", 2], ["masque", 1]], [["metronome", 3], ["harp", 4]]], { until: { flag: "unmasked" } });
-concert("canon", 3, S.dance + 4, "Scenery rises out of the floor, which now turns the other way", "Scenery! Keep a painted forest between you and the horns.",
-  spots(0, [11, 412], [11, 398], [13, 405], [-3, 418], [-3, 392]), [[["horn", 0], ["masque", 2], ["horn", 1]], [["locket", 3], ["harp", 2]]], { first: FLATS.map(({ id }) => id), then: FLATS.map(({ id }) => id) });
-
-concert("pipes", 4, S.terrace + 5, "The first terrace: the organ breathes across it, and its child throws notes over his head", "The great pipes breathe out in rows. Shoot the three bellows between them.",
-  spots(0, [38, 396], [27, 395], [39, 408], [27, 408.6]), [[["organ", 0]], [["organ", 1], ["metronome", 2], ["horn", 3]]], { until: { flag: "pipes" } });
-concert("fortissimo", 4, S.second + 1, "The second terrace: a counterweight over the back row", "A counterweight hangs over the back row. Shoot it down as soon as its knot lights up.",
-  spots(2.5, [27, 378], [31, 370], [38, 371], [24.5, 372], [36, 381.5], [30, 382]), [[["drum", 0], ["organ", 1], ["drum", 2]], [["masque", 3], ["organ", 1], ["harp", 5]]], { until: { flag: "fortissimo" } });
-concert("tutti", 4, S.third + 1, "The third terrace: the whole orchestra, in three lines", "The whole orchestra. Save a candle for the final chord.",
-  spots(5, [35, 344], [30, 345.5], [38.5, 349], [24.5, 346], [39.5, 356], [32, 343.4]), [[["horn", 0], ["drum", 1], ["harp", 2]], [["metronome", 3], ["organ", 5], ["masque", 4]], [["harp", 3], ["drum", 2]]]);
-
-const backdrop = `silk-${meeting.beat}`;
-beats.push({ id: "wings", part: 5, at: S.down + 0.5, idea: "Quiet in the wings: a dressing table, and a call light that turns gold when the curtain rises", says: "The house is full. Wait for your call.", first: { adds: ["silk-wings"] }, then: { removes: ["silk-wings"] }, until: { flag: "wings" } });
-beats.push({ id: meeting.beat, part: 5, at: S.stage + 5, after: "wings", idea: "The soprano takes back her voice, between painted forests and under two counterweights", first: { adds: [backdrop] }, comes: [{ who: "scream", x: 0, y: 0, z: 350, heading: Math.PI }], until: { flag: BROKEN } });
-beats.push({
-  id: "curtain-drop", part: 5, after: meeting.beat, idea: "The curtain falls around them both, and the middle of the stage goes down to the musicians", says: "The orchestra has waited all night.",
-  first: { removes: FORESTS.map(({ id }) => id) }, until: { flag: "pit" },
-});
-beats.push({ id: "last-cadenza", part: 5, after: "curtain-drop", idea: "The Final Cadenza: two harps for wings, thunder in the floor, and the whole orchestra", turns: { x: PIT.x, y: PIT.foot, z: PIT.z, heading: Math.PI } });
-
 // ---------- What the house does ----------
-
-const isDone = (w: Opera, beat: string): boolean => w.beats[beat]!.done !== null;
-const isOn = (w: Opera, beat: string): boolean => w.beats[beat]!.begun !== null && !isDone(w, beat);
-const say = (w: Opera, what: string, { x, y, z }: Spot): void => void w.events.push({ kind: "own", what, x, y, z });
 
 /** Late entrances may be standing right where he has moved. Then they take another mark of the same number. The score itself never changes. */
 function clearEntrances(w: Opera): void {
@@ -198,43 +137,9 @@ function playHouse(w: Opera, dt: number): void {
   else breathe(w, terrace);
 }
 
-/** Something heavy on its way through the room: it hurts whoever is in it, him or them. */
-function strikeAll(w: Opera, at: Spot, r: number, damage: number, points: number, push: { x: number; z: number }, bowls = false): void {
-  const { hero, own } = w;
-  if (Math.hypot(hero.x - at.x, hero.z - at.z) < r + 0.32 && at.y - r < hero.y + 1.7 && at.y + r > hero.y && hurt(w, damage, at)) {
-    [hero.kx, hero.kz] = [push.x, push.z];
-    say(w, "mass-hit", at);
-  }
-  for (const foe of [...w.foes]) {
-    const { tune } = kindOf(foe);
-    if (foe.mood === "rise" || foe.mood === "held" || Math.hypot(foe.x - at.x, foe.z - at.z) > r + tune.radius || at.y - r > foe.y + tune.tall || at.y + r < foe.y) continue;
-    if (w.dream - (own.struck.get(foe.id) ?? -9) < 1) continue;
-    own.struck.set(foe.id, w.dream);
-    // Nothing stops a drum that has begun to roll, except something that rolls faster.
-    const over = bowls && foe.who === "drum";
-    if (over) own.goals.bowled++;
-    say(w, "mass-hit", { x: foe.x, y: foe.y + 1, z: foe.z });
-    deal(w, foe, "mass", { points: over ? tune.health : points, way: [push.x, 0, push.z], push: Math.hypot(push.x, push.z) });
-  }
-}
-export function sackAt(i: number, dream: number): Spot & { angle: number } {
-  const { x, z, pivot, long, swing, period, phase } = SACKS[i]!;
-  const angle = Math.sin((dream / period) * Math.PI * 2 + phase) * swing;
-  return { x: x + Math.sin(angle) * long, y: pivot - Math.cos(angle) * long, z, angle };
-}
-/** Where the ball of a lane is, the seconds until it comes, and how far it has rolled; its place is null while it is behind the wall. */
-export function ballAt(lane: number, dream: number): { at: Spot | null; in: number; way: number } {
-  const { lanes, from, to, speed, period, r } = THUNDER;
-  const t = (dream + (lane * period) / 2) % period;
-  const rolls = (to - from) / speed;
-  const starts = period - rolls;
-  if (t < starts) return { at: null, in: starts - t, way: 0 };
-  const way = (t - starts) * speed;
-  return { at: { x: lane % 2 ? to - way : from + way, y: -5 + r, z: lanes[lane]! }, in: 0, way };
-}
 const thunders = (w: Opera): boolean => isOn(w, "countertime");
 function roll(w: Opera, dt: number): void {
-  if (w.part !== 2) return;
+  if (w.s < S.caught || w.s > S.wardrobe) return;
   if (!isDone(w, "roll")) SACKS.forEach(({ r, damage, foes, period }, i) => {
     const sack = sackAt(i, w.dream);
     const way = Math.sign(sack.x - sackAt(i, w.dream - dt).x);
@@ -256,13 +161,10 @@ function hang(w: Opera, dt: number): void {
       // Where the fall ends the number, the knot lights up once everybody has come.
       const { queue, begun } = w.beats[thing.beat]!;
       const plays = w.time - begun!;
-      if ((thing.beat === "tempo" || thing.beat === "fortissimo") && (plays < 5 || (queue.length && w.foes.length && plays < 14))) return;
+      if ((thing.beat === "tempo" && (plays < 5 || (queue.length && w.foes.length && plays < 14))) || (thing.beat === "fortissimo" && (plays < 12 || (queue.length && plays < 30)))) return;
       w.own.hung[i] = { bolt: tie(w, at) };
-    } else if ("bolt" in state) {
-      if (w.bolts.some(({ id }) => id === state.bolt)) return;
-      w.own.hung[i] = { fell: 0 };
-      say(w, "knot", at);
-    } else {
+    } else if ("bolt" in state) watch(w, w.own.hung, i, at, dt);
+    else {
       const before = state.fell;
       state.fell += dt;
       if (!passes(before, dt, fallOf(thing.up))) return;
@@ -288,29 +190,7 @@ function setStage(w: Opera, dt: number): void {
     say(w, "scene-set", { x: 0, y: 4, z: 344 });
   }
   finale.set += dt;
-  WEIGHTS.forEach((weight, i) => {
-    const state = finale.weights[i]!;
-    const at = { x: weight.x, y: weight.up + weight.knot, z: weight.z };
-    const under = flatGap(she, weight) < weight.r + FOES.scream.tune.radius;
-    if (state.fell !== null) {
-      const before = state.fell;
-      state.fell += dt;
-      if (!passes(before, dt, fallOf(weight.up))) return;
-      say(w, "crash", { x: weight.x, y: 0, z: weight.z });
-      if (under) press(w, she as World<BossOwn>["foes"][number], weight.presses);
-      return;
-    }
-    if (state.bolt !== null && !w.bolts.some(({ id }) => id === state.bolt)) {
-      [state.bolt, state.fell] = [null, 0];
-      say(w, "knot", at);
-    } else if (state.bolt !== null && !under) {
-      w.bolts = w.bolts.filter(({ id }) => id !== state.bolt);
-      state.bolt = null;
-    } else if (state.bolt === null && under && finale.set! > 1.2) {
-      state.bolt = tie(w, at);
-      say(w, "knot-lit", at);
-    }
-  });
+  hangOver(w, WEIGHTS.map((weight) => ({ ...weight, y: 0 })), finale.weights, she, finale.set > 1.2, dt, ({ presses }) => press(w, she as World<BossOwn>["foes"][number], presses));
 }
 /** The curtain falls, sweeps him on to the lift if he stands beside it, and the lift goes down with both of them. */
 function dropCurtain(w: Opera, dt: number): void {
@@ -369,9 +249,6 @@ function playPit(w: Opera, dt: number): void {
     say(w, "mass-hit", { x: she.x, y: she.y + 1, z: she.z });
   }
 }
-/** Seconds that something takes to fall so far. */
-export const fallOf = (high: number): number => Math.sqrt((2 * high) / 18);
-
 function moveHouse(w: Opera, dt: number): void {
   const { own, movers } = w;
   if (own.lift === null && w.beats.crossbeat!.begun !== null) {
@@ -393,8 +270,7 @@ function moveHouse(w: Opera, dt: number): void {
   if (own.chandelier !== null) own.chandelier += dt;
   else if (w.beats.gap!.begun !== null && w.time - w.beats.gap!.begun >= GROANS) {
     own.chandelier = 0;
-    for (const id of ["piece", "silk-strings"]) w.off.add(id);
-    w.off.delete("gap");
+    w.flags.add("gap");
     say(w, "chandelier", { x: CROWN.x, y: CROWN.y, z: CROWN.z });
   }
 }
@@ -402,48 +278,87 @@ function moveHouse(w: Opera, dt: number): void {
 const GIFTS: Gift[] = [
   { what: "star", x: -12, y: 0, z: 230.5 }, { what: "heart", x: 8, y: 3, z: 272.6 },
   // Behind him as he comes on to the balcony: the royal box.
-  { what: "heart", ...round(HOUSE, 26.5, 159, 6) }, { what: "star", ...round(HOUSE, 29.4, 241, 6) },
+  { what: "heart", ...round(HOUSE, 26.5, 159, 6) }, { what: "heart", x: -65.6, y: 3, z: 319.6 },
+  { what: "star", x: -64.4, y: 3, z: 278 },
+  { what: "heart", x: -56 + Math.sin(3.6) * 8.8, y: -1.4, z: 248.5 + Math.cos(3.6) * 8.8 }, { what: "star", x: -12.6, y: -9, z: 253.2 },
+  { what: "heart", x: 5.6, y: -9, z: 314.4 }, { what: "heart", ...round(HOUSE, 20.6, 186, -2.2) }, { what: "star", ...round(HOUSE, 20.6, 212, -2.2) },
+  { what: "star", ...round(HOUSE, 29.4, 241, 6) },
   { what: "heart", x: -35.4, y: 6, z: 349.6 }, { what: "star", x: -19.4, y: -5, z: 383.6 },
-  { what: "heart", x: -36.6, y: 0, z: 400.4 }, { what: "star", x: 0, y: 0, z: 418.4 }, { what: "heart", x: 0, y: 0, z: 391.6 },
+  { what: "heart", x: 0, y: 0, z: 391.6 },
+  { what: "heart", x: 1.4, y: 0, z: 427 }, { what: "heart", x: -10.6, y: 0, z: 455 },
+  { what: "star", x: -57, y: 0, z: 409 }, { what: "heart", x: -44.2, y: 0, z: 399 },
+  { what: "heart", x: -15.6, y: 0, z: 368.6 }, { what: "star", x: -8, y: 0, z: 387 }, { what: "heart", x: 1.4, y: 9, z: 382 },
+  { what: "heart", ...round(DANCE, 14.4, 100, 9) }, { what: "heart", ...round(DANCE, 19.5, 82, 0) },
   { what: "star", x: 25.6, y: 0, z: 394 }, { what: "heart", x: 40.2, y: 2.5, z: 382 }, { what: "heart", x: 40.4, y: 5, z: 343 },
-  { what: "heart", x: 26.6, y: 0, z: 324.4 }, { what: "heart", x: -11, y: 0, z: 347 }, { what: "star", x: 11, y: 0, z: 347 },
+  { what: "heart", x: 27, y: 17, z: 322.4 }, { what: "star", ...round(HOUSE, 24.8, 168, 17) }, { what: "heart", ...round(HOUSE, 24.6, 250, 17) }, { what: "heart", x: -22.4, y: 17, z: 331 },
+  { what: "heart", x: 27.4, y: 0, z: 324.2 }, { what: "heart", x: 16, y: 0, z: 324.4 }, { what: "heart", x: -11, y: 0, z: 347 }, { what: "star", x: 11, y: 0, z: 347 },
   // On the lift once it has come down: until then nobody can see or take them.
   { what: "heart", x: -1.6, y: PIT.foot, z: 340.6 }, { what: "star", x: 1.6, y: PIT.foot, z: 340.6 },
 ];
 const LAST_GIFTS = [GIFTS.length - 2, GIFTS.length - 1];
 
+/** The later the hour, the shorter its players rest between two attacks, and the more they stand: his own weapons have grown as well. */
+export const HOUR = { rests: [0.2, 1.8], stands: [0.94, 0.76], singer: 0.75 } as const;
+function hurry(w: Opera, dt: number): void {
+  const late = w.part / (PARTS.length - 1);
+  const between = ([from, to]: readonly [number, number]): number => from + (to - from) * late;
+  for (const foe of w.foes) {
+    if (kindOf(foe).boss) {
+      foe.guard ??= HOUR.singer;
+      continue;
+    }
+    foe.guard ??= between(HOUR.stands);
+    if (foe.mood === "rest") foe.t += dt * between(HOUR.rests);
+  }
+}
+/** Nobody plays from behind the curtain of his own number: whoever was pushed through it comes back. */
+function holdBack(w: Opera): void {
+  for (const { id, x, y, z, hw, turn } of GATES) {
+    if (w.off.has(id)) continue;
+    const [nx, nz] = [Math.sin(turn), Math.cos(turn)];
+    const out = (one: { x: number; z: number }): number => (one.x - x) * nx + (one.z - z) * nz;
+    const his = Math.sign(out(w.hero)) || 1;
+    for (const foe of w.foes) {
+      const far = out(foe) * his;
+      if (far > 0 || far < -4 || Math.abs(foe.y - y) > 4 || Math.abs((foe.x - x) * nz - (foe.z - z) * nx) > hw + 0.6) continue;
+      foe.x += nx * his * (0.9 - far);
+      foe.z += nz * his * (0.9 - far);
+    }
+  }
+}
+
 export const opera: Level<House> = {
   name: "opera", title: "The Hushed Opera",
-  about: "Final challenge · Once around a silent stage: up the horseshoe stair, down through the machinery, over a floor that turns and past the breathing organ, to face Silent Scream.",
-  parts: [
-    { name: "Overture", at: 0, line: "Somewhere beyond these doors, a singer has lost her voice." },
-    { name: "The String Gallery", at: S.balcony, line: "There is the stage. The way to it goes all around the house." },
-    { name: "Under the Stage", at: S.deck, line: "Ropes, sacks and thunder. This is how miracles are made." },
-    { name: "The Masquerade", at: S.wardrobe, line: "Behind every mask, another stolen voice." },
-    { name: "The Great Organ", at: S.terrace, line: "All the stolen voices, in one breath." },
-    { name: "The Last Aria", at: S.down, line: "The hall holds its breath." },
-  ],
+  about: "Once around a silent stage: up the horseshoe stair, down through the machinery, over a floor that turns and past the breathing organ, to face Silent Scream.",
+  parts: PARTS,
   floors: FLOORS, walls: WALLS, movers: MOVERS, off: OFF, beats, meeting, path: PATH, leaps: LEAPS,
   gifts: GIFTS,
-  rides: { pit: [{ x: PIT.x, y: 0, z: PIT.z }, { x: PIT.x, y: PIT.foot, z: PIT.z }] },
+  rides: RIDES,
   pilot: goesFor,
   rules: {
     create(w) {
-      if (w.part > 2) w.movers.lift!.now.y = LIFT.foot;
+      const down = isDone(w, "crossbeat");
+      if (down) w.movers.lift!.now.y = LIFT.foot;
       for (const i of LAST_GIFTS) w.taken.add(i);
       return {
         goals: goals(),
         finale: { set: null, weights: WEIGHTS.map(() => ({ bolt: null, fell: null })), curtain: null, sinks: 0, ball: 5, balls: 0, pressed: 99 },
-        wait: 2, count: 0, lift: w.part > 2 ? LIFT.seconds : null, chandelier: w.part > 1 ? 99 : null, turning: 0, hung: HUNG.map(({ beat }) => (isDone(w, beat) ? { fell: 99 } : null)), struck: new Map(),
+        wait: 2, count: 0, lift: down ? LIFT.seconds : null, chandelier: isDone(w, "gap") ? 99 : null, turning: 0, hung: HUNG.map(({ beat }) => (isDone(w, beat) ? { fell: 99 } : null)), struck: new Map(),
+        below: openBelow(w), beyond: openBeyond(w), above: openAbove(w),
       };
     },
     step(w, dt) {
-      if (w.part < 5) clearEntrances(w);
+      if (!isDone(w, "wings")) clearEntrances(w);
       moveHouse(w, dt);
+      hurry(w, dt);
+      holdBack(w);
       strikeFoes(w, dt);
       playHouse(w, dt);
       roll(w, dt);
       hang(w, dt);
+      playBelow(w, dt);
+      playBeyond(w, dt);
+      playAbove(w, dt);
       playGoals(w, dt);
       setStage(w, dt);
       dropCurtain(w, dt);
@@ -451,4 +366,3 @@ export const opera: Level<House> = {
     },
   },
 };
-export { DANCE, GATES };

@@ -1,5 +1,5 @@
 import type { Meeting } from "../meet";
-import { UNDER, Y } from "../places/shuttered-plan";
+import { BED, CISTERN, UNDER, Y } from "../places/shuttered-plan";
 
 /**
  * The two scenes of the Kept Bed. In the first the house shuts itself floor by floor around him, and a bed gets up. In the
@@ -32,8 +32,9 @@ export const SLEPT = {
   face: 10.15, cracks: [10.5, 10.85, 11.15], lunges: 11.42,
   rears: 11.85, shrieks: 12.2, name: 12.8, falls: 13.75, ends: 15.8,
 } as const;
-/** Where it stands while it is behind him, and the way it looks. */
-export const BEHIND = { x: 0.35, y: Y.cistern, z: 37.55, heading: 0 } as const;
+/** Where he stands when the second scene begins, and where it stands behind him. */
+export const SECOND_HERO = { x: 0, y: Y.cistern, z: CISTERN.z0 + 4.7, heading: 0 } as const;
+export const BEHIND = { x: 0.35, y: Y.cistern, z: SECOND_HERO.z - 2.65, heading: 0 } as const;
 
 const later = (t: number, from: number, step: number): number => 1 - Math.min(1, Math.max(0, (t - from) / step));
 /** How much of the lamplight each scene leaves, 0 to 1: the page's lamps go by it. */
@@ -44,7 +45,7 @@ export function lampsIn(beat: string, t: number): number {
 
 export const meeting: Meeting = {
   beat: "kept-bed", lasts: KEPT.ends, stages: KEPT.cut, rises: KEPT.cut, again: KEPT.towers,
-  hero: { x: 0, y: Y.court, z: 20.6, heading: 0 },
+  hero: { x: 0, y: Y.court, z: BED.z - 7.6, heading: 0 },
   doing: (t) => ({ act: "kept-wakes", t }),
   cues: [
     { at: KEPT.hush, what: "hush" }, ...KEPT.slams.map((at) => ({ at, what: "slam" })), { at: KEPT.room, what: "siren" }, { at: KEPT.stops, what: "stops" }, { at: KEPT.sits, what: "sits" }, { at: KEPT.kindles, what: "kindles" },
@@ -54,7 +55,7 @@ export const meeting: Meeting = {
 /** The second begins with a boss that has broken: `takeForm` has just made it whole again. */
 export const second: Meeting = {
   beat: "what-slept-under", lasts: SLEPT.ends, stages: SLEPT.cut, rises: 0, again: SLEPT.rears,
-  hero: { x: 0, y: Y.cistern, z: 40.2, heading: 0 },
+  hero: SECOND_HERO,
   doing: (t) => ({ act: "under-wakes", t }),
   place: (t) => (t >= SLEPT.out + 0.25 && t < SLEPT.rears ? BEHIND : UNDER),
   cues: [

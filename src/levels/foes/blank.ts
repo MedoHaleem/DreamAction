@@ -1,4 +1,4 @@
-import { face, gapTo, go, mayAttack, nearerThan, wayTo } from "../minds";
+import { face, gapTo, go, isMoving, mayAttack, nearerThan, wayTo } from "../minds";
 import {
   ahead, blow, type Bolt, chance, clamp, type Foe, type FoeKind, flatGap, floorAt, headingTo, hurt, inZone, isClear, layZone, leadOn, lob, moodOf, passes, PLAIN, roomTo, sees, smooth, type Spot, tell, throwBolt,
   type World, type Zone,
@@ -66,7 +66,6 @@ export interface Blank {
   sure: boolean;
   /** Not one stroke yet: until then it thinks of nothing else. */
   fresh: boolean;
-  kept: { mood: Foe["mood"]; t: number; struck: boolean } | null;
 }
 
 const isPatch = (zone: Zone): boolean => zone.kind === "blank-patch";
@@ -125,14 +124,10 @@ export const blank: FoeKind = {
   },
   shapes,
   starts(w, foe, { clear = null }) {
-    foe.own = { does: "stroke", walks: 1.2 + chance(w), looks: null, waits: 6, fills: FILL.times, got: 0, dry: 0, mark: null, paint: null, covered: false, clear: clear as Blank["clear"], firm: 0, sure: true, fresh: true, kept: null } satisfies Blank;
+    foe.own = { does: "stroke", walks: 1.2 + chance(w), looks: null, waits: 6, fills: FILL.times, got: 0, dry: 0, mark: null, paint: null, covered: false, clear: clear as Blank["clear"], firm: 0, sure: true, fresh: true } satisfies Blank;
   },
   danger: ({ mood, t, own }: Foe<Blank>) => (own.does !== "stroke" ? null : mood === "windup" ? STROKE.windup + STROKE.hits - t : mood === "lunge" && t < STROKE.hits ? STROKE.hits - t : null),
-  takes(_, foe: Foe<Blank>, { points }) {
-    // The stagger comes after this answer, so it goes on from here in its next step.
-    if ((foe.own.firm > 0 || (foe.own.sure && (foe.mood === "windup" || foe.mood === "lunge"))) && foe.mood !== "stagger" && foe.mood !== "flinch") foe.own.kept ??= { mood: foe.mood, t: foe.t, struck: foe.struck };
-    return points;
-  },
+  canReel: (_, foe: Foe<Blank>) => ((foe.own.firm > 0 || (foe.own.sure && (foe.mood === "windup" || foe.mood === "lunge"))) && foe.mood !== "stagger" && foe.mood !== "flinch" ? "firm" : true),
   think(w, foe: Foe<Blank>, dt) {
     const { own } = foe;
     const { hero } = w;
@@ -140,8 +135,6 @@ export const blank: FoeKind = {
     const gap = gapTo(w, foe);
     const to = headingTo(foe, hero);
     [foe.vx, foe.vz] = [0, 0];
-    if (own.kept && foe.mood !== own.kept.mood) Object.assign(foe, own.kept, { t: own.kept.t + dt });
-    own.kept = null;
     own.waits = Math.max(0, own.waits - dt);
     own.firm = Math.max(0, own.firm - dt);
     own.dry = Math.max(0, own.dry - dt);
@@ -270,7 +263,7 @@ export const blank: FoeKind = {
   doing({ mood, t, rests, pace, own }: Foe<Blank>) {
     switch (mood) {
       case "held": return { act: "idle", t: null };
-      case "chase": return own.looks !== null ? { act: "look", t: own.looks } : { act: Math.hypot(pace.ahead, pace.left) > 0.25 ? "walk" : "idle", t: null };
+      case "chase": return own.looks !== null ? { act: "look", t: own.looks } : { act: isMoving({ pace }) ? "walk" : "idle", t: null };
       case "windup": return { act: own.does === "flick" ? "raise" : "windup", t };
       case "lunge": return { act: "stroke", t };
       case "rest":

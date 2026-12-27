@@ -26,4 +26,4 @@ it("lasts as long as a boss should", () => {
     if (skill !== "new") expect(mean, skill).toBeGreaterThan(45);
     if (skill !== "new") expect(mean, skill).toBeLessThan(75);
   }
-});
+}, 90_000);

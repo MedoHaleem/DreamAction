@@ -10,15 +10,15 @@ import { held, mix, smooth, soft, track } from "./camera";
 /** How the Stoker arrives: a body of its own for the scene, with his bones and his iron, in an act that the fight does not know. It is told in seconds of the scene. */
 
 /** Where he is along the train. He faces its tail. */
-const STOOD = 190.75;
-const wayAt = (t: number): number => track(t, [T.comes, STOOD], [T.lands + 0.06, 189.7], [T.lands + 0.4, 189.35], [T.steps[0], 188], [T.steps[1] + 0.08, 186.5]);
+const STOOD = 278.75;
+const wayAt = (t: number): number => track(t, [T.comes, STOOD], [T.lands + 0.06, 277.7], [T.lands + 0.4, 277.35], [T.steps[0], 276], [T.steps[1] + 0.08, 274.5]);
 /** Before the hole in the wall he is as tall as his fire makes him. Nobody sees him shrink: it happens between two shots. */
 export const tallAt = (t: number): number => (t < T.comes ? 1.42 : 1);
 /** Where he stands and what he does, for whoever draws him or something on him. */
 export const placeAt = (t: number): THREE.Matrix4 => new THREE.Matrix4().makeRotationY(Math.PI).scale(new THREE.Vector3(1, 1, 1).multiplyScalar(tallAt(t))).setPosition(0, 0, wayAt(t));
 export const momentAt = (t: number, clock: number): Moment => ({ act: "meet", t, time: clock, seed: 0, way: 0, speed: { ahead: 0, left: 0 } });
 /** From when to when each foot is in the air, and where on the line it comes down. */
-const STEPS = { R: [[T.comes - 0.02, T.lands, 189.45], [T.steps[0] - 0.3, T.steps[0], 187.35]], L: [[T.lands + 0.3, T.lands + 0.62, 188.95], [T.steps[0] + 0.1, T.steps[1], 186.38]] } as const;
+const STEPS = { R: [[T.comes - 0.02, T.lands, 277.45], [T.steps[0] - 0.3, T.steps[0], 275.35]], L: [[T.lands + 0.3, T.lands + 0.62, 276.95], [T.steps[0] + 0.1, T.steps[1], 274.38]] } as const;
 function footAt(side: "L" | "R", t: number, z: number): Posture["footL"] {
   let [at, up, roll]: [number, number, number] = [STOOD + (side === "L" ? -0.12 : 0.1), 0, 0];
   for (const [leaves, lands, to] of STEPS[side]) {

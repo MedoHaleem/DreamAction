@@ -124,17 +124,18 @@ export const effects: Effects = ({ quick, burst, sound, shake }) => {
         burst([event.x, event.y + 0.35, event.z], 5, STONE, 1.2, 0.04, 6);
         return true;
       }
+      if (event.kind === "deflect" && event.who === "queuer" && event.reason === "stone") {
+        // Queuer's stone form already provides its own richer spark burst and stone knock.
+        burst([event.x, event.y, event.z], 8, STONE, 2.8, 0.05, 9);
+        burst([event.x, event.y, event.z], 3, PALE, 2, 0.035, 9);
+        sound("stone", event, 1.3, 1.25);
+        return true;
+      }
       if (event.kind === "shot") {
         for (const { id, hit, to } of [event, ...event.more]) {
           const foe = id === null ? undefined : (w.foes.find((one) => one.id === id && one.who === "queuer") as Foe<Queuer> | undefined);
           if (!foe) continue;
           if (hit === "weak") burst(to, 7, AMBER, 2.2, 0.06, 4);
-          else if ((foe.own.goes !== null && foe.own.goes.mood !== "stagger") || (foe.own.still && foe.mood === "chase")) {
-            // So he sees and hears that little of it arrives.
-            burst(to, 8, STONE, 2.8, 0.05, 9);
-            burst(to, 3, PALE, 2, 0.035, 9);
-            sound("stone", { x: to[0], y: to[1], z: to[2] }, 1.3, 1.25);
-          }
         }
         return false;
       }

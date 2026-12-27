@@ -56,12 +56,22 @@ import * as cloche from "./cloche";
 import * as formalin from "./formalin";
 import * as confessor from "./confessor";
 import * as crone from "./crone";
+import * as diver from "./diver";
+import * as doorway from "./doorway";
+import * as kite from "./kite";
+import * as lustre from "./lustre";
+import * as nestdoll from "./nestdoll";
+import * as pestle from "./pestle";
+import * as porter from "./porter";
+import * as sandglass from "./sandglass";
+import * as weathercock from "./weathercock";
 
 const MADE: Readonly<Record<NewFoe, { creature: Creature; finish?: Finish; effects?: Effects; loose?: RegExp; leaps?: boolean; tells?(foe: Foe, w: World, k: number): unknown }>> = {
   conductor, trunk, blank, hound, queuer, blister, washing, dish, cuckoo, winder, crab, lampeel, tin_hussar,
   stoker, chair, wrongname, cistern, bell, leviathan,
   metronome, horn, harp, drum, masque, organ, scream,
   sleeper,
+  porter, kite, pestle, weathercock, sandglass, diver, nestdoll, lustre, doorway,
   marionette,
   tucked, warder, tallow, eyewall, latchjaw, rocker, wheezer, stitcher, wellwalker, mourner,
   phoropter, sootling, earhorn, locket, clacker, swaddler, cloche, formalin, confessor, crone,

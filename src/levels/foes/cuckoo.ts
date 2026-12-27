@@ -1,8 +1,7 @@
 import { WEAPONS } from "../../arena/weapons";
 import { castRay, carry, footing } from "../ground";
 import { fell } from "../blows";
-import { isMoving } from "../hits";
-import { face, gapTo, go, hover, mayAttack, wayTo } from "../minds";
+import { face, gapTo, go, hover, isMoving, mayAttack, wayTo } from "../minds";
 import { ahead, clamp, type Foe, type FoeKind, headingTo, hurt, moodOf, PLAIN, passes, roomTo, smooth, type Spot, tell, turnTo, type Volume, type World } from "../world";
 import { shapes } from "./cuckoo-shapes";
 

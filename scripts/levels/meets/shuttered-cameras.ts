@@ -47,7 +47,7 @@ export function keptShot(t: number, follow: CameraShot): CameraShot {
 }
 
 /** Its face while it is beside him, and behind its front. */
-const faceAt = (t: number): P3 => [0.38, Y.cistern + track(t, [SLEPT.face, 1.58], [SLEPT.cracks[0] + 0.15, 1.68], [SLEPT.cracks[2] + 0.1, 1.98]), 39.42];
+const faceAt = (t: number): P3 => [0.38, Y.cistern + track(t, [SLEPT.face, 1.58], [SLEPT.cracks[0] + 0.15, 1.68], [SLEPT.cracks[2] + 0.1, 1.98]), second.hero.z - 0.78];
 export const SLEPT_CUTS: readonly number[] = [SLEPT.cut, SLEPT.hands, SLEPT.him, SLEPT.face, SLEPT.rears, SLEPT.name];
 export function sleptShot(t: number, follow: CameraShot): CameraShot {
   const { ends } = SLEPT;

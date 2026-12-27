@@ -89,6 +89,30 @@ export function head(kind: number): PaintMesh {
   if (kind === 3) loft(mesh, [ring([0, 0.06, -0.035], 0.125, 0.1, 8), ring([0, 0.18, -0.03], 0.128, 0.115, 8), ring([0, 0.3, -0.005], 0.105, 0.115, 8), ring([0, 0.365, 0.02], 0.04, 0.05, 8)], hair);
   return mesh;
 }
+/** Mariam as he sees her from afar, from the knees up: white coat, teal headscarf, one hand raised to the pane. She looks along +z. */
+export function mariam(): PaintMesh {
+  const mesh = new PaintMesh();
+  const lit = (color: string, id: number, glow = 0.35): Look => ({ color: hex(color), id, map: FINE_STROKES, glow });
+  const [coat, fold, scarf, skin, dress] = [lit("#dfe6df", 41), lit("#aebfbd", 42), lit("#1f7f84", 43, 0.4), lit("#d79a6c", 44, 0.45), lit("#2c4a5c", 45)];
+  loft(mesh, [
+    ring([0, 0.4, 0], 0.24, 0.18, 10), ring([0, 0.92, 0], 0.2, 0.15, 10), ring([0, 1.1, 0], 0.175, 0.13, 10), ring([0, 1.3, 0], 0.2, 0.135, 10), ring([0, 1.41, 0], 0.2, 0.115, 10), ring([0, 1.49, 0], 0.09, 0.08, 10),
+  ], (r, side) => (r > 2 && (side === 9 || side === 0) ? dress : side === 0 ? fold : coat));
+  // The left arm hangs, the right one is bent up, its palm on the glass.
+  limb(mesh, [[[-0.27, 0.8, 0.05], 0.04], [[-0.27, 1.08, 0], 0.052], [[-0.2, 1.4, 0], 0.068]], coat);
+  mesh.bar([0.2, 1.37, 0.02], [0.33, 1.12, 0.14], 0.055, coat, 7);
+  mesh.bar([0.33, 1.12, 0.14], [0.36, 1.4, 0.32], 0.046, coat, 7);
+  mesh.box(0.36, 1.4, 0.34, 0.09, 0.1, 0.025, skin, "");
+  for (let i = 0; i < 4; i++) mesh.bar([0.325 + i * 0.024, 1.49, 0.345], [0.315 + i * 0.03, 1.585 - Math.abs(i - 1.5) * 0.012, 0.35], 0.011, skin, 4);
+  // Scarf about head, neck and shoulders; the face looks out of it.
+  loft(mesh, [ring([0, 1.38, 0.01], 0.17, 0.14, 10), ring([0, 1.48, 0.01], 0.115, 0.115, 10), ring([0, 1.58, 0], 0.125, 0.13, 10), ring([0, 1.7, -0.01], 0.135, 0.145, 10), ring([0, 1.81, -0.005], 0.11, 0.125, 10), ring([0, 1.87, 0], 0.045, 0.05, 10)], scarf, "last");
+  mesh.lathe(0, 1.54, 0.06, [[0, 0], [0.055, 0.02], [0.088, 0.09], [0.09, 0.15], [0.07, 0.215], [0, 0.235]], skin, 10);
+  for (const s of [-1, 1]) {
+    mesh.box(s * 0.034, 1.655, 0.146, 0.026, 0.014, 0.008, lit("#2a1a1a", 46, 0), "");
+    mesh.box(s * 0.036, 1.688, 0.14, 0.04, 0.007, 0.008, lit("#2a1a1a", 46, 0), "");
+  }
+  mesh.box(0, 1.588, 0.139, 0.036, 0.009, 0.008, lit("#a4503f", 47, 0.2), "");
+  return mesh;
+}
 /** Somebody in a hood behind the counter. */
 export function clerk(): PaintMesh {
   const mesh = new PaintMesh();

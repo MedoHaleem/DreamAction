@@ -1,0 +1,2060 @@
+{
+ "title": "The Loose Rooftops",
+ "level": "rooftops",
+ "from": {
+  "long": 209
+ },
+ "idea": "Everything hangs over nothing. First turn: the gap lies before him, and he learns planks, lines and wind. Second turn: it lies beside him, high up round the outside of things, where the wind and an arrow say who falls. Third turn: it opens under him: a house turns over, a hole walks, and the last piece of the way comes to him on a hook.",
+ "landmark": "The water tower under the red moon: small over the first sheets, larger from the ridge roof, in the film of the cinema, close by behind the hole in the way, beneath him from the hook, and then it turns round. The crane beside it is the second one: its load is the last piece of the way.",
+ "parts": [
+  {
+   "name": "Laundry roof",
+   "at": 0,
+   "plain": false,
+   "line": "Nobody hung this out to dry."
+  },
+  {
+   "name": "Dish roof",
+   "at": 36.85,
+   "plain": true,
+   "line": "Something up here has very good reception."
+  },
+  {
+   "name": "Pigeon loft",
+   "at": 77.62,
+   "plain": false,
+   "line": "Even the pigeons stay indoors tonight."
+  },
+  {
+   "name": "Hanging garden",
+   "at": 96.4,
+   "plain": true,
+   "line": "Speak softly. The flowers are listening."
+  },
+  {
+   "name": "Ridge roof",
+   "at": 154.99,
+   "plain": false,
+   "line": "It does not show where the wind comes from."
+  },
+  {
+   "name": "Billboard and cinema",
+   "at": 192.48,
+   "plain": true,
+   "line": "Tonight: the way you came."
+  },
+  {
+   "name": "The wind turns",
+   "at": 254.98,
+   "plain": false,
+   "line": "You have been here. It has not."
+  },
+  {
+   "name": "Clothes line crossing",
+   "at": 269.22,
+   "plain": true,
+   "line": "Every roof goes its own way."
+  },
+  {
+   "name": "The house that turns over",
+   "at": 354.99,
+   "plain": false,
+   "line": "Mind the ceiling."
+  },
+  {
+   "name": "Hanging cellars",
+   "at": 395.44,
+   "plain": true,
+   "line": "Down here is up there."
+  },
+  {
+   "name": "Gallery of doors",
+   "at": 463.16,
+   "plain": false,
+   "line": "One of them has teeth."
+  },
+  {
+   "name": "Crane yard",
+   "at": 526.46,
+   "plain": true,
+   "line": "The crane is still at work."
+  },
+  {
+   "name": "Last slab",
+   "at": 614.25,
+   "plain": false,
+   "line": "Hold still. Not you."
+  },
+  {
+   "name": "Water tower",
+   "at": 623.99,
+   "plain": true,
+   "line": "It has held its breath for years."
+  }
+ ],
+ "path": [
+  {
+   "x": 2,
+   "y": 0,
+   "z": -2
+  },
+  {
+   "x": 0,
+   "y": 0,
+   "z": 3
+  },
+  {
+   "x": 0,
+   "y": 0,
+   "z": 13
+  },
+  {
+   "x": 0,
+   "y": 0.4,
+   "z": 17.4
+  },
+  {
+   "x": 0,
+   "y": 0.4,
+   "z": 25
+  },
+  {
+   "x": 2,
+   "y": 0.4,
+   "z": 29.6
+  },
+  {
+   "x": 2,
+   "y": 0.9,
+   "z": 34.4
+  },
+  {
+   "x": 3.6,
+   "y": 0.9,
+   "z": 38.6
+  },
+  {
+   "x": 4.6,
+   "y": 0.9,
+   "z": 43.6
+  },
+  {
+   "x": 8.4,
+   "y": 0.9,
+   "z": 47.5
+  },
+  {
+   "x": 13,
+   "y": 0.9,
+   "z": 47.5
+  },
+  {
+   "x": 22,
+   "y": 1.4,
+   "z": 47.5
+  },
+  {
+   "x": 26.5,
+   "y": 1.4,
+   "z": 49
+  },
+  {
+   "x": 26.5,
+   "y": 1.4,
+   "z": 51.8
+  },
+  {
+   "x": 26.5,
+   "y": 2.6,
+   "z": 55.8
+  },
+  {
+   "x": 26,
+   "y": 2.6,
+   "z": 60.4
+  },
+  {
+   "x": 21.6,
+   "y": 2.6,
+   "z": 58.2
+  },
+  {
+   "x": 18.5,
+   "y": 2.6,
+   "z": 58.6
+  },
+  {
+   "x": 12.6,
+   "y": 2.2,
+   "z": 58.6
+  },
+  {
+   "x": 7,
+   "y": 2.2,
+   "z": 61.4
+  },
+  {
+   "x": 0.6,
+   "y": 2.2,
+   "z": 64
+  },
+  {
+   "x": -5,
+   "y": 2.2,
+   "z": 64
+  },
+  {
+   "x": -5.53,
+   "y": 2.7,
+   "z": 61.32
+  },
+  {
+   "x": -7.05,
+   "y": 3.2,
+   "z": 59.05
+  },
+  {
+   "x": -9.32,
+   "y": 3.7,
+   "z": 57.53
+  },
+  {
+   "x": -12,
+   "y": 4.2,
+   "z": 57
+  },
+  {
+   "x": -14.68,
+   "y": 4.7,
+   "z": 57.53
+  },
+  {
+   "x": -16.95,
+   "y": 5.2,
+   "z": 59.05
+  },
+  {
+   "x": -18.47,
+   "y": 5.7,
+   "z": 61.32
+  },
+  {
+   "x": -19,
+   "y": 6.2,
+   "z": 64
+  },
+  {
+   "x": -18.47,
+   "y": 6.7,
+   "z": 66.68
+  },
+  {
+   "x": -16.95,
+   "y": 7.2,
+   "z": 68.95
+  },
+  {
+   "x": -14.68,
+   "y": 7.7,
+   "z": 70.47
+  },
+  {
+   "x": -12,
+   "y": 8.2,
+   "z": 71
+  },
+  {
+   "x": -12,
+   "y": 8.2,
+   "z": 77.6
+  },
+  {
+   "x": -12,
+   "y": 8.2,
+   "z": 96
+  },
+  {
+   "x": -12,
+   "y": 8.4,
+   "z": 102
+  },
+  {
+   "x": -10,
+   "y": 8.6,
+   "z": 109
+  },
+  {
+   "x": -4.4,
+   "y": 8.6,
+   "z": 109
+  },
+  {
+   "x": 11.5,
+   "y": 8.6,
+   "z": 109
+  },
+  {
+   "x": 11.5,
+   "y": 6.5,
+   "z": 98
+  },
+  {
+   "x": 8.4,
+   "y": 6.5,
+   "z": 91
+  },
+  {
+   "x": 12.6,
+   "y": 6.5,
+   "z": 82.6
+  },
+  {
+   "x": 15.4,
+   "y": 4.1,
+   "z": 70.6
+  },
+  {
+   "x": 19.8,
+   "y": 2.6,
+   "z": 66.8
+  },
+  {
+   "x": 26,
+   "y": 2.6,
+   "z": 66.6
+  },
+  {
+   "x": 26,
+   "y": 2.6,
+   "z": 69.5
+  },
+  {
+   "x": 26,
+   "y": 3.2,
+   "z": 74.5
+  },
+  {
+   "x": 28.3,
+   "y": 3.2,
+   "z": 76.8
+  },
+  {
+   "x": 26,
+   "y": 3.2,
+   "z": 79.4
+  },
+  {
+   "x": 26,
+   "y": 3.2,
+   "z": 103.5
+  },
+  {
+   "x": 21,
+   "y": 3.3,
+   "z": 114
+  },
+  {
+   "x": 21,
+   "y": 3.6,
+   "z": 129.2
+  },
+  {
+   "x": 21,
+   "y": 3.6,
+   "z": 134.2
+  },
+  {
+   "x": 25.2,
+   "y": 3.6,
+   "z": 134.2
+  },
+  {
+   "x": 25.2,
+   "y": 3.4,
+   "z": 141.4
+  },
+  {
+   "x": 29.4,
+   "y": 3.4,
+   "z": 141.4
+  },
+  {
+   "x": 37,
+   "y": 3,
+   "z": 141.4
+  },
+  {
+   "x": 39.4,
+   "y": 3,
+   "z": 146.3
+  },
+  {
+   "x": 43,
+   "y": 3,
+   "z": 146.3
+  },
+  {
+   "x": 43,
+   "y": 3,
+   "z": 141.4
+  },
+  {
+   "x": 43,
+   "y": 3,
+   "z": 136.6
+  },
+  {
+   "x": 48.2,
+   "y": 3,
+   "z": 137.2
+  },
+  {
+   "x": 50,
+   "y": 3,
+   "z": 141.4
+  },
+  {
+   "x": 61.5,
+   "y": 0,
+   "z": 141.4
+  },
+  {
+   "x": 66,
+   "y": 0,
+   "z": 137.4
+  },
+  {
+   "x": 72.6,
+   "y": 0,
+   "z": 144.6
+  },
+  {
+   "x": 77.2,
+   "y": 0,
+   "z": 141.4
+  },
+  {
+   "x": 84.7,
+   "y": -1.2,
+   "z": 139
+  },
+  {
+   "x": 94,
+   "y": -2.2,
+   "z": 137
+  },
+  {
+   "x": 104,
+   "y": -3.2,
+   "z": 139.4
+  },
+  {
+   "x": 102.6,
+   "y": -3.6,
+   "z": 149.6
+  },
+  {
+   "x": 101,
+   "y": -4,
+   "z": 157.6
+  },
+  {
+   "x": 101,
+   "y": -4,
+   "z": 171.8
+  },
+  {
+   "x": 101,
+   "y": -4,
+   "z": 178
+  },
+  {
+   "x": 101,
+   "y": 11,
+   "z": 178
+  },
+  {
+   "x": 72.6,
+   "y": 11,
+   "z": 178
+  },
+  {
+   "x": 65,
+   "y": 11,
+   "z": 181
+  },
+  {
+   "x": 61,
+   "y": 11,
+   "z": 177
+  },
+  {
+   "x": 56.6,
+   "y": 11,
+   "z": 174.7
+  },
+  {
+   "x": 48.71,
+   "y": 12,
+   "z": 174.71
+  },
+  {
+   "x": 45.23,
+   "y": 12,
+   "z": 177.51
+  },
+  {
+   "x": 41.23,
+   "y": 12,
+   "z": 179.5
+  },
+  {
+   "x": 36.89,
+   "y": 12,
+   "z": 180.6
+  },
+  {
+   "x": 32.42,
+   "y": 12,
+   "z": 180.74
+  },
+  {
+   "x": 28.03,
+   "y": 12,
+   "z": 179.92
+  },
+  {
+   "x": 23.91,
+   "y": 12,
+   "z": 178.19
+  },
+  {
+   "x": 20.26,
+   "y": 12,
+   "z": 175.61
+  },
+  {
+   "x": 17.24,
+   "y": 12,
+   "z": 172.32
+  },
+  {
+   "x": 14.99,
+   "y": 12,
+   "z": 168.45
+  },
+  {
+   "x": 13.63,
+   "y": 12,
+   "z": 164.2
+  },
+  {
+   "x": 13.2,
+   "y": 12,
+   "z": 159.75
+  },
+  {
+   "x": 13.74,
+   "y": 12,
+   "z": 155.31
+  },
+  {
+   "x": 13.7,
+   "y": 3.8,
+   "z": 155.3
+  },
+  {
+   "x": 13.7,
+   "y": 3.8,
+   "z": 159.7
+  },
+  {
+   "x": 13.7,
+   "y": 4.4,
+   "z": 163.6
+  },
+  {
+   "x": 13.7,
+   "y": 4.4,
+   "z": 168.4
+  }
+ ],
+ "places": [
+  {
+   "name": "Laundry",
+   "shape": "box",
+   "x": 0,
+   "y": 0,
+   "z": 4.5,
+   "hw": 6,
+   "hd": 8.5,
+   "kind": "kept"
+  },
+  {
+   "name": "Second roof",
+   "shape": "box",
+   "x": 0,
+   "y": 0.4,
+   "z": 23.1,
+   "hw": 6.5,
+   "hd": 6.9,
+   "kind": "kept"
+  },
+  {
+   "name": "",
+   "shape": "box",
+   "x": 2,
+   "y": 0.4,
+   "z": 31.8,
+   "hw": 1.3,
+   "hd": 2,
+   "kind": "kept",
+   "goes": true
+  },
+  {
+   "name": "Dish roof",
+   "shape": "box",
+   "x": 4.5,
+   "y": 0.9,
+   "z": 42.3,
+   "hw": 8.5,
+   "hd": 8.7,
+   "kind": "kept"
+  },
+  {
+   "name": "",
+   "shape": "box",
+   "x": 17.5,
+   "y": 0.9,
+   "z": 47.5,
+   "hw": 4.7,
+   "hd": 0.7,
+   "kind": "kept",
+   "goes": true
+  },
+  {
+   "name": "Far dish",
+   "shape": "box",
+   "x": 26,
+   "y": 1.4,
+   "z": 47,
+   "hw": 4,
+   "hd": 5,
+   "kind": "kept"
+  },
+  {
+   "name": "",
+   "shape": "box",
+   "x": 18.6,
+   "y": 1.5,
+   "z": 38.7,
+   "hw": 1.8,
+   "hd": 1.9,
+   "kind": "kept"
+  },
+  {
+   "name": "",
+   "shape": "box",
+   "x": 26.5,
+   "y": 1.4,
+   "z": 53.8,
+   "hw": 1.3,
+   "hd": 2,
+   "kind": "kept",
+   "goes": true
+  },
+  {
+   "name": "Loft roof",
+   "shape": "box",
+   "x": 26,
+   "y": 2.6,
+   "z": 62.6,
+   "hw": 7.5,
+   "hd": 7,
+   "kind": "changed"
+  },
+  {
+   "name": "",
+   "shape": "box",
+   "x": 15.75,
+   "y": 2.6,
+   "z": 58.6,
+   "hw": 0.8,
+   "hd": 3.05,
+   "turn": -1.57,
+   "rise": -0.4,
+   "kind": "new",
+   "goes": true
+  },
+  {
+   "name": "Hanging garden",
+   "shape": "box",
+   "x": 6.8,
+   "y": 2.2,
+   "z": 61.5,
+   "hw": 6.2,
+   "hd": 5.5,
+   "kind": "new"
+  },
+  {
+   "name": "",
+   "shape": "ring",
+   "x": -12,
+   "y": 2.2,
+   "z": 64,
+   "r": 8.5,
+   "inner": 5.5,
+   "rise": 6,
+   "from": 1.57,
+   "to": 6.28,
+   "kind": "new"
+  },
+  {
+   "name": "Dovecote tower",
+   "shape": "ring",
+   "x": -12,
+   "y": 8.2,
+   "z": 64,
+   "r": 5.5,
+   "kind": "new"
+  },
+  {
+   "name": "Ridge roof",
+   "shape": "box",
+   "x": -12,
+   "y": 8.2,
+   "z": 86.4,
+   "hw": 5,
+   "hd": 10,
+   "kind": "new"
+  },
+  {
+   "name": "",
+   "shape": "box",
+   "x": -12,
+   "y": 8.4,
+   "z": 102,
+   "hw": 1.7,
+   "hd": 1.7,
+   "kind": "new"
+  },
+  {
+   "name": "Two chimneys",
+   "shape": "box",
+   "x": -10,
+   "y": 8.6,
+   "z": 109,
+   "hw": 1.7,
+   "hd": 1.7,
+   "kind": "new"
+  },
+  {
+   "name": "Behind the billboard",
+   "shape": "box",
+   "x": 4,
+   "y": 8.6,
+   "z": 109,
+   "hw": 9,
+   "hd": 1.6,
+   "kind": "new"
+  },
+  {
+   "name": "",
+   "shape": "box",
+   "x": 11.5,
+   "y": 8.6,
+   "z": 102.7,
+   "hw": 1.5,
+   "hd": 4.7,
+   "turn": 3.14,
+   "rise": -2.1,
+   "kind": "new"
+  },
+  {
+   "name": "Cinema",
+   "shape": "box",
+   "x": 8,
+   "y": 6.5,
+   "z": 90,
+   "hw": 7,
+   "hd": 8,
+   "kind": "new"
+  },
+  {
+   "name": "Fallen screen",
+   "shape": "box",
+   "x": 14.05,
+   "y": 6.5,
+   "z": 76.1,
+   "hw": 1.6,
+   "hd": 6.08,
+   "turn": 2.9,
+   "rise": -2.5,
+   "kind": "new",
+   "goes": true
+  },
+  {
+   "name": "",
+   "shape": "box",
+   "x": 26,
+   "y": 2.6,
+   "z": 71.9,
+   "hw": 1.95,
+   "hd": 2.5,
+   "kind": "kept"
+  },
+  {
+   "name": "Terrace",
+   "shape": "box",
+   "x": 26,
+   "y": 3.2,
+   "z": 77.4,
+   "hw": 5.5,
+   "hd": 3.2,
+   "kind": "kept"
+  },
+  {
+   "name": "",
+   "shape": "box",
+   "x": 26,
+   "y": 3.1,
+   "z": 86.1,
+   "hw": 2.6,
+   "hd": 2.5,
+   "kind": "kept"
+  },
+  {
+   "name": "Drifting roofs",
+   "shape": "box",
+   "x": 26,
+   "y": 2.8,
+   "z": 98,
+   "hw": 2.4,
+   "hd": 2.3,
+   "kind": "kept"
+  },
+  {
+   "name": "Great roof",
+   "shape": "box",
+   "x": 21,
+   "y": 3.3,
+   "z": 116,
+   "hw": 6.5,
+   "hd": 6,
+   "kind": "kept"
+  },
+  {
+   "name": "Landing",
+   "shape": "box",
+   "x": 21,
+   "y": 3.6,
+   "z": 130.1,
+   "hw": 4,
+   "hd": 2,
+   "kind": "kept"
+  },
+  {
+   "name": "",
+   "shape": "box",
+   "x": 21,
+   "y": 3.5,
+   "z": 134.2,
+   "hw": 2.1,
+   "hd": 2.1,
+   "kind": "kept",
+   "goes": true
+  },
+  {
+   "name": "",
+   "shape": "box",
+   "x": 25.2,
+   "y": 3.5,
+   "z": 134.2,
+   "hw": 2.1,
+   "hd": 2.1,
+   "kind": "kept",
+   "goes": true
+  },
+  {
+   "name": "",
+   "shape": "box",
+   "x": 25.2,
+   "y": 3.5,
+   "z": 141.4,
+   "hw": 2.1,
+   "hd": 2.1,
+   "kind": "kept",
+   "goes": true
+  },
+  {
+   "name": "",
+   "shape": "box",
+   "x": 29.4,
+   "y": 3.5,
+   "z": 141.4,
+   "hw": 2.1,
+   "hd": 2.1,
+   "kind": "kept",
+   "goes": true
+  },
+  {
+   "name": "",
+   "shape": "box",
+   "x": 25.2,
+   "y": 3.5,
+   "z": 145.6,
+   "hw": 2.1,
+   "hd": 2.1,
+   "kind": "kept",
+   "goes": true
+  },
+  {
+   "name": "",
+   "shape": "box",
+   "x": 21,
+   "y": 3.5,
+   "z": 145.6,
+   "hw": 2.1,
+   "hd": 2.1,
+   "kind": "kept",
+   "goes": true
+  },
+  {
+   "name": "Core",
+   "shape": "box",
+   "x": 13.7,
+   "y": 3.6,
+   "z": 145.6,
+   "hw": 2.2,
+   "hd": 2.2,
+   "kind": "kept"
+  },
+  {
+   "name": "House that turns over",
+   "shape": "box",
+   "x": 43,
+   "y": 3,
+   "z": 141.5,
+   "hw": 7,
+   "hd": 7.5,
+   "kind": "new"
+  },
+  {
+   "name": "",
+   "shape": "box",
+   "x": 43,
+   "y": 3,
+   "z": 141.4,
+   "hw": 2.2,
+   "hd": 2.2,
+   "kind": "new",
+   "goes": true
+  },
+  {
+   "name": "Burst main",
+   "shape": "box",
+   "x": 55.75,
+   "y": 3,
+   "z": 141.4,
+   "hw": 1.6,
+   "hd": 5.75,
+   "turn": 1.57,
+   "rise": -3,
+   "kind": "new"
+  },
+  {
+   "name": "Pantry on its head",
+   "shape": "box",
+   "x": 69.5,
+   "y": 0,
+   "z": 141.4,
+   "hw": 8,
+   "hd": 7,
+   "kind": "new"
+  },
+  {
+   "name": "Crane yard",
+   "shape": "box",
+   "x": 64.7,
+   "y": 11,
+   "z": 178,
+   "hw": 8.5,
+   "hd": 7,
+   "kind": "new"
+  },
+  {
+   "name": "Slab on the hook",
+   "shape": "box",
+   "x": 48.7,
+   "y": 12,
+   "z": 174.7,
+   "hw": 4.5,
+   "hd": 4.5,
+   "kind": "new",
+   "goes": true
+  },
+  {
+   "name": "Crane",
+   "shape": "ring",
+   "x": 34,
+   "y": 0,
+   "z": 160,
+   "r": 1.2,
+   "kind": "kept"
+  },
+  {
+   "name": "Last slab",
+   "shape": "box",
+   "x": 13.7,
+   "y": 3.8,
+   "z": 155.3,
+   "hw": 4.5,
+   "hd": 4.5,
+   "kind": "changed",
+   "goes": true
+  },
+  {
+   "name": "",
+   "shape": "box",
+   "x": 13.7,
+   "y": 3.8,
+   "z": 161.6,
+   "hw": 1.3,
+   "hd": 2,
+   "kind": "kept",
+   "goes": true
+  },
+  {
+   "name": "Water tower",
+   "shape": "box",
+   "x": 14.7,
+   "y": 4.4,
+   "z": 174.4,
+   "hw": 12,
+   "hd": 11,
+   "kind": "kept"
+  },
+  {
+   "name": "",
+   "shape": "box",
+   "x": 84.7,
+   "y": -1.2,
+   "z": 139,
+   "hw": 3.2,
+   "hd": 3,
+   "kind": "new"
+  },
+  {
+   "name": "Hanging houses",
+   "shape": "box",
+   "x": 94,
+   "y": -2.2,
+   "z": 137,
+   "hw": 3,
+   "hd": 3,
+   "kind": "new"
+  },
+  {
+   "name": "",
+   "shape": "box",
+   "x": 104,
+   "y": -3.2,
+   "z": 139.2,
+   "hw": 4,
+   "hd": 3.8,
+   "kind": "new"
+  },
+  {
+   "name": "",
+   "shape": "box",
+   "x": 102.6,
+   "y": -3.6,
+   "z": 149.6,
+   "hw": 3,
+   "hd": 3,
+   "kind": "new"
+  },
+  {
+   "name": "Gallery of doors",
+   "shape": "box",
+   "x": 101,
+   "y": -4,
+   "z": 164.2,
+   "hw": 5,
+   "hd": 8,
+   "kind": "new"
+  },
+  {
+   "name": "The scales",
+   "shape": "box",
+   "x": 101,
+   "y": -4,
+   "z": 178,
+   "hw": 2.2,
+   "hd": 2.2,
+   "kind": "new",
+   "goes": true
+  },
+  {
+   "name": "",
+   "shape": "box",
+   "x": 109.6,
+   "y": 11,
+   "z": 178,
+   "hw": 2.2,
+   "hd": 2.2,
+   "kind": "new",
+   "goes": true
+  },
+  {
+   "name": "Scaffold",
+   "shape": "box",
+   "x": 85.9,
+   "y": 11,
+   "z": 178,
+   "hw": 12.7,
+   "hd": 2,
+   "kind": "new"
+  }
+ ],
+ "beats": [
+  {
+   "id": "sheet",
+   "name": "A sheet is not a sheet",
+   "at": 0,
+   "kind": "fight",
+   "heat": 2,
+   "is": "kept",
+   "idea": "Nine sheets hang on the lines and one of them has two hollow eyes. Over the sheets, small under the moon, the water tower is seen for the first time.",
+   "who": [
+    "washing ×1"
+   ]
+  },
+  {
+   "id": "lines",
+   "name": "Along the lines",
+   "at": 20.4,
+   "kind": "fight",
+   "heat": 4,
+   "is": "kept",
+   "idea": "The lines are its road; shot down from one it is slow on foot. One chimney too many wakes up.",
+   "who": [
+    "washing ×2",
+    "sootling ×1"
+   ]
+  },
+  {
+   "id": "head",
+   "name": "It turns its head",
+   "at": 37.65,
+   "kind": "fight",
+   "heat": 4,
+   "is": "kept",
+   "idea": "A red cone sweeps the roof; chimneys and tanks throw shadows in it. The hook on its line of hair fetches him out of a shadow.",
+   "who": [
+    "dish ×1",
+    "rocker ×1"
+   ]
+  },
+  {
+   "id": "plank",
+   "name": "The plank",
+   "at": 51.28,
+   "kind": "puzzle",
+   "heat": 5,
+   "is": "kept",
+   "idea": "Nine metres without cover, and the dish on the far side can see it. Wait until it looks away, or make it.",
+   "who": [
+    "dish ×1"
+   ]
+  },
+  {
+   "id": "wind",
+   "name": "The wind",
+   "at": 79.12,
+   "kind": "fight",
+   "heat": 6,
+   "is": "changed",
+   "idea": "Gusts push towards the open side; laundry and pigeons show them a second before. The doors of the loft stay shut. The third gust throws the great aerial down over the open side, and there it lies as a bridge.",
+   "who": [
+    "teeth ×3",
+    "swaddler ×1"
+   ]
+  },
+  {
+   "id": "mast",
+   "name": "The fallen aerial",
+   "at": 88.29,
+   "kind": "puzzle",
+   "heat": 3,
+   "is": "new",
+   "idea": "Six metres on a lattice mast that rolls in every gust. Behind the chimney he waits for the calm, and then he runs."
+  },
+  {
+   "id": "garden",
+   "name": "Everything he says",
+   "at": 97.2,
+   "kind": "fight",
+   "heat": 5,
+   "is": "new",
+   "idea": "In the garden stands a horn among the flower horns that keeps each of his shots and plays it back as a ring: fire little, and let the planters take the echo. A flower pot is a chimney pot.",
+   "who": [
+    "earhorn ×2",
+    "sootling ×2",
+    "teeth ×5",
+    "washing ×2"
+   ]
+  },
+  {
+   "id": "dovecote",
+   "name": "Round the outside",
+   "at": 113.97,
+   "kind": "travel",
+   "heat": 4,
+   "is": "new",
+   "idea": "A stair without a rail winds up round the dovecote. The wind keeps its way and he does not: here it presses him to the wall, there it pulls him off. Niches for pigeons hold him. On the very top a weathercock creaks round before every gust."
+  },
+  {
+   "id": "crown",
+   "name": "The empty spike",
+   "at": 145.3,
+   "kind": "quiet",
+   "heat": 1,
+   "is": "new",
+   "idea": "Up here lie the way he came and the way he has to go, the shut loft right below. A star on the crown of the tower, and the spike on which the cock stood is empty."
+  },
+  {
+   "id": "cock",
+   "name": "Read the arrow",
+   "at": 156.39,
+   "kind": "fight",
+   "heat": 5,
+   "is": "new",
+   "idea": "The first weathercock, alone, on a long roof without a wall. The wind turns its arrow, the arrow says where it will run, and it runs over the edge for whoever stands there and steps aside.",
+   "who": [
+    "weathercock ×2"
+   ]
+  },
+  {
+   "id": "ringing",
+   "name": "Two calls over the gap",
+   "at": 166.29,
+   "kind": "travel",
+   "heat": 4,
+   "is": "new",
+   "idea": "Two chimney heads stand free in the air, and a phone hangs over each leap. In the air he cannot shoot: hang up first, then leap.",
+   "who": [
+    "phone ×2"
+   ]
+  },
+  {
+   "id": "poster",
+   "name": "Behind the billboard",
+   "at": 192.68,
+   "kind": "fight",
+   "heat": 6,
+   "is": "new",
+   "idea": "Along the narrow boards behind a lit giant face. The eyes of the poster are two holes, and what looks through them unsteadies the hand of whoever stares back: shoot in glances, go on while the bulbs are dark.",
+   "who": [
+    "eyewall ×2",
+    "teeth ×5"
+   ]
+  },
+  {
+   "id": "newsreel",
+   "name": "Newsreel",
+   "at": 219.68,
+   "kind": "quiet",
+   "heat": 2,
+   "is": "new",
+   "idea": "An empty cinema on a roof runs a film: the water tower, seen from above, and in the last picture it is not where it was. A star in the front row."
+  },
+  {
+   "id": "matinee",
+   "name": "The screen comes down",
+   "at": 220.68,
+   "kind": "fight",
+   "heat": 7,
+   "is": "new",
+   "idea": "The projector throws the shadow of the arrow large on the screen, so that he reads it even behind the seats. Then the screen itself has two hollow eyes and lets go.",
+   "who": [
+    "weathercock ×2",
+    "washing ×7",
+    "teeth ×4",
+    "rocker ×1"
+   ]
+  },
+  {
+   "id": "slide",
+   "name": "Down the screen",
+   "at": 235.33,
+   "kind": "travel",
+   "heat": 3,
+   "is": "new",
+   "idea": "What is left of the screen lies aslant down to the loft roof, where he started. Reels roll down it behind him; at its end he leaps."
+  },
+  {
+   "id": "champion",
+   "name": "The wind has turned",
+   "at": 255.48,
+   "kind": "set",
+   "heat": 8,
+   "is": "changed",
+   "idea": "The same roof, but the wind blows the other way, the lee is on the other side and the wall there is gone. The great cock (champion, feels 0.65 of each shot) breaks a piece off the edge wherever its charge ends. When it falls the doors of the loft burst.",
+   "who": [
+    "weathercock ×1 champion",
+    "rocker ×1 at half",
+    "teeth ×2 at half",
+    "washing ×1 at half"
+   ]
+  },
+  {
+   "id": "quiet",
+   "name": "The pigeons",
+   "at": 263.49,
+   "kind": "quiet",
+   "heat": 1,
+   "is": "changed",
+   "idea": "The doors are broken and hundreds of pigeons fly against the moon. No wind. A star on the terrace."
+  },
+  {
+   "id": "drift",
+   "name": "Drifting roofs",
+   "at": 272.27,
+   "kind": "travel",
+   "heat": 4,
+   "is": "kept",
+   "idea": "Two small roofs float past one another; he leaps when they are near. The third one casts off with him."
+  },
+  {
+   "id": "washing-day",
+   "name": "It throws the washing",
+   "at": 307.48,
+   "kind": "fight",
+   "heat": 7,
+   "is": "changed",
+   "idea": "A dish holds him in its beam while Washing comes along the ropes, and a hook pulls him out from behind the real sheets.",
+   "who": [
+    "dish ×2",
+    "washing ×5",
+    "rocker ×1",
+    "teeth ×3"
+   ]
+  },
+  {
+   "id": "falls",
+   "name": "The house falls away",
+   "at": 326.88,
+   "kind": "travel",
+   "heat": 5,
+   "is": "changed",
+   "idea": "Each slab breaks off two seconds after he steps on it. Two of them, on his right, lead only to a heart on the core and back; the way goes on to the left."
+  },
+  {
+   "id": "missing",
+   "name": "The last piece is missing",
+   "at": 354.99,
+   "kind": "quiet",
+   "heat": 1,
+   "is": "new",
+   "idea": "From here he sees it all: the tower close by, a hole where the way should lead to it, and the missing slab high up on the hook of the crane."
+  },
+  {
+   "id": "breath",
+   "name": "It draws breath",
+   "at": 357.9,
+   "kind": "fight",
+   "heat": 6,
+   "is": "new",
+   "idea": "Mouth-Bellows stands at the open edge and draws all air, and him, towards itself and the gap behind it. Keep the hut or a chimney between, or shoot the valve while it breathes in.",
+   "who": [
+    "wheezer ×2",
+    "teeth ×4",
+    "washing ×3"
+   ]
+  },
+  {
+   "id": "turns-over",
+   "name": "The house turns over",
+   "at": 366.36,
+   "kind": "set",
+   "heat": 4,
+   "is": "new",
+   "idea": "In the hut on the stairs the door falls shut, the lamp swings up to the ceiling and light runs past the hatch. The far door opens on the same place, and it is the cellar."
+  },
+  {
+   "id": "pit",
+   "name": "The gap that walks",
+   "at": 372.16,
+   "kind": "fight",
+   "heat": 7,
+   "is": "new",
+   "idea": "The same place on its head: pipes, coal and roots, light from below. A hole in this floor gets up and walks. Whoever is pushed over its rim is gone, and that goes for the jaws as well.",
+   "who": [
+    "wellwalker ×2",
+    "teeth ×7",
+    "washing ×5",
+    "weathercock ×1"
+   ]
+  },
+  {
+   "id": "main",
+   "name": "The burst main",
+   "at": 384.46,
+   "kind": "travel",
+   "heat": 3,
+   "is": "new",
+   "idea": "Down on the back of a water pipe. At two cracks a jet stands across the way and drops for two seconds: run under it as it falls."
+  },
+  {
+   "id": "pantry",
+   "name": "The pantry on its head",
+   "at": 396.54,
+   "kind": "quiet",
+   "heat": 1,
+   "is": "new",
+   "idea": "A laid table hangs from the ceiling and a candle burns downwards. A heart and a star. Drops fall upwards, one by one, to where the tower stands."
+  },
+  {
+   "id": "swing",
+   "name": "Hanging houses",
+   "at": 415.23,
+   "kind": "travel",
+   "heat": 5,
+   "is": "new",
+   "idea": "Four small houses hang head down on their chains. His own landing sets each one swinging: he goes on as it swings forward, or waits one swing."
+  },
+  {
+   "id": "lodger",
+   "name": "Somebody lives here",
+   "at": 441.59,
+   "kind": "fight",
+   "heat": 5,
+   "is": "new",
+   "idea": "On the third house stands what was wrapped away under it. It swings its bundle in time with the house: behind the burning bundle he is safe, and pushed as the house tips, it goes over the eaves.",
+   "who": [
+    "swaddler ×1",
+    "teeth ×2"
+   ]
+  },
+  {
+   "id": "count",
+   "name": "Count the doors",
+   "at": 463.46,
+   "kind": "quiet",
+   "heat": 1,
+   "is": "new",
+   "idea": "Seven seconds to himself. Door after door is knocked at from behind, and a thread of light stands round it for a moment. Four doors, and five knocks: the last comes from where there is none."
+  },
+  {
+   "id": "doors",
+   "name": "Five doors",
+   "at": 463.46,
+   "kind": "fight",
+   "heat": 6,
+   "is": "new",
+   "idea": "Doors stand in their frames with nothing behind them. Four more are no doors: they walk and let no shot through until they open to grab. What looks out of the wallpaper of another keeps his hand unsteady. They come in three turns: the next ones only when most of the last have gone.",
+   "who": [
+    "latchjaw ×4",
+    "eyewall ×1",
+    "teeth ×4",
+    "washing ×2"
+   ]
+  },
+  {
+   "id": "scales",
+   "name": "The scales",
+   "at": 481.96,
+   "kind": "puzzle",
+   "heat": 4,
+   "is": "new",
+   "idea": "Two platforms on one rope over a wheel. Three sacks of ballast hang from his own side; each one he shoots off lets him rise by five metres. The wind swings them."
+  },
+  {
+   "id": "above",
+   "name": "Above everything",
+   "at": 499.46,
+   "kind": "quiet",
+   "heat": 2,
+   "is": "new",
+   "idea": "Along the scaffold, higher than all roofs. For the first time he looks down on the water tower, and it has turned its hatch this way. The slab he needs hangs behind the yard. A star."
+  },
+  {
+   "id": "yard",
+   "name": "The crane yard",
+   "at": 528.06,
+   "kind": "fight",
+   "heat": 8,
+   "is": "new",
+   "idea": "All of it at once, and each asks one thing: the arrow says where not to stand, the horn says do not shoot too much, the bellows says do not stand in the open. The amber brake of the crane stands in the middle.",
+   "who": [
+    "wheezer ×1",
+    "weathercock ×3",
+    "earhorn ×1",
+    "washing ×5"
+   ]
+  },
+  {
+   "id": "hook",
+   "name": "On the hook",
+   "at": 551.11,
+   "kind": "set",
+   "heat": 3,
+   "is": "new",
+   "idea": "The crane swings the slab with him on it over the gap, past the red moon and close beside the head of the water tower. As he passes, its hatch turns after him."
+  },
+  {
+   "id": "overhead",
+   "name": "Passengers",
+   "at": 567.61,
+   "kind": "travel",
+   "heat": 4,
+   "is": "new",
+   "idea": "While the slab still hangs, two sheets come down along the ropes of the hook. Every push swings the slab, and whoever is on its low side slides to the ropes at the edge.",
+   "who": [
+    "washing ×2"
+   ]
+  },
+  {
+   "id": "stand",
+   "name": "Hold the balance",
+   "at": 614.43,
+   "kind": "fight",
+   "heat": 8,
+   "is": "changed",
+   "idea": "The slab is back in its place and tips to wherever most of them stand. The last guest is heavy: the cock's charge tips it all the way, and it goes over the edge it runs at.",
+   "who": [
+    "washing ×4",
+    "teeth ×8",
+    "weathercock ×1"
+   ]
+  },
+  {
+   "id": "hush",
+   "name": "Nothing moves",
+   "at": 618.33,
+   "kind": "quiet",
+   "heat": 1,
+   "is": "new",
+   "idea": "The plank lies, a heart lies on it. The wind is gone, the lines hang straight, one drop falls."
+  },
+  {
+   "id": "cistern",
+   "name": "The Cistern",
+   "at": 626.79,
+   "kind": "boss",
+   "heat": 10,
+   "is": "kept",
+   "idea": "The water tower that he has seen from every roof turns round. Its roof loses its edges, as the loft did, and it draws breath, as the bellows did.",
+   "who": [
+    "cistern ×1"
+   ]
+  }
+ ],
+ "sights": [
+  {
+   "from": {
+    "x": 0,
+    "z": 3
+   },
+   "to": {
+    "x": 13.7,
+    "z": 172
+   },
+   "label": "The water tower, small, over the first sheets"
+  },
+  {
+   "from": {
+    "x": -12,
+    "z": 80
+   },
+   "to": {
+    "x": 11,
+    "z": 172
+   },
+   "label": "The tower from the ridge roof"
+  },
+  {
+   "from": {
+    "x": 37,
+    "z": 141.4
+   },
+   "to": {
+    "x": 17,
+    "z": 170
+   },
+   "label": "The tower close by"
+  },
+  {
+   "from": {
+    "x": 37,
+    "z": 143
+   },
+   "to": {
+    "x": 48,
+    "z": 170
+   },
+   "label": "The last slab on the hook"
+  },
+  {
+   "from": {
+    "x": 26,
+    "z": 60
+   },
+   "to": {
+    "x": -5,
+    "z": 65
+   },
+   "label": "The cock on the dovecote"
+  }
+ ],
+ "loops": [
+  {
+   "from": {
+    "x": 34.5,
+    "z": 67.5
+   },
+   "to": {
+    "x": 34.5,
+    "z": 57.5
+   },
+   "label": "back on the same roof, the wind turned"
+  },
+  {
+   "from": {
+    "x": 37,
+    "z": 156
+   },
+   "to": {
+    "x": 49,
+    "z": 156
+   },
+   "label": "same roof, now a cellar"
+  }
+ ],
+ "moves": [
+  {
+   "what": "Every old floor keeps its coordinates; nothing old is shifted, the boss's roof and its scene neither.",
+   "shift": 0
+  },
+  {
+   "what": "Loft roof: the eastern parapet goes down at the return, the way out is the hole that is there in the western one (z 57.6 to 60).",
+   "shift": 0
+  },
+  {
+   "what": "Beat `wind` no longer opens the loft: its third gust lays the aerial (new floor `aerial`). The flag `loft-opens` is set by the champion's last charge. `quiet` follows `champion`, and `drift` follows `quiet`.",
+   "shift": 0
+  },
+  {
+   "what": "Wind: `moveWind` blows only on the loft today. It gets a place, a direction and a strength for each stretch: loft and aerial -x, dovecote -x, ridge roof turning, loft again +x.",
+   "shift": 0
+  },
+  {
+   "what": "Slabs 4 and 5 and the core are off the way now: they lead to a heart, and `leap-core` gets a leap back. Slab 6 is on the way; its star moves to the crown of the dovecote. `falls` ends as he reaches the turned house.",
+   "shift": 0
+  },
+  {
+   "what": "The tipping floor is not there until the crane has set it down (`off`); `leap-tipping` from the core goes. The crane keeps its foot (34, 160); its hook runs at 20.8 m of its 23 m arm and its load of bricks becomes the slab.",
+   "shift": 0
+  },
+  {
+   "what": "Scenery in the way moves aside: the far houses at (2, 104), (-20, 96), (52, 132) and (-27, 62), and the ropes with washing from (34, 145) to (48, 134) and from (-23, 58.6) to (-4.7, 48.6).",
+   "shift": 12
+  },
+  {
+   "what": "Fourteen parts instead of six: `Bare pillars` is no part of its own any more, it belongs to the crossing. The numbers in `part` of the old beats change with it.",
+   "shift": 0
+  }
+ ],
+ "leaps": [
+  {
+   "id": "leap-lines",
+   "from": {
+    "x": 0,
+    "y": 0,
+    "z": 13
+   },
+   "to": {
+    "x": 0,
+    "y": 0.4,
+    "z": 17.4
+   }
+  },
+  {
+   "id": "leap-pocket",
+   "from": {
+    "x": 13,
+    "y": 0.9,
+    "z": 38.7
+   },
+   "to": {
+    "x": 17.900000000000002,
+    "y": 1.5,
+    "z": 38.7
+   }
+  },
+  {
+   "id": "leap-pocket-back",
+   "from": {
+    "x": 16.8,
+    "y": 1.5,
+    "z": 38.7
+   },
+   "to": {
+    "x": 11.9,
+    "y": 0.9,
+    "z": 38.7
+   }
+  },
+  {
+   "id": "leap-a",
+   "from": {
+    "x": 26,
+    "y": 3.2,
+    "z": 80.6
+   },
+   "to": {
+    "x": 26,
+    "y": 3.1,
+    "z": 85
+   }
+  },
+  {
+   "id": "leap-b",
+   "from": {
+    "x": 26,
+    "y": 3.1,
+    "z": 88.6
+   },
+   "to": {
+    "x": 26,
+    "y": 2.8,
+    "z": 93
+   }
+  },
+  {
+   "id": "leap-c",
+   "from": {
+    "x": 26,
+    "y": 2.8,
+    "z": 100
+   },
+   "to": {
+    "x": 26,
+    "y": 3.3,
+    "z": 104.4
+   }
+  },
+  {
+   "id": "leap-pillars",
+   "from": {
+    "x": 21,
+    "y": 3.3,
+    "z": 122
+   },
+   "to": {
+    "x": 21,
+    "y": 3.6,
+    "z": 129.3
+   }
+  },
+  {
+   "id": "leap-slab",
+   "from": {
+    "x": 25.2,
+    "y": 3.6,
+    "z": 136.3
+   },
+   "to": {
+    "x": 25.2,
+    "y": 3.4,
+    "z": 140.5
+   }
+  },
+  {
+   "id": "leap-core",
+   "from": {
+    "x": 18.9,
+    "y": 3.5,
+    "z": 145.6
+   },
+   "to": {
+    "x": 14.7,
+    "y": 3.6,
+    "z": 145.6
+   }
+  },
+  {
+   "id": "leap-core-back",
+   "from": {
+    "x": 15.9,
+    "y": 3.6,
+    "z": 145.6
+   },
+   "to": {
+    "x": 20.1,
+    "y": 3.5,
+    "z": 145.6
+   }
+  },
+  {
+   "id": "leap-stair",
+   "from": {
+    "x": 0.6,
+    "y": 2.2,
+    "z": 64
+   },
+   "to": {
+    "x": -4.6,
+    "y": 2.2,
+    "z": 64.4
+   }
+  },
+  {
+   "from": {
+    "x": -11,
+    "y": 8.2,
+    "z": 72.6
+   },
+   "to": {
+    "x": -11.4,
+    "y": 8.2,
+    "z": 77.5
+   }
+  },
+  {
+   "from": {
+    "x": -12,
+    "y": 8.2,
+    "z": 96.4
+   },
+   "to": {
+    "x": -12,
+    "y": 8.4,
+    "z": 101.4
+   }
+  },
+  {
+   "from": {
+    "x": -11.4,
+    "y": 8.4,
+    "z": 103.7
+   },
+   "to": {
+    "x": -10.3,
+    "y": 8.6,
+    "z": 108.4
+   }
+  },
+  {
+   "from": {
+    "x": -8.3,
+    "y": 8.6,
+    "z": 109
+   },
+   "to": {
+    "x": -3.9,
+    "y": 8.6,
+    "z": 109
+   }
+  },
+  {
+   "id": "leap-loft",
+   "from": {
+    "x": 15.4,
+    "y": 4.1,
+    "z": 70.5
+   },
+   "to": {
+    "x": 19.7,
+    "y": 2.6,
+    "z": 66.9
+   }
+  },
+  {
+   "id": "leap-turned",
+   "from": {
+    "x": 31.5,
+    "y": 3.4,
+    "z": 141.4
+   },
+   "to": {
+    "x": 37.1,
+    "y": 3,
+    "z": 141.4
+   }
+  },
+  {
+   "id": "leap-house-1",
+   "from": {
+    "x": 77.5,
+    "y": 0,
+    "z": 141
+   },
+   "to": {
+    "x": 82.6,
+    "y": -1.2,
+    "z": 139.8
+   }
+  },
+  {
+   "id": "leap-house-2",
+   "from": {
+    "x": 87.9,
+    "y": -1.2,
+    "z": 138.2
+   },
+   "to": {
+    "x": 92.1,
+    "y": -2.2,
+    "z": 137.8
+   }
+  },
+  {
+   "id": "leap-house-3",
+   "from": {
+    "x": 97,
+    "y": -2.2,
+    "z": 138
+   },
+   "to": {
+    "x": 101.1,
+    "y": -3.2,
+    "z": 138.4
+   }
+  },
+  {
+   "id": "leap-house-4",
+   "from": {
+    "x": 102.8,
+    "y": -3.2,
+    "z": 143
+   },
+   "to": {
+    "x": 102.6,
+    "y": -3.6,
+    "z": 147.7
+   }
+  },
+  {
+   "id": "leap-gallery",
+   "from": {
+    "x": 102.2,
+    "y": -3.6,
+    "z": 152.6
+   },
+   "to": {
+    "x": 101.6,
+    "y": -4,
+    "z": 157.3
+   }
+  },
+  {
+   "id": "leap-scales",
+   "from": {
+    "x": 101,
+    "y": -4,
+    "z": 172.2
+   },
+   "to": {
+    "x": 101,
+    "y": -4,
+    "z": 176.9
+   }
+  },
+  {
+   "id": "leap-hook",
+   "from": {
+    "x": 56.2,
+    "y": 11,
+    "z": 174.7
+   },
+   "to": {
+    "x": 52,
+    "y": 12,
+    "z": 174.7
+   }
+  }
+ ],
+ "gifts": [
+  {
+   "what": "star",
+   "at": "(11.4, 0.9, 36)"
+  },
+  {
+   "what": "star",
+   "at": "(19.4, 1.5, 39.8)"
+  },
+  {
+   "what": "star",
+   "at": "(28.3, 3.2, 76.8)"
+  },
+  {
+   "what": "heart",
+   "at": "(13.7, 3.6, 145.6)"
+  },
+  {
+   "what": "star",
+   "at": "(-12, 8.2, 64)"
+  },
+  {
+   "what": "star",
+   "at": "(4, 6.5, 86.2)"
+  },
+  {
+   "what": "heart",
+   "at": "(75.6, 0, 142.6)"
+  },
+  {
+   "what": "star",
+   "at": "(66.2, 0, 145.4)"
+  },
+  {
+   "what": "heart",
+   "at": "(98, -4, 157.8)"
+  },
+  {
+   "what": "heart",
+   "at": "(91, 11, 178)"
+  },
+  {
+   "what": "star",
+   "at": "(84, 11, 178)"
+  },
+  {
+   "what": "heart",
+   "at": "(57.4, 11, 172.4)"
+  },
+  {
+   "what": "heart",
+   "at": "(23.9, 12, 178.2), on the ride of the hook"
+  },
+  {
+   "what": "heart",
+   "at": "(13.7, 4.1, 161.6)"
+  }
+ ],
+ "storeys": "Two storeys of light, parted at y 9.5: the crane yard, the scaffold and the slab on its way over the water tower lie in the upper one. Top and cellar of the house that turns over lie at one place and height: both sides hang their lamps at the same spots, so that one light map does for both, and the picture changes its colour. Bounds become [-40, 125, -30, 206].",
+ "look": {
+  "first": "Ultramarine and brick as now, moon small behind the sheets, lamps ochre.",
+  "second": "High and windy: dark green of the garden, pale straw of the dovecote, warm bulbs of the billboard, cold white of the projector. On the return the loft lies in red moonlight from the other side.",
+  "third": "Light from below: coal black, rust and candle ochre on undersides, the town's lamps deep down. The yard on top is bare concrete against the red moon."
+ },
+ "pictures": {
+  "rooftops-dovecote": "Not painted; built from its text. Taken: the round clay tower with hundreds of holes, the stair without a rail from the lower left to the upper right, lamps in some holes, the bare ridge roof and the red moon beyond. Different: the tower stands on a shaft and does not float; niches with lanterns break the wall, because he needs shelter from the wind; the cock is met on the roof behind it.",
+  "rooftops-cellar": "Not painted; built from its text. Taken: a square floor of vaults, coal, pipes, roots like bare trees, the hut in the middle, the well that walks, the pipe with its jet, the houses head down behind. Different: the sky and the moon stay, the level has only one sky; the light from below is a change of colour and lamps, not a real light.",
+  "rooftops-hook": "Not painted; built from its text. Taken: the raw slab on four ropes, two sheets as passengers, the flat roof with the water tower below it, whose hatch turns after him, the lattice arm and the lit cabin. Different: he passes the tower some ten metres off and not close enough to touch; lanterns hang on the ropes, or the slab would be black."
+ },
+ "differs": [
+  "The sacks hang on his own side of the scales, and each cut lifts him by five metres.",
+  "The end of the champion opens the loft by itself; the aerial is taken away as it begins.",
+  "The brake of the yard drops bricks (55 points within 2.9 m) on whoever stands below.",
+  "Leaps stay shut until their fight is over; the foyer's doors shut behind him in the cinema.",
+  "Two weathercocks on the ridge and in the cinema, three in the yard, one in the cellar and one at the stand; at most four kinds in one fight, up to nine at once.",
+  "Later nightmares come up five metres from him, before him and at his sides by turns; whoever strays or stands idle is brought back.",
+  "Ordinary nightmares feel 0.9 to 0.75 of a shot from the garden on.",
+  "The house's turning is shown from inside the hut; sky and moon stay in the cellar.",
+  "A part of its own, Last slab, begins after the ride. The stand lasts twenty seconds.",
+  "The gift of three is offered at the gallery and at the last slab, not in the yard and at the tower: every second part has one. Stars instead of hearts in the cinema and on the terrace; a heart and a star on the scaffold, and a heart in the way of the slab on the hook."
+ ]
+}

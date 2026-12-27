@@ -27,20 +27,20 @@ function walk(w: Pharmacy, from: { x: number; y: number; z: number }, to: { x: n
 
 test("the desk above the belt is reached over one ramp and left over the other", () => {
   const x = (DESK.x0 + DESK.ramp.x1) / 2;
-  const heights = walk(opened(3), { x, y: 0, z: DESK.ramp.z0 - 0.6 }, { x, z: DESK.ramp.z1 + 0.6 });
+  const heights = walk(opened(9), { x, y: 0, z: DESK.ramp.z0 - 0.6 }, { x, z: DESK.ramp.z1 + 0.6 });
   expect(Math.max(...heights)).toBeCloseTo(DESK.y, 1);
   expect(heights.at(-1)).toBeCloseTo(0, 1);
 });
 
 test("the floor of the cold room goes down by a metre and comes up again", () => {
-  const w = opened(4);
+  const w = opened(12);
   const down = walk(w, { x: 0, y: 0, z: COLD.down[0] - 0.4 }, { x: 0, z: COLD.down[1] + 1 });
   expect(down.at(-1)).toBeCloseTo(COLD.y, 2);
 });
 
 test("a belt in the cellar carries him, one each way", () => {
   for (const side of [-1, 1] as const) {
-    const w = opened(5);
+    const w = opened(13);
     const z = (CELLAR.belts.z0 + CELLAR.belts.z1) / 2;
     Object.assign(w.hero, { x: (side * (CELLAR.belts.from + CELLAR.belts.to)) / 2, y: CELLAR.y + CELLAR.belts.up, z });
     for (let i = 0; i < 1 / STEP; i++) advance(w, STAND);

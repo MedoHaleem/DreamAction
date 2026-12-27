@@ -1,17 +1,20 @@
-import type { Floor, FloorBox, FloorRing, Pose, Spot, Wall, WallBox, WallPost } from "../ground";
+import type { Floor, Pose, Spot, Wall, WallBox, WallPost } from "../ground";
 import type { Leap } from "../world";
+import * as above from "./opera-above";
+import * as below from "./opera-below";
+import * as beyond from "./opera-beyond";
+import { arc, box, curve, DEG, type GateAt, type Go, on, ring, round, run } from "./opera-draft";
 
 /**
  * Where everything in the opera house lies. The way winds once around the stage, anticlockwise as seen from above: in at
  * the box office, up the horseshoe stair, along the balcony, down through the machinery (x below 0), over the dancing floor
  * behind the stage and up the organ's terraces (x above 0). The stage is in the middle and is seen from the balcony long
  * before he stands on it. It stays on x = 0, z = 327 to 363: the singer's scene is told in those metres.
+ * Three times that way is broken, and a detour leads around the place: `opera-below.ts`, `opera-beyond.ts`, `opera-above.ts`.
  * In comments z grows to the north and x to the east; from above, with north up, this east lies on the LEFT.
  */
 
-export const DEG = Math.PI / 180;
-/** From a middle, so many metres towards a heading in degrees. */
-export const round = (c: { x: number; z: number }, r: number, deg: number, y = 0): Spot => ({ x: c.x + Math.sin(deg * DEG) * r, y, z: c.z + Math.cos(deg * DEG) * r });
+export { DEG, type GateAt, type Made, round } from "./opera-draft";
 
 export const Y = { foyer: 0, landing: 3, balcony: 6, trap: -5, dance: 0, terraces: [0, 2.5, 5], stage: 0 } as const;
 /** The court under the horseshoe stair, whose two arms begin in the south and meet again in the north. */
@@ -37,9 +40,6 @@ export const PIT = { x: 0, z: 345, hw: 11, hd: 11, foot: -5, seconds: 6 } as con
 export const CHAMBER = { x: 0, z: 345, hw: 13, hd: 13, y: PIT.foot } as const;
 export const WHEEL = { r0: 3.2, r1: 7.6, up: 0.03, speed: 0.18 } as const;
 
-const box = (x: number, z: number, hw: number, hd: number, y: number, more: Partial<FloorBox> = {}): FloorBox => ({ shape: "box", x, z, hw, hd, y, ...more });
-const ring = (c: { x: number; z: number }, r0: number, r1: number, from: number, to: number, y: number, more: Partial<FloorRing> = {}): FloorRing => ({ shape: "ring", x: c.x, z: c.z, r0, r1, from: from * DEG, to: to * DEG, y, ...more });
-
 export const FLOORS: readonly Floor[] = [
   // The porch and the foyer.
   box(20.5, 235, 6.6, 4, 0, { tag: "porch" }), box(0, 240, 14, 12.05, 0, { tag: "foyer" }),
@@ -57,10 +57,9 @@ export const FLOORS: readonly Floor[] = [
   box(WARDROBE.x, WARDROBE.z, WARDROBE.hw, WARDROBE.hd, 0, { tag: "wardrobe" }), box(-18.5, 405, 3.6, 4, 0, { tag: "door" }),
   { shape: "ring", x: DANCE.x, z: DANCE.z, r0: DANCE.turns, r1: DANCE.r, y: 0, tag: "dance" }, { shape: "ring", x: 0, z: 0, r0: 0, r1: DANCE.turns, y: 0, mover: "revolve", tag: "revolve" },
   box(20, 405, 5, 4, 0, { tag: "door" }),
-  // Three terraces before the organ, and two flights that change sides.
+  // Three terraces before the organ, and two flights that change sides. The third flight, down to the wing, has broken off.
   ...TERRACES.map(({ x, z, hw, hd, y }) => box(x, z, hw, hd, y, { tag: "terrace" })),
   box(38, 388, 3, 4.05, 0, { turn: Math.PI, rise: 2.5, tag: "steps" }), box(26, 363, 3, 4.05, 2.5, { turn: Math.PI, rise: 2.5, tag: "steps" }),
-  box(25, 336, 3, 5.05, 5, { turn: Math.PI, rise: -5, tag: "steps" }),
   // The wings, and the stage.
   box(25, 327, 3.1, 4.05, 0, { tag: "wing" }), box(18.4, 329, 3.6, 6, 0, { tag: "wing" }),
   // Boards all around the lift, the lift, and the chamber it goes down to.
@@ -69,25 +68,10 @@ export const FLOORS: readonly Floor[] = [
   box(0, 0, PIT.hw, PIT.hd, 0, { mover: "pit", tag: "stage" }),
   box(CHAMBER.x, CHAMBER.z, CHAMBER.hw, CHAMBER.hd, CHAMBER.y, { tag: "chamber" }),
   { id: "wheel", mover: "wheel", shape: "ring", x: 0, z: 0, r0: WHEEL.r0, r1: WHEEL.r1, y: 0, tag: "wheel" },
+  ...below.FLOORS, ...beyond.FLOORS, ...above.FLOORS,
 ];
 
 // ---------- Walls ----------
-
-/** What a wall is made of: whoever draws it goes by this. */
-export type Made = "foyer" | "court" | "balcony" | "brick" | "shaft" | "trap" | "wardrobe" | "mirror" | "organ" | "thing" | "silk" | "flat" | "forest" | "veil" | "chamber";
-interface Upright {
-  low?: number;
-  high: number;
-  tag: Made;
-}
-/** A wall from one place to another. */
-const run = (ax: number, az: number, bx: number, bz: number, { low = 0, high, tag }: Upright): WallBox => ({
-  shape: "box", x: (ax + bx) / 2, z: (az + bz) / 2, hw: Math.hypot(bx - ax, bz - az) / 2, hd: 0.3, turn: Math.atan2(az - bz, bx - ax), low, high, tag,
-});
-const curve = (c: { x: number; z: number }, r: number, from: number, to: number, count: number, how: Upright): WallBox[] => Array.from({ length: count }, (_, i) => {
-  const [a, b] = [0, 1].map((k) => round(c, r, from + ((to - from) * (i + k)) / count)) as [Spot, Spot];
-  return run(a.x, a.z, b.x, b.z, how);
-});
 
 export const PILLARS: readonly WallPost[] = [
   ...[-8.5, 8.5].flatMap((x) => [232.5, 247.5].map((z): WallPost => ({ shape: "post", x, z, r: 0.62, low: 0, high: 8.5, tag: "foyer" }))),
@@ -103,14 +87,6 @@ export const FORESTS = [-1, 1].map((s) => ({ id: `forest-${s < 0 ? "west" : "eas
 /** The great drum around which the ropes of the machinery run. */
 export const CAPSTAN = { x: -24.2, z: 379.6, r: 1.7, high: 3.4 } as const;
 
-export interface GateAt {
-  id: string;
-  x: number;
-  y: number;
-  z: number;
-  hw: number;
-  turn: number;
-}
 const radial = (id: string, deg: number): GateAt => ({ id, ...round(HOUSE, HOUSE.mid, deg, Y.balcony), hw: 4.5, turn: deg * DEG - Math.PI / 2 });
 /** A curtain for every number of the programme: it falls before the way on, and is flown when the last note is over. */
 export const GATES: readonly GateAt[] = [
@@ -120,14 +96,17 @@ export const GATES: readonly GateAt[] = [
   { id: "silk-roll", x: -30, y: 6, z: 351.6, hw: 5.7, turn: 0 }, { id: "silk-crossbeat", x: -30, y: -5, z: 364.4, hw: 5.7, turn: 0 },
   { id: "silk-countertime", x: -34, y: -5, z: 385.4, hw: 3, turn: 0 },
   { id: "silk-mask", x: -21.8, y: 0, z: 405, hw: 4, turn: Math.PI / 2 },
-  { id: "silk-unmasked", x: 15.6, y: 0, z: 405, hw: 4, turn: Math.PI / 2 }, { id: "silk-canon", x: 15.6, y: 0, z: 405, hw: 4, turn: Math.PI / 2 },
+  { id: "silk-unmasked", x: 0, y: 0, z: 420.5, hw: 2.5, turn: 0 }, { id: "silk-canon", x: 0, y: 0, z: 420.5, hw: 2.5, turn: 0 },
   { id: "silk-pipes", x: 38, y: 0, z: 392.2, hw: 3, turn: 0 }, { id: "silk-fortissimo", x: 26, y: 2.5, z: 367.2, hw: 3, turn: 0 },
-  { id: "silk-tutti", x: 25, y: 5, z: 341.2, hw: 3, turn: 0 }, { id: "silk-wings", x: 15.3, y: 0, z: 331, hw: 4, turn: Math.PI / 2 }, { id: "silk-silent-scream", x: 15.3, y: 0, z: 331, hw: 4, turn: Math.PI / 2 },
+  { id: "silk-wings", x: 15.3, y: 0, z: 331, hw: 4, turn: Math.PI / 2 }, { id: "silk-silent-scream", x: 15.3, y: 0, z: 331, hw: 4, turn: Math.PI / 2 },
+  ...below.GATES, ...beyond.GATES, ...above.GATES,
 ];
 /** The great curtain, which falls all around the lift between her two forms. */
 export const VEILS = ([["south", 0, -1], ["north", 0, 1], ["west", -1, 0], ["east", 1, 0]] as const).map(([name, sx, sz]) => ({
   id: `veil-${name}`, x: PIT.x + sx * (PIT.hw + 0.12), z: PIT.z + sz * (PIT.hd + 0.12), hw: PIT.hw + 0.2, turn: sx ? Math.PI / 2 : 0,
 }));
+/** The piece of the wall that the falling chandelier bursts open. */
+export const BURST = "burst";
 /** Falls shut behind him once the lift goes down. */
 export const LIFT_GATE = "lift-gate";
 
@@ -148,7 +127,7 @@ export const WALLS: readonly Wall[] = [
   run(-9.3, 271, -9.3, 281.3, COURTS), run(9.3, 281.3, 9.3, 271, COURTS), run(-9.3, 281.4, -4.8, 281.4, COURTS), run(4.8, 281.4, 9.3, 281.4, COURTS),
   run(-4.8, 281.4, -4.8, 288.8, COURTS), run(4.8, 288.8, 4.8, 281.4, COURTS),
   // The outer wall of the balcony, open where the flight comes in, and its two ends.
-  ...curve(HOUSE, 31.3, 189, 270, 9, BOXES), ...curve(HOUSE, 31.3, 155, 171, 2, BOXES), run(-31.3, 320, -31.3, 330, BOXES),
+  ...curve(HOUSE, 31.3, 189, 216, 3, BOXES), ...curve(HOUSE, 31.3, 225, 270, 5, BOXES), ...curve(HOUSE, 31.3, 216, 225, 1, BOXES).map((wall) => ({ ...wall, id: BURST })), ...curve(HOUSE, 31.3, 155, 171, 2, BOXES), run(-31.3, 320, -31.3, 330, BOXES),
   // The rope deck and the shaft.
   run(-37.3, 330, -37.3, 352, BRICK), run(-37.3, 329.8, -31.3, 329.8, BRICK), run(-20.7, 352, -20.7, 330, { ...BRICK, high: 7.1 }),
   run(-37.3, 352.4, -35.9, 352.4, BRICK), run(-24.1, 352.4, -20.7, 352.4, BRICK),
@@ -163,10 +142,10 @@ export const WALLS: readonly Wall[] = [
   run(-38.3, 398.7, -38.3, 411.4, DRESS), run(-38.3, 411.4, -21.7, 411.4, DRESS), run(-30.7, 398.7, -21.7, 398.7, DRESS), run(-38.3, 398.7, -37.3, 398.7, DRESS),
   run(-21.7, 411.4, -21.7, 409.3, DRESS), run(-21.7, 400.7, -21.7, 398.7, DRESS), run(-21.7, 409.3, -15.8, 409.3, DRESS), run(-15.8, 400.7, -21.7, 400.7, DRESS),
   // Mirrors all around the dancing floor.
-  ...curve(DANCE, 16.3, -75, 75, 10, GLASS), ...curve(DANCE, 16.3, 105, 255, 10, GLASS), run(15.8, 409.3, 24, 409.3, GLASS), run(24, 400.7, 15.8, 400.7, GLASS),
+  ...curve(DANCE, 16.3, -75, -7.6, 4, GLASS), ...curve(DANCE, 16.3, 7.6, 255, 16, GLASS), run(22.3, 409.3, 24, 409.3, GLASS), run(24, 400.7, 15.8, 400.7, GLASS),
   // The organ stands along the whole east side, and the terraces step up before it.
   run(42.3, 411.3, 42.3, 340.7, { high: 11, tag: "organ" }), run(24, 411.3, 42.3, 411.3, { high: 7, tag: "organ" }), run(23.7, 409.3, 23.7, 411.3, { high: 7, tag: "organ" }), run(23.7, 391.7, 23.7, 400.7, { high: 7, tag: "organ" }),
-  run(42.3, 340.6, 28.3, 340.6, { low: 5, high: 10, tag: "organ" }), run(28.3, 340.6, 28.3, 322.7, { high: 8, tag: "organ" }), run(28.3, 322.7, 14.8, 322.7, { high: 8, tag: "organ" }), run(14.7, 322.7, 14.7, 326.9, { high: 8, tag: "organ" }), run(22.1, 335.4, 14.8, 335.4, { high: 9, tag: "thing" }),
+  run(42.3, 340.6, 39.4, 340.6, { low: 5, high: 10, tag: "organ" }), run(33.6, 340.6, 28.3, 340.6, { low: 5, high: 10, tag: "organ" }), run(28.3, 340.6, 28.3, 322.7, { high: 8, tag: "organ" }), run(28.3, 322.7, 14.8, 322.7, { high: 8, tag: "organ" }), run(14.7, 322.7, 14.7, 326.9, { high: 8, tag: "organ" }), run(22.1, 335.4, 14.8, 335.4, { high: 9, tag: "thing" }),
   // What stands about.
   ...PILLARS, { shape: "post", x: KIOSK.x, z: KIOSK.z, r: KIOSK.r, low: 0, high: KIOSK.high, tag: "thing" },
   ...RACKS.map(({ x, z, hw, hd, high }): WallBox => ({ shape: "box", x, z, hw, hd, low: 0, high, tag: "thing" })),
@@ -179,54 +158,63 @@ export const WALLS: readonly Wall[] = [
     shape: "box", x: CHAMBER.x + sx * (CHAMBER.hw + 0.3), z: CHAMBER.z + sz * (CHAMBER.hd + 0.3), hw: CHAMBER.hw + 0.6, hd: 0.3, turn: sx ? Math.PI / 2 : 0, low: CHAMBER.y, high: -0.9, tag: "chamber",
   })),
   ...GATES.map(({ id, x, y, z, hw, turn }): WallBox => ({ id, shape: "box", x, z, hw, hd: 0.12, turn, low: y, high: y + 6, tag: "silk" })),
+  ...below.WALLS, ...beyond.WALLS, ...above.WALLS,
 ];
 /** Not there at first. */
-export const OFF: readonly string[] = [...GATES.map(({ id }) => id), LIFT_GATE, "gap", ...FLATS.map(({ id }) => id), ...FORESTS.map(({ id }) => id), ...VEILS.map(({ id }) => id), "wheel"];
-export const MOVERS: Readonly<Record<string, Pose>> = { lift: { x: LIFT.x, y: LIFT.top, z: LIFT.z, turn: 0 }, revolve: { x: DANCE.x, y: 0, z: DANCE.z, turn: 0 }, pit: { x: PIT.x, y: 0, z: PIT.z, turn: 0 }, wheel: { x: CHAMBER.x, y: CHAMBER.y + WHEEL.up, z: CHAMBER.z, turn: 0 } };
+export const OFF: readonly string[] = [...GATES.map(({ id }) => id), LIFT_GATE, below.LEAP.id, above.CLOTHS[1]!.id, ...FLATS.map(({ id }) => id), ...FORESTS.map(({ id }) => id), ...VEILS.map(({ id }) => id), "wheel"];
+export const MOVERS: Readonly<Record<string, Pose>> = { lift: { x: LIFT.x, y: LIFT.top, z: LIFT.z, turn: 0 }, revolve: { x: DANCE.x, y: 0, z: DANCE.z, turn: 0 }, pit: { x: PIT.x, y: 0, z: PIT.z, turn: 0 }, wheel: { x: CHAMBER.x, y: CHAMBER.y + WHEEL.up, z: CHAMBER.z, turn: 0 }, ...below.MOVERS, ...beyond.MOVERS, ...above.MOVERS };
 
 // ---------- The way ----------
 
-const arc = (c: { x: number; z: number }, r: number, from: number, to: number, count: number, y0: number, y1 = y0): Spot[] =>
-  Array.from({ length: count + 1 }, (_, i) => round(c, r, from + ((to - from) * i) / count, y0 + ((y1 - y0) * i) / count));
 const way: Spot[] = [];
 const marks: Record<string, number> = {};
 let come = 0;
-function go(name: string | null, ...spots: Spot[]): void {
+const go: Go = (name, ...spots) => {
   for (const [i, spot] of spots.entries()) {
     const last = way.at(-1);
     if (last) come += Math.hypot(spot.x - last.x, spot.y - last.y, spot.z - last.z);
     way.push(spot);
     if (i === 0 && name) marks[name] = come;
   }
-}
-const on = (x: number, y: number, z: number): Spot => ({ x, y, z });
+};
 go("start", on(25, 0, 235));
 go("foyer", on(13, 0, 235), on(4.5, 0, 235.5), on(3.2, 0, 243));
 go("stair", ...arc(COURT, COURT.mid, 180, 360, 14, 0, 3));
 go("landing", on(0, 3, 272.5));
 go("flight", on(0, 3, 281));
 go("balcony", on(0, 6, 289));
-go("ring", ...arc(HOUSE, HOUSE.mid, 180, HOUSE.lip, 5, 6));
-go("caught", ...arc(HOUSE, HOUSE.mid, HOUSE.caught, 251, 3, 6));
+go("ring", ...arc(HOUSE, HOUSE.mid, 180, 216, 4, 6));
+below.goBelow(go);
+go("caught", below.LEAP.to, ...arc(HOUSE, HOUSE.mid, 239, 251, 2, 6));
 go("bend", ...arc(HOUSE, HOUSE.mid, 253, 270, 3, 6));
 go("deck", on(-26.5, 6, 331), on(-29, 6, 341));
 go("lift", on(-30, 6, 352));
 go("ride", on(-30, 6, 358), on(-30, -5, 358));
 go("trap", on(-30, -5, 365), on(-29, -5, 374), on(-34, -5, 382), on(-34, -5, 385));
+go("ramp", on(-34, -5, 385.6));
 go("wardrobe", on(-34, 0, 399), on(-33.4, 0, 404.9), on(-22, 0, 405));
-go("dance", on(-16, 0, 405), on(16, 0, 405));
+go("dance", on(-16, 0, 405), on(0, 0, 407));
+beyond.goBeyond(go);
 go("terrace", on(24, 0, 405), on(33, 0, 402), on(38, 0, 394), on(38, 0, 392), on(38, 2.5, 384));
 go("second", on(37, 2.5, 380), on(27, 2.5, 372), on(26, 2.5, 367), on(26, 5, 359));
-go("third", on(28, 5, 355), on(34, 5, 349), on(25, 5, 342.5));
-go("down", on(25, 5, 341), on(25, 0, 331));
-go("wings", on(24.4, 0, 329), on(18, 0, 330.6));
+go("third", on(28, 5, 355), on(34, 5, 349), on(36.5, 5, 344));
+above.goAbove(go);
+go("wings", on(18, 0, 330.6));
 go("stage", on(13, 0, 331.2), on(4, 0, 332.6), on(0, 0, 338));
 go("pit", on(0, -5, 338), on(0, -5, 341.4));
 export const PATH: readonly Spot[] = way;
 /** Metres along the way at which each place begins. */
-export const S = marks as Readonly<Record<"start" | "foyer" | "stair" | "landing" | "flight" | "balcony" | "ring" | "caught" | "bend" | "deck" | "lift" | "ride" | "trap" | "wardrobe" | "dance" | "terrace" | "second" | "third" | "down" | "wings" | "stage" | "pit", number>>;
+export const S = marks as Readonly<Record<
+  | "start" | "foyer" | "stair" | "landing" | "flight" | "balcony" | "ring" | "door" | "boxes" | "salonSteps" | "salon" | "lamps" | "mirrors" | "prompt" | "dock" | "barge" | "island" | "ferry" | "landing2" | "well" | "pit0" | "stalls" | "crown"
+  | "caught" | "bend" | "deck" | "lift" | "ride" | "trap" | "ramp" | "wardrobe" | "dance" | "behind" | "library" | "passage" | "dummies" | "quay" | "sea" | "ship" | "ashore" | "noises" | "over" | "overEnd" | "store" | "revue" | "overhead" | "round"
+  | "terrace" | "second" | "third" | "turret" | "rimIn" | "dome" | "flies" | "bridge" | "bridgeEnd" | "east" | "weight" | "wings" | "stage" | "pit", number>>;
+export const LONG = come;
+export const RIDES: Readonly<Record<string, readonly Spot[]>> = {
+  ...below.RIDES, pit: [{ x: PIT.x, y: 0, z: PIT.z }, { x: PIT.x, y: PIT.foot, z: PIT.z }],
+  plate: [above.PLATE.top, 12, 7, 2].map((y) => ({ x: above.PLATE.x, y, z: above.PLATE.z })),
+};
 
-export const LEAPS: readonly Leap[] = [{ id: "gap", from: round(HOUSE, HOUSE.mid, HOUSE.lip - 0.8, 6), to: round(HOUSE, HOUSE.mid, HOUSE.caught + 1.6, 6), wide: 4, lasts: 0.8, high: 1.2 }];
+export const LEAPS: readonly Leap[] = [below.LEAP, above.LEAP];
 
 // ---------- What moves ----------
 
@@ -241,7 +229,7 @@ export const TROUGHS = { lanes: [338.2, 351.8], from: -12.2, to: 12.2, speed: 5.
 export const WEIGHTS = [-1, 1].map((s) => ({ x: s * 4.3, z: 347, up: 7.4, knot: 1.35, r: 2.7, presses: 140 }));
 
 /** The great chandelier: where it hangs over the stalls, how big it is, and where it comes to lie. */
-export const CROWN = { x: -12.5, y: 9, z: 307, scale: 2.2, lies: { x: -13.6, y: -1.7, z: 306.2 }, falls: 0.75 } as const;
+export const CROWN = { x: -12.5, y: 9, z: 307, scale: 2.2, lies: { x: below.RISE.x, y: below.RISE.low, z: below.RISE.z }, falls: 0.75 } as const;
 
 /** What hangs on an amber knot, and falls on whoever stands under it once the knot is shot. */
 export interface Hung {
@@ -267,11 +255,11 @@ export const HUNG: readonly Hung[] = [
 /** What has to be shot to pieces, how much it takes, how wide it is, and from where the machine sees it. */
 export const TARGETS = {
   // Tall mirrors on stands, each behind another rail of costumes: the masks look out of them.
-  mask: { kind: "glass", health: 40, r: 0.62, at: [
+  mask: { kind: "glass", health: 90, r: 0.62, at: [
     { x: -23.4, y: 1.5, z: 400.2, from: { x: -25.4, z: 404 } }, { x: -26.4, y: 1.5, z: 410.2, from: { x: -25, z: 406.6 } }, { x: -36.6, y: 1.5, z: 410, from: { x: -36.4, z: 406 } },
   ] },
   // Bellows between the great pipes of the first terrace; every one that is sealed takes a row of pipes with it.
-  pipes: { kind: "bellows", health: 60, r: 0.55, at: [397.3, 401.5, 405.7].map((z) => ({ x: 40.8, y: 1.15, z, from: { x: 35, z } })) },
+  pipes: { kind: "bellows", health: 170, r: 0.55, at: [397.3, 401.5, 405.7].map((z) => ({ x: 40.8, y: 1.15, z, from: { x: 35, z } })) },
 } as const;
 /** Seconds that he has to stay on the turning floor. */
 export const WHIRL = 16;

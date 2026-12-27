@@ -152,21 +152,23 @@ export function createBirds(kit: Kit, perches: readonly Perch[], windy: readonly
       const dt = Math.max(0, w.time - last);
       last = w.time;
       moment.time = dream;
-      const own = w.own as { pigeons: number | null; wind: { sign: number; force: number } };
+      const own = w.own as { pigeons: number | null; wind: { sign: number; force: number; place: string | null } };
+      const aired = own.wind.place === "loft" || own.wind.place === "back";
+      const leans = own.wind.place === "back" ? -1 : 1;
       for (const one of sitting) {
         const [x, y, z] = one.at;
         const [dx, dz] = [x - hero.x, z - hero.z];
         const far = Math.hypot(dx, dz);
         if (one.flown === null) {
-          if (Math.hypot(x - eye[0], z - eye[2]) > 60) continue;
+          if (Math.hypot(x - eye[0], z - eye[2]) > 60 || (one.windy && x > 31.7 && w.off.has("loft-east"))) continue;
           if (far < 4.2 && Math.abs(y - hero.y) < 5) {
             one.flown = 0;
             one.off = Math.atan2(dx, dz) + (chance(one.seed, 3) - 0.5) * 1.1;
             kit.sound("dodge", { x, y, z }, 0.35, 1.5);
-          } else if (one.windy && own.wind.sign > 0.04) {
+          } else if (one.windy && aired && own.wind.sign > 0.04) {
             // It lets go a second before the gust and hangs over its place, head to the wind.
             const up = own.wind.sign * (0.7 + 0.5 * chance(one.seed, 5));
-            put("fly", one.seed, [x - own.wind.force * 0.9 + 0.2 * Math.sin(clock * 3 + one.seed), y + up + 0.12 * Math.sin(clock * 5 + one.seed * 2), z + 0.15 * Math.sin(clock * 2.3 + one.seed)], Math.PI / 2, -0.25, 0.2 * Math.sin(clock * 4 + one.seed));
+            put("fly", one.seed, [x - leans * own.wind.force * 0.9 + 0.2 * Math.sin(clock * 3 + one.seed), y + up + 0.12 * Math.sin(clock * 5 + one.seed * 2), z + 0.15 * Math.sin(clock * 2.3 + one.seed)], (leans * Math.PI) / 2, -0.25, 0.2 * Math.sin(clock * 4 + one.seed));
             continue;
           } else {
             put("sit", one.seed, one.at, one.heading, 0, 0);

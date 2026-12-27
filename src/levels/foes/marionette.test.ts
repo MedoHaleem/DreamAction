@@ -9,7 +9,7 @@ import { barAt, type Spool, SPOOLS, spoolAt } from "./marionette-bar";
 type Puppet = Foe<MarionetteOwn>;
 /** The arena after the scene, with nothing in it but him and the puppet. */
 function met(own: Record<string, unknown> = {}): { w: World; foe: Puppet } {
-  const w = createWorld(midnight, { part: 5 });
+  const w = createWorld(midnight, { part: midnight.parts.length - 1 });
   w.own.phase = "boss";
   for (const beat of Object.values(w.beats)) Object.assign(beat, { begun: 0, queue: [] });
   const foe = bring(w, { who: "marionette", x: 0, z: 6, heading: Math.PI, own }, "b-midnight") as Puppet;

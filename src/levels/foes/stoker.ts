@@ -1,4 +1,5 @@
-import { type BossOwn, bossDanger, bossDoing, bossMind, bossOwn, type BossPlan, bossTakes, daze, hasPiece, type Piece, piecesLeft } from "../boss";
+import { breakBar, isBetween } from "../bars";
+import { bossDanger, bossDoing, bossMind, bossOwn, type BossPlan, bossTakes, daze, hasPiece, type Piece, piecesLeft } from "../boss";
 import { footing } from "../ground";
 import { rowOf } from "../hits";
 import { face, gapTo } from "../minds";
@@ -6,6 +7,7 @@ import {
   ahead, blow, chance, flatGap, type Foe, type FoeKind, headingTo, hurt, layZone, leadOn, lob, passes, PLAIN, roomTo, smooth, type Spot, strikeUp, throwBolt, turnTo, type Volume, type World,
 } from "../world";
 import { shapes } from "./stoker-shapes";
+import { GOVERNORS, stokerBreaks, UNCOUPLED_ATTACKS, UNCOUPLED_TIMES, UNCOUPLED_TUNE, type UncoupledOwn, uncoupledPlan, uncoupledVolumes } from "./stoker-second";
 import { VALVE_ROWS } from "./stoker-valves";
 
 /**
@@ -52,7 +54,7 @@ export const REACH = {
 export const VALVE = { turn: 1.25, up: 1.5, out: 0.92, r: 0.23 } as const;
 export const VALVES = { "valve-left": 1, "valve-right": -1 } as const;
 export type Valve = keyof typeof VALVES;
-const PIECES: Readonly<Record<Valve, Piece>> = { "valve-left": { health: 280, gives: 0.35 }, "valve-right": { health: 280, gives: 0.35 } };
+const PIECES: Readonly<Record<Valve, Piece>> = { "valve-left": { health: 260, gives: 0.35 }, "valve-right": { health: 260, gives: 0.35 } };
 
 type Keys = readonly (readonly [second: number, value: number])[];
 function led(keys: Keys, t: number): number {
@@ -68,6 +70,8 @@ export const AJAR = 0.45;
 export const HANGS = [0, 0.13, 0.32] as const;
 /** How much faster it walks after each mark. */
 const HASTE = [1, 1.14, 1.3] as const;
+/** Seconds more between two attacks while he has less health than this, and less while he has more. */
+const BREATH = { below: 45, more: 1.6, less: 0.3 } as const;
 const DOOR: Readonly<Record<string, Keys>> = {
   rise: [[0, 0], [1.55, 0], [1.68, 0.5], [2.0, 0.15], [2.46, 0.2], [2.64, 2.6], [2.9, 2.35], [3.08, 0.1], [3.2, AJAR]],
   boils: [[0, AJAR], [0.18, 0.04], [0.74, 0.1], [0.9, 2.7], [1.15, 2.45], [1.56, 2.6], [1.76, 0.08], [1.9, AJAR]],
@@ -146,12 +150,7 @@ export function valveAt(act: string, t: number, piece: Valve): [left: number, up
   return [mean(0), mean(1), mean(2)];
 }
 
-export interface StokerOwn extends BossOwn {
-  /** Which way its fire swings, and on which side of it he is as the shovel sticks: 1 to its left. */
-  side: 1 | -1;
-  /** The backdraft is the next it does, whatever else it could. */
-  draws: boolean;
-}
+export type StokerOwn = UncoupledOwn;
 
 /** Where someone stands, as it sees him: metres ahead of it and to its left. */
 function seenFrom(foe: Foe, at: Spot, turned = 0): { forth: number; left: number } {
@@ -178,10 +177,11 @@ export function draftOf(w: World, foe: Foe, left: number): number {
 
 const plan: BossPlan<StokerOwn> = {
   keeps: 2.7,
-  pause: [1.25, 0.95, 0.65],
-  falters: 900,
+  pause: [1.05, 0.8, 0.55],
+  falters: 720,
   hide: 0.2,
   turns: 0.05,
+  breaks: stokerBreaks,
   changes(w, foe) {
     strikeUp(w, foe, "boils");
     // Its last third begins with what is new in it: whoever is quick would not get to see it otherwise.
@@ -200,7 +200,7 @@ const plan: BossPlan<StokerOwn> = {
     /** Not one of its blows: the pressure is too much for it, something breaks, and its door flies open. */
     boils: { seconds: TIMES.boils.seconds, warn: 0, may: () => false, step: (w, foe, at, dt) => void (at < 0.5 && face(foe, headingTo(foe, w.hero), dt, 0.08)) },
     shovel: {
-      seconds: TIMES.shovel.seconds, warn: TIMES.shovel.sweep, far: 5, weight: 2.2,
+      seconds: TIMES.shovel.seconds, warn: TIMES.shovel.sweep, far: 8.6, weight: 1.8,
       step(w, foe, at, dt) {
         const { sweep, ends } = TIMES.shovel;
         if (at < 0.7) face(foe, headingTo(foe, w.hero), dt, 0.08);
@@ -211,7 +211,7 @@ const plan: BossPlan<StokerOwn> = {
       },
     },
     coals: {
-      seconds: TIMES.coals.seconds, warn: TIMES.coals.throws, near: 4,
+      seconds: TIMES.coals.seconds, warn: TIMES.coals.throws, near: 4, weight: 2.5,
       step(w, foe, at, dt) {
         if (at < 1) face(foe, headingTo(foe, w.hero), dt, 0.08);
         if (!passes(at - dt, dt, TIMES.coals.throws)) return;
@@ -231,7 +231,7 @@ const plan: BossPlan<StokerOwn> = {
       },
     },
     slam: {
-      seconds: TIMES.slam.seconds, warn: TIMES.slam.lands, far: 9, weight: 1.3,
+      seconds: TIMES.slam.seconds, warn: TIMES.slam.lands, far: 10.5, weight: 1.6,
       step(w, foe, at, dt) {
         const { lands } = TIMES.slam;
         const { fist, ring } = REACH;
@@ -244,7 +244,7 @@ const plan: BossPlan<StokerOwn> = {
       },
     },
     rush: {
-      seconds: TIMES.rush.seconds, warn: TIMES.rush.goes, near: 4.5,
+      seconds: TIMES.rush.seconds, warn: TIMES.rush.goes, near: 4.5, weight: 2.7,
       step(w, foe, at, dt) {
         const { locks, goes, sticks } = TIMES.rush;
         const { half, far, front } = REACH.rush;
@@ -268,7 +268,7 @@ const plan: BossPlan<StokerOwn> = {
     },
     steam: {
       // It comes out of the valves: a side that has lost its own is safe for good.
-      seconds: TIMES.steam.seconds, warn: TIMES.steam.blasts, far: 5.6, weight: 2.6, may: (_, foe) => piecesLeft(foe) > 0,
+      seconds: TIMES.steam.seconds, warn: TIMES.steam.blasts, far: 8.2, weight: 3.0, may: (_, foe) => piecesLeft(foe) > 0,
       step(w, foe, at, dt) {
         const { stands, blasts, ends } = TIMES.steam;
         const { from, long, half, ahead: forth } = REACH.steam;
@@ -285,7 +285,7 @@ const plan: BossPlan<StokerOwn> = {
       },
     },
     blaze: {
-      seconds: TIMES.blaze.seconds, warn: TIMES.blaze.burns, from: 1, near: 2.5, far: 11, weight: 1.6,
+      seconds: TIMES.blaze.seconds, warn: TIMES.blaze.burns, from: 1, near: 2.5, far: 11, weight: 4.0,
       step(w, foe, at, dt) {
         const { burns, ends } = TIMES.blaze;
         if (at <= dt * 1.5) foe.own.side = chance(w) < 0.5 ? 1 : -1;
@@ -317,14 +317,24 @@ const plan: BossPlan<StokerOwn> = {
   },
 };
 
+/** Form 2 shared acts carry their own rig names so `stoker.ts` and `shapes.test.ts` distinguish both silhouettes cleanly. */
+const SECOND_ACTS: Readonly<Record<string, string>> = {
+  idle: "uncoupled-idle",
+  walk: "uncoupled-walk",
+  stagger: "uncoupled-stagger",
+  death: "uncoupled-death",
+};
+
 const doing: FoeKind["doing"] = (foe: Foe<StokerOwn>) => {
   const now = bossDoing(foe);
+  if (foe.own.form === 1) return { act: SECOND_ACTS[now.act] ?? now.act, t: now.t };
   const sided = now.act === "blaze" || (now.act === "rush" && now.t! >= TIMES.rush.sticks);
   return sided ? { act: `${now.act}-${foe.own.side === 1 ? "left" : "right"}`, t: now.t } : now;
 };
 
 /** Balls for whatever a shot can meet. The fire counts only from in front of the door, and is as big as the door is open. */
 function volumes(foe: Foe, w: World): Volume[] {
+  if ((foe as Foe<StokerOwn>).own.form === 1) return uncoupledVolumes(foe as Foe<StokerOwn>, w);
   const { act, t } = doing(foe, w);
   const [weakUp, , low, high, ...thirds] = rowOf(w, foe);
   const turned = twistAt(act, t ?? 0);
@@ -354,22 +364,51 @@ function volumes(foe: Foe, w: World): Volume[] {
   return list;
 }
 
+const FORM1_TUNE = { ...PLAIN, radius: 1.05, weakRadius: 0.5, faces: 1, health: 940, speed: 2.1, rise: TIMES.rise, stagger: TIMES.stagger, tall: 3.4, near: 8, heavy: true } as const;
+
 export const stoker: FoeKind = {
-  tune: { ...PLAIN, radius: 1.05, weakRadius: 0.5, faces: 1, health: 2150, speed: 2.1, rise: TIMES.rise, stagger: TIMES.stagger, tall: 3.4, near: 8, heavy: true },
+  tune: FORM1_TUNE,
   shapes,
-  boss: { title: "The Stoker", marks: [0.68, 0.4], ends: 5.4, plan },
-  starts: (_, foe, own) => void (foe.own = { ...bossOwn(own, PIECES), side: 1, draws: false } satisfies StokerOwn),
+  boss: {
+    title: "The Stoker",
+    marks: [0.74, 0.42],
+    ends: UNCOUPLED_TIMES.death,
+    plan,
+    bars: [
+      { title: "The Stoker", health: FORM1_TUNE.health, marks: [0.74, 0.42] },
+      { title: "The Uncoupled Engine", health: UNCOUPLED_TUNE.health, marks: [0.5], tune: UNCOUPLED_TUNE, plan: uncoupledPlan, secret: true },
+    ],
+    turned: (_, foe: Foe<StokerOwn>) => {
+      Object.assign(foe.own, {
+        leapFrom: null,
+        leapTo: null,
+        draws: false,
+        pieces: Object.fromEntries(Object.entries(GOVERNORS).map(([name, { health }]) => [name, health])),
+      });
+    },
+  },
+  starts: (_, foe, own) => void (foe.own = { ...bossOwn(own, PIECES), side: 1, draws: false, leapFrom: null, leapTo: null } satisfies StokerOwn),
   think(w, foe, dt) {
+    const his = foe as Foe<StokerOwn>;
+    // On trial with an attack of Form 2 it breaks Form 1 immediately so the second stage can be rehearsed alone.
+    if (his.own.only !== null && his.own.only in UNCOUPLED_ATTACKS && !his.own.form && !isBetween(foe) && foe.mood !== "rise") breakBar(w, foe);
+    const { attack } = foe;
     bossMind(w, foe, dt);
-    if (foe.attack !== null || foe.mood !== "chase") return;
-    const haste = HASTE[Math.min(2, (foe as Foe<StokerOwn>).own.phase)]!;
+    // Whoever is nearly out gets a breath between two of its attacks, and whoever is not gets none to spare.
+    if (attack !== null && foe.attack === null) his.own.wait += w.hero.health < BREATH.below ? BREATH.more : -BREATH.less;
+    if (foe.attack !== null || foe.mood !== "chase" || his.own.form === 1) return;
+    const haste = HASTE[Math.min(2, his.own.phase)]!;
     [foe.vx, foe.vz] = [foe.vx * haste, foe.vz * haste];
   },
   takes(w, foe, points) {
+    const his = foe as Foe<StokerOwn>;
     const was = foe.mood;
-    const cost = bossTakes(w, foe, points);
-    // What it had only begun, or still held open, ends as it falters; a wave or a coal on its way goes on.
-    if (foe.mood === "stagger" && was !== "stagger") w.zones = w.zones.filter(({ by, kind }) => by !== foe.id || kind === "stoker-ring" || kind === "stoker-ember");
+    const surging = his.own.form === 1 && points.weak && foe.attack === "meltdownVent" && foe.at < UNCOUPLED_TIMES.meltdownVent.bursts;
+    const cost = bossTakes(w, foe, points) * (surging ? 1.25 : 1);
+    // What it had only begun, or still held open, ends as it falters; waves, slag and coals on their way go on.
+    if (foe.mood === "stagger" && was !== "stagger") {
+      w.zones = w.zones.filter(({ by, kind }) => by !== foe.id || kind === "stoker-ring" || kind === "stoker-ember" || kind === "uncoupled-ring" || kind === "uncoupled-slag");
+    }
     return cost;
   },
   doing,

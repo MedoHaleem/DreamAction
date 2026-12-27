@@ -3,11 +3,11 @@ import { SPELLS } from "../arena/cards";
 import type { UpgradeId } from "../arena/upgrades";
 import { type WeaponName, weaponStats } from "../arena/weapons";
 import { FOES } from "./foes";
-import { footing } from "./ground";
+import { footing, outOf, poseOf } from "./ground";
 import { barOf, isBetween, kindOf, tuneOf } from "./bars";
 import { isAloft, weakOf } from "./hits";
 import { advance, createWorld } from "./play";
-import { clamp, DRAPED, flatGap, type Foe, headingTo, inZone, isClear, type Level, type Orders, pathAt, type Spot, STAND, STEP, turnTo, type World, type Zone } from "./world";
+import { clamp, dangerOf, DRAPED, flatGap, type Foe, headingTo, inZone, isClear, type Level, type Orders, pathAt, type Spot, STAND, STEP, turnTo, type World, type Zone } from "./world";
 
 /** A machine that plays a level as a person might: it shows how long a level takes, and that it can be won. */
 
@@ -33,11 +33,16 @@ export const LOADOUTS = {
   mixed: ["telescope", "toy", "crescent", "blanket", "sight"],
 } as const satisfies Record<string, readonly UpgradeId[]>;
 
+/** Perception and exploit-testing modes for the automated pilot. */
+export type PilotMode = "classic" | "fair-view" | "cover-camp";
+
 /** What the pilot keeps in mind between two steps. */
 export interface Pilot {
   /** Uses all six weapons and cards, each where it is good, instead of three and three. */
   arsenal: boolean;
   skill: Skill;
+  mode: PilotMode;
+  campTime: number;
   yaw: number;
   pitch: number;
   luck: number;
@@ -53,8 +58,8 @@ export interface Pilot {
   got: { x: number; z: number; t: number };
   back: number;
 }
-export const createPilot = (w: World, skill: Skill = SKILLS.fair, seed = 7, arsenal = false): Pilot => ({
-  arsenal, skill, yaw: w.hero.yaw, pitch: 0, luck: seed, err: [0, 0], errT: 0, wait: 0, side: 1, turnSide: 0, judged: new Map(), part: w.part, got: { x: w.hero.x, z: w.hero.z, t: w.time }, back: 0,
+export const createPilot = (w: World, skill: Skill = SKILLS.fair, seed = 7, arsenal = false, mode: PilotMode = "classic"): Pilot => ({
+  arsenal, skill, mode, campTime: 0, yaw: w.hero.yaw, pitch: 0, luck: seed, err: [0, 0], errT: 0, wait: 0, side: 1, turnSide: 0, judged: new Map(), part: w.part, got: { x: w.hero.x, z: w.hero.z, t: w.time }, back: 0,
 });
 const roll = (p: Pilot): number => {
   p.luck = (p.luck * 1664525 + 1013904223) >>> 0;
@@ -74,14 +79,41 @@ const isGround = (w: World, x: number, z: number): boolean => {
 };
 const inDanger = (at: Spot, zones: readonly Zone[]): boolean => zones.some((zone) => (zone.damage > 0 || (zone.slows ?? 1) < 0.7) && inZone(zone, at, 0.5));
 
-/** Seconds until something of it reaches him, or null. */
-function threat(w: World, foe: Foe): number | null {
-  const { tune, danger, boss } = kindOf(foe);
-  if (danger) return danger(foe);
-  if (foe.mood !== "windup") return null;
-  const gap = flatGap(foe, w.hero);
-  if (gap > tune.near + 2 && !boss) return null;
-  return tune.windup - foe.t + Math.max(0, gap - tune.reach) / Math.max(1, tune.lungeSpeed);
+/** Finds a nearby low solid box wall with valid ground on the far side from `foe`. */
+function coverSpot(w: World, foe: Foe): Spot | null {
+  const { hero } = w;
+  let best: { spot: Spot; score: number } | null = null;
+  const toFoeX = foe.x - hero.x;
+  const toFoeZ = foe.z - hero.z;
+  for (const wall of w.walls) {
+    if (wall.shape !== "box" || wall.see) continue;
+    if (wall.id !== undefined && w.off.has(wall.id)) continue;
+    const pose = poseOf(w, wall.mover);
+    const center = wall.mover !== undefined ? outOf(pose, { x: wall.x, y: 0, z: wall.z }) : { x: wall.x, y: 0, z: wall.z };
+    const high = (wall.mover !== undefined ? pose.y : 0) + wall.high;
+    if (high - hero.y < 0.45 || high - hero.y > 1.8) continue;
+    if (Math.hypot(center.x - hero.x, center.z - hero.z) > 10) continue;
+    const dx = center.x - foe.x;
+    const dz = center.z - foe.z;
+    const len = Math.hypot(dx, dz) || 1;
+    const [ux, uz] = [dx / len, dz / len];
+    const turn = (wall.turn ?? 0) + (wall.mover !== undefined ? pose.turn : 0);
+    const [c, s] = [Math.cos(turn), Math.sin(turn)];
+    const [lx, lz] = [ux * c - uz * s, ux * s + uz * c];
+    const extent = Math.min(
+      Math.abs(lx) > 1e-4 ? wall.hw / Math.abs(lx) : Infinity,
+      Math.abs(lz) > 1e-4 ? wall.hd / Math.abs(lz) : Infinity,
+    );
+    const reach = (Number.isFinite(extent) ? extent : Math.max(wall.hw, wall.hd)) + 1.3;
+    const spot: Spot = { x: center.x + ux * reach, y: hero.y, z: center.z + uz * reach };
+    if (!isGround(w, spot.x, spot.z)) continue;
+    const toWallX = center.x - hero.x;
+    const toWallZ = center.z - hero.z;
+    const between = toWallX * toFoeX + toWallZ * toFoeZ > 0 && Math.hypot(toWallX, toWallZ) < Math.hypot(toFoeX, toFoeZ);
+    const score = Math.hypot(spot.x - hero.x, spot.z - hero.z) - (between ? 4 : 0);
+    if (!best || score < best.score) best = { spot, score };
+  }
+  return best?.spot ?? null;
 }
 
 /** What it shoots at: the weak spot, and now and then, or while that is hidden, the nearest piece that can be broken off. */
@@ -119,9 +151,15 @@ export function steer(w: World, p: Pilot): Orders {
   p.wait = Math.max(0, p.wait - STEP);
   if ((p.errT -= STEP) <= 0) [p.err, p.errT] = [[(roll(p) - 0.5) * 2, (roll(p) - 0.5) * 2], 0.25 + roll(p) * 0.3];
   const breast: [number, number, number] = [hero.x, hero.y + 1.5, hero.z];
+  const fairView = p.mode === "fair-view";
+  const inView = (x: number, z: number): boolean => Math.abs(turnTo(p.yaw, Math.atan2(x - hero.x, z - hero.z))) < 1.15;
+  const aimPoint = (foe: Foe): V3 =>
+    fairView && Math.abs(turnTo(p.yaw, headingTo(hero, foe))) > 0.65
+      ? [foe.x, foe.y + tuneOf(foe).tall * 0.55, foe.z]
+      : targetOf(w, foe);
   const seen = w.foes
-    .filter((foe) => !isAloft(foe) && foe.mood !== "held")
-    .map((foe) => ({ foe, at: targetOf(w, foe), gap: flatGap(foe, hero) }))
+    .filter((foe) => !isAloft(foe) && foe.mood !== "held" && (!fairView || inView(foe.x, foe.z) || flatGap(foe, hero) < 3.2))
+    .map((foe) => ({ foe, at: aimPoint(foe), gap: flatGap(foe, hero) }))
     .filter(({ at, gap }) => gap < 34 && isClear(w, breast, at))
     .sort((a, b) => a.gap + (kindOf(a.foe).boss ? 6 : 0) - b.gap - (kindOf(b.foe).boss ? 6 : 0));
   const shot = w.bolts.find((bolt) => bolt.health !== null && flatGap(bolt, hero) < 14);
@@ -166,6 +204,27 @@ export function steer(w: World, p: Pilot): Orders {
     p.back = Math.max(0, p.back - STEP);
     way = headingTo(hero, p.back > 0 ? pathAt(level, Math.max(0, w.s - 7)) : on);
   }
+  if (p.mode === "cover-camp") {
+    const nearbyFoe = first && first.gap < 24
+      ? first.foe
+      : w.foes
+          .filter((foe) => !isAloft(foe) && foe.mood !== "held" && flatGap(foe, hero) < 24)
+          .sort((a, b) => flatGap(a, hero) - flatGap(b, hero))[0];
+    const spot = nearbyFoe ? coverSpot(w, nearbyFoe) : null;
+    if (nearbyFoe && spot) {
+      const camping = p.campTime < 4.5;
+      p.campTime = (p.campTime + STEP) % 6.5;
+      p.got = { x: hero.x, z: hero.z, t: w.time };
+      if (camping) {
+        way = Math.hypot(spot.x - hero.x, spot.z - hero.z) > 0.45 ? headingTo(hero, spot) : null;
+        orders.aim = false;
+      } else if (!first) {
+        way = headingTo(hero, nearbyFoe) + p.side * (Math.PI / 2);
+      }
+    } else {
+      p.campTime = 0;
+    }
+  }
   // It walks out of whatever is about to hurt, the shorter way.
   if (inDanger(hero, w.zones)) {
     for (const far_ of [1.2, 2.4, 3.6, 5]) {
@@ -202,16 +261,23 @@ export function steer(w: World, p: Pilot): Orders {
   if (hero.dodging === null && hero.dodgeWait === 0 && hero.on) {
     let now = (hero.snared > 0.2 || hero.draped > 0.2 || hero.pinned !== null) && roll(p) < 0.08;
     for (const foe of w.foes) {
-      const left = threat(w, foe);
-      if (left !== null && left < skill.quick * 0.6 && left > -0.1 && flatGap(foe, hero) < kindOf(foe).tune.near + 2 && answer(`${foe.id} ${Math.round(w.time - foe.t)}`)) now = true;
+      const left = dangerOf(foe, kindOf(foe), hero);
+      if (fairView && (!inView(foe.x, foe.z) || foe.t < skill.quick * 0.5)) continue;
+      const limit = skill.quick * 0.6;
+      if (left !== null && left < limit && left > -0.1 && flatGap(foe, hero) < kindOf(foe).tune.near + 2 && answer(`${foe.id} ${Math.round(w.time - foe.t)}`)) now = true;
     }
     for (const bolt of w.bolts) {
+      if (fairView && !inView(bolt.x, bolt.z)) continue;
       const gap = Math.hypot(bolt.x - hero.x, bolt.y - hero.y - 1, bolt.z - hero.z);
       const speed = Math.hypot(bolt.vx, bolt.vy, bolt.vz) || 1;
       const closing = (bolt.vx * (hero.x - bolt.x) + bolt.vz * (hero.z - bolt.z)) / (gap || 1) / speed;
-      if (closing > 0.85 && gap / speed < 0.22 && answer(`b${bolt.id}`)) now = true;
+      const left = gap / speed;
+      if (closing > 0.85 && left < 0.22 && answer(`b${bolt.id}`)) now = true;
     }
-    for (const zone of w.zones) if (zone.damage > 0 && zone.hit === null && zone.warn - zone.t < 0.15 && zone.t < zone.warn + 0.05 && inZone(zone, hero, 0.2) && answer(`z${zone.id}`)) now = true;
+    for (const zone of w.zones) {
+      if (fairView && !inView(zone.x, zone.z) && !inZone(zone, hero, 0)) continue;
+      if (zone.damage > 0 && zone.hit === null && zone.warn - zone.t < 0.15 && zone.t < zone.warn + 0.05 && inZone(zone, hero, 0.2) && answer(`z${zone.id}`)) now = true;
+    }
     if (now) {
       orders.dodge = true;
       // Sideways where there is ground across the dive distance, and explicitly back otherwise (neutral Space dives forward).
@@ -261,6 +327,8 @@ export interface Report {
   falls: number;
   /** How often a part had to be begun anew. */
   retries: number;
+  /** The same for each part. */
+  triesByPart: number[];
   lostHealth: number;
   felled: number;
   hits: number;
@@ -273,17 +341,22 @@ export interface Report {
   beats: { id: string; begun: number; lasts: number }[];
   /** Where it stood when it gave up. */
   stuck: { s: number; part: number; x: number; y: number; z: number; foes: string[]; open: string[] } | null;
+  /** Aggregated AI coordinator, perception, and pacing director telemetry across turns. */
+  ai: { teleports: number; oscillations: number; deflections: number; barks: number; directorPeaks: number };
 }
 
 /** Plays a whole level, from any part. Whoever falls begins the part again, as in the game. */
-export function playThrough(level: Level, { skill = SKILLS.fair, seed = 1, part = 0, patience = 90, most = 900, watch, upgrades = false, loadout, arsenal = false }: { skill?: Skill; seed?: number; part?: number; patience?: number; most?: number; watch?: (w: World) => void; upgrades?: boolean; loadout?: readonly UpgradeId[]; arsenal?: boolean } = {}): Report {
-  const report: Report = { level: level.name, won: false, seconds: 0, falls: 0, retries: 0, lostHealth: 0, felled: 0, hits: 0, used: {}, boss: null, parts: level.parts.map(() => 0), beats: [], stuck: null };
+export function playThrough(level: Level, { skill = SKILLS.fair, seed = 1, part = 0, patience = 90, most = 900, watch, upgrades = false, loadout, arsenal = false, mode = "classic" }: { skill?: Skill; seed?: number; part?: number; patience?: number; most?: number; watch?: (w: World) => void; upgrades?: boolean; loadout?: readonly UpgradeId[]; arsenal?: boolean; mode?: PilotMode } = {}): Report {
+  const report: Report = {
+    level: level.name, won: false, seconds: 0, falls: 0, retries: 0, triesByPart: level.parts.map(() => 0), lostHealth: 0, felled: 0, hits: 0, used: {}, boss: null, parts: level.parts.map(() => 0), beats: [], stuck: null,
+    ai: { teleports: 0, oscillations: 0, deflections: 0, barks: 0, directorPeaks: 0 },
+  };
   let from = part;
   let [clean, all] = [0, 0];
   let partUpgrades: UpgradeId[] = [...(loadout ?? [])];
-  for (let turn = 0; turn < 12; turn++) {
+  for (let turn = 0; turn < 30; turn++) {
     const w = createWorld(level, { seed: seed * 31 + turn, part: from, upgrades: partUpgrades, skipUpgradeOffer: !upgrades });
-    const pilot = createPilot(w, skill, seed * 977 + turn, arsenal);
+    const pilot = createPilot(w, skill, seed * 977 + turn, arsenal, mode);
     let risen: number | null = null;
     let reached = 0;
     let [best, since, since0] = [w.s, 0, clean];
@@ -345,9 +418,17 @@ export function playThrough(level: Level, { skill = SKILLS.fair, seed = 1, part 
     report.lostHealth += w.lostHealth;
     report.felled += w.felled;
     report.hits += w.fired ? w.landed : 0;
+    if (w.ai) {
+      report.ai.teleports += w.ai.teleports;
+      report.ai.oscillations += w.ai.oscillations;
+      report.ai.deflections += w.ai.deflections;
+      report.ai.barks += w.ai.barks;
+    }
+    report.ai.directorPeaks += w.director?.peakCount ?? 0;
     if (w.won !== null) report.won = true;
     if (w.won !== null || report.stuck) break;
     report.retries++;
+    report.triesByPart[w.part]!++;
     from = w.part;
     partUpgrades = savedByPart[from] ?? partUpgrades;
   }

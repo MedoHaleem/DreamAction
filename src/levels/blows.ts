@@ -1,6 +1,7 @@
 import { addDiveBar, DIVE_BAR, type V3 } from "../arena/banisher";
+import type { Mood } from "../arena/kinds";
 import { breakBar, isBetween, kindOf } from "./bars";
-import { type Blow, type Foe, moodOf, type World } from "./world";
+import { type Blow, type DeflectVerdict, type Foe, moodOf, type ReelKind, type World } from "./world";
 
 /**
  * What a blow does to a nightmare, whoever deals it: what it costs, whether it is pushed, whether it reels, and how it falls.
@@ -9,18 +10,6 @@ import { type Blow, type Foe, moodOf, type World } from "./world";
 
 /** Whose doing its fall was. `away`: it fell or got lost, and nobody felled it. */
 export type FelledBy = "shot" | "angel" | "embrace" | "stand" | "collapse" | "away";
-
-/** What it does to its mood. A boss never reels from a blow alone: its own rules (`bossTakes`) decide that. */
-type Reels =
-  /** Whatever it is and does. */
-  | "always"
-  /** Unless it is heavy. */
-  | "light"
-  /** Unless it is heavy, felt nothing, or is in its leap: nothing stops it once it leaps. */
-  | "open"
-  /** As `open`, but only where it was weak or the blow `breaks`. Anywhere else it flinches, if it was doing nothing else. */
-  | "shot"
-  | "never";
 
 interface Manner {
   /** As what its own rules (`FoeKind.takes`) see it. Without it they are not asked, and it costs what it costs. */
@@ -36,7 +25,7 @@ interface Manner {
   push: "kick" | "speed" | "throws";
   /** The share of the push that something heavy feels. */
   heavy?: number;
-  reels: Reels;
+  reels: ReelKind;
   fells: FelledBy;
 }
 
@@ -111,17 +100,32 @@ export function deal(w: World, foe: Foe, name: BlowName, { points: raw, way = NO
     if (manner.fells !== "away" || !breakBar(w, foe)) fell(w, foe, weak, manner.fells);
     return { points, ended: true };
   }
-  if (!boss) reel(foe, manner.reels, tune.heavy === true, points > 0, breaks);
+  if (!boss) {
+    const next = wouldReel(foe, manner.reels, tune.heavy === true, points > 0, breaks);
+    if (next !== null) {
+      const verdict: DeflectVerdict = blow !== null ? (kindOf(foe).canReel?.(w, foe, blow, manner.reels) ?? true) : true;
+      if (verdict === true) {
+        moodOf(foe, next, name, w, true);
+      } else {
+        const reason = typeof verdict === "string" ? verdict : verdict.reason;
+        const noPush = reason === "stone" || (typeof verdict !== "string" && verdict.noPush);
+        if (noPush) [foe.kx, foe.kz] = [0, 0];
+        if (w.ai) w.ai.deflections++;
+        w.events.push({ kind: "deflect", who: foe.who, id: foe.id, reason, x: foe.x, y: foe.y + tune.tall * 0.6, z: foe.z });
+      }
+    }
+  }
   return { points, ended: false };
 }
-function reel(foe: Foe, reels: Reels, heavy: boolean, felt: boolean, breaks: boolean): void {
-  if (reels === "never" || (heavy && reels !== "always")) return;
-  if (reels === "always" || reels === "light") return moodOf(foe, "stagger");
-  if (!felt || foe.mood === "lunge") return;
-  if (reels === "open") return moodOf(foe, "stagger");
-  if (foe.mood === "held") return;
-  if (breaks) moodOf(foe, "stagger");
-  else if (foe.mood === "chase" || foe.mood === "rest") moodOf(foe, "flinch");
+function wouldReel(foe: Foe, reels: ReelKind, heavy: boolean, felt: boolean, breaks: boolean): Mood | null {
+  if (reels === "never" || (heavy && reels !== "always")) return null;
+  if (reels === "always" || reels === "light") return "stagger";
+  if (!felt || foe.mood === "lunge") return null;
+  if (reels === "open") return "stagger";
+  if (foe.mood === "held") return null;
+  if (breaks) return "stagger";
+  if (foe.mood === "chase" || foe.mood === "rest") return "flinch";
+  return null;
 }
 
 /** Takes one out of the level. */

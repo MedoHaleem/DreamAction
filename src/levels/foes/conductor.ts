@@ -50,9 +50,8 @@ export interface Conductor {
   pause: number;
   /** Seconds for which his time still stands. */
   stopped: number;
-  /** Seconds for which nothing staggers him, and what he was doing when a shot tried to. */
+  /** Seconds for which nothing staggers him. */
   firm: number;
-  kept: { mood: Foe["mood"]; t: number; struck: boolean } | null;
   /** Seconds on his feet since his last attack: a flinch does not make him wait anew. */
   ready: number;
 }
@@ -142,21 +141,17 @@ export const conductor: FoeKind = {
   shapes,
   starts(_, foe, { doors = [], hatch = false }) {
     const places = (doors as readonly { x: number; y?: number; z: number }[]).map(({ x, y, z }) => ({ x, y: y ?? foe.y, z }));
-    foe.own = { doors: places, hatch: Boolean(hatch), door: places.findIndex((at) => flatGap(at, foe) < 1), does: "tickets", done: 0, whole: foe.health, leaves: false, pause: 0, stopped: 0, firm: 0, kept: null, ready: 0 } satisfies Conductor;
+    foe.own = { doors: places, hatch: Boolean(hatch), door: places.findIndex((at) => flatGap(at, foe) < 1), does: "tickets", done: 0, whole: foe.health, leaves: false, pause: 0, stopped: 0, firm: 0, ready: 0 } satisfies Conductor;
   },
   aloft: ({ mood, t, own }: Foe<Conductor>) => mood === "rest" && own.leaves && t > LEAVES.gone,
   danger: ({ mood, t, own }: Foe<Conductor>) => {
     const { windup, hits } = own.does === "punch" ? PUNCH : { windup: TICKETS.windup, hits: TICKETS.leaves };
     return mood === "windup" ? windup + hits - t : mood === "lunge" && t < hits ? hits - t : null;
   },
+  canReel: (_, foe: Foe<Conductor>) => (foe.own.firm > 0 && foe.mood !== "stagger" ? "firm" : true),
   takes(w, foe: Foe<Conductor>, { weak, points }) {
     if (points >= foe.health) return points;
-    if (!weak || foe.mood !== "windup" || foe.own.firm > 0) {
-      // The stagger comes after this answer, so he goes on from here in his next step.
-      if (foe.own.firm > 0 && foe.mood !== "stagger") foe.own.kept ??= { mood: foe.mood, t: foe.t, struck: foe.struck };
-      return points;
-    }
-    foe.own.kept = null;
+    if (!weak || foe.mood !== "windup" || foe.own.firm > 0) return points;
     foe.own.stopped = CONDUCTOR.stopped;
     w.events.push({ kind: "own", what: "conductor stops", x: foe.x, y: foe.y + 1.4, z: foe.z });
     return points;
@@ -168,8 +163,6 @@ export const conductor: FoeKind = {
     const gap = gapTo(w, foe);
     const to = headingTo(foe, hero);
     [foe.vx, foe.vz] = [0, 0];
-    if (own.kept) Object.assign(foe, own.kept);
-    own.kept = null;
     if (foe.mood !== "stagger") own.stopped = 0;
     own.firm = Math.max(0, own.firm - dt);
     if (foe.mood === "chase" || foe.mood === "flinch") own.ready += dt;

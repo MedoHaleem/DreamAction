@@ -215,6 +215,8 @@ export const mobile = (seed: number): PaintMesh => made(seed, (at) => {
   // Deep inside there is nothing to be seen but dark.
   at.panel(frame(-hw + 0.5, 0, -HALF), [-hd, hd], [0.2, high], 0, fine(TINT.back));
   at.slab(OWN, [-hw, hw], [0.06, 0.2], [-hd, hd], fine(TINT.steelDark));
+  // Its top, on which he comes back.
+  for (let i = 0; i < 6; i++) at.slab(OWN, [-hw + (i * hw) / 3 + 0.015, -hw + ((i + 1) * hw) / 3 - 0.015], [high - 0.05, high], [-hd, hd], fine(shaded(hex("#6f6a4e"), 0.8 + at.next() * 0.4)));
   for (const h of [0, Math.PI]) {
     const f = frame(0, 0, h);
     endOf(at, f, hw, high, hd, seed);
@@ -222,7 +224,7 @@ export const mobile = (seed: number): PaintMesh => made(seed, (at) => {
 });
 const DIGITS = ["abcdef", "bc", "abged", "abgcd", "fgbc", "afgcd", "afgedc", "abc", "abcdefg", "abcdfg"] as const;
 /** Its end, which he walks up to: pressed steel in two coats of paint, a number, a window on what lies inside, a plate for the wheel, stripes at the foot. */
-function endOf(at: Fitter, f: Frame, hw: number, high: number, hd: number, seed: number): void {
+export function endOf(at: Fitter, f: Frame, hw: number, high: number, hd: number, seed: number): void {
   const [deep, pale] = [hex("#3f6a5c"), hex("#7da491")];
   const out = (o: number): Range => [hd - 0.004, hd + o];
   at.panel(f, [-hw, hw], [0.2, 1.62], hd - 0.005, { color: deep, skin: Skin.plaster });

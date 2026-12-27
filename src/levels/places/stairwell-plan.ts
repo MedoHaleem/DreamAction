@@ -1,15 +1,17 @@
 import type { FloorBox, FloorRing, Pose, Spot, Wall, WallBox } from "../ground";
 
 /**
- * Where everything in the clock tower lies. The shaft stands on x = 0, z = 0, and places in it are told by their
- * distance from the middle and by degrees around it, which fall as he goes down: the shaft is at his right hand.
+ * Where everything in the shaft of the clock tower lies, from the attic to the dial. The shaft stands on x = 0, z = 0, and places in
+ * it are told by their distance from the middle and by degrees around it, which fall as he goes down: the shaft is at his right hand.
+ * What lies behind its wall is in `stairwell-behind-plan.ts`, what lies outside and under the dial in `stairwell-under-plan.ts`,
+ * and the way through all of it in `stairwell-way.ts`.
  */
 
 export const DEG = Math.PI / 180;
 export const at = (r: number, deg: number, y: number): Spot => ({ x: Math.sin(deg * DEG) * r, y, z: Math.cos(deg * DEG) * r });
 /** From one place so many metres towards a heading in degrees. */
 export const off = (from: Spot, deg: number, far: number): Spot => ({ x: from.x + Math.sin(deg * DEG) * far, y: from.y, z: from.z + Math.cos(deg * DEG) * far });
-const degTo = (a: Spot, b: Spot): number => Math.atan2(b.x - a.x, b.z - a.z) / DEG;
+export const degTo = (a: Spot, b: Spot): number => Math.atan2(b.x - a.x, b.z - a.z) / DEG;
 
 // ---------- Heights and turns ----------
 
@@ -21,8 +23,20 @@ export const Y = { attic: 0, landing: -3.6, gallery: -7.4, gears: -12, hanging: 
 /** Degrees at which one piece of the way ends and the next begins. */
 export const TURN = {
   hut: 80, grille: -61.5, head: -62, lip: -128, gap: [-140.5, -159.5], landing: -215, gallery: [-290, -365], doors: -364.6, stage: [-435, -442],
-  balcony: [-293, -309], near: [-341, -347], far: [-390, -402], hatch: -401.6, foot: -487, grate: -484,
+  balcony: [-293, -309], near: [-341, -347], far: [-390, -402], hatch: -401.6, foot: -487, grate: -486,
 } as const;
+/**
+ * Doors that go through the wall of the tower, each as wide as one of its thirty sides: the one it is in, its sill, and how high it is.
+ * Out to the works and back on to the third wheel; out to the ledge; from the long hand in under the dial; to the lift, and from it.
+ */
+export const DOORWAYS = {
+  works: { deg: 60, y: Y.gears, high: 2.9 }, wheel: { deg: 120, y: Y.gears, high: 2.9 }, ledge: { deg: -60, y: -15.13, high: 2.5 },
+  under: { deg: 180, y: -33, high: 3 }, lift: { deg: -120, y: -41, high: 3 }, top: { deg: -120, y: Y.dial, high: 2.8 },
+} as const;
+/** The last stair is torn away behind a landing at the door to the ledge. Its foot is gone as well: there the lift comes up. */
+export const TORN = { from: -414, to: -426, y: DOORWAYS.ledge.y } as const;
+/** The tower goes on below the dial. */
+export const DEEP = { low: -42.5 } as const;
 /** How far the stair is from the middle, and the places for a fight, which reach further in. */
 export const STAIR = { r0: 9, r1: 15, mid: 12 } as const;
 export const WIDE = { r0: 6.5, r1: 15, mid: 11.4 } as const;
@@ -45,9 +59,9 @@ export const PENDULUM = { deg: -150, pivot: 15, far: 13, period: 4, long: Math.h
 
 // ---------- The attic ----------
 
-const HUT = { r: 12, hw: 2.2, hd: 2.6, door: 0.75, high: 3 } as const;
+export const HUT = { r: 12, hw: 2.2, hd: 2.6, door: 0.75, high: 3 } as const;
 /** From the hut's own metres, x against the way and z towards the wall. */
-const inHut = (x: number, z: number): Spot => {
+export const inHut = (x: number, z: number): Spot => {
   const middle = at(HUT.r, TURN.hut, 0);
   const [c, s] = [Math.cos(TURN.hut * DEG), Math.sin(TURN.hut * DEG)];
   return { x: middle.x + x * c + z * s, y: 0, z: middle.z - x * s + z * c };
@@ -134,7 +148,7 @@ export const RIDE = 3.7;
 const plates = (mover: string, wheel: Wheel, middle: number): FloorRing[] => [0, 1, 2, 3].map((i) => ({
   shape: "ring", x: 0, z: 0, r0: wheel.r0, r1: wheel.r, from: (middle + i * 90 - PLATE) * DEG, to: (middle + i * 90 + PLATE) * DEG, y: 0, mover, open: true, tag: "brass",
 }));
-const plank = (from: Spot, deg: number, near: number, far: number, hw: number, more: Partial<FloorBox> = {}): FloorBox => {
+export const plank = (from: Spot, deg: number, near: number, far: number, hw: number, more: Partial<FloorBox> = {}): FloorBox => {
   const middle = off(from, deg, (near + far) / 2);
   return { shape: "box", x: middle.x, z: middle.z, hw, hd: (far - near) / 2, turn: deg * DEG, y: from.y, ...more };
 };
@@ -157,15 +171,22 @@ const HAND = { low: 0.04, high: 0.34 } as const;
 
 // ---------- Floors ----------
 
-const ring = (from: number, to: number, y: number, r0: number, r1: number, more: Partial<FloorRing> = {}): FloorRing => ({ shape: "ring", x: 0, z: 0, r0, r1, from: to * DEG, to: from * DEG, y, ...more });
+export const ring = (from: number, to: number, y: number, r0: number, r1: number, more: Partial<FloorRing> = {}): FloorRing => ({ shape: "ring", x: 0, z: 0, r0, r1, from: to * DEG, to: from * DEG, y, ...more });
 /** A piece of the winding stair, from its head to its foot. */
-const stair = (from: number, to: number, high: number, low: number, r0: number = STAIR.r0, r1: number = STAIR.r1, more: Partial<FloorRing> = {}): FloorRing => ring(from, to, low, r0, r1, { rise: high - low, tag: "stair", ...more });
+export const stair = (from: number, to: number, high: number, low: number, r0: number = STAIR.r0, r1: number = STAIR.r1, more: Partial<FloorRing> = {}): FloorRing => ring(from, to, low, r0, r1, { rise: high - low, tag: "stair", ...more });
 
 export const TREADS = 5;
 const treads = Array.from({ length: TREADS }, (_, i): FloorRing => {
   const [from, to] = [TURN.landing, TURN.gallery[0]];
   const [deg, high] = [(k: number) => from + ((to - from) * k) / TREADS, (k: number) => Y.landing + ((Y.gallery - Y.landing) * k) / TREADS];
   return stair(deg(i), deg(i + 1), high(i), high(i + 1), STAIR.r0, STAIR.r1, { id: `tread-${i}`, tag: "tread" });
+});
+
+/** From the balcony to the hanging stair: these come out of the wall only when he comes by for the second time. */
+export const FLIGHTS = 4;
+const flights = Array.from({ length: FLIGHTS }, (_, i): FloorRing => {
+  const [deg, high] = [(k: number) => TURN.balcony[1] + ((TURN.near[0] - TURN.balcony[1]) * k) / FLIGHTS, (k: number) => Y.gears + ((Y.hanging - Y.gears) * k) / FLIGHTS];
+  return stair(deg(i), deg(i + 1), high(i), high(i + 1), STAIR.r0, STAIR.r1, { id: `flight-${i}`, tag: "tread" });
 });
 
 export const floors = [
@@ -189,27 +210,33 @@ export const floors = [
   { shape: "ring", x: 0, z: 0, r0: 0, r1: C.r, y: 0, mover: "wheel-c", tag: "brass" },
   ring(TURN.balcony[0], TURN.balcony[1], Y.gears, STAIR.r0, STAIR.r1, { tag: "balcony" }),
   plank(C, MEET.off, 5.9, 9, 1.4, { mover: "drawbridge", y: 0, tag: "drawbridge" }),
-  stair(TURN.balcony[1], TURN.near[0], Y.gears, Y.hanging),
+  ...flights,
   ring(TURN.near[0], TURN.near[1], Y.hanging, BOARDS.r0, BOARDS.r1, { tag: "ledge" }),
   ring(TURN.far[0], TURN.far[1], Y.hanging, BOARDS.r0, BOARDS.r1, { tag: "ledge" }),
   ...Array.from({ length: BOARDS.count }, (_, i) =>
     ring(BOARDS.to, BOARDS.from, 0, BOARDS.r0 + i * BOARDS.wide, BOARDS.r0 + (i + 1) * BOARDS.wide, { mover: `board-${i}`, tag: "board", ...(i === 0 ? { open: true } : {}) })),
-  stair(TURN.far[1], TURN.foot, Y.hanging, Y.dial, LAST.r0, LAST.r1),
+  stair(TURN.far[1], TORN.from, Y.hanging, TORN.y, LAST.r0, LAST.r1),
+  ring(TORN.from, TORN.to, TORN.y, LAST.r0, TOWER.foot + 1.2, { tag: "landing" }),
   { shape: "ring", x: 0, z: 0, r0: 0, r1: DIAL.rim, y: Y.dial, tag: "dial" },
 ] satisfies (FloorBox | FloorRing)[];
 
 // ---------- Walls ----------
 
 const SIDES = 30;
-const around = (r: number, ends: (deg: number) => readonly [low: number, high: number]): WallBox[] => Array.from({ length: SIDES }, (_, i) => {
+const around = (r: number, ends: (deg: number) => readonly [low: number, high: number]): WallBox[] => Array.from({ length: SIDES }, (_, i) => i).flatMap((i) => {
   const deg = (i * 360) / SIDES;
   const [low, high] = ends(deg);
   const { x, z } = at(r + 0.4, deg, 0);
-  return { shape: "box", x, z, hw: (r + 0.8) * Math.tan(Math.PI / SIDES), hd: 0.4, turn: deg * DEG, low, high, tag: "tower" };
+  let pieces: (readonly [number, number])[] = [[low, high]];
+  for (const door of Object.values(DOORWAYS)) {
+    if ((door.deg - deg) % 360 !== 0) continue;
+    pieces = pieces.flatMap(([a, b]) => ([[a, Math.min(b, door.y)], [Math.max(a, door.y + door.high), b]] as const).filter(([from, to]) => to - from > 0.05));
+  }
+  return pieces.map(([a, b]): WallBox => ({ shape: "box", x, z, hw: (r + 0.8) * Math.tan(Math.PI / SIDES), hd: 0.4, turn: deg * DEG, low: a, high: b, tag: "tower" }));
 });
 const inBay = (deg: number): boolean => [deg, deg - 360].some((one) => one - 360 > BAY.to && one - 360 < BAY.from);
 /** A bar right across the stair, from its inner edge to the wall. */
-const across = (deg: number, r0: number, r1: number, low: number, high: number, more: Partial<WallBox> = {}): WallBox => {
+export const across = (deg: number, r0: number, r1: number, low: number, high: number, more: Partial<WallBox> = {}): WallBox => {
   const { x, z } = at((r0 + r1) / 2, deg, 0);
   return { shape: "box", x, z, hw: 0.1, hd: (r1 - r0) / 2, turn: deg * DEG, low, high, ...more };
 };
@@ -219,7 +246,7 @@ const skirt = Array.from({ length: SKIRT }, (_, i): WallBox => {
   const long = TURN.foot - TURN.far[1];
   const deg = TURN.far[1] + (long * (i + 0.5)) / SKIRT;
   const { x, z } = at(LAST.r0 + 0.16, deg, 0);
-  return { shape: "box", x, z, hw: LAST.r0 * Math.tan((Math.abs(long) * DEG) / SKIRT / 2) + 0.05, hd: 0.15, turn: deg * DEG, low: Y.dial, high: Y.hanging + ((Y.dial - Y.hanging) * (i + 1)) / SKIRT, tag: "skirt" };
+  return { shape: "box", x, z, hw: LAST.r0 * Math.tan((Math.abs(long) * DEG) / SKIRT / 2) + 0.05, hd: 0.15, turn: deg * DEG, low: Y.dial, high: Math.max(Y.dial + 3.2, Y.hanging + ((Y.dial - Y.hanging) * (i + 1)) / SKIRT), tag: "skirt" };
 }).filter(({ high, low }) => high > low + 0.2);
 
 /** What stands on the third wheel and comes round with it: spindles, as high as his shoulders. */
@@ -253,6 +280,7 @@ export const walls: readonly Wall[] = [
   ...rails,
   ...around(TOWER.r, (deg) => [inBay(deg) ? BAY.high : TOWER.ledge, TOWER.top]),
   ...around(TOWER.foot, (deg) => [TOWER.low, inBay(deg) ? BAY.high : TOWER.ledge]),
+  ...around(TOWER.foot, () => [DEEP.low, TOWER.low]),
   // The hut, with its door.
   hutWall(HUT.hw, 0, 0.12, HUT.hd),
   hutWall(0, -HUT.hd, HUT.hw + 0.12, 0.12),
@@ -279,82 +307,7 @@ export const walls: readonly Wall[] = [
   // Below the last stair.
   ...skirt,
   across(TURN.far[1] + 0.4, LAST.r0, LAST.r1, Y.dial, Y.hanging - 0.4, { tag: "skirt" }),
+  // Where the foot of the stair was, the lift comes out: a wall closes that corner off behind it.
+  across(-472, LAST.r0, LAST.r1 + 0.2, Y.dial, Y.dial + 4.5, { tag: "skirt" }),
   ...(["minute", "hour"] as const).map((hand): Wall => ({ shape: "box", x: 0, z: HANDS[hand].long / 2, hw: HANDS[hand].wide, hd: HANDS[hand].long / 2, ...HAND, see: true, mover: `hand-${hand}`, tag: "hand" })),
 ];
-
-// ---------- The way ----------
-
-const path: Spot[] = [];
-/** Metres along the way, by name. */
-const marks: Record<string, number> = {};
-let s = 0;
-function go(...spots: Spot[]): void {
-  for (const spot of spots) {
-    const last = path.at(-1);
-    if (last) s += Math.hypot(spot.x - last.x, spot.y - last.y, spot.z - last.z);
-    path.push(spot);
-  }
-}
-const mark = (name: string): void => void (marks[name] = s);
-/** Along the winding way, in corners of some six degrees. */
-function wind(from: number, to: number, r: number, high: number, low = high): void {
-  const n = Math.max(1, Math.round(Math.abs(to - from) / 6));
-  for (let i = 0; i <= n; i++) go(at(r, from + ((to - from) * i) / n, high + ((low - high) * i) / n));
-}
-function rim({ x, y, z }: Wheel, from: number, to: number, r = RIDE): void {
-  const n = Math.max(1, Math.round(Math.abs(to - from) / 15));
-  for (let i = 0; i <= n; i++) go(off({ x, y, z }, from + ((to - from) * i) / n, r));
-}
-const { mid } = STAIR;
-go(inHut(-0.65, 0.45), inHut(-HUT.hw - 0.8, 0.25));
-wind(LEDGE.from, 10, LEDGE.mid, Y.attic);
-wind(-4, -22, 11.6, Y.attic);
-mark("cuckoo");
-wind(-28, -34, 11.6, Y.attic);
-wind(-40, TURN.head, mid, Y.attic);
-wind(TURN.head - 2, TURN.head - 4, mid, Y.attic - 0.11, Y.attic - 0.22);
-mark("broken");
-wind(TURN.lip, TURN.gap[0], mid, Y.landing);
-mark("gap");
-wind(TURN.gap[1], TURN.gap[1] - 6, mid, Y.landing);
-mark("over");
-wind(TURN.gap[1] - 12, TURN.landing, mid, Y.landing);
-mark("clocks");
-wind(TURN.gallery[0], TURN.gallery[0] - 11, mid, Y.gallery);
-mark("gallery");
-wind(TURN.gallery[0] - 16, TURN.gallery[0] - 20, mid, Y.gallery);
-wind(NOTCH.from, NOTCH.to, 12.7, Y.gallery);
-wind(NOTCH.to - 6, TURN.gallery[1], mid, Y.gallery);
-go(at(mid, TURN.gallery[1] - 4, Y.gallery - 0.26));
-mark("gears");
-wind(TURN.stage[0], TURN.stage[1] + 3, mid, Y.gears);
-mark("stage");
-rim(A, MEET.on, MEET.ab - 360);
-mark("mesh");
-rim(B, MEET.ab - 180, MEET.bc);
-mark("mesh-c");
-rim(C, MEET.bc - 180, MEET.bc - 172, 4.5);
-mark("wheel");
-rim(C, MEET.bc - 165, MEET.off, 4.5);
-go(off(C, MEET.off, 6));
-wind(TURN.balcony[0] - 2.5, TURN.balcony[0] - 4, 11.6, Y.gears);
-mark("balcony");
-wind(TURN.balcony[1] + 4, TURN.balcony[1], mid, Y.gears);
-wind(TURN.near[0], TURN.near[1] + 1, 11.4, Y.hanging);
-// Out to the second louvre, and from there across the boards towards the last of the chains, so that he sees who is at it.
-go(at(WINDOW.r, WINDOW.deg, Y.hanging));
-mark("window");
-go(at(13, WINDOW.deg - 3, Y.hanging));
-mark("chains");
-go(at(10.4, WINDOW.deg - 11, Y.hanging), at(10.2, WINDOW.deg - 20, Y.hanging), at(12.4, TURN.far[0] - 2, Y.hanging));
-wind(TURN.far[0] - 6, TURN.far[1], LAST.mid, Y.hanging);
-const drop = (deg: number): number => Y.hanging + ((Y.dial - Y.hanging) * (deg - TURN.far[1])) / (TURN.foot - TURN.far[1]);
-wind(TURN.far[1] - 3, TURN.far[1] - 5, LAST.mid, drop(TURN.far[1] - 3), drop(TURN.far[1] - 5));
-mark("dial");
-wind(TURN.foot, TURN.foot - 3, LAST.mid, Y.dial);
-go(at(12, TURN.foot - 9, Y.dial));
-mark("hands");
-go(at(4, TURN.foot - 9, Y.dial), at(5, TURN.foot + 171, Y.dial));
-
-export const way: readonly Spot[] = path;
-export const S = marks as Readonly<Record<"cuckoo" | "broken" | "gap" | "over" | "clocks" | "gallery" | "gears" | "stage" | "mesh" | "mesh-c" | "wheel" | "balcony" | "window" | "chains" | "dial" | "hands", number>>;

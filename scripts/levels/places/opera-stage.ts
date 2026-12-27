@@ -1,4 +1,4 @@
-import { type PaintMesh, type Vec3 } from "../../../src/ui/campaign/town/mesh";
+import { scale, type PaintMesh, type Vec3 } from "../../../src/ui/campaign/town/mesh";
 import { column, drape, fine, footlight, frameAt, type Look, L, light, orb, type Site, swag, tint } from "./opera-kit";
 import { stageBoards } from "./opera-chamber";
 import { pipe } from "./opera-organ";
@@ -10,7 +10,7 @@ const { sin, cos, PI, sqrt, max } = Math;
 /** A stained-glass rose in a brass cage. The outer petals follow the arch. */
 export function rose(m: PaintMesh, z: number, y: number, r: number, petals: number): void {
   const point = (a: number, k: number, depth = 0): Vec3 => [r * sin(a) * k, y + r * cos(a) * k, z + depth];
-  const glass = [L.violet, L.blue, L.teal, L.rose].map((look): Look => ({ color: look.color, glow: 0.4 }));
+  const glass = [L.violet, L.blue, L.teal, L.rose].map((look): Look => ({ color: scale(look.color, 1.25), glow: 0.95 }));
   for (let i = 0; i < petals; i++) {
     const [a, d] = [(2 * PI * i) / petals, PI / petals];
     const [cusp, l, b, h] = [point(a, 0.92), point(a - d, 0.5), point(a, 0.14, -0.4), point(a + d, 0.5)];
@@ -20,6 +20,21 @@ export function rose(m: PaintMesh, z: number, y: number, r: number, petals: numb
   }
   for (const k of [0.16, 0.94, 1]) m.wire(Array.from({ length: 65 }, (_, i) => point((i * PI) / 32, k, -0.12)), r * (k === 1 ? 0.035 : 0.017), k === 0.94 ? L.glass : L.gilt);
   m.lathe(0, y - 0.14 * r, z - 0.3, [[0, 0], [r * 0.12, r * 0.14], [0, r * 0.28]], L.lamp, 8);
+}
+
+/** Rays of glass around the rose, longer and shorter by turns, open at the bottom where the stage needs its dark: from the stalls it fills the arch. */
+function wreath(m: PaintMesh, z: number, y: number, r: number): void {
+  const glass = [L.lilac, L.blue, L.rose, L.teal].map((look): Look => ({ color: scale(look.color, 1.15), glow: 0.8 }));
+  const p = (a: number, k: number, depth = 0): Vec3 => [r * k * sin(a), y + r * k * cos(a), z + depth];
+  const [n, each] = [27, 0.176];
+  for (let i = 0; i < n; i++) {
+    const a = (i - (n - 1) / 2) * each;
+    const tip = i % 2 ? 1.38 : 1.64;
+    const four = [p(a, tip), p(a - each * 0.46, 1.14), p(a, 1.02), p(a + each * 0.46, 1.14)] as const;
+    m.twoSided(...four, glass[i % 4]!);
+    m.wire([...four, four[0]], 0.06, L.gilt, 4);
+    orb(m, ...p(a, tip + 0.03, -0.1), i % 2 ? 0.11 : 0.17, L.lamp, 6);
+  }
 }
 
 /** The arch over the front of the stage, off which hang three swags. */
@@ -120,6 +135,9 @@ export function buildStage(site: Site): void {
     }
   }
   rose(m, 363.8, 10.2, 6.7, 16);
+  // Before the pipes and the red cloth, or they hide it.
+  wreath(m, 363.3, 10.2, 6.9);
+  light(site, 0, 9.4, 360.4, "#b7a6ff", 2.6, 16);
   drape(m, [-7, 366.8], [7, 366.8], -2, 8, 17, { scallop: 0.23 });
   // The west wing: a floor nobody walks, with waves on a crank, clouds on wires and a sun.
   m.box(-17.9, -0.3, 345, 5.7, 0.28, 36, L.char, "b");
@@ -132,18 +150,6 @@ export function buildStage(site: Site): void {
       f.box(-2 + k * 0.8, 0, -0.4 * (k % 2), 0.7, 0.9 + i * 0.3, 0.06, [L.teal, L.blue, L.sky, L.navy][i]!);
     }
   }
-  // Behind the backcloth lies the scenery store, on which he looks down from the organ.
-  m.box(2, -0.5, 377, 39, 0.4, 24, L.char, "b");
-  for (let i = 0; i < 8; i++) {
-    const f = frameAt(m, -12 + i * 4.2, -0.1, 371 + (i % 3) * 4, 0.3 * sin(i * 2.1));
-    const look = [L.navy, L.moss, L.rose, L.violet, L.teal][i % 5]!;
-    f.box(0, 0, 0, 3.4, 3.2 + (i % 3) * 0.8, 0.12, look);
-    f.box(0, 0.6, 0.08, 2.6, 0.3, 0.05, L.gilt);
-    if (i % 2) for (let s = 0; s < 10; s++) f.sheet([[0, 2.2, 0.09], [0.8 * sin((s * PI) / 5), 2.2 + 0.8 * cos((s * PI) / 5), 0.09], [0.8 * sin(((s + 1) * PI) / 5), 2.2 + 0.8 * cos(((s + 1) * PI) / 5), 0.09], [0, 2.2, 0.09]], [0, 0, 1], { ...L.lamp, glow: 0.55 });
-    else for (let s = 0; s < 3; s++) f.sheet([[-1.5 + s, 0.9, 0.09], [-0.5 + s, 0.9, 0.09], [-1 + s, 2.6 + s * 0.2, 0.09], [-1 + s, 2.6 + s * 0.2, 0.09]], [0, 0, 1], tint(look, 0.6));
-  }
-  for (const [x, z] of [[-8, 376], [4, 380], [15, 374]] as const) light(site, x, 4.6, z, "#8fb4ff", 1, 9);
-
   buildWing(site);
 }
 

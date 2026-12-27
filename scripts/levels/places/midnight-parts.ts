@@ -4,6 +4,14 @@ import { FINE_STROKES, hex, type Look, PaintMesh, random, Skin, STRIDE, type Vec
 import { type Glim, glim, type Shade } from "../mood";
 import { buildCarousel } from "./midnight-carousel";
 import { layHall } from "./midnight-floor";
+import { buildCellar } from "./midnight-cellar";
+import { buildCrosses } from "./midnight-crosses";
+import { buildHouse } from "./midnight-house";
+import { buildDolls } from "./midnight-omens";
+import { buildSea } from "./midnight-sea";
+import { buildShop } from "./midnight-shop";
+import { buildStation } from "./midnight-station";
+import { buildWorks } from "./midnight-works";
 import type { Site } from "./midnight-kit";
 import { buildBench, buildGallery } from "./midnight-workshop";
 import { buildNight, buildQuay } from "./midnight-quay";
@@ -28,6 +36,7 @@ export interface BuiltMidnight {
   lamps: Glim[];
   shades: Shade[];
   bounds: readonly [number, number, number, number];
+  storeys: { from: number; each: number; count: number };
 }
 
 export function buildMidnightScene(): BuiltMidnight {
@@ -607,6 +616,7 @@ export function buildMidnightScene(): BuiltMidnight {
 
   // Everything before the hall is a room of its own.
   const site: Site = { mesh, lamps, next: random(91) };
-  for (const put of [buildTheatre, buildWalk, buildBench, buildGallery, buildCarousel, buildQuay, buildNight]) put(site);
-  return { mesh, lamps, shades, bounds: [-56, 48, -146, 24] };
+  for (const put of [buildTheatre, buildWalk, buildBench, buildGallery, buildCarousel, buildStation, buildShop, buildHouse, buildWorks, buildSea, buildCellar, buildCrosses, buildDolls, buildQuay, buildNight]) put(site);
+  // The storeys of the light: sea and cellar, the way from theatre to carousel with the ground floor of the house, the works, the crosses.
+  return { mesh, lamps: lamps.map((lamp) => (lamp.y > 6.4 && lamp.y < 14 && lamp.x < 45 ? { ...lamp, y: 6.4 } : lamp)), shades, bounds: [-56, 120, -160, 24], storeys: { from: -9.2, each: 8, count: 4 } };
 }

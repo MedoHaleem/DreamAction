@@ -1,10 +1,12 @@
 import * as THREE from "three";
 import { ARM, bayAt, BOARDS, CARS, GOODS, HATCHES, LANES, LID, ON_PLATFORM, PIN, PLATFORM, ROOF, SLIDES, TORN } from "../../../src/levels/places/train-plan";
+import { FURNACE } from "../../../src/levels/meets/train";
 import { RUN, type TrainOwn } from "../../../src/levels/places/train";
 import { clamp, type Happening, type Pose, smooth, type World } from "../../../src/levels/world";
 import { hex, type Rgb, type Vec3 } from "../../../src/ui/campaign/town/mesh";
 import { createHerd } from "../../arena/creatures/herd";
 import type { Moment } from "../../arena/creatures/rig";
+import { FRONT, OPEN_WAGON, TANKS, TWIN } from "../../../src/levels/places/train-line";
 import { CREATURES } from "../creatures";
 import type { Kit, Place, Scene, Thing } from "../things";
 import { Brush, deco, INK, look, shine } from "./train-brush";
@@ -14,52 +16,40 @@ import { cart, chandelier, crate, globe, sconceGlass, suitcase, table, trunk } f
 import { HUNG } from "./train-hung";
 import { bale, bayFloor, bayRoof, bayWall, goodsFront, rearEnd, rope, splinters, stableLamp } from "./train-goods";
 import { type Air, createNight, MOOD } from "./train-night";
+import { bake, type Hour, LAMPS } from "./train-light";
+import { GONE, loosen } from "./train-loosen";
+import { AHEAD_DRAWS, createAhead } from "./train-ahead";
+import { createBeside } from "./train-beside";
+import { firstAfter, fract, hash, type Now } from "./train-tools";
 import { bareEdge, bunker, bunkerAt, BUNKERS, EDGE, LANDS } from "./train-open";
 import { arm, armLight, backdrop, girder, land, LAND, mast, mouth, piece, PIVOT, POLE, pole, portal, ring, RING, sign, SPAN, span, tower, wires } from "./train-outside";
 
 /** Everything on the night train that moves, comes and goes, and the world that runs past it. */
 
-/** What only the picture knows about the carriages, shared by what stands and what moves. */
-export const LAMPS = { passengers: [29.6, 34.3, 39, 43.7, 48.4, 53], sconces: [] as { side: 1 | -1; z: number }[], dining: [126.7, 131.2, 135.8, 140.3] };
 /** Pieces of luggage that are the creature itself, shut: which of the decoys in the van. */
 export const LIKE_IT = [3, 5, 6] as const;
 
 const [EMBER, GOLD, PALE] = [hex("#ff4a22"), hex("#ffd75e"), hex("#aab4e0")];
 const HIDES: Moment = { act: "hide", t: 0, time: 0, seed: 1, way: 0, speed: { ahead: 0, left: 0 } };
-const fract = (v: number): number => v - Math.floor(v);
-const hash = (i: number): number => fract(Math.sin(i * 91.7 + 3.1) * 43758.5453);
-/** The first place of something that comes every `each` metres, at or after `from`. */
-const firstAfter = (from: number, each: number, phase: number): number => from + ((((phase - from) % each) + each) % each);
-
 /** A scene may lead the engine's fire: how far its gratings stand open, 0 to 1, how high it blazes, 0 while it only smoulders, how dark the clouds lie around it, whether the air stands still, and whether the wagon behind is already out of sight. Null leaves it to the level. */
 export const firebox: { leads: ((w: World) => { open: number; blazes: number; dark?: number; still?: boolean; alone?: boolean } | null) | null } = { leads: null };
 
-/** What stands behind this place, the whole train up to the goods wagon, rolls away once the last coupling is gone. */
-const REAR = 150;
-/**
- * Lets that part of the still mesh roll back by so many metres: its paint and light stay as they were, only the haze takes it.
- * With `z` at 1 the bunkers of the tender, which stand still as well for as long as they stand, fold away under its floor.
- */
-function loosen(view: Kit["view"]): THREE.Vector3 {
-  const uTail = { value: new THREE.Vector3(REAR, 0, 0) };
-  const [z0, z1] = [(CARS.tender[0] - 0.1).toFixed(2), (CARS.tender[1] - 0.02).toFixed(2)];
-  const folds = `vec3 folded(vec3 p){float x=abs(position.x);if(uTail.z>.5&&position.z>${z0}&&position.z<${z1}&&position.y<1.6&&(x>5.2||(x>4.45&&position.y>.02)))p=vec3(sign(position.x)*4.5,-.34,position.z);return p;}`;
-  const seen = new Set<THREE.RawShaderMaterial>();
-  view.scene.traverse((one) => {
-    if (!(one instanceof THREE.Mesh) || Array.isArray(one.material)) return;
-    const material = one.material as THREE.RawShaderMaterial;
-    const from = "gl_Position=uVP*vec4(vP+WIND*vBlown,1.);";
-    if (!seen.has(material) && !material.vertexShader?.includes(from)) return;
-    // It is not where its bounds say.
-    one.frustumCulled = false;
-    if (seen.has(material)) return;
-    seen.add(material);
-    material.uniforms = { ...material.uniforms, uTail };
-    material.vertexShader = material.vertexShader.replace("uniform mat4 uVP;", "uniform mat4 uVP;uniform vec3 uTail;").replace("void main(){", `${folds}\nvoid main(){`).replace(from, "gl_Position=uVP*vec4(folded(vP)+WIND*vBlown-vec3(0.,0.,position.z<uTail.x?uTail.y:0.),1.);");
-    material.fragmentShader = material.fragmentShader.replace("void main(){", "uniform vec3 uTail;\nvoid main(){").replace("c=distant(c,vP);", "c=distant(c,vP-vec3(0.,0.,vP.z<uTail.x?uTail.y:0.));");
-  });
-  return uTail.value;
-}
+/** All doors that open: where along the train, on which train, and with which part of it they roll away. */
+const DOORS: Record<string, { z: number; x?: number; room: Room; lit?: boolean; on?: "tail" | "rear" | "front" }> = {
+  "van door": { z: CARS.van[1], room: "van", on: "tail" }, "stairs door": { z: CARS.dining[0], room: "saloon", on: "tail" }, "carriage door": { z: CARS.passengers[1], room: "cabin", on: "tail" }, "dining door": { z: CARS.dining[1], room: "saloon", on: "tail" },
+  "goods door": { z: CARS.goods[1], room: "goods" }, "crew hatch": { z: TANKS.crew[0], room: "goods" }, "crew door": { z: TANKS.crew[1], room: "goods" },
+  "dark door": { z: 78, x: TWIN.x, room: "cabin", lit: false, on: "rear" }, "mail door": { z: 56, x: TWIN.x, room: "cabin", lit: false, on: "rear" }, "sleeper door": { z: 32, x: TWIN.x, room: "cabin", lit: false, on: "rear" },
+  "saloon door": { z: FRONT.saloon[1], x: TWIN.x, room: "saloon", on: "front" }, "deck door": { z: FRONT.leaning[0], x: TWIN.x, room: "goods", on: "front" }, "leaning door": { z: FRONT.leaning[1], x: TWIN.x, room: "goods", on: "front" },
+};
+/** How red the night is, beat by beat: the nearer to the engine, the more. */
+const HEAT = [["station", 0.12], ["firetrain", 0.34], ["leaning", 0.48], ["turntable", 0.6], ["valves", 0.75], ["crewcar", 0.88], ["stoker", 1]] as const;
+const heatOf = (w: World): number => HEAT.reduce((heat, [id, much]) => (w.beats[id]!.begun === null ? heat : much), 0);
+/** How far half of the dark train lies behind: it comes up from there, and lets itself fall back. */
+const behind = ({ came, went }: { came: number | null; went: number | null }): number => {
+  if (came === null) return GONE;
+  const back = 85 * (1 - clamp(came / RUN.robbed.comes, 0, 1)) ** 2 + (went === null ? 0 : 0.5 * went * went);
+  return back > 380 ? GONE : back;
+};
 
 /** Remembers since when each of a row of things has been cracked and gone, for this visit. */
 interface Falling {
@@ -78,7 +68,7 @@ export function createMoving(kit: Kit): ReturnType<NonNullable<Place["create"]>>
   const world = new THREE.Matrix4();
   const place = (x: number, y: number, z: number, turn = 0, nod = 0, roll = 0): THREE.Matrix4 => m.compose(at.set(x, y, z), quaternion.setFromEuler(spin.set(nod, turn, roll)), one);
   const all: Thing[] = [];
-  const tail = loosen(view);
+  const slide = loosen(view);
   const thing = (build: (b: Brush) => void, most = 1): Thing => {
     const made = piece(kit, build, most);
     all.push(made);
@@ -96,6 +86,8 @@ export function createMoving(kit: Kit): ReturnType<NonNullable<Place["create"]>>
   const girders = far(girder, 38);
   const towers = far(tower, 14);
   const portals = thing(portal, 6);
+  /** The same over both lines. */
+  const wide = thing((b) => portal(b.in({ x: -4.85 }), 12.75), 6);
   const poles = thing(pole, 14);
   const lines = far(wires, 14);
   const rings = far(ring, 26);
@@ -156,11 +148,9 @@ export function createMoving(kit: Kit): ReturnType<NonNullable<Place["create"]>>
     }
   }, 1);
 
-  const rooms = { "van door": "van", "stairs door": "saloon", "carriage door": "cabin", "dining door": "saloon", "goods door": "goods" } as const satisfies Record<string, Room>;
-  const doors = Object.fromEntries(Object.entries(rooms).map(([id, room]) => [id, SIDES.map((side) => thing((b) => doorLeaf(b, side, room)))]));
+  const doors = Object.fromEntries(Object.entries(DOORS).map(([id, { room, lit = true }]) => [id, SIDES.map((side) => thing((b) => doorLeaf(lit ? b : new Brush(b.mesh, undefined, 0.35), side, room, lit)))]));
   /** The glass of the carriage door goes dark with the lamps in the tunnel. */
   const darkDoor = SIDES.map((side) => thing((b) => doorLeaf(new Brush(b.mesh, undefined, 0.1), side, "cabin", false)));
-  const doorAt = { "van door": CARS.van[1], "stairs door": CARS.dining[0], "carriage door": CARS.passengers[1], "dining door": CARS.dining[1], "goods door": CARS.goods[1] } as const;
   const bulbs = thing((b) => {
     for (const z of LAMPS.passengers) globe(b.in({ y: CAR.ceiling - 0.38, z }));
     for (const { side, z } of LAMPS.sconces) sconceGlass(inner(b, side, z, 2.06).in({ z: 0.08 }));
@@ -189,7 +179,7 @@ export function createMoving(kit: Kit): ReturnType<NonNullable<Place["create"]>>
     b.lathe(0, 0.26, 0, [[0.17, 0], [0.13, 0.07], [0.04, 0.13], [0, 0.2]], INK.brass, 8);
     b.lathe(0, -0.04, 0, [[0, -0.02], [0.13, 0], [0.15, 0.04]], INK.brass, 8);
     b.lathe(0, 0, 0, [[0.11, 0], [0.145, 0.13], [0.11, 0.26]], glass!, 10);
-  }, 14));
+  }, 24));
 
   const tables = [0, 1].map((kind) => thing((b) => table(b, kind), 3));
   const loads = [0, 1].map((kind) => thing((b) => cart(b, 1.36, 0.86, kind * 2), 2));
@@ -216,8 +206,8 @@ export function createMoving(kit: Kit): ReturnType<NonNullable<Place["create"]>>
     trunk(b.in({ y: 0.62, turn: Math.PI / 2 }), 1.2, 0.48, 0.8, 2);
   })];
   const coupling = thing((b) => {
-    gangway(b, CARS.goods[1], CARS.tender[0], 1.4, 0.004);
-    b.box(0, -0.6, (CARS.goods[1] + CARS.tender[0]) / 2, 0.3, 0.25, 2, INK.ironLight);
+    gangway(b, CARS.goods[1], OPEN_WAGON[0], 1.4, 0.004);
+    b.box(0, -0.6, (CARS.goods[1] + OPEN_WAGON[0]) / 2, 0.3, 0.25, 2, INK.ironLight);
   });
 
   const masts = [1, -1].map((side) => ({ low: thing((b) => mast(b, side as 1 | -1, false), 4), high: thing((b) => mast(b, side as 1 | -1, true), 2) }));
@@ -230,6 +220,9 @@ export function createMoving(kit: Kit): ReturnType<NonNullable<Place["create"]>>
   });
   const likeIt = createHerd(view, CREATURES.trunk, 12);
 
+  const beside = createBeside({ kit, thing, far }, { gold: goldLamp!, dull: dullLamp! });
+  const ahead = createAhead({ kit, thing, far });
+
   // ---------- What it remembers ----------
 
   let known: World | null = null;
@@ -240,8 +233,12 @@ export function createMoving(kit: Kit): ReturnType<NonNullable<Place["create"]>>
   let last = 0;
   const opened = new Map<string, number>();
   let [open, swing, swings, flash, hot, seen, ticks] = [0, 0, 0, 0, 0, 0, 0];
+  /** Whether the scene with the Stoker looks at him from where the crew car stands. */
+  let cleared = false;
 
-  const lampField = shared.tLamp!.value as THREE.Texture;
+  const fields = Object.fromEntries((["platform", "night", "burnt"] as const).map((hour) => [hour, bake(hour)])) as Record<Hour, ReturnType<typeof bake>>;
+  let hour: Hour = "platform";
+  let tail = 0;
   const noLamps = new THREE.DataTexture(new Uint16Array([0, 0, 0, THREE.DataUtils.toHalfFloat(0.35)]), 1, 1, THREE.RGBAFormat, THREE.HalfFloatType);
   noLamps.needsUpdate = true;
   const tint = (color: string): THREE.Vector3 => new THREE.Vector3(...hex(color));
@@ -253,7 +250,8 @@ export function createMoving(kit: Kit): ReturnType<NonNullable<Place["create"]>>
       const v = (shared[name]!.value as THREE.Vector3).copy(usual).lerp(red, hot).lerp(black, dark);
       if (flash > 0 && (name === "uBelow" || name === "uAbove")) v.add(at.set(0.34, 0.24, 0.11).multiplyScalar(flash * dark));
     }
-    shared.tLamp!.value = dark > 0.3 ? noLamps : lampField;
+    shared.tLamp!.value = dark > 0.3 ? noLamps : fields[hour].lamp;
+    shared.tLampDir!.value = fields[hour].toward;
   };
 
   /** Where a piece of floor is that shakes, breaks off and falls. */
@@ -289,29 +287,31 @@ export function createMoving(kit: Kit): ReturnType<NonNullable<Place["create"]>>
     last = dream;
     if (isNew) {
       known = w;
-      [slabFalls, boardFalls, couplingGone] = [fresh(PLATFORM.count), fresh(BOARDS.count), w.part > 4 ? -99 : null];
+      [slabFalls, boardFalls, couplingGone] = [fresh(PLATFORM.count), fresh(BOARDS.count), w.beats.station!.begun !== null ? -99 : null];
       opened.clear();
-      for (const id of Object.keys(doorAt)) opened.set(id, w.off.has(id) ? 1 : 0);
-      [open, swing, swings, flash] = [w.part === 4 ? 1 : 0, 0, 0, 0];
-      [bridgeFrom, bridgeTo, blaze] = [w.part === 4 ? -Infinity : Infinity, Infinity, 1];
+      for (const id of Object.keys(DOORS)) opened.set(id, w.off.has(id) ? 1 : 0);
+      const onBridge = w.beats.curve!.done !== null && w.beats.station!.begun === null;
+      [open, swing, swings, flash] = [onBridge ? 1 : 0, 0, 0, 0];
+      [bridgeFrom, bridgeTo, blaze] = [onBridge ? -Infinity : Infinity, Infinity, 1];
       landAt = hero.z + 62;
-      hot = smooth(140, 178, hero.z);
+      hot = heatOf(w);
     }
     note(slabFalls, o.cracked, o.gone, dream, isNew);
     note(slabFalls, o.ahead.cracked, o.ahead.gone, dream, isNew, true);
     note(boardFalls, o.boards.cracked, o.boards.gone, dream, isNew);
     if (w.off.has("coupling")) couplingGone ??= dream;
+    hour = !w.off.has("burnt") ? "burnt" : o.twin.rear.came === null ? "platform" : "night";
     for (const one_ of all) one_.clear();
     likeIt.clear();
 
     // The night: how it leans, how dark it is, how red.
-    hot += (smooth(140, 178, hero.z) - hot) * Math.min(1, dt * 2);
+    hot += (heatOf(w) - hot) * Math.min(1, dt * 2);
     flash = Math.max(0, flash - dt * 11);
-    const isOver = (w.part === 3 || w.part === 4) && w.beats.curve!.done !== null && w.beats.stoker!.begun === null;
+    const isOver = w.beats.curve!.done !== null && w.beats.station!.begun === null;
     open += clamp((isOver ? 1 : 0) - open, -dt * 0.4, dt * 0.5);
     // With the curve behind him the line comes out over the river, and the town lies to his left when he stands at the open door.
     if (isOver && bridgeFrom === Infinity) [bridgeFrom, landAt] = [o.rolled + hero.z + 45, 244];
-    if (w.beats.stoker!.begun !== null && bridgeTo === Infinity) bridgeTo = o.rolled + hero.z + 90;
+    if (w.beats.station!.begun !== null && bridgeTo === Infinity) bridgeTo = bridgeFrom === Infinity ? -Infinity : o.rolled + hero.z + 34;
     const calm = w.beats.uncoupled!.begun === null;
     landAt -= o.speed * (calm ? 0.12 : 0.3) * dt;
     for (let left = dt; left > 0; left -= 0.02) {
@@ -322,7 +322,10 @@ export function createMoving(kit: Kit): ReturnType<NonNullable<Place["create"]>>
     const tilt = o.lean * 0.11;
     world.makeRotationZ(tilt).setPosition(-1.5 * Math.sin(tilt), -1.5 + 1.5 * Math.cos(tilt), 0);
     const boss = o.clocks.stoker ?? null;
-    const air: Air = { tilt, dark: Math.max(o.dark * 0.86, firebox.leads?.(w)?.dark ?? 0), open: open * open * (3 - 2 * open), rolled: o.rolled, z: eye[2], time: dream, tail: boss !== null && !firebox.leads?.(w)?.alone && boss > 1.2 && boss < 14 ? CARS.goods[0] + 6 - 9 * Math.max(0, boss - 4) : null };
+    const station = o.clocks.station ?? null;
+    const isAlone = firebox.leads?.(w)?.alone === true;
+    cleared = isAlone || (w.meet !== null && w.meet.t >= FURNACE.breathes && w.meet.t < FURNACE.grips);
+    const air: Air = { tilt, dark: Math.max(o.dark * 0.86, firebox.leads?.(w)?.dark ?? 0), open: open * open * (3 - 2 * open), rolled: o.rolled, z: eye[2], time: dream, tail: station !== null && !isAlone && station > 1.2 && station < 14 ? CARS.goods[0] + 6 - 9 * Math.max(0, station - 4) : null };
     setNight(o.dark);
     night.show(air);
 
@@ -339,7 +342,7 @@ export function createMoving(kit: Kit): ReturnType<NonNullable<Place["create"]>>
       put(poles, POLE.x, 0, z);
       put(lines, POLE.x, 0, z + POLE.every / 2);
     }
-    for (let z = firstAfter(eye[2] - 60, 130, 72 - o.rolled); z < eye[2] + 190; z += 130) if ((!inside || z < inside[0] - 9 || z > inside[1] + 9) && !onBridge(z, 30)) put(portals, 0, 0, z);
+    for (let z = firstAfter(eye[2] - 60, 130, 72 - o.rolled); z < eye[2] + 190; z += 130) if ((!inside || z < inside[0] - 9 || z > inside[1] + 9) && !onBridge(z, 30)) put(beside.isDouble(z) ? wide : portals, 0, 0, z);
     if (inside) {
       for (let z = firstAfter(Math.max(inside[0], eye[2] - 50) + RING / 2, RING, -o.rolled); z < Math.min(inside[1], eye[2] + 80); z += RING) put(rings, 0, 0, z);
       put(mouths, 0, 0, inside[0]);
@@ -348,16 +351,21 @@ export function createMoving(kit: Kit): ReturnType<NonNullable<Place["create"]>>
 
     // What has lost its last coupling falls behind, slowly at first.
     const loose = o.clocks.uncoupled ?? null;
-    tail.y = w.part > 4 && loose === null ? 1e5 : loose === null ? 0 : 0.6 * loose * loose;
-    if (tail.y > 400) tail.y = 1e5;
+    tail = loose === null ? (w.beats.uncoupled!.begun === null ? 0 : GONE) : 0.6 * loose * loose;
+    if (tail > 400) tail = GONE;
+    const now: Now = { w, hero, eye, clock, dream, dt, mover, rear: isAlone ? GONE : behind(o.twin.rear), front: isAlone ? GONE : behind(o.twin.front) };
+    slide({ tail, rear: now.rear, front: now.front, folded: o.opens !== null, burnt: hour === "burnt", aside: cleared });
+    beside.show(now);
+    beside.burnt(now, tail);
+    ahead.show(now);
     platform(mover("platform"), dream, o.clocks.platform ?? 0);
-    carriages(w, hero, dream, dt, clock);
+    carriages(now);
     signals(w, mover, dream);
-    if (!firebox.leads?.(w)?.alone) wagon(mover("goods wagon"), dream, boss);
+    if (!isAlone) wagon(mover("goods wagon"), dream, station);
     engine(w, boss, dream, dt);
     openTender(w, hero, eye, dream, dt, clock);
     danger(w, clock);
-    rush(o.speed, o.dark, eye, hero, clock, w.part);
+    rush(now);
     for (const one_ of all) one_.show();
     likeIt.show();
 
@@ -403,15 +411,15 @@ export function createMoving(kit: Kit): ReturnType<NonNullable<Place["create"]>>
     stands(clocks, -9.2, 22);
   }
 
-  function carriages(w: World<TrainOwn>, hero: Scene["hero"], time: number, dt: number, clock: number): void {
+  function carriages({ w, hero, dream: time, dt, clock, rear: rearBack, front: frontBack }: Now): void {
     const { own: o } = w;
-    const back = tail.y;
-    for (const [id, z] of Object.entries(doorAt)) {
+    const back = tail;
+    for (const [id, { z, x: aside = 0, on }] of Object.entries(DOORS)) {
       const wish = w.off.has(id) ? 1 : 0;
       const k = opened.get(id) ?? 0;
       opened.set(id, k + clamp(wish - k, -dt * (id === "stairs door" ? 5 : 2), dt * 1.8));
-      const base = id === "goods door" ? w.movers["goods wagon"]!.now : { x: 0, y: 0, z: -back };
-      if (base.y < -90 || base.z < -900 || (id === "goods door" && firebox.leads?.(w)?.alone)) continue;
+      const base = id === "goods door" ? w.movers["goods wagon"]!.now : { x: aside, y: 0, z: -(on === "tail" ? back : on === "rear" ? rearBack : on === "front" ? frontBack : 0) };
+      if (base.y < -90 || base.z < -300 || (id === "goods door" && firebox.leads?.(w)?.alone) || (cleared && id.startsWith("crew"))) continue;
       const leaves = id === "carriage door" && o.dark > 0.3 ? darkDoor : doors[id]!;
       leaves.forEach((leaf, i) => leaf.at(base.x + SIDES[i]! * (0.7 + 1.38 * smooth(0, 1, k)), base.y, z + base.z));
       // A small lamp over each door turns gold when the way is free.
@@ -422,7 +430,7 @@ export function createMoving(kit: Kit): ReturnType<NonNullable<Place["create"]>>
       } else if (id !== "stairs door") (wish ? goldLamp! : dullLamp!).at(base.x, base.y + 2.76, z + base.z - 0.3, 0, 0.72);
     }
     if (back > 900) return;
-    (o.dark > 0.3 ? deadBulbs : bulbs).put(m.makeTranslation(0, 0, -back));
+    if (hour !== "burnt") (o.dark > 0.3 ? deadBulbs : bulbs).put(m.makeTranslation(0, 0, -back));
     for (const z of LAMPS.dining) chandeliers.put(place(0, CAR.ceiling, z - back, 0, 0.03 * Math.sin(time * 2.1 + z), swing + 0.03 * Math.sin(time * 1.7 + z * 2)));
     const isRolling = back > 0;
     if (!isRolling) roofsUp(w, hero, time, clock);
@@ -455,7 +463,7 @@ export function createMoving(kit: Kit): ReturnType<NonNullable<Place["create"]>>
     const van = w.movers["brake van"]!;
     const sway = { x: van.now.x, roll: -Math.cos((time / 4) * Math.PI * 2) * 0.05 };
     brake.put(place(sway.x, 0, 0, 0, 0, sway.roll * 0.35));
-    const isPast = w.beats.hatches?.done !== null || w.part > 2;
+    const isPast = w.beats.gap!.begun !== null;
     const lamp = o.lined && isPast && hero.z < 113 ? goldLamp! : dullLamp!;
     for (const s of SIDES) lamp.put(place(sway.x + s * 2.02, ROOF + 0.72 + s * sway.roll * 0.4, CARS.brake[0] + 0.1, 0, 0, swing));
     if (o.lined && isPast && hero.z > 96 && hero.z < 108) {
@@ -474,12 +482,12 @@ export function createMoving(kit: Kit): ReturnType<NonNullable<Place["create"]>>
   }
 
   function signals(w: World<TrainOwn>, mover: Scene["mover"], time: number): void {
-    for (const { mover: name, lane, high, t } of w.own.arms) {
+    for (const { mover: name, lane, high, t, y: floor } of w.own.arms) {
       const pose = mover(name);
       if (pose.y < -100) continue;
       const { side, low, high: tall } = arms[lane]!;
       const kind = high ? tall : low;
-      const y = high ? 0 : ROOF;
+      const y = high ? 0 : floor;
       masts[side > 0 ? 0 : 1]![high ? "high" : "low"].put(place(0, y, pose.z));
       // The arm drops into its lane as the light goes red, and jars.
       const down = clamp(t / 0.32, 0, 1);
@@ -578,7 +586,6 @@ export function createMoving(kit: Kit): ReturnType<NonNullable<Place["create"]>>
   /** The sides of the tender: they stand, shake, and fold outwards one after the other; then the wind has the place to itself. */
   function openTender(w: World<TrainOwn>, hero: Scene["hero"], eye: Vec3, time: number, dt: number, clock: number): void {
     const { opens, gust } = w.own;
-    tail.z = opens === null ? 0 : 1;
     if (opens === null) return;
     edges.put(m.identity());
     if (opens < RUN.opens.gone + 0.3) for (const [n, side] of SIDES.entries()) for (let i = 0; i < BUNKERS; i++) {
@@ -638,6 +645,25 @@ export function createMoving(kit: Kit): ReturnType<NonNullable<Place["create"]>>
           const size = Math.min(1, 5 * k, 5 * (1 - k));
           for (const s of SIDES) quick.box([x, y, zone.z + s * hd * 0.36], [0.1, 0.022, hd * 0.95 * size], EMBER, glow * 0.8, [0, s * to * 0.62, 0]);
         }
+      } else if (zone.kind === "engine-vent") {
+        const on = zone.t >= zone.warn;
+        const left = on ? 1 - smooth(zone.lasts - 0.25, zone.lasts, zone.t - zone.warn) : 1;
+        for (const s of SIDES) quick.box([zone.x + s * (hw - 0.05), y, zone.z], [0.1, 0.03, hd * 2], EMBER, (on ? 2.1 : glow) * left);
+        for (const s of SIDES) quick.box([zone.x, y, zone.z + s * hd], [hw * 2, 0.03, 0.09], EMBER, (on ? 2.1 : glow) * left);
+        const n = Math.max(4, Math.round((hd * 2) / 1.7));
+        for (let i = 0; i < n; i++) {
+          const k = fract((i + 1 - fract(clock * (on ? 5.2 : 2.8))) / n);
+          const z = zone.z - hd + k * hd * 2;
+          const sz = Math.min(1, 4 * k, 4 * (1 - k));
+          if (!on) {
+            for (const s of SIDES) quick.box([zone.x + s * hw * 0.34, y, z], [hw * 0.9 * sz * (0.45 + 0.55 * near), 0.025, 0.1], GOLD, glow * 0.85, [0, s * -0.68, 0]);
+          } else {
+            // Roaring horizontal furnace fire tongues blasting back down the tender lane!
+            const h = (0.65 + 0.55 * hash(i + Math.floor(clock * 18))) * sz * left;
+            quick.box([zone.x + (hash(i * 3) - 0.5) * hw * 1.2, y + h * 0.45, z], [hw * 0.65 * left, h, 0.55], EMBER, 1.9 * left);
+            quick.box([zone.x + (hash(i * 5) - 0.5) * hw * 0.6, y + h * 0.35, z], [hw * 0.32 * left, h * 0.72, 0.36], GOLD, 2.2 * left);
+          }
+        }
       } else if (zone.kind === "board") {
         for (const s of SIDES) quick.box([zone.x, y, zone.z + s * hd], [hw * 2, 0.02, 0.05], EMBER, glow);
         // Cracks that grow from the middle to both sides.
@@ -659,9 +685,10 @@ export function createMoving(kit: Kit): ReturnType<NonNullable<Place["create"]>>
   }
 
   /** Air and sparks that rush past. */
-  function rush(speed: number, dark: number, eye: Vec3, hero: Scene["hero"], clock: number, part: number): void {
+  function rush({ w, eye, hero, clock }: Now): void {
+    const { speed, dark } = w.own;
     const fast = clamp((speed - 6) / 20, 0, 1);
-    const isOut = hero.y > ROOF - 1 || hero.z > CARS.tender[0];
+    const isOut = hero.y > ROOF - 1 || hero.z > CARS.tender[0] || [OPEN_WAGON, FRONT.deck, FRONT.last, CARS.passengers].some(([z0, z1], i) => hero.z > z0 && hero.z < z1 && (i < 3 || hour === "burnt"));
     if (fast > 0 && isOut && dark < 0.3 && !(known && firebox.leads?.(known)?.still)) for (let i = 0; i < 16; i++) {
       const round = clock * (1.25 + 0.5 * hash(i)) + hash(i + 40);
       const [k, n] = [fract(round), Math.floor(round) * 7 + i];
@@ -670,7 +697,7 @@ export function createMoving(kit: Kit): ReturnType<NonNullable<Place["create"]>>
       quick.box([hero.x + x, hero.y + y, eye[2] + 26 - k * 38], [0.014, 0.014, 2.6 * fast], PALE, 0.34 * Math.sin(k * Math.PI));
     }
     // Sparks out of the funnel and from under the wheels of the engine.
-    if (hero.z < 100 && part < 2) return;
+    if (w.part < 2) return;
     const orange = hex("#ff9a4a") as Rgb;
     for (let i = 0; i < 26; i++) {
       const round = clock * (0.5 + 0.3 * hash(i + 3)) + hash(i + 70);
@@ -679,7 +706,7 @@ export function createMoving(kit: Kit): ReturnType<NonNullable<Place["create"]>>
       const side = hash(n + 5) < 0.5 ? -1 : 1;
       const x = isLow ? side * (4.9 + 2.6 * k * hash(n)) : (hash(n) - 0.5) * (1.6 + 9 * k);
       const y = isLow ? -0.9 + 3.2 * k * hash(n + 2) : 10.4 + 5 * Math.sin(k * 2.6) * (0.5 + hash(n + 2)) - 5.5 * k * k;
-      const z = isLow ? 212 - 46 * k : 211 - 62 * k;
+      const z = isLow ? CARS.tender[1] + 20.5 - 46 * k : CARS.tender[1] + 19.5 - 62 * k;
       const size = 0.075 * (1 - k * 0.7);
       quick.box([x, y + 0.2 * Math.sin(k * 20 + n), z], [size * 0.6, size * 0.6, size * (2 + 5 * fast)], orange, 2 * (1 - k) + 0.3);
     }
@@ -691,6 +718,7 @@ export function createMoving(kit: Kit): ReturnType<NonNullable<Place["create"]>>
       return;
     }
     if (event.kind !== "own") return;
+    if (beside.happen(event) || ahead.happen(event)) return true;
     const { what, x, y, z, loud = 1 } = event;
     const from = { x, y, z };
     const dust = INK.stoneLight.color;
@@ -799,12 +827,17 @@ export function createMoving(kit: Kit): ReturnType<NonNullable<Place["create"]>>
       case "gust":
         kit.sound("boss-sweep", from, 1.7, 0.5);
         break;
+      case "engine vent":
+        kit.sound("pursuer-charge", from, 1.45, 0.55);
+        kit.burst([x, 1.2, z], 18, EMBER, 6.5, 0.12);
+        kit.shake(0.55);
+        break;
       default:
         return;
     }
     return true;
   }
-  return { show, happen, draws: ["signal", "slide", "board"] };
+  return { show, happen, draws: ["signal", "slide", "board", "engine-vent", ...AHEAD_DRAWS] };
 }
 
 /** The small van at the end of the dining carriages: it swings, and its roof is where he lands. */

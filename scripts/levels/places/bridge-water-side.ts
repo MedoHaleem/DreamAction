@@ -1,3 +1,4 @@
+import { STAIR_DOWN } from "../../../src/levels/places/bridge-tram";
 import { DOCK } from "../../../src/levels/places/bridge-dock";
 import { HUB, SPAN } from "../../../src/levels/places/bridge-plan";
 import { bush } from "../../../src/ui/campaign/town/kit";
@@ -53,15 +54,16 @@ function yard(site: Site): void {
     const z = Z + s * half;
     girder(mesh, [12, -0.52, z + s * 0.12], [x1, -0.52, z + s * 0.12], 0.34, 0.95, stuff.iron, s);
     for (let x = 13; x < x1; x += 1) mesh.box(x, -0.94, z + s * 0.24, 0.07, 0.84, 0.05, stuff.lit(x), "b");
-    railing(site.edge.mesh, site.edge.stuff, [12.1, 0, z], [x1, 0, z], { seed: 40 + s });
+    // On both sides of the hut's yard a stair leads away: one down below the river, one up again.
+    railing(site.edge.mesh, site.edge.stuff, [12.1, 0, z], [s < 0 ? 18.8 : STAIR_DOWN.x0 - 0.35, 0, z], { seed: 40 + s });
     railing(site.edge.mesh, site.edge.stuff, [16.7, 0, z], [16.7, 0, Z + s * HUT.half], { seed: 44 + s, every: 1.1 });
   }
   wear(site, 12.9, 21, Z - 4, Z + 4, 0, { cracks: 4, seed: 12 });
   pier(mesh, stuff, 17, Z, -1.05, 4.2, 1.2, "z", 2);
   hut(site);
   // Rope, crates and a boat-hook along the railing.
-  for (const [x, z, r] of [[13.2, Z + 3.7, 0.36], [20.6, Z - 3.8, 0.4]] as const) for (let i = 0; i < 4; i++) mesh.lathe(x, i * 0.075, z, [[r - 0.12, 0.02], [r, 0], [r + 0.03, 0.04], [r, 0.08], [r - 0.12, 0.06]], { color: scale(P.rope, 0.85 + (i % 2) * 0.25), id: mesh.freshId(), map: FINE_STROKES }, 12);
-  for (const [x, y, z, w, turn] of [[20.4, 0, Z + 3.6, 0.7, 0.2], [20.9, 0, Z + 2.8, 0.55, 0.7], [20.5, 0.6, Z + 3.5, 0.5, 0.5]] as const) crate(mesh, stuff, x, y, z, w, turn);
+  for (const [x, z, r] of [[13.2, Z + 3.7, 0.36], [17.6, Z - 3.7, 0.4]] as const) for (let i = 0; i < 4; i++) mesh.lathe(x, i * 0.075, z, [[r - 0.12, 0.02], [r, 0], [r + 0.03, 0.04], [r, 0.08], [r - 0.12, 0.06]], { color: scale(P.rope, 0.85 + (i % 2) * 0.25), id: mesh.freshId(), map: FINE_STROKES }, 12);
+  for (const [x, y, z, w, turn] of [[17.5, 0, Z + 3.7, 0.7, 0.2], [18, 0, Z + 3.05, 0.5, 0.7], [17.5, 0.6, Z + 3.6, 0.5, 0.5]] as const) crate(mesh, stuff, x, y, z, w, turn);
 }
 function crate(mesh: PaintMesh, stuff: Stuff, x: number, y: number, z: number, w: number, turn: number): void {
   mesh.turnedBox(x, y, z, w * 0.94, w * 0.84, w * 0.94, turn, stuff.plank(3));
@@ -544,4 +546,6 @@ export const IN_THE_RIVER: readonly (readonly [x: number, z: number, hw: number,
   [0, 4.5, 7.3, 8.8], [0, 23.5, 5.3, 10.6], [0, 37, 5.6, 1.1], [0, 54, 5.6, 1.1], [0, 69.6, 5.4, 1.1], [0.6, 86.4, 1.2, 0.8], [0, 96, 5.4, 1.1], [0, Z, 5.6, 5.6],
   [17, Z, 1.2, 5], [31.75, Z - 1, 2.25, 1.5], [38.25, Z + 2.05, 1.8, 1.7], [44, Z - 1.7, 2, 1.5], [38.6, Z + 4.55, 1.5, 0.3], [47.1, Z - 2.7, 0.8, 0.7], [81, Z, 12.2, 7.2], [105, Z, 1.2, 60],
   [(DOCK.x0 + DOCK.x1) / 2, (DOCK.z0 + DOCK.z1) / 2, (DOCK.x1 - DOCK.x0) / 2 + DOCK.thick, (DOCK.z1 - DOCK.z0) / 2 + DOCK.thick], [7.2, 99.4, 0.4, 3.6],
+  // The barges, the mud with the steamer, her bow, the keeper's rock, and the pylons of the wire.
+  [20.5, 70, 7.5, 4.5], [24.5, 53.3, 5, 9], [24, 34, 3.5, 7.4], [26.2, 4.2, 17.8, 6.8], [22, 19.5, 8.4, 6], [47.6, 2.9, 4.4, 4.5], [46, 52, 8.6, 8.6], [31.2, 52, 0.4, 2.4], [17.3, 52, 0.4, 2.4], [62.6, 10.4, 0.7, 0.7], [62.4, 30.2, 0.7, 0.7],
 ];

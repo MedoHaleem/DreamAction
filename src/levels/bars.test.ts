@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
-import { barOf, breakBar, kindOf, planOf, takeForm, tuneOf } from "./bars";
-import { bossDanger } from "./boss";
+import { barOf, breakBar, isBetween, kindOf, markBetween, planOf, readyBoss, takeForm, tuneOf } from "./bars";
+import { type BossOwn, bossDanger } from "./boss";
 import { FOES } from "./foes";
 import { bring, createWorld } from "./play";
 import { trialOf } from "./trial";
@@ -53,5 +53,24 @@ describe.each(forms)("the %s in form %i", (who, form) => {
       strikeUp(w, foe, name);
       expect(bossDanger(foe), name).toBe(planOf(foe).attacks[name]!.warn || null);
     }
+  });
+});
+
+describe("boss lifecycle helpers", () => {
+  it("marks a boss between forms in rest mood", () => {
+    const { foe } = inForm("stoker", 0);
+    markBetween(foe as Foe<BossOwn>);
+    expect([foe.mood, isBetween(foe)]).toEqual(["rest", true]);
+  });
+
+  it("clears form-display time and enforces a minimum attack wait", () => {
+    const foe = inForm("stoker", 0).foe as Foe<BossOwn>;
+    foe.own.shows = 1.2;
+    foe.own.wait = 0.2;
+    readyBoss(foe, 1.4);
+    expect([foe.own.shows, foe.own.wait]).toEqual([0, 1.4]);
+    foe.own.wait = 2.5;
+    readyBoss(foe, 1.4);
+    expect(foe.own.wait).toBe(2.5);
   });
 });

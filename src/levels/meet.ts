@@ -1,10 +1,10 @@
 import type { Doing } from "../arena/shape";
 import { weaponStats } from "../arena/weapons";
-import { kindOf } from "./bars";
+import { kindOf, readyBoss } from "./bars";
 import { footing } from "./ground";
 import { fell } from "./blows";
-import { bring, moveFoe } from "./play";
-import { type Foe, type Level, moodOf, type Spot, STAND, STEP, type Orders, type World } from "./world";
+import { bring, settleRise } from "./play";
+import { type Foe, type Level, type Spot, STAND, STEP, type Orders, type World } from "./world";
 
 /**
  * How he meets the boss of a level: a scene of some seconds that begins with the boss's beat, takes the controls from him,
@@ -124,14 +124,9 @@ function finish(w: World): void {
     boss.on = footing(w, boss, 1)?.floor ?? null;
     if (plan.place) boss.heading = Math.atan2(w.hero.x - boss.x, w.hero.z - boss.z);
     // His own rules bring him out of his arrival, however far he was in it; nobody hears it twice.
-    const told = w.events.length;
-    w.meet = null;
-    for (let i = 0; boss.mood === "rise" && i < 900; i++) moveFoe(w, boss, STEP);
-    w.events.length = told;
-    if (boss.mood === "rise") moodOf(boss, "chase");
+    settleRise(w, boss);
     // It has shown its new form in the scene.
-    if (boss.own.shows) boss.own.shows = 0;
-    if (typeof boss.own.wait === "number") boss.own.wait = Math.max(boss.own.wait, BREATH);
+    readyBoss(boss, BREATH);
   }
   w.meet = null;
   [w.bolts, w.zones] = [[], []];

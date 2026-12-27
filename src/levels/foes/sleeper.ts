@@ -13,7 +13,7 @@ import { LULLABY, SHOULDERS, type SleeperOwn, UNDER, UNDER_AT, UNDER_ATTACKS, un
  */
 
 /** Three buckles of brass hold the straps. With each that goes its pull grows narrower, and the bars before its heart gape. */
-export const LATCHES = { latchL: { health: 220 }, latchR: { health: 220 }, latchF: { health: 220 } } as const satisfies Record<string, Piece>;
+export const LATCHES = { latchL: { health: 280 }, latchR: { health: 280 }, latchF: { health: 280 } } as const satisfies Record<string, Piece>;
 /** Where they sit: to its left, up and ahead. */
 export const LATCH_AT = { latchL: [1.1, 1.55, -0.96], latchR: [-1.1, 1.55, -0.96], latchF: [0, 1.5, -1.85] } as const;
 
@@ -86,7 +86,7 @@ const slats: Attack<SleeperOwn> = {
 export const BED_ATTACKS = { stomp, gasp, slats } as const;
 
 const plan: BossPlan<SleeperOwn> = {
-  attacks: BED_ATTACKS, keeps: 4.5, pause: [1.2, 0.95], falters: 360, hide: 0.4, turns: 0.07, pieces: LATCHES,
+  attacks: BED_ATTACKS, keeps: 4.5, pause: [1.0, 0.78], falters: 420, hide: 0.4, turns: 0.07, pieces: LATCHES,
   breaks(w, foe, dt) {
     // Without a level there is no grate to break through.
     if (!w.level.beats.some(({ turns }) => turns)) return;
@@ -103,7 +103,7 @@ const plan: BossPlan<SleeperOwn> = {
     if (t < BREAKS.slides && foe.y < home.y - 0.3) foe.vz = 5.5;
   },
 };
-const tune: FoeTune = { ...PLAIN, radius: 1.45, weakRadius: 0.36, faces: 1, health: 1100, speed: 1.9, tall: 4.8, heavy: true, rise: RISE, stagger: STAGGER, near: 9, reach: 3.4, damage: 18 };
+const tune: FoeTune = { ...PLAIN, radius: 1.45, weakRadius: 0.36, faces: 1, health: 1650, speed: 1.9, tall: 4.8, heavy: true, rise: RISE, stagger: STAGGER, near: 9, reach: 3.4, damage: 18 };
 
 /** Balls along the frame, for the bed; along the back and down the neck, for what was under it. */
 function volumes(foe: Bed, w: World): readonly Volume[] {

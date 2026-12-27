@@ -12,19 +12,20 @@ const mood: Mood = {
     low: "#3a62a4", high: "#0b1650", pale: "#7fa5d2", dark: "#080f3c", whirls: 0, whirl: "#7fa5d2", stars: 0, star: "#ffe08a", moon: null,
   },
 };
+/** Two storeys of light: the crane yard and the scaffold lie above all other roofs, and the hanging cellars far below them. */
+const STOREYS = { from: -10, each: 20.8, count: 2 } as const;
 let once: Built | null = null;
 const built = (of: Level): Built => (once ??= buildParts(of));
 export const place: Place = {
   mood,
   build(level) {
     const { mesh, lamps, shades } = built(level);
-    return { mesh, lamps, shades, bounds: [-26, 58, -30, 206] };
+    return { mesh, lamps, shades, bounds: [-42, 128, -30, 206], storeys: STOREYS };
   },
   create(kit) {
     paintSky(kit.view);
     layWater(kit.view);
     hangHalos(kit.view, built(level).halos);
-    const { crown, perches } = built(level);
-    return createMoves(kit, perches, crown);
+    return createMoves(kit, built(level));
   },
 };

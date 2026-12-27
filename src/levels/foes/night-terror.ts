@@ -1,9 +1,9 @@
 import type { Doing } from "../../arena/shape";
 import { kindOf } from "../bars";
 import { deal } from "../blows";
-import { isAloft } from "../hits";
-import { gapTo, go } from "../minds";
-import { type Blow, chance, type Foe, type FoeTune, flatGap, headingTo, hurt, moodOf, sees, shove, type Spot, turnTo, type World } from "../world";
+import { foesInReach } from "../hits";
+import { gapTo, go, isMoving } from "../minds";
+import { type Blow, chance, type Foe, type FoeTune, headingTo, hurt, moodOf, sees, shove, type Spot, turnTo, type World } from "../world";
 
 /**
  * What the Night Terrors have in common. Each lays its weak spot bare as it gathers for its blow: whoever hits it there in that
@@ -56,12 +56,10 @@ export function isBroken(w: World, foe: Foe<Terror>, dt: number, { lasts, breaks
 
 /** Hurts and throws the other nightmares about a place. `met` keeps those that have had their share. */
 export function rupture(w: World, foe: Foe, at: Spot, radius: number, points: number, push: number, met?: number[]): void {
-  for (const other of [...w.foes]) {
-    if (other === foe || other.mood === "held" || isAloft(other) || met?.includes(other.id) || Math.abs(other.y - at.y) > 2.5) continue;
-    if (flatGap(at, other) > radius + kindOf(other).tune.radius) continue;
+  for (const { foe: other, way } of foesInReach(w, at, radius, { height: 2.5 })) {
+    if (other === foe || met?.includes(other.id)) continue;
     met?.push(other.id);
-    const way = headingTo(at, other);
-    deal(w, other, "rupture", { points, way: [Math.sin(way), 0, Math.cos(way)], push });
+    deal(w, other, "rupture", { points, way, push });
   }
 }
 
@@ -134,8 +132,8 @@ export const dangerOf = (windup: number, at: number) => (foe: Foe): number | nul
 
 /** The act of its mood: `gait` while it goes, `strike` for its blow. */
 export function doingOf(foe: Foe<Terror>, gait: string, strike: string): Doing {
-  const { mood, t, pace, own } = foe;
+  const { mood, t, own } = foe;
   if (own.down !== null) return { act: "broken", t: own.down };
-  if (mood === "held" || mood === "chase") return { act: mood === "chase" && Math.hypot(pace.ahead, pace.left) > 0.25 ? gait : "idle", t: null };
+  if (mood === "held" || mood === "chase") return { act: mood === "chase" && isMoving(foe) ? gait : "idle", t: null };
   return { act: mood === "lunge" ? strike : mood, t };
 }

@@ -29,7 +29,7 @@ export const holeAt = (t: number): number => (t < T.bursts || t >= T.roars + 0.4
 function headAt(t: number): { at: Vec3; open: number } | null {
   if (t < T.opens || t >= T.comes) return null;
   const since = t - T.opens;
-  return { at: [0, 2.72 * tallAt(t), 189.6], open: 0.5 * smooth(0, 0.05, since) * (1 - smooth(0.07, 0.13, since)) + smooth(0.2, 0.3, since) };
+  return { at: [0, 2.72 * tallAt(t), 277.6], open: 0.5 * smooth(0, 0.05, since) * (1 - smooth(0.07, 0.13, since)) + smooth(0.2, 0.3, since) };
 }
 
 /** While he stands in the fire light and air take six sevenths of everything; what burns is made so much brighter. */
@@ -44,15 +44,15 @@ const edge = (out: number, seed: number): Flat[] => Array.from({ length: HOLE + 
 
 // ---------- Coal ----------
 
-const HEAPS = [[-2.7, 175.6], [2.7, 180.4], [-2.7, 185.2]] as const;
+const HEAPS = [[-2.7, 263.6], [2.7, 268.4], [-2.7, 273.2]] as const;
 /** Pieces that fly out of the furnace, and pieces that jump on their heaps when he comes down. */
 function coalAt(i: number, t: number): { at: Vec3; size: number } | null {
   if (i < 26) {
     if (t >= T.looms) return null;
     const since = t - T.bursts - 0.05 * odd(i, 3);
     const [x, y, fast] = [(odd(i, 1) - 0.5) * 9, 2.5 + 6 * odd(i, 2), 11 + 17 * odd(i, 4)];
-    const at: Vec3 = [x * since, 1.3 + y * since - 7.5 * since * since, 191 - fast * since];
-    return since < 0 || at[1] < -3 ? null : { at, size: (0.4 + 0.5 * odd(i, 5)) * smooth(173.5, 180, at[2]) };
+    const at: Vec3 = [x * since, 1.3 + y * since - 7.5 * since * since, 279 - fast * since];
+    return since < 0 || at[1] < -3 ? null : { at, size: (0.4 + 0.5 * odd(i, 5)) * smooth(261.5, 268, at[2]) };
   }
   const [x, z] = HEAPS[i % 3]!;
   const [turn, r] = [odd(i, 6) * 6.28, 0.25 + 0.6 * odd(i, 7)];
@@ -74,7 +74,7 @@ export function createIron(kit: Kit): { show(t: number): void; hide(): void } {
   })) as [Thing, Thing];
   // Smoke, black against the glow, stands beside the wall and the car while he does: nothing else is to be seen.
   const banks = piece(kit, (b) => {
-    for (const [color, high, z] of [["#2a0b14", 1.5, 188.4], ["#12060d", 0, 188.2]] as const) for (const s of [1, -1]) {
+    for (const [color, high, z] of [["#2a0b14", 1.5, 276.4], ["#12060d", 0, 276.2]] as const) for (const s of [1, -1]) {
       let from = 5;
       for (let i = 0; i < 9; i++) {
         const wide = 1.1 + 1.5 * odd(i, 24 + s);
@@ -85,7 +85,7 @@ export function createIron(kit: Kit): { show(t: number): void; hide(): void } {
         from += wide * 0.8;
       }
     }
-    for (let i = 0; i < 14; i++) b.quad([-5, -4, 146 + i * 3], [-5, 1.5 + 0.9 * odd(i, 33), 146 + i * 3], [-5, 1.5 + 0.9 * odd(i + 1, 33), 149 + i * 3], [-5, -4, 149 + i * 3], shine("#12060d", 1));
+    for (let i = 0; i < 14; i++) b.quad([-5, -4, 234 + i * 3], [-5, 1.5 + 0.9 * odd(i, 33), 234 + i * 3], [-5, 1.5 + 0.9 * odd(i + 1, 33), 237 + i * 3], [-5, -4, 237 + i * 3], shine("#12060d", 1));
   });
   // The light that the hole throws over the plates, in steps from white to ember, and the shadows in it.
   const lane = piece(kit, (b) => {
@@ -95,14 +95,14 @@ export function createIron(kit: Kit): { show(t: number): void; hide(): void } {
     steps.forEach(([color, glow], i) => {
       for (let n = 0; n < 12; n++) {
         const at = (k: number): number => ((k / 12) * 2 - 1) * 4.1;
-        const end = 190.9 - 3.1 * (i + 1) + 1.6 * odd(n, i + 20);
-        strip(at(n + 0.5), at(n + 0.5), i ? 190.9 - 3.1 * i + 1.6 * odd(n, i + 19) : 190.9, end, 0.345, 0.345, 0.02, shine(color, glow * LOUD));
+        const end = 278.9 - 3.1 * (i + 1) + 1.6 * odd(n, i + 20);
+        strip(at(n + 0.5), at(n + 0.5), i ? 278.9 - 3.1 * i + 1.6 * odd(n, i + 19) : 278.9, end, 0.345, 0.345, 0.02, shine(color, glow * LOUD));
       }
     });
     const night = shine("#0a0509", 1);
     // His legs throw theirs to both sides; the lane between them is where the small one stands.
-    for (const s of [1, -1]) strip(s * 2.5, s * 3.1, 190.4, 172, 1.75, 1.7, 0.028, night);
-    strip(0, 0, 177.7, 168, 0.17, 0.5, 0.034, night);
+    for (const s of [1, -1]) strip(s * 2.5, s * 3.1, 278.4, 260, 1.75, 1.7, 0.028, night);
+    strip(0, 0, 265.7, 256, 0.17, 0.5, 0.034, night);
   });
   // The same pair looks through the iron, and out of the black shape in the fire.
   const [eyes, glare] = [1, LOUD].map((loud) => piece(kit, (b) => {
@@ -140,7 +140,7 @@ export function createIron(kit: Kit): { show(t: number): void; hide(): void } {
       if (wakes) glare.put(m.makeScale(0.5, 0.95 * wakes.open, 1).setPosition(...wakes.at));
       if (wide > 0) {
         const lick = 1 + 0.012 * Math.sin(t * 31) + 0.01 * Math.sin(t * 47);
-        (t >= T.looms && t < T.comes ? blazing : hole).put(m.makeScale(wide * lick, wide * (2 - lick) * (1 + 0.015 * Math.sin(t * 23)), 1).setPosition(0, 0, 191.24));
+        (t >= T.looms && t < T.comes ? blazing : hole).put(m.makeScale(wide * lick, wide * (2 - lick) * (1 + 0.015 * Math.sin(t * 23)), 1).setPosition(0, 0, 279.24));
       }
       if (t >= T.looms && t < T.comes) for (const one of [banks, lane]) one.put(m.identity());
       for (let i = 0; i < PIECES; i++) {

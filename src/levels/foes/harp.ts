@@ -1,4 +1,4 @@
-import { gapTo, go, plainMind } from "../minds";
+import { gapTo, go, isMoving, plainMind } from "../minds";
 import { ahead, blow, type FoeKind, hurt, moodOf, sees } from "../world";
 import { shapes } from "./harp-shapes";
 
@@ -37,7 +37,7 @@ export const harp: FoeKind = {
     }
   },
   doing({ mood, pace, t }) {
-    if (mood === "held" || mood === "chase") return { act: mood === "chase" && Math.hypot(pace.ahead, pace.left) > 0.25 ? "stride" : "idle", t: null };
+    if (mood === "held" || mood === "chase") return { act: mood === "chase" && isMoving({ pace }) ? "stride" : "idle", t: null };
     return { act: mood === "lunge" ? "shear" : mood, t };
   },
 };

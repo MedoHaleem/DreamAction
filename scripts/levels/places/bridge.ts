@@ -3,7 +3,14 @@ import { glim, type Mood } from "../mood";
 import type { Place } from "../things";
 import { HUB } from "../../../src/levels/places/bridge-plan";
 import { buildGirder } from "./bridge-dockyard";
-import { moves } from "./bridge-moves";
+import { buildFerries } from "./bridge-ferries";
+import { buildGraveyard } from "./bridge-graveyard";
+import { buildHall } from "./bridge-hall";
+import { buildHeights } from "./bridge-heights";
+import { buildLight } from "./bridge-light";
+import { moves, STOREYS } from "./bridge-moves";
+import { buildRiverbed } from "./bridge-riverbed";
+import { buildTube } from "./bridge-tube";
 import { buildRoad, LAMPLIGHT, type Site, siteOf } from "./bridge-road";
 import { buildWaterSide } from "./bridge-water-side";
 
@@ -24,10 +31,19 @@ export const place: Place = {
     buildRoad(site);
     buildWaterSide(site);
     buildGirder(site);
+    // Lamps on high posts light the ground they stand over, and that is one storey further down.
+    for (const lamp of site.lamps) lamp.y = Math.min(lamp.y, 5.7);
+    buildFerries(site);
+    buildGraveyard(site);
+    buildRiverbed(site);
+    buildLight(site);
+    buildHeights(site);
+    buildTube(site);
+    buildHall(site);
     site.lamps.push(glim(HUB.x, 4.2, HUB.z, "#ffc070", 1.25, 13));
     // In so dark a night every lamp makes an island on the wet road.
     site.lamps.forEach((lamp) => (lamp.power *= LAMPLIGHT));
-    return { mesh, lamps: site.lamps, shades: site.shades, bounds: BOUNDS };
+    return { mesh, lamps: site.lamps, shades: site.shades, bounds: BOUNDS, storeys: STOREYS };
   },
   create: (kit) => moves(kit, site!, BOUNDS),
 };

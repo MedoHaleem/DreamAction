@@ -1,4 +1,4 @@
-import { go, plainMind } from "../minds";
+import { go, isMoving, plainMind } from "../minds";
 import { ahead, blow, type FoeKind, hurt, moodOf, sees } from "../world";
 import { shapes } from "./metronome-shapes";
 
@@ -46,7 +46,7 @@ export const metronome: FoeKind = {
     }
   },
   doing({ mood, pace, t }) {
-    if (mood === "held" || mood === "chase") return { act: mood === "chase" && Math.hypot(pace.ahead, pace.left) > 0.25 ? "skitter" : "idle", t: null };
+    if (mood === "held" || mood === "chase") return { act: mood === "chase" && isMoving({ pace }) ? "skitter" : "idle", t: null };
     return { act: mood === "lunge" ? "snap" : mood, t };
   },
 };

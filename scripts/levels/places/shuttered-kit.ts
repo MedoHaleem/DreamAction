@@ -19,7 +19,7 @@ export const vary = (next: () => number, color: Rgb, much = 0.14): Rgb => scale(
 
 const STILL: Ground = { floors: floors.filter(({ mover }: Floor) => mover === undefined), walls: [], movers: {}, off: new Set() };
 /** All the floors over one another at a place, from the lowest up. */
-export function floorsAt(x: number, z: number, low = -27, high = 6): number[] {
+export function floorsAt(x: number, z: number, low = -50, high = 9): number[] {
   const list: number[] = [];
   for (let y = high; ;) {
     const under = footing(STILL, { x, y, z }, 0);
@@ -34,7 +34,7 @@ export const besideAt = (x: number, z: number, y: number): number => {
   const best = list.reduce((a, b) => (Math.abs(b - y) < Math.abs(a - y) ? b : a), 999);
   return Math.abs(best - y) < 0.9 ? best : y;
 };
-export const wallAt = (x: number, y: number, z: number): boolean => walls.some((wall) => wall.shape === "box" && !wall.mover && !wall.id && !wall.see && y > wall.low && y < wall.high && Math.abs(turned(wall, x, z)[0]) < wall.hw - 0.01 && Math.abs(turned(wall, x, z)[1]) < wall.hd - 0.01);
+export const wallAt = (x: number, y: number, z: number): boolean => walls.some((wall) => wall.shape === "box" && !wall.mover && !wall.id && !wall.see && (wall.tag === undefined || wall.high - wall.low > 4) && y > wall.low && y < wall.high && Math.abs(turned(wall, x, z)[0]) < wall.hw - 0.01 && Math.abs(turned(wall, x, z)[1]) < wall.hd - 0.01);
 const turned = (wall: { x: number; z: number; turn?: number }, x: number, z: number): [number, number] => {
   const [c, s] = [Math.cos(wall.turn ?? 0), Math.sin(wall.turn ?? 0)];
   return [(x - wall.x) * c - (z - wall.z) * s, (x - wall.x) * s + (z - wall.z) * c];
@@ -42,7 +42,7 @@ const turned = (wall: { x: number; z: number; turn?: number }, x: number, z: num
 
 // ---------- Light ----------
 
-export const STOREYS = { from: -27, each: 1.1, count: 32 } as const;
+export const STOREYS = { from: -50, each: 2.8, count: 22 } as const;
 const SOLID: Ground = { floors: STILL.floors, walls: walls.filter(({ see, id, mover }) => !see && !id && !mover), movers: {}, off: new Set() };
 /** Lamps that burn under glass as well: they alone are left when the house breathes out. */
 export interface Hooded extends Lights {
@@ -106,12 +106,13 @@ export function drape(mesh: PaintMesh, f: Frame, x0: number, x1: number, top: nu
   const p = (i: number, k: number): Vec3 => [x0 + ((x1 - x0) * i) / n, top + (low + hem[i]! * 1 - top) * k, (i % 2 ? 1 : -1) * deep * (0.45 + 0.55 * k)];
   const id = look.id ?? mesh.freshId();
   for (let i = 0; i < n; i++) for (let r = 0; r < rows; r++) {
-    const four = ([p(i, r / rows), p(i + 1, r / rows), p(i + 1, (r + 1) / rows), p(i, (r + 1) / rows)] as const).map((q) => f.at(...q)) as unknown as Four;
+    const four: readonly Vec3[] = [p(i, r / rows), p(i + 1, r / rows), p(i + 1, (r + 1) / rows), p(i, (r + 1) / rows)];
+    // A finger thick: the ink around what moves would come through two sides that lie in one plane.
+    const [front, back] = [0.012, -0.012].map((by) => four.map(([x, y, z]) => f.at(x, y, z + by)) as unknown as Four) as [Four, Four];
     const tone: Look = { ...look, id, color: scale(look.color, (i % 2 ? 1.1 : 0.86) * (1 - 0.12 * (r / rows))) };
-    // Its folds only just turn from the light: with their true slant they would stand there in stripes.
-    const turn = (i % 2 ? -1 : 1) * 0.16;
-    mesh.quad(four[3], four[2], four[1], four[0], tone, f.way(turn, 0.12, 0.98));
-    mesh.quad(four[0], four[1], four[2], four[3], { ...tone, color: scale(tone.color, 0.86) }, f.way(turn, 0.12, -0.98));
+    // Its folds do not turn from the light at all: with their true slant they would stand there in stripes. Their colour tells them.
+    mesh.quad(front[3], front[2], front[1], front[0], tone, f.way(0, 0.12, 0.98));
+    mesh.quad(back[0], back[1], back[2], back[3], { ...tone, color: scale(tone.color, 0.86) }, f.way(0, 0.12, -0.98));
   }
 }
 /** Brass stars, buttons and screws. */
@@ -119,7 +120,7 @@ export function knob(mesh: PaintMesh, [x, y, z]: Vec3, r: number, look: Look, si
   mesh.lathe(x, y - r, z, [[0, 0], [r * 0.75, r * 0.3], [r, r], [r * 0.75, r * 1.7], [0, r * 2]], look, sides);
 }
 /** A railing of iron along a line on a floor that may slope. */
-export function rail(mesh: PaintMesh, a: Vec3, b: Vec3, { high = 1.04, each = 0.28, look = fine(TONE.iron) } = {}): void {
+export function rail(mesh: PaintMesh, a: Vec3, b: Vec3, { high = 1.04, each = 0.48, look = fine(TONE.iron) } = {}): void {
   const long = Math.hypot(b[0] - a[0], b[2] - a[2]);
   const n = Math.max(1, Math.round(long / each));
   const id = mesh.freshId();

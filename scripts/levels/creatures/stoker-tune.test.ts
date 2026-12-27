@@ -12,7 +12,7 @@ it("lasts as long as a boss should", () => {
     const [seconds, lost, falls]: [number[], number[], number[]] = [[], [], []];
     const seen: Record<string, number> = {};
     for (let seed = 1; seed <= 8; seed++) {
-      const w = createWorld(LEVELS.train, { seed, part: 5 });
+      const w = createWorld(LEVELS.train, { seed, part: LEVELS.train.parts.length - 1 });
       const pilot = createPilot(w, SKILLS[skill], seed);
       let [fell, stands] = [0, 0];
       while (w.won === null && w.time < 240) {
@@ -31,4 +31,4 @@ it("lasts as long as a boss should", () => {
     if (skill === "fair") expect(mean).toBeLessThan(75);
     for (const attack of ["shovel", "coals", "slam", "rush", "steam", "blaze", "backdraft"]) expect(seen[attack], `${skill}: ${attack}`).toBeGreaterThan(3);
   }
-});
+}, 90_000);

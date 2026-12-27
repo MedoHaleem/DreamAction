@@ -1,9 +1,11 @@
 import { describe, expect, test } from "vitest";
 import { street } from "../../../src/levels/places/street";
+import { PART } from "../../../src/levels/places/street-beats";
 import { ALLEY, type Frame, put, STAIR, STEPS, STREET, YARD } from "../../../src/levels/places/street-plan";
 import { createWorld } from "../../../src/levels/play";
 import { footing } from "../../../src/levels/ground";
 import { STRIDE } from "../../../src/ui/campaign/town/mesh";
+import { longer } from "./street-grown";
 import { streetSet } from "./street-houses";
 import { stoopPieces } from "./street-steps";
 
@@ -25,8 +27,8 @@ function drawnAt(data: readonly number[], x: number, z: number, low: number, hig
 }
 
 describe("slopes and steps as they are drawn", () => {
-  const still = streetSet().mesh.data;
-  const w = createWorld(street, { part: 4 });
+  const still = streetSet(longer.grown).mesh.data;
+  const w = createWorld(street, { part: PART.yard });
   for (const { id } of STEPS) w.off.delete(id);
   const compare = (data: readonly number[], frame: Frame, places: readonly (readonly [number, number])[]): void => {
     for (const [side, forth] of places) {
@@ -37,7 +39,7 @@ describe("slopes and steps as they are drawn", () => {
     }
   };
   test("the scenery that stands still keeps its number of triangles", () => {
-    expect(still.length / STRIDE / 3).toBeLessThanOrEqual(350_000);
+    expect(still.length / STRIDE / 3).toBeLessThanOrEqual(650_000);
   });
   test("the basin", () => compare(still, STREET, [[0.3, 59], [3.1, 60.2], [6.9, 65.3], [-5.2, 70.1], [-6.1, 59.3], [-3.4, 65.3], [2.2, 72.1], [-8.3, 65.2]]));
   test("the laundry stair", () => compare(still, ALLEY, [9, 11.7, 12.4, 13.3, 14.2, 15.1, 16.2, STAIR.ends - 0.3].map((forth) => [6.4, forth] as const)));

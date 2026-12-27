@@ -7,7 +7,7 @@ import { advance, createWorld } from "../play";
 import { moodOf, type Orders, strikeUp, type World } from "../world";
 import { bridge } from "./bridge";
 import { DOCK, MOORINGS, SPINE, STRIPS } from "./bridge-dock";
-import type { BridgeOwn } from "./bridge-plan";
+import { type BridgeOwn, PART } from "./bridge-plan";
 
 /** From the landing that breaks into the dock: nobody is dropped, all of the Leviathan comes in, and the flood has two places where it is dry. */
 
@@ -15,7 +15,7 @@ const NOTHING: Orders = { ahead: 0, right: 0, yaw: 0, pitch: 0, eye: [0, 1.6, 0]
 const beast = (w: World): Leviathan => w.foes.find((foe): foe is Leviathan => foe.who === "leviathan")!;
 /** Its first bar is all but empty; the machine does the rest, until something holds. */
 function play(seed: number, holds: (w: World<BridgeOwn>) => boolean, most = 60): World<BridgeOwn> {
-  const w = createWorld(bridge, { part: 5, seed }) as World<BridgeOwn>;
+  const w = createWorld(bridge, { part: PART.gate, seed }) as World<BridgeOwn>;
   const pilot = createPilot(w, SKILLS.fair, seed);
   let cut = false;
   for (let i = 0; i < most * 60 && !holds(w); i++) {

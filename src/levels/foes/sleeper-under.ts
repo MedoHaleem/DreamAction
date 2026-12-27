@@ -8,10 +8,10 @@ import { ahead, blow, chance, type Foe, type FoeTune, flatGap, headingTo, hurt, 
  * in the dark that it breathes out itself. The seconds and metres here are the model's as well.
  */
 
-export const UNDER: FoeTune = { ...PLAIN, radius: 0.95, weakRadius: 0.34, faces: 1, health: 1050, speed: 4.4, tall: 2.7, heavy: true, rise: 1, stagger: 2.7, near: 9, reach: 3, damage: 19 };
+export const UNDER: FoeTune = { ...PLAIN, radius: 0.95, weakRadius: 0.34, faces: 1, health: 1550, speed: 4.4, tall: 2.7, heavy: true, rise: 1, stagger: 2.7, near: 9, reach: 3, damage: 19 };
 /** Where its buckles sit, and how high its lantern hangs while it stands. */
 export const UNDER_AT = { shoulder: { left: 0.38, high: 2.07, forth: 1.18 }, lantern: 1.38 } as const;
-export const SHOULDERS = { shoulderL: { health: 200 }, shoulderR: { health: 200 } } as const satisfies Record<string, Piece>;
+export const SHOULDERS = { shoulderL: { health: 260 }, shoulderR: { health: 260 } } as const satisfies Record<string, Piece>;
 
 /** It breathes the light out, runs round him in the dark with its lantern as the only streak, crouches, and is upon him. */
 export const POUNCE = { seconds: 5.1, dark: 0.85, light: 2.25, lunges: 3, arrives: 3.45, long: 7.5, wide: 0.95, runs: 7.5, damage: 19, trips: 2 } as const;
@@ -98,7 +98,7 @@ const lullaby: Attack<SleeperOwn> = {
 export const UNDER_ATTACKS = { pounce, scissor, lullaby } as const;
 
 export const underPlan: BossPlan<SleeperOwn> = {
-  attacks: UNDER_ATTACKS, keeps: 5, pause: [0.95, 0.72], falters: 340, hide: 0.45, turns: 0.1, pieces: SHOULDERS,
+  attacks: UNDER_ATTACKS, keeps: 5, pause: [0.8, 0.6], falters: 400, hide: 0.45, turns: 0.1, pieces: SHOULDERS,
 };
 /** Whether a shoulder still holds, for the picture. */
 export const holds = (foe: Foe<SleeperOwn>, side: "L" | "R"): boolean => hasPiece(foe, `shoulder${side}`);

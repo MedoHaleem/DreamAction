@@ -1,0 +1,456 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>The Night Watch — Reference vs. 3D Rigged Model Comparison</title>
+  <style>
+    :root {
+      --bg: #0c0f16;
+      --panel: #151a24;
+      --panel-2: #1d2433;
+      --border: #2a3447;
+      --text: #eef2f7;
+      --muted: #98a4b8;
+      --ref: #66b3ff;
+      --rig: #ffb02e;
+      --ok: #36c98e;
+    }
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      background: var(--bg);
+      color: var(--text);
+      font-family: system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+      line-height: 1.4;
+    }
+    .wrap {
+      max-width: 1520px;
+      margin: 0 auto;
+      padding: 14px 18px 24px;
+    }
+    header {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      padding-bottom: 12px;
+      border-bottom: 1px solid var(--border);
+    }
+    h1 {
+      margin: 0;
+      font-size: 1.15rem;
+      font-weight: 700;
+    }
+    h1 .a { color: var(--ref); }
+    h1 .b { color: var(--rig); }
+    .sub {
+      font-size: 0.82rem;
+      color: var(--muted);
+      margin-top: 2px;
+    }
+    .btn-group {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px;
+    }
+    button {
+      background: var(--panel-2);
+      color: var(--text);
+      border: 1px solid var(--border);
+      border-radius: 7px;
+      padding: 6px 11px;
+      font-size: 0.82rem;
+      font-weight: 600;
+      cursor: pointer;
+      transition: border-color 0.15s, background 0.15s, color 0.15s;
+    }
+    button:hover { border-color: var(--rig); }
+    button.active {
+      background: var(--rig);
+      color: #10131a;
+      border-color: var(--rig);
+    }
+    .tabs {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 7px;
+      margin: 12px 0;
+    }
+    .tab {
+      flex: 1 1 170px;
+      text-align: left;
+      padding: 8px 11px;
+    }
+    .tab .num {
+      opacity: 0.72;
+      font-size: 0.72rem;
+      margin-right: 5px;
+    }
+    .compare-grid {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 12px;
+    }
+    @media (max-width: 860px) {
+      .compare-grid { grid-template-columns: 1fr; }
+    }
+    .card {
+      background: var(--panel);
+      border: 1px solid var(--border);
+      border-radius: 11px;
+      overflow: hidden;
+    }
+    .card.ref { border-top: 3px solid var(--ref); }
+    .card.rig { border-top: 3px solid var(--rig); }
+    .card-head {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      padding: 7px 12px;
+      border-bottom: 1px solid var(--border);
+      font-size: 0.83rem;
+      font-weight: 700;
+    }
+    .tag-ref { color: var(--ref); }
+    .tag-rig { color: var(--rig); }
+    .badge {
+      font-size: 0.72rem;
+      padding: 2px 7px;
+      border-radius: 999px;
+      background: var(--panel-2);
+      color: var(--muted);
+      border: 1px solid var(--border);
+      font-family: ui-monospace, SFMono-Regular, Consolas, monospace;
+    }
+    video {
+      display: block;
+      width: 100%;
+      aspect-ratio: 16 / 9;
+      background: #0a1030;
+    }
+    .card.ref video { background: #cfd4d0; }
+    .row-hidden { display: none !important; }
+    .controls {
+      margin-top: 12px;
+      background: var(--panel);
+      border: 1px solid var(--border);
+      border-radius: 11px;
+      padding: 11px 13px;
+      display: flex;
+      flex-direction: column;
+      gap: 9px;
+    }
+    .ctrl-row {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 7px;
+    }
+    .spacer { flex: 1; }
+    .readout {
+      font-family: ui-monospace, SFMono-Regular, Consolas, monospace;
+      font-size: 0.82rem;
+      color: var(--rig);
+      min-width: 175px;
+      text-align: right;
+    }
+    input[type="range"] {
+      width: 100%;
+      accent-color: var(--rig);
+      cursor: pointer;
+    }
+    .note-box {
+      font-size: 0.82rem;
+      color: var(--muted);
+      padding-top: 6px;
+      border-top: 1px solid var(--border);
+    }
+    .note-box strong { color: var(--text); }
+  </style>
+</head>
+<body>
+  <div class="wrap">
+    <header>
+      <div>
+        <h1><span class="a">gflow Reference Video</span> vs. <span class="b">Rigged 3D WebGL Model</span></h1>
+        <div class="sub">Side-by-side Front &amp; Side comparison across all 6 Stage 3 attacks of The Night Watch</div>
+      </div>
+      <div class="btn-group">
+        <button class="layout-btn active" data-layout="quad" type="button">2×2 Front + Side</button>
+        <button class="layout-btn" data-layout="front" type="button">Front Only (Large)</button>
+        <button class="layout-btn" data-layout="side" type="button">Side Only (Large)</button>
+      </div>
+    </header>
+
+    <div id="tabs" class="tabs"></div>
+
+    <div class="compare-grid">
+      <div class="card ref" data-row="front">
+        <div class="card-head">
+          <span class="tag-ref">gflow AI Reference — Front</span>
+          <span id="badgeRefFront" class="badge"></span>
+        </div>
+        <video id="refFront" autoplay loop muted playsinline controls preload="auto"></video>
+      </div>
+      <div class="card rig" data-row="front">
+        <div class="card-head">
+          <span class="tag-rig">Our 3D WebGL Rig — Front</span>
+          <span id="badgeRigFront" class="badge"></span>
+        </div>
+        <video id="rigFront" autoplay loop muted playsinline controls preload="auto"></video>
+      </div>
+      <div class="card ref" data-row="side">
+        <div class="card-head">
+          <span class="tag-ref">gflow AI Reference — Side (Left)</span>
+          <span id="badgeRefSide" class="badge"></span>
+        </div>
+        <video id="refSide" autoplay loop muted playsinline controls preload="auto"></video>
+      </div>
+      <div class="card rig" data-row="side">
+        <div class="card-head">
+          <span class="tag-rig">Our 3D WebGL Rig — Side (Left)</span>
+          <span id="badgeRigSide" class="badge"></span>
+        </div>
+        <video id="rigSide" autoplay loop muted playsinline controls preload="auto"></video>
+      </div>
+    </div>
+
+    <div class="controls">
+      <div class="ctrl-row">
+        <button id="btnPlay" type="button">Pause</button>
+        <button id="btnRestart" type="button">Restart Sync</button>
+        <button id="btnBack" type="button">−5%</button>
+        <button id="btnFwd" type="button">+5%</button>
+        <button id="btnSyncMode" class="active" type="button" title="Match progress 0-100% so gather/hold/strike hit together">Phase-Synced</button>
+        <span class="spacer"></span>
+        <button class="speed" data-rate="0.25" type="button">0.25×</button>
+        <button class="speed" data-rate="0.5" type="button">0.5×</button>
+        <button class="speed active" data-rate="1" type="button">1×</button>
+        <div id="readout" class="readout">Ref 0.00s · Rig 0.00s</div>
+      </div>
+      <input id="scrubber" type="range" min="0" max="1" step="0.005" value="0" />
+      <div id="noteBox" class="note-box"></div>
+    </div>
+  </div>
+
+  <script>
+    const ATTACKS = [
+      {
+        id: "01",
+        name: "Chained Bedframe Sweep",
+        refFront: "./01-bed-sweep-front.mp4",
+        refSide: "./01-bed-sweep-side.mp4",
+        rigFront: "./rig3d/01-bed-sweep-front-3d.mp4",
+        rigSide: "./rig3d/01-bed-sweep-side-3d.mp4",
+        rigDur: 3.6,
+        note: "AAA Horror 3D Rig: 3-notch ratcheting deep coil into dead-still anticipation freeze with gyro-locked mask stare (-17° cant), staggered twin-chain iron flail sweep, broken-doll wrist talons, low-damping curtain/chain whip + taut-stop shockwave, and 0.0 cm planted ankle slide.",
+      },
+      {
+        id: "02",
+        name: "Overhead Double Bedframe Slam",
+        refFront: "./02-bed-slam-front.mp4",
+        refSide: "./02-bed-slam-side.mp4",
+        rigFront: "./rig3d/02-bed-slam-front-3d.mp4",
+        rigSide: "./rig3d/02-bed-slam-side-3d.mp4",
+        rigDur: 3.4,
+        note: "AAA Horror 3D Rig: 3-notch asymmetric L-leads-R ratcheting gallows hoist into trembling apex dread hold (+22° glaring doll tilt), violent 0.03s-staggered guillotine smash (-58 cm crouch) with cascading ground-shock shudder, horizontal curtain whip, and heavy lagged peel-up recovery.",
+      },
+      {
+        id: "03",
+        name: "Telekinetic Iron Shutter Clap",
+        refFront: "./03-shutter-clap-front.mp4",
+        refSide: "./03-shutter-clap-side.mp4",
+        rigFront: "./rig3d/03-shutter-clap-front-3d.mp4",
+        rigSide: "./rig3d/03-shutter-clap-side-3d.mp4",
+        rigDur: 3.2,
+        note: "AAA Horror 3D Rig: asymmetric telekinetic pry-open with 12fps shutter/wrist stutter ticks, snapped 38° broken-doll head-cock, breathless tremor freeze, 0.03s staggered iron jaw-bite V-kiss with concussive curtain/chain blast, and arm IK pressing wrists cleanly behind louvers.",
+      },
+      {
+        id: "04",
+        name: "The House's Great Inhale / Heave",
+        refFront: "./04-bellows-inhale-front.mp4",
+        refSide: "./04-bellows-inhale-side.mp4",
+        rigFront: "./rig3d/04-bellows-inhale-front-3d.mp4",
+        rigSide: "./rig3d/04-bellows-inhale-side-3d.mp4",
+        rigDur: 4.0,
+        note: "AAA Horror 3D Rig: 3-hitch wheezing ratchet lung inflation with L/R bellows asymmetry and trembling apnea freeze (+28° cocked mask cleanly above headboard), snapping into a cataclysmic exhale heave where the mask stays eerily gyro-locked level staring ahead amid gale-blasted curtains.",
+      },
+      {
+        id: "05",
+        name: "Watch-Lantern Lullaby Pulse",
+        refFront: "./05-lantern-lullaby-front.mp4",
+        refSide: "./05-lantern-lullaby-side.mp4",
+        rigFront: "./rig3d/05-lantern-lullaby-front-3d.mp4",
+        rigSide: "./rig3d/05-lantern-lullaby-side-3d.mp4",
+        rigDur: 3.8,
+        note: "AAA Horror 3D Rig: uncanny broken-neck porcelain doll snaps (+65° -> dead-still hold -> whip to -62°) with stop-motion stutter ticks over counter-rocking spine, staggered gothic candelabra arm blooms with drooped twitching wrists, counter-depth orbiting shutters, and hypnotic pendulum bedframes.",
+      },
+      {
+        id: "06",
+        name: "Gaunt Stilt-Leg Scissor Lunge",
+        refFront: "./06-stilt-lunge-front.mp4",
+        refSide: "./06-stilt-lunge-side.mp4",
+        rigFront: "./rig3d/06-stilt-lunge-front-3d.mp4",
+        rigSide: "./rig3d/06-stilt-lunge-side-3d.mp4",
+        rigDur: 3.5,
+        note: "AAA Horror 3D Rig: insectoid ratcheting high-knee stalk with asymmetric mantis-cocked V and laser-locked level head stare, dead-still coil tremor, explosive 0.04s-staggered diagonal X-scissor lunge with foot-slam shockwave and horizontal curtain whip, lingering +22° kill-stare, and dragged-toe retreat.",
+      },
+    ];
+
+    const vids = {
+      refFront: document.getElementById("refFront"),
+      refSide: document.getElementById("refSide"),
+      rigFront: document.getElementById("rigFront"),
+      rigSide: document.getElementById("rigSide"),
+    };
+    const allVids = Object.values(vids);
+    const tabsEl = document.getElementById("tabs");
+    const btnPlay = document.getElementById("btnPlay");
+    const btnSyncMode = document.getElementById("btnSyncMode");
+    const scrubber = document.getElementById("scrubber");
+    const readout = document.getElementById("readout");
+    const noteBox = document.getElementById("noteBox");
+
+    let idx = 0;
+    let baseRate = 1;
+    let phaseSync = true;
+    let playing = true;
+
+    function applyRates() {
+      const refDur = vids.refFront.duration || 5.03;
+      const rigDur = vids.rigFront.duration || ATTACKS[idx].rigDur;
+      const rigScale = phaseSync ? rigDur / refDur : 1;
+      vids.refFront.playbackRate = baseRate;
+      vids.refSide.playbackRate = baseRate;
+      vids.rigFront.playbackRate = Math.max(0.1, baseRate * rigScale);
+      vids.rigSide.playbackRate = Math.max(0.1, baseRate * rigScale);
+    }
+
+    function selectAttack(nextIdx) {
+      idx = nextIdx;
+      const a = ATTACKS[idx];
+      [...tabsEl.children].forEach((b, i) => b.classList.toggle("active", i === idx));
+      vids.refFront.src = a.refFront;
+      vids.refSide.src = a.refSide;
+      vids.rigFront.src = a.rigFront;
+      vids.rigSide.src = a.rigSide;
+      document.getElementById("badgeRefFront").textContent = "5.0s · 720p";
+      document.getElementById("badgeRefSide").textContent = "5.0s · 720p";
+      document.getElementById("badgeRigFront").textContent = `${a.rigDur.toFixed(1)}s · WebGL 24fps`;
+      document.getElementById("badgeRigSide").textContent = `${a.rigDur.toFixed(1)}s · WebGL 24fps`;
+      noteBox.innerHTML = `<strong>${a.id} — ${a.name}:</strong> ${a.note}`;
+      applyRates();
+      playing = true;
+      btnPlay.textContent = "Pause";
+      allVids.forEach((v) => v.play().catch(() => {}));
+    }
+
+    ATTACKS.forEach((a, i) => {
+      const btn = document.createElement("button");
+      btn.type = "button";
+      btn.className = "tab";
+      btn.innerHTML = `<span class="num">${a.id}</span>${a.name}`;
+      btn.addEventListener("click", () => selectAttack(i));
+      tabsEl.appendChild(btn);
+    });
+
+    allVids.forEach((v) => v.addEventListener("loadedmetadata", applyRates));
+
+    function setProgress(frac) {
+      const p = Math.max(0, Math.min(1, frac));
+      const refDur = vids.refFront.duration || 5.03;
+      const rigDur = vids.rigFront.duration || ATTACKS[idx].rigDur;
+      vids.refFront.currentTime = p * refDur;
+      vids.refSide.currentTime = p * refDur;
+      vids.rigFront.currentTime = p * rigDur;
+      vids.rigSide.currentTime = p * rigDur;
+      scrubber.value = String(p);
+      readout.textContent = `Ref ${(p * refDur).toFixed(2)}s · Rig ${(p * rigDur).toFixed(2)}s`;
+    }
+
+    btnPlay.addEventListener("click", () => {
+      playing = !playing;
+      btnPlay.textContent = playing ? "Pause" : "Play";
+      if (playing) {
+        applyRates();
+        allVids.forEach((v) => v.play().catch(() => {}));
+      } else {
+        allVids.forEach((v) => v.pause());
+      }
+    });
+
+    document.getElementById("btnRestart").addEventListener("click", () => {
+      setProgress(0);
+      playing = true;
+      btnPlay.textContent = "Pause";
+      applyRates();
+      allVids.forEach((v) => v.play().catch(() => {}));
+    });
+
+    document.getElementById("btnBack").addEventListener("click", () => {
+      playing = false;
+      btnPlay.textContent = "Play";
+      allVids.forEach((v) => v.pause());
+      setProgress(Number(scrubber.value) - 0.05);
+    });
+
+    document.getElementById("btnFwd").addEventListener("click", () => {
+      playing = false;
+      btnPlay.textContent = "Play";
+      allVids.forEach((v) => v.pause());
+      setProgress(Number(scrubber.value) + 0.05);
+    });
+
+    btnSyncMode.addEventListener("click", () => {
+      phaseSync = !phaseSync;
+      btnSyncMode.classList.toggle("active", phaseSync);
+      btnSyncMode.textContent = phaseSync ? "Phase-Synced" : "Real-Time 1:1";
+      applyRates();
+      if (phaseSync) setProgress(Number(scrubber.value));
+    });
+
+    document.querySelectorAll(".speed").forEach((btn) => {
+      btn.addEventListener("click", () => {
+        baseRate = Number(btn.dataset.rate);
+        document.querySelectorAll(".speed").forEach((b) => b.classList.toggle("active", b === btn));
+        applyRates();
+      });
+    });
+
+    document.querySelectorAll(".layout-btn").forEach((btn) => {
+      btn.addEventListener("click", () => {
+        const mode = btn.dataset.layout;
+        document.querySelectorAll(".layout-btn").forEach((b) => b.classList.toggle("active", b === btn));
+        document.querySelectorAll("[data-row='front']").forEach((el) => el.classList.toggle("row-hidden", mode === "side"));
+        document.querySelectorAll("[data-row='side']").forEach((el) => el.classList.toggle("row-hidden", mode === "front"));
+      });
+    });
+
+    scrubber.addEventListener("input", () => setProgress(Number(scrubber.value)));
+
+    vids.refFront.addEventListener("timeupdate", () => {
+      const refDur = vids.refFront.duration || 5.03;
+      const rigDur = vids.rigFront.duration || ATTACKS[idx].rigDur;
+      const frac = vids.refFront.currentTime / refDur;
+      scrubber.value = String(frac);
+      readout.textContent = `Ref ${vids.refFront.currentTime.toFixed(2)}s · Rig ${vids.rigFront.currentTime.toFixed(2)}s`;
+      if (playing) {
+        if (Math.abs(vids.refSide.currentTime - vids.refFront.currentTime) > 0.14) {
+          vids.refSide.currentTime = vids.refFront.currentTime;
+        }
+        if (phaseSync) {
+          const targetRig = frac * rigDur;
+          if (Math.abs(vids.rigFront.currentTime - targetRig) > 0.16) vids.rigFront.currentTime = targetRig;
+          if (Math.abs(vids.rigSide.currentTime - targetRig) > 0.16) vids.rigSide.currentTime = targetRig;
+        } else if (Math.abs(vids.rigSide.currentTime - vids.rigFront.currentTime) > 0.14) {
+          vids.rigSide.currentTime = vids.rigFront.currentTime;
+        }
+      }
+    });
+
+    selectAttack(0);
+  </script>
+</body>
+</html>

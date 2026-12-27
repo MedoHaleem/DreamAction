@@ -1,11 +1,10 @@
 import { KINDS, PURSUER, RING } from "../../arena/kinds";
 import { SHAPES } from "../../arena/shapes";
-import { plainMind } from "../minds";
+import { firstShotMissOffset } from "../ai";
+import { isMoving, plainMind } from "../minds";
 import { ahead, aimAt, blow, type Foe, type FoeKind, flatGap, headingTo, hurt, moodOf, tell, throwBolt } from "../world";
 
 /** The arena's four nightmares on a ground with heights. Their numbers and models are the arena's own. */
-
-const moves = ({ pace }: Foe): boolean => Math.hypot(pace.ahead, pace.left) > 0.25;
 
 export const intruder: FoeKind = {
   tune: { ...KINDS.intruder, tall: 2 },
@@ -13,7 +12,7 @@ export const intruder: FoeKind = {
   think: plainMind,
   doing: (foe) => {
     const { mood, t } = foe;
-    if (mood === "chase" || mood === "held") return { act: mood === "chase" && moves(foe) ? "glide" : "idle", t: null };
+    if (mood === "chase" || mood === "held") return { act: mood === "chase" && isMoving(foe) ? "glide" : "idle", t: null };
     return { act: mood === "lunge" ? "slash" : mood, t };
   },
 };
@@ -24,7 +23,7 @@ export const teeth: FoeKind = {
   think: plainMind,
   doing: (foe) => {
     const { mood, t } = foe;
-    if (mood === "chase" || mood === "held") return { act: mood === "chase" && moves(foe) ? "scuttle" : "idle", t: null };
+    if (mood === "chase" || mood === "held") return { act: mood === "chase" && isMoving(foe) ? "scuttle" : "idle", t: null };
     if (mood === "rest") return t < 0.3 ? { act: "bite", t } : { act: "rest", t: t - 0.3 };
     return { act: mood === "lunge" ? "leap" : mood, t };
   },
@@ -36,12 +35,21 @@ export const phone: FoeKind = {
   think: (w, foe, dt) => plainMind(w, foe, dt, {
     strikes: () => {
       const from = ahead(foe, 0.4, 0, RING.up);
-      throwBolt(w, foe, from, aimAt(from, { x: w.hero.x, y: w.hero.y + 1.2, z: w.hero.z }, RING.speed), { kind: "ring", damage: KINDS.phone.damage, r: RING.radius, lasts: RING.lasts });
+      const way = aimAt(from, { x: w.hero.x, y: w.hero.y + 1.2, z: w.hero.z }, RING.speed);
+      const offset = firstShotMissOffset(w, foe);
+      if (offset !== 0) {
+        const c = Math.cos(offset);
+        const s = Math.sin(offset);
+        const [vx, vz] = [way.vx, way.vz];
+        way.vx = vx * c + vz * s;
+        way.vz = -vx * s + vz * c;
+      }
+      throwBolt(w, foe, from, way, { kind: "ring", damage: KINDS.phone.damage, r: RING.radius, lasts: RING.lasts });
     },
   }),
   doing: (foe) => {
     const { mood, t } = foe;
-    if (mood === "chase" || mood === "held" || mood === "rest") return { act: mood === "chase" && moves(foe) ? "drift" : "idle", t: null };
+    if (mood === "chase" || mood === "held" || mood === "rest") return { act: mood === "chase" && isMoving(foe) ? "drift" : "idle", t: null };
     return { act: mood === "lunge" ? "ring" : mood, t };
   },
 };
@@ -100,7 +108,7 @@ export const pursuer: FoeKind = {
     const { slams } = foe.own;
     switch (mood) {
       case "held": return { act: "idle", t: null };
-      case "chase": return { act: moves(foe) ? "walk" : "idle", t: null };
+      case "chase": return { act: isMoving(foe) ? "walk" : "idle", t: null };
       case "windup": return { act: slams ? "raise" : "windup", t };
       case "lunge": return slams ? { act: "slam", t } : { act: "charge", t: null };
       case "rest": return rests > 2 ? { act: "kneel", t } : slams ? { act: "kneel", t: t + GETS_UP } : { act: "idle", t: null };

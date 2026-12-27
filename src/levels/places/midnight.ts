@@ -2,70 +2,39 @@ import { SPELLS } from "../../arena/cards";
 import { FIRST_HOUR, MIDNIGHT } from "../../arena/waves";
 import { WEAPONS } from "../../arena/weapons";
 import { kindOf } from "../bars";
-import { castRay, footing } from "../ground";
-import { deal, fell } from "../blows";
+import { castRay, footing, type Pose } from "../ground";
+import { fell } from "../blows";
 import { eyeOf } from "../pilot";
 import { bring } from "../play";
-import { type Arrival, clamp, flatGap, headingTo, hurt, inZone, isClear, layZone, type Level, moodOf, near, type Orders, passes, pathAt, type Spot, STEP, turnTo, type World } from "../world";
+import { clamp, flatGap, headingTo, hurt, inZone, isClear, layZone, type Level, moodOf, near, type Orders, passes, pathAt, type Spot, STEP, turnTo, type World } from "../world";
+import { ABOVE, BAR, barAt, CLOUD, cloudAt } from "./midnight-above-plan";
+import { aboveOwn, abovePilot, stepAbove } from "./midnight-above";
+import { BEATS } from "./midnight-beats";
+import { harden, isDone, isOn, type Midnight, type MidnightOwn, say, shine, stepTarget, strikeFoes } from "./midnight-own";
 import {
-  CRANK, CURTAIN, DOMINO, DOMINOES, FLOORS, GIFTS, HAND, handAt, HORSES, horseAt, JACK, JACKS, LEAPS, LIMELIGHTS, limelightAt, LATCHES, LIT, MOVERS, OFF, PAPER, PAPERS, PART_AT, PATH,
-  PENDULUMS, pendulumAt, RIDE, round, S, STONE, underPendulum, WAITS, WALK, WALLS, Y,
+  CRANK, CURTAIN, DOMINO, DOMINOES, HAND, handAt, HORSES, horseAt, JACK, JACKS, LIMELIGHTS, limelightAt, LATCHES, PAPER, PAPERS, PENDULUMS, pendulumAt, round, STONE, underPendulum, WAITS, WALK, Y,
 } from "./midnight-plan";
+import { stepUnder, underOwn, underPilot } from "./midnight-under";
+import { TRAP, trapAt, UNDER } from "./midnight-under-plan";
+import { ALL_FLOORS, ALL_GIFTS, ALL_LEAPS, ALL_MOVERS, ALL_OFF, ALL_WALLS, P, PART_AT, PATH, RIDE, S } from "./midnight-way";
+import { rideDown, stepWest, westOwn, westPilot } from "./midnight-west";
+import { BACKWARDS, TRAIN_RIDES, trainAt, WEST } from "./midnight-west-plan";
 
 /**
  * The Puppet Causeway (`midnight`): a great S through a toy theatre that hangs in the night, always in sight of the Great
  * Clock, and into the full 12.5 s midnight scene and the three phases of the Marionette. Every toy on the way plays with
- * whoever comes near, with him and with the nightmares alike. The plan is `midnight-plan.ts`.
+ * whoever comes near, with him and with the nightmares alike. First they play with him; then he goes inside them and winds
+ * them up; then he walks under, behind and above the show. The plan of the first turn is `midnight-plan.ts`; this file has
+ * its rules, the two places that are walked twice, and midnight. The others have files of their own.
  */
 
-export interface MidnightOwn {
-  /** Which phase of the arena finale we are in. */
-  phase: "before" | "midnight" | "boss" | "won";
-  /** Seconds elapsed in the Midnight cutscene (`0..MIDNIGHT.ends`). */
-  sceneT: number;
-  /** Number of midnight bell strokes already sounded (0..12). */
-  struck: number;
-  /** Last integer hour struck while approaching (8..11). */
-  hour: number;
-  /** True once `MIDNIGHT.staged` placed the banisher at `MIDNIGHT.hero`. */
-  stagedHero: boolean;
-  /** True once the Marionette has been summoned. */
-  summoned: boolean;
-  /** True after a skip request from the page (Space/Enter). */
-  skipAsked: boolean;
-  /** When a toy last struck a nightmare, by its number. */
-  knocked: Map<number, number>;
-  /** Seconds for which the boxes on the bench have been cranked. */
-  jacks: number;
-  /** Which of them are jammed, and what stands for their cranks while they can be shot. */
-  jammed: boolean[];
-  cranks: (number | null)[];
-  /** Latches that have sprung, from where the last one was struck and when, and seconds until the next nightmare comes down the bridge. */
-  latches: number;
-  sprung: { from: Spot; at: number } | null;
-  lures: number;
-  /** Seconds for which he has leant against the first domino. */
-  leans: number;
-  /** Volleys that each paper screen has taken. */
-  torn: Record<string, number>;
-  /** Shots he had fired when the screens last looked. */
-  fired: number;
-  /** How far the carousel has turned, and how fast it does, in radians. */
-  turned: number;
-  gallop: number;
-  /** Seconds for which he has stood on the hand, and since it set off; null before. */
-  boards: number;
-  ride: number | null;
-  /** Seconds since the first domino was pushed; null before. */
-  falling: number | null;
-}
-type Midnight = World<MidnightOwn>;
+export type { MidnightOwn };
 
 /** Smooth clock hour from 8 at start up to 11.92 at the arena gate, then 12 from midnight on. */
 export function midnightHour(w: World<MidnightOwn>): number {
   const own = w.own;
   if (own.phase !== "before") return 12;
-  return Math.min(FIRST_HOUR + 4 - 1 / 12, FIRST_HOUR + (Math.max(0, w.s) / PART_AT[5]) * 4);
+  return Math.min(FIRST_HOUR + 4 - 1 / 12, FIRST_HOUR + (Math.max(0, w.s) / S.gate) * 4);
 }
 
 /** Skips straight to the end of the Midnight cutscene (matches `skipMidnight` in `src/arena/fight.ts`). */
@@ -100,25 +69,8 @@ function finishMidnight(w: World<MidnightOwn>): void {
   w.events.push({ kind: "own", what: "midnight-end", x: 0, y: 0, z: 0 });
 }
 
-const isDone = (w: Midnight, beat: string): boolean => w.beats[beat]!.done !== null;
-const isOn = (w: Midnight, beat: string): boolean => w.beats[beat]!.begun !== null && !isDone(w, beat);
-const say = (w: Midnight, what: string, { x, y, z }: Spot): void => void w.events.push({ kind: "own", what, x, y, z });
-
 /** For the machine that plays: from where each crank is seen, beside the lane of its box. */
 const SEES = [{ x: -35, z: -84.4 }, { x: -33.4, z: -74.4 }, { x: -36.6, z: -73.6 }] as const;
-
-/** What a toy does to a nightmare in its way, at most once in `each` seconds. */
-function strikeFoes(w: Midnight, meets: (foe: World["foes"][number]) => boolean, points: number, push: { x: number; z: number }, what: string, each = 0.9): boolean {
-  let any = false;
-  for (const foe of [...w.foes]) {
-    if (kindOf(foe).boss || foe.mood === "rise" || foe.mood === "held" || !meets(foe) || w.dream - (w.own.knocked.get(foe.id) ?? -9) < each) continue;
-    w.own.knocked.set(foe.id, w.dream);
-    any = true;
-    say(w, what, { x: foe.x, y: foe.y + 1, z: foe.z });
-    deal(w, foe, "mass", { points, way: [push.x, 0, push.z], push: Math.hypot(push.x, push.z) });
-  }
-  return any;
-}
 
 function stepPendulums(w: Midnight): void {
   const { hero } = w;
@@ -135,7 +87,7 @@ function stepPendulums(w: Midnight): void {
       [hero.kx, hero.kz] = [push.x, push.z];
       say(w, "pendulum-hit", { ...bob, y: hero.y + 1 });
     }
-    if (strikeFoes(w, (foe) => !kindOf(foe).tune.flies && meets(foe, 0.45), 18, push, "pendulum-hit", 0.7) && isOn(w, "b-lured")) spring(w, { ...bob, y: plan.y + 1 });
+    if (strikeFoes(w, (foe) => !kindOf(foe).tune.flies && meets(foe, 0.45), 18, push, "pendulum-hit", 0.7) .length > 0 && isOn(w, "b-lured")) spring(w, { ...bob, y: plan.y + 1 });
   }
 }
 /** A blow of a pendulum runs on to the gate and springs a latch. */
@@ -175,6 +127,10 @@ function stepTheatre(w: Midnight): void {
 /** Marks to step out on. Whoever would come too near to him takes another one, the furthest from him. */
 const MARKS: Readonly<Record<string, readonly (readonly [x: number, z: number])[]>> = {
   "b-jacks": [[-41.5, -80], [-33.6, -74.6], [-31, -86], [-40, -71.4]], "b-rehearsal": [[-34, -76], [-39.6, -72.8], [-29, -81], [-40, -89]],
+  "b-varnish": [[93, -112], [82, -112.6], [94.4, -125.4], [81, -126.6]], "b-mouseholes": [[97.6, -61], [104, -66], [100, -69], [98, -79]], "b-wind": [[55, -45], [69, -45], [68.6, -35.4], [62, -47.8]],
+  "b-major": [[17, -74], [31, -74], [14, -60], [31, -58]], "b-quay": [[-38.8, -48], [-32.2, -56.6], [-38.8, -56.6]], "b-pits": [[-1, -78], [11.4, -77.6], [11, -84], [-1, -84.6]],
+  "b-cannon": [[-3.8, -98.2], [2.8, -101.6], [-3.6, -90.4], [2.8, -90.4]], "b-thunder": [[6, -126], [22, -126], [22, -130.4], [6, -130.8]], "b-scene": [[8, -149.6], [20, -149.6], [31, -149.6], [2, -148]],
+  "b-benefit": [[5, -122], [22, -133], [5, -134], [22, -121]], "b-knots": [[-11.4, -87], [-1.4, -87], [-6, -83.6], [-10, -94]], "b-spool": [[-7, -64], [-17, -64], [-12, -58.6], [-12, -69.4]],
   "b-bell-hall": [[-4, -24], [4, -38], [4, -20]], "b-curtain-call": [[-3, -20], [2.6, -16.5], [4, -37], [-4, -37]],
 };
 function keepsAway(w: Midnight): void {
@@ -189,24 +145,14 @@ function keepsAway(w: Midnight): void {
   }
 }
 /** What a flag or a metre ends takes its nightmares with it. */
-const SWEPT = ["b-lured", "b-jacks", "b-file"] as const;
+const SWEPT = ["b-lured", "b-jacks", "b-file", "b-train", "b-folding-stair", "b-wind"] as const;
 function sweep(w: Midnight): void {
   for (const foe of [...w.foes]) if (SWEPT.some((beat) => foe.beat === beat && isDone(w, beat))) fell(w, foe, false, "away");
 }
 
-/** Whoever of them stands in the limelight feels every shot twice. */
 function stepLimelight(w: Midnight): void {
-  LIMELIGHTS.forEach(({ beats, r }, i) => {
-    if (!beats.some((beat) => isOn(w, beat))) return;
-    const at = limelightAt(i, w.dream);
-    for (const foe of w.foes) {
-      if (kindOf(foe).boss) continue;
-      const lit = flatGap(foe, at) < r + kindOf(foe).tune.radius * 0.5;
-      if (lit && foe.guard === undefined) say(w, "limelit", foe);
-      if (lit) foe.guard = LIT;
-      else delete foe.guard;
-    }
-  });
+  const i = LIMELIGHTS.findIndex(({ beats }) => beats.some((beat) => isOn(w, beat)));
+  if (i >= 0) shine(w, limelightAt(i, w.dream), LIMELIGHTS[i]!.r);
 }
 
 /** Seconds that a box has been in its round: it warns, strikes, and winds itself back in. Null before its first. */
@@ -225,20 +171,13 @@ function jam(w: Midnight): void {
   const { own } = w;
   const on = isOn(w, "b-jacks");
   JACKS.forEach(({ x, z, reach }, i) => {
-    const mine = w.bolts.findIndex(({ id }) => id === own.cranks[i]);
-    if (own.cranks[i] !== null && mine < 0) {
-      [own.jammed[i], own.cranks[i]] = [true, null];
-      w.zones = w.zones.filter((zone) => zone.kind !== "jack" || Math.hypot(zone.x - x, zone.z - z) > JACK.r + reach / 2 + 0.1);
-      say(w, "jack-jams", crankAt(i));
-      if (own.jammed.every(Boolean)) w.flags.add("boxes-jammed");
-    } else if (mine >= 0 && !(on && cranks(own, i))) {
-      w.bolts.splice(mine, 1);
-      own.cranks[i] = null;
-    } else if (mine < 0 && on && cranks(own, i)) {
-      const at = crankAt(i);
-      own.cranks[i] = w.ids++;
-      w.bolts.push({ ...at, was: { ...at }, id: own.cranks[i]!, kind: "crank", by: -1, vx: 0, vy: 0, vz: 0, r: CRANK.r, damage: 0, t: 0, lasts: Infinity, weight: 0, homes: 0, health: CRANK.health, leaves: null, ghost: true, push: 0 });
-    }
+    const { target, shot } = stepTarget(w, own.cranks[i]!, on && cranks(own, i), crankAt(i), { kind: "crank", r: CRANK.r, health: CRANK.health });
+    own.cranks[i] = target;
+    if (!shot) return;
+    own.jammed[i] = true;
+    w.zones = w.zones.filter((zone) => zone.kind !== "jack" || Math.hypot(zone.x - x, zone.z - z) > JACK.r + reach / 2 + 0.1);
+    say(w, "jack-jams", crankAt(i));
+    if (own.jammed.every(Boolean)) w.flags.add("boxes-jammed");
   });
 }
 function stepJacks(w: Midnight, dt: number): void {
@@ -288,21 +227,26 @@ function stepPapers(w: Midnight): void {
 
 function stepCarousel(w: Midnight, dt: number): void {
   const { own, hero } = w;
-  const wish = isOn(w, "b-gallop") ? HORSES.pace : 0;
-  own.gallop += Math.max(-0.25 * dt, Math.min((HORSES.pace / HORSES.warn) * dt, wish - own.gallop));
+  // Wound up, it begins the wrong way round, slowly, while he is still far away.
+  const wish = isOn(w, "b-gallop") ? HORSES.pace : isOn(w, "b-major") ? BACKWARDS.pace : isOn(w, "b-tune") ? -0.12 : 0;
+  const most = (Math.abs(wish) > Math.abs(own.gallop) ? HORSES.pace / HORSES.warn : 0.25) * dt;
+  own.gallop += clamp(wish - own.gallop, -most, most);
   own.turned += own.gallop * dt;
-  if (own.gallop < HORSES.pace * 0.6) return;
+  if (Math.abs(own.gallop) < HORSES.pace * 0.6) return;
+  const way = Math.sign(own.gallop);
   for (let i = 0; i < HORSES.count; i++) {
     const horse = horseAt(i, own.turned);
-    const push = { x: Math.sin(horse.turn) * 6, z: Math.cos(horse.turn) * 6 };
+    const push = { x: Math.sin(horse.turn) * 6 * way, z: Math.cos(horse.turn) * 6 * way };
     if (Math.abs(hero.y - Y.carousel) < 1.2 && flatGap(hero, horse) < HORSES.reach + 0.3 && hurt(w, HORSES.damage, horse)) {
       [hero.kx, hero.kz] = [push.x, push.z];
       say(w, "horse-hit", { ...horse, y: hero.y + 1 });
     }
-    strikeFoes(w, (foe) => !kindOf(foe).tune.flies && flatGap(foe, horse) < HORSES.reach + 0.4, HORSES.foes, push, "horse-hit");
+    rideDown(w, strikeFoes(w, (foe) => !kindOf(foe).tune.flies && flatGap(foe, horse) < HORSES.reach + 0.4, HORSES.foes, push, "horse-hit"));
   }
 }
 
+/** Seconds for which the hand stops halfway, as the clock strikes. */
+export const HALTS = 1.8;
 function stepHand(w: Midnight, dt: number): void {
   const { own, hero, movers } = w;
   if (own.ride === null) {
@@ -313,7 +257,12 @@ function stepHand(w: Midnight, dt: number): void {
   }
   if (own.ride > HAND.seconds) return;
   if (passes(own.ride, dt, HAND.seconds)) say(w, "hand-lands", HAND.to);
-  if (passes(own.ride, dt, HAND.seconds / 2)) say(w, "hour-strike", { x: 0, y: 12, z: 78 });
+  if ((own.halt = Math.max(0, own.halt - dt)) > 0) return;
+  if (passes(own.ride, dt, HAND.seconds / 2)) {
+    say(w, "hour-strike", { x: 0, y: 12, z: 78 });
+    say(w, "hand-stops", movers.hand!.now);
+    own.halt = HALTS;
+  }
   own.ride += dt;
   Object.assign(movers.hand!.now, handAt(own.ride));
 }
@@ -345,95 +294,41 @@ function stepDominoes(w: Midnight, dt: number): void {
   own.falling += dt;
 }
 
-const hussar = (x: number, z: number, more: Partial<Arrival> = {}): Arrival => ({ who: "tin_hussar", x, z, ...more });
+/** What has carried him already is where it brought him, for whoever begins behind it. */
+function settled(part: number): Record<string, Pose> {
+  return {
+    ...(part > P.carousel && { train: trainAt(TRAIN_RIDES) }), ...(part > P.dominoes && { trap: trapAt(TRAP.seconds) }), ...(part > P.wings && { cloud: cloudAt(CLOUD.seconds) }), ...(part > P.crosses && { bar: barAt(BAR.seconds) }),
+  };
+}
+const PARTS: readonly { name: string; line: string; plain?: boolean }[] = [
+  { name: "The Toy Theatre", line: "Somebody has hung the puppets away. Not all of them sleep." },
+  { name: "The Pendulum Walk", line: "There is the Great Clock. The way to it bends." },
+  { name: "The Toymaker’s Bench", line: "You are as small as his toys. Mind the boxes.", plain: true },
+  { name: "The Midnight Carousel", line: "Nobody rides at this hour." },
+  { name: "Unfinished Faces", line: "They wake as soon as they can look at you.", plain: true },
+  { name: "The Doll’s House", line: "At last a chair in your size." },
+  { name: "The Works", line: "Somebody has to wind it.", plain: true },
+  { name: "The Wrong Way Round", line: "You wound it. Now it plays." },
+  { name: "The Domino Fall", line: "One push, and there is a way.", plain: true },
+  { name: "The Paper Sea", line: "Every stage has a cellar." },
+  { name: "Under the Stage", line: "This is where the thunder lives.", plain: true },
+  { name: "The Empty Wings", line: "You have been here. One hook is free." },
+  { name: "The Crosses", line: "Look down. Nobody holds the strings.", plain: true },
+  { name: "Midnight", line: "Twelve strokes. The Marionette descends." },
+];
 export const midnight: Level<MidnightOwn> = {
   name: "midnight",
   title: "The Puppet Causeway",
   about: "Wind through a toy theatre that hangs in the night: under pendulums, past boxes that punch and horses that gallop, over the void on a wooden hand. At midnight the dial opens and the Marionette drops.",
-  parts: [
-    { name: "The Toy Theatre", at: PART_AT[0], line: "Somebody has hung the puppets away. Not all of them sleep." },
-    { name: "The Pendulum Walk", at: PART_AT[1], line: "There is the Great Clock. The way to it bends." },
-    { name: "The Toymaker’s Bench", at: PART_AT[2], line: "You are as small as his toys. Mind the boxes." },
-    { name: "The Midnight Carousel", at: PART_AT[3], line: "Nobody rides at this hour." },
-    { name: "The Domino Fall", at: PART_AT[4], line: "One push, and there is a way." },
-    { name: "Midnight", at: PART_AT[5], line: "Twelve strokes. The Marionette descends." },
-  ],
-  path: PATH, floors: FLOORS, walls: WALLS, off: OFF, leaps: LEAPS, movers: MOVERS, gifts: GIFTS, rides: { hand: RIDE },
-  beats: [
-    { id: "b-wake", part: 0, at: 0, idea: "Rows of puppets hang in the dark wings, and turn their heads after him, until the shutter before the stage goes up.", says: "They are only puppets.", first: { adds: ["gate-wings"] }, until: { reach: S.stage + 1 }, then: { removes: ["gate-wings"] } },
-    {
-      id: "b-limelight", part: 0, at: S.stage + 3, after: "b-wake", idea: "A lamp goes on, and a tin soldier stands in it: in its wandering light every shot counts twice.", says: "His drum holds shots off. In the light they count twice.",
-      comes: [hussar(13, -127.5, { own: { frozen: true, wakes: 9, lit: true } }), { who: "cuckoo", x: 6, y: 3.4, z: -125, after: 3, left: 0 }],
-    },
-    { id: "b-reveal", part: 0, after: "b-limelight", idea: "The great curtain rises, and beyond everything stands the Great Clock.", says: "The curtain goes up.", until: { reach: S.curtain + 3 }, then: { removes: ["curtain"] } },
-    { id: "b-pendulums", part: 1, at: S.walk, idea: "Three pendulums cross a bridge that climbs and bends, each a beat behind the last.", says: "Wait for the swing, then go.", until: { reach: S.terrace - 6 } },
-    {
-      id: "b-lured", part: 1, at: S.walk + 5, idea: "Two latches hold the gate at the head of the bridge, and spring when a pendulum strikes a nightmare.", says: "Two latches. Let the pendulums strike them.",
-      first: { adds: ["gate-walk"] }, until: { flag: "pendulum-latches" }, then: { removes: ["gate-walk"] },
-      comes: [{ who: "teeth", x: -4, z: -88.4, after: 0.8 }, hussar(-7, -87.6, { after: 1.6 }), { who: "teeth", x: -5, z: -86, after: 3.4 }],
-    },
-    {
-      id: "b-duel", part: 1, at: S.terrace + 1, after: "b-lured", idea: "A Tin Hussar duels on the terrace while the doors of two tall cuckoo houses fly open.", says: "He runs down after a charge. Hit the key in his back.",
-      first: { adds: ["gate-duel"] }, then: { removes: ["gate-duel"] },
-      comes: [hussar(-22, -88), { who: "cuckoo", x: -21, y: 8.6, z: -82.4, after: 4 }, { who: "cuckoo", x: -17, y: 8.6, z: -91.8, after: 7 }],
-    },
-    {
-      id: "b-jacks", part: 2, at: S.bench + 3, after: "b-duel", idea: "Three jack-in-the-boxes crank themselves up and strike along red lanes, until he jams the crank of each.", says: "Shoot the crank while it turns: that jams the box.",
-      first: { adds: ["gate-bench"] }, until: { flag: "boxes-jammed" }, most: 3,
-      comes: [{ who: "clacker", x: -41.5, z: -80 }, hussar(-33.6, -74.6), { who: "stitcher", x: -40, z: -71.4, after: 4, left: 2 }, hussar(-41.4, -83, { after: 9, left: 1 })],
-    },
-    {
-      id: "b-rehearsal", part: 2, after: "b-jacks", idea: "Two Hussars march in step between the mask flats: whoever is wound up too far whirls through the other.", says: "Hit the key while it turns, and he mows the others down.",
-      then: { removes: ["gate-bench"] },
-      comes: [hussar(-34, -76), hussar(-39.6, -72.8, { after: 0.8 })],
-    },
-    {
-      id: "b-paper", part: 2, at: S.gallery + 1, after: "b-rehearsal", idea: "Paper screens cross the gallery: a shadow tells who waits behind, and three shots tear them.", says: "Shadows on the paper. Three shots tear a screen.",
-      first: { adds: ["gate-paper"] }, then: { removes: ["gate-paper"] },
-      comes: [
-        hussar(-16.6, -73.4, { heading: -Math.PI / 2, own: { frozen: true, wakes: 4.5 } }), { who: "cuckoo", x: -7.5, y: 6, z: -69, after: 5 },
-      ],
-    },
-    { id: "b-still", part: 3, at: S.steps, after: "b-paper", idea: "The carousel stands still in the moonlight, with a heart and a star inside its ring.", says: "It stands still. For now.", until: { reach: S.ring + 11 } },
-    {
-      id: "b-gallop", part: 3, after: "b-still", idea: "The carousel wakes: its horses gallop round, and ride down whoever stands on their track.", says: "Off the track! Stay inside the ring, or outside it.",
-      first: { adds: ["gate-gallop"] }, then: { removes: ["gate-gallop"] },
-      comes: [{ who: "crone", x: 31, z: -68 }, { who: "teeth", x: 24, z: -77.4, after: 1 }, hussar(30, -56, { after: 2 })],
-    },
-    { id: "b-hand", part: 3, at: S.pier - 1, after: "b-gallop", idea: "An open wooden hand carries him through the night, past the face of the clock.", says: "Step on to the hand.", until: { reach: S.quay } },
-    {
-      id: "b-quay", part: 4, at: S.quay + 1.5, after: "b-hand", idea: "On the quay beyond, a Hussar stands like a toy before the first of ten dominoes, his back to the hand.",
-      comes: [hussar(-38.4, -53.6, { heading: -1.5, own: { frozen: true, wakes: 4 } }), { who: "cuckoo", x: -36, y: 5.6, z: -59.5, after: 2.5 }],
-    },
-    { id: "b-dominoes", part: 4, after: "b-quay", idea: "He leans on the first domino, and they fall, one after another, and lie as a bridge.", says: "Lean on it. One push.", until: { flag: "dominoes-lie" } },
-    {
-      id: "b-file", part: 4, at: S.dominoes + 5, after: "b-dominoes", idea: "The fallen dominoes are a bare spine over the void, and Cuckoos dive at whoever crosses it.", says: "Do not stand and fight. Cross.",
-      until: { reach: S.hall - 1 },
-      comes: [{ who: "cuckoo", x: -22, y: 5.4, z: -44 }, { who: "cuckoo", x: -14, y: 5, z: -31, after: 1.5 }],
-    },
-    {
-      id: "b-bell-hall", part: 4, at: S.hall + 1, after: "b-file", idea: "A Hussar charges under the bells, across the widest pendulum of all.",
-      first: { adds: ["arena-gate"] },
-      comes: [hussar(-4, -24), { who: "cuckoo", x: 5, y: 3.5, z: -27 }],
-    },
-    {
-      id: "b-curtain-call", part: 4, after: "b-bell-hall", idea: "The last call: Teeth, a Phone and a Hussar before the portcullis, in the limelight.", says: "The limelight again. Use it.",
-      then: { removes: ["arena-gate"] },
-      comes: [{ who: "teeth", x: -3, z: -20 }, { who: "phone", x: 2.6, z: -16.5, after: 1 }, hussar(-3.6, -18, { after: 2 })],
-    },
-    {
-      id: "b-midnight", part: 5, at: PART_AT[5] + 0.2, idea: "The portcullis seals, the clock strikes twelve, and the Marionette descends into the arena.",
-      first: { adds: ["arena-gate"] },
-      until: { flag: "marionette-fell" },
-      // `rules.step` / `finishMidnight` spawns the boss at `MIDNIGHT.rises` so it never doubles up.
-      comes: [{ who: "marionette", x: MIDNIGHT.boss.x, z: MIDNIGHT.boss.z, heading: Math.PI, after: 9999 }],
-    },
-  ],
+  parts: PARTS.map((part, i) => ({ ...part, at: PART_AT[i]! })),
+  path: PATH, floors: ALL_FLOORS, walls: ALL_WALLS, off: ALL_OFF, leaps: ALL_LEAPS, movers: ALL_MOVERS, gifts: ALL_GIFTS,
+  rides: { hand: RIDE, ...WEST.rides, ...UNDER.rides, ...ABOVE.rides }, beats: BEATS,
   rules: {
     create(w) {
-      const over = w.part >= 4;
+      const over = w.part >= P.dominoes;
+      for (const [name, pose] of Object.entries(settled(w.part))) Object.assign(w.movers[name]!.now, pose);
       if (over) Object.assign(w.movers.hand!.now, handAt(HAND.seconds));
-      if (w.part > 4) {
+      if (w.part > P.dominoes) {
         for (const { id } of DOMINOES) w.off.delete(id);
         w.off.add(STONE);
       }
@@ -441,28 +336,34 @@ export const midnight: Level<MidnightOwn> = {
         phase: "before",
         sceneT: 0,
         struck: 0,
-        hour: Math.floor(FIRST_HOUR + (Math.max(0, w.s) / PART_AT[5]) * 4),
+        hour: Math.floor(FIRST_HOUR + (Math.max(0, w.s) / S.gate) * 4),
         stagedHero: false,
         summoned: false,
         skipAsked: false,
-        knocked: new Map(),
-        jacks: 0, jammed: JACKS.map(() => w.part > 2), cranks: JACKS.map(() => null), latches: w.part > 1 ? LATCHES.length : 0, sprung: null, lures: 0, leans: 0, torn: {}, fired: 0, turned: 0.3, gallop: 0, boards: 0,
-        ride: over ? HAND.seconds + 1 : null, falling: w.part > 4 ? 99 : null,
+        knocked: new Map(), lit: new Set(),
+        jacks: 0, jammed: JACKS.map(() => w.part > P.bench), cranks: JACKS.map(() => null), latches: w.part > P.walk ? LATCHES.length : 0, sprung: null, lures: 0, leans: 0, torn: {}, fired: 0, turned: 0.3, gallop: 0, boards: 0, halt: 0,
+        ride: over ? HAND.seconds + 1 : null, falling: w.part > P.dominoes ? 99 : null, west: westOwn(w.part), under: underOwn(w.part), above: aboveOwn(w.part),
       };
     },
     step(w, dt) {
       const own = w.own;
       if (own.phase === "before") {
+        // The way goes back through the doll's house one floor higher: as long as he fights below, he is below.
+        if (w.part === P.house && !isDone(w, "b-mouseholes")) w.s = Math.min(w.s, S.house + 24);
         stepTheatre(w);
         keepsAway(w);
         stepPendulums(w);
         stepLured(w, dt);
         stepLimelight(w);
+        harden(w);
         stepJacks(w, dt);
         stepPapers(w);
         stepCarousel(w, dt);
         stepHand(w, dt);
         stepDominoes(w, dt);
+        stepWest(w, dt);
+        stepUnder(w, dt);
+        stepAbove(w, dt);
         sweep(w);
       }
       const boss = w.foes.find((f) => f.who === "marionette");
@@ -562,10 +463,12 @@ export const midnight: Level<MidnightOwn> = {
     if (isOn(w, "b-file") && hero.on) return { ...draft, ...to(pathAt(midnight, w.s + 2.5)), dodge: draft.dodge };
     // Whoever has a pendulum yet to pass is left to it.
     if (isOn(w, "b-lured") && draft.fire && !w.foes.some((foe) => flatGap(foe, hero) < 5.5)) return { ...draft, fire: false };
+    const helped = westPilot(w, draft, to) ?? underPilot(w, draft, to) ?? abovePilot(w, draft, to);
+    if (helped) return helped;
     // On the hand it goes to the middle of the palm, and waits there until the quay.
     if (hero.on?.mover === "hand" && (own.ride ?? 0) < HAND.seconds) return { ...draft, ...still, ...(flatGap(hero, w.movers.hand!.now) > 1 && to(w.movers.hand!.now)) };
     // Off the horses' track, to the nearer side.
-    if (own.gallop > 0.1 && w.part === 3) {
+    if (Math.abs(own.gallop) > 0.1 && Math.abs(hero.y - Y.carousel) < 1) {
       const out = Math.hypot(hero.x - 24, hero.z + 66);
       if (Math.abs(out - HORSES.r) < 1.5 && out > 0.1) {
         const k = (out < HORSES.r ? 5.5 : 12) / out;

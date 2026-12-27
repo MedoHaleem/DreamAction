@@ -23,6 +23,11 @@ export const stuffOf = (mesh: PaintMesh): Stuff => ({
   plank: tones(mesh, P.plank, { skin: Skin.wood, map: FINE_STROKES }, 0.24, 7), kerb: tones(mesh, P.kerb, { skin: Skin.stone, map: FINE_STROKES }, 0.12),
 });
 
+/** The same below the river, where no rust stays red for long: iron under petrol paint, and green with damp. */
+export const wetOf = (mesh: PaintMesh): Stuff => ({
+  ...stuffOf(mesh), iron: tones(mesh, hex("#38565f"), { map: FINE_STROKES }), lit: tones(mesh, hex("#7b8f88"), { map: FINE_STROKES }), rust: tones(mesh, hex("#456a66"), { map: FINE_STROKES }, 0.24),
+});
+
 export const plus = (a: Vec3, b: Vec3, k = 1): Vec3 => [a[0] + b[0] * k, a[1] + b[1] * k, a[2] + b[2] * k];
 export const between = (a: Vec3, b: Vec3, k: number): Vec3 => [a[0] + (b[0] - a[0]) * k, a[1] + (b[1] - a[1]) * k, a[2] + (b[2] - a[2]) * k];
 

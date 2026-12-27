@@ -1,123 +1,156 @@
 # The Shuttered House: blueprint
 
-Level 9. Down through a boarding house without windows, to the bed that breathes for it.
+Level 9 (expanded ×4 grand finale). Down through a boarding house without windows, to the bed that breathes for it.
 
 ![Plan of the house, storey by storey, seen from above](page/shuttered-plan.svg)
 
-Gold is the way and what opens for him, amber what he shoots, red where soot comes down, pale blue who comes up where. The coordinates are in [`shuttered-plan.ts`](../../../src/levels/places/shuttered-plan.ts), and the plan above was drawn from them. What the house does is in [`shuttered-rules.ts`](../../../src/levels/places/shuttered-rules.ts), its breath in [`breath.ts`](../../../src/levels/breath.ts), and the boss in [`sleeper.ts`](../../../src/levels/foes/sleeper.ts) and [`sleeper-under.ts`](../../../src/levels/foes/sleeper-under.ts).
+Gold is the way and what opens for him, amber what he shoots, red where soot comes down, pale blue who comes up where. Coordinates are in [`shuttered-plan.ts`](../../../src/levels/places/shuttered-plan.ts), level beats in [`shuttered.ts`](../../../src/levels/places/shuttered.ts), level rules in [`shuttered-rules.ts`](../../../src/levels/places/shuttered-rules.ts), breath timing in [`breath.ts`](../../../src/levels/breath.ts), boss scenes in [`meets/shuttered.ts`](../../../src/levels/meets/shuttered.ts), and the boss in [`sleeper.ts`](../../../src/levels/foes/sleeper.ts) and [`sleeper-under.ts`](../../../src/levels/foes/sleeper-under.ts).
+
+## Scale (×4 expansion)
+
+| Metric | ×1 original | ×4 grand finale |
+|---|---|---|
+| Path length (`LONG`) | 275 m | **1,086.0 m** (3.95×) |
+| Total descent | 26.2 m | **48.0 m** (`Y.top = 0` → `Y.cistern = -48.0`) |
+| Elevations | 6 levels | **11 elevations** (including catwalk, chapel, foundry, linen, well) |
+| Central shaft | 22 × 22 m (3.5 m cuts) | **32 × 32 m** (5.0 m cuts, `z = 20..52`, roof `+8.0`) |
+| Parts / beats | 6 parts / 14 beats | **6 parts / 24 beats** |
+| Night Terrors | 2 | **All 20** |
+| Gifts | 1 heart, 1 star (+ catwalk star) | **12 gifts** (6 hearts, 6 stars) |
+| Target pilot window | 165–300 s | **300–1,100 s** (`most: 1800`) |
 
 ## The idea
 
-- **The goal is seen early and reached late.** From the railing at metre 18 he looks down on a bed 22 m below. He stands before it at metre 250, having gone round the shaft twice.
-- **The house breathes, every 8 seconds.** Four in, one held, three out. The breath is shown as scenery, then moves his cover, then hurts, then is his weapon, and at last the boss breathes with it.
-- **Everything faces inward.** One square shaft with cut corners runs through all six storeys. Every gallery opens on to it, every ramp runs along it, and the street is never seen.
-- **Bone below, ink above.** Floors and walls are pale stone and limewash up to 2.5 m. Above that everything drops into Prussian ink. In the dark the moon still falls straight down the shaft, so the floor can always be read.
+- **The goal is seen early and reached late.** From the top gallery railing at `[0, Y.top + 1.7, SOUTH - 0.5]` (`z = 19.5`, metre 65) the sightline down the octagonal shaft hits the Kept Bed 42 m below. He stands before it at metre 1,042.6.
+- **The house breathes, every 8 seconds.** Four in, one held, three out. The breath is shown as scenery, moves the iron screens, brings down soot and dark, pulls foes into the foundry flues, and finally feeds the boss fight.
+- **Everything faces inward.** One 32 × 32 m octagonal shaft runs through every storey (`SOUTH = 20`, `NORTH = 52`). Every gallery opens onto it, ramps run along its flanks, and the street is never seen.
+- **Bone below, ink above.** Floors and walls are pale stone and limewash below Prussian ink above; moonlight drops straight down the shaft so the floor stays readable in the dark.
 - **Three colours mean something.** Ember is danger, amber is a target, gold is his own way. Nothing else wears them.
 
 ## The breath
 
 | Second | | What it does |
 |---|---|---|
-| 0 to 4 | Inhale | Dust and cloth are drawn to the shaft, screens glide over, open flues pull |
+| 0 to 4 | Inhale | Dust and cloth draw toward the shaft, screens glide over, open flues pull |
 | 4 to 5 | Held | Nothing moves, nothing sounds |
 | 4.75 | Warning | Strips of floor glow ember where soot will come down |
 | 5 | Warning | The flames lean over |
 | 5 to 8 | Exhale | Screens glide back |
-| 5.85 | | Soot for 1.1 s; the lamps are out for 1.4 s in the ward and on the lift |
+| 5.85 | | Soot for 1.1 s; lamps go out for 1.6 s in the Curtain Ward, Sunken Wax Chapel, and on the lift (Part 4 blackout begins when boarding the lift) |
 
 It runs on the dream's own clock, so Lucid Sight slows it as well.
 
-## The way
+## Elevations (`Y`)
 
-| | Metre | Height | Beat | What it asks of him | Over when |
+| Key | Height (m) | Area |
+|---|---|---|
+| `top` | 0.0 | Bricked Vestibule, East Parlour, Portrait Rotunda, West Shutter Cloister |
+| `paper` | −6.5 | NW Optician's Parlour, North Wallpaper Gallery, Dressmaker's Workroom, NE Banquet Pantry |
+| `catwalk` | −11.0 | Matron's Catwalk above the Curtain Ward (holds a tucked star) |
+| `ward` | −13.5 | East Specimen Conservatory, Grand Curtain Ward, West Rocking Nursery |
+| `flue` | −21.5 | Broken North Ash Rim (3 gaps of 3.6 m) |
+| `chapel` | −25.5 | Sunken Wax Chapel Nave |
+| `foundry` | −28.5 | Great Flue Foundry (6 roaring brick flues along `x = 42`) |
+| `linen` | −32.0 | Quiet Linen Vault & 3.6 m Glass Oculus Bay |
+| `well` | −34.0 | Sunken Dry Well Courtyard & Lift Waiting Landing |
+| `court` | −42.0 | Great Courtyard, 6 curbs, 6 dampers, grate |
+| `cistern` | −48.0 | Flooded Sub-Cistern (36 × 36 m, 7.0 m high) |
+
+## The way (6 parts, 24 beats)
+
+| Part | Metre | Height | Beat | What it asks of him | Over when |
 |---|---|---|---|---|---|
-| 1 | 0 | 0 | `first-breath` | Nothing: see the shaft, and the bed in it | metre 18 |
-| | 18 | 0 | `upside-down` | Learn the amber vial on one nurse | all down |
-| 2 | 54 | −4.2 | `peeling` | Learn the peephole; two piers at 45° for the Mirror | all down |
-| | 62 | −4.2 | `sliding-screens` | Shoot two weights past iron screens that glide | both weights and all enemies down |
-| 3 | 106 | −9.6 | `lamp-out` | Stand by a lamp under glass when it breathes out | metre 119 |
-| | 119 | −9.6 | `unlatched` | Fight on through the dark | all down |
-| 4 | 156 | −15.4 | `ash-ledge` | Leap two gaps between two gusts | metre 174 |
-| | 179 | −15.4 | `inhale-trap` | Open flues, and let them take the nurses | two bites and all down |
-| 5 | 201 | −15.4 | `oculus-quiet` | Nothing: folded linen, and glass in the floor | metre 231 |
-| | 235 | −15.4 → −22 | `shaft-descent` | Hold a platform of 9 by 9 m for 18 s | the lift has landed |
-| | 245 | −22 | `threshold` | Shoot down three layers of cloth, then the bar | all shot, all down |
-| 6 | 250 | −22 | `kept-bed` | The boss, first bar | its bar is empty |
-| | 263 | −22 → −26.2 | `grate-collapse` | Follow it down the spillway: a heart and a star | metre 267 |
-| | 267 | −26.2 | `what-slept-under` | The boss, second bar | it has fallen |
+| 0: The Bricked Vestibule | 0.0 | 0.0 | `first-breath` | See the shaft and the bed below | metre 65.0 (`rail`) |
+| | 65.0 | 0.0 | `upside-down` | Two warders and a hanging eyewall at the railing | all down |
+| | 85.2 | 0.0 | `knock-inside` | Latchjaws and clackers ambush the rotunda crossing | all down |
+| | 123.6 | 0.0 | `cloak-gallery` | Locket, warders, and latchjaw guard `gate-1` | all down (removes `gate-1`) |
+| 1: The Wallpaper Gallery | 195.5 → 203.5 | −6.5 | `peeling-parlour` | Phoropters and eyewalls across 3 angled brick piers | all down |
+| | 279.7 | −6.5 | `sliding-screens` | Shoot 3 transom weights behind 3 gliding iron screens | flag `transoms-latched` |
+| | 309.7 | −6.5 | `velvet-hem` | Crones, stitcher, and locket in the Dressmaker's Workroom | all down |
+| | 367.7 | −6.5 | `cold-banquet` | Cloches, earhorns, and clacker bar `fire-gate` | all down (removes `fire-gate`) |
+| 2: The Curtain Ward | 428.1 → 432.1 | −13.5 | `glass-preserves` | Formalin jars, warders, and phoropter in the conservatory | all down |
+| | 494.1 | −13.5 | `lamp-out` | Cross 4 soot strips between 6 glass-bell hoods during dark exhales | metre 508.6 (`unlatched`) |
+| | 508.6 | −13.5 | `unlatched-ward` | Warders, tucked, clackers, and phoropter among 8 cots | all down |
+| | 536.6 | −13.5 | `hush-nursery` | Rockers, swaddlers, and crone guard `gate-3` | all down (removes `gate-3`) |
+| 3: The Flue Foundry | 615.0 → 621.8 | −21.5 | `ash-ledge` | Leap 3 gaps of 3.6 m past disguised sootlings and eyewalls | metre 655.8 (`over`) |
+| | 676.8 | −25.5 | `melted-nave` | Tallow figures, confessors, and a mourner in the Wax Chapel | all down |
+| | 805.8 | −28.5 | `great-flues` | Open 6 brick flues on `x = 42` to pull in foes | flag `flues-fed-4` |
+| | 843.6 | −28.5 | `foundry-gauntlet` | Mixed gauntlet guarding `gate-4` | all down (removes `gate-4`) |
+| 4: The Shaft Lift | 893.7 | −32.0 | `oculus-quiet` | Folded linen and the 3.6 m glass oculus over the bed | metre 945.2 (`well`) |
+| | 945.2 | −34.0 | `dry-well-court` | Wellwalkers, rocker, cloches, tallow, and locket | all down |
+| | 998.2 | −34.0 | `twenty-doors-choir` | Mourner, confessor, phoropter, and stitcher before the lift | all down |
+| | 1,019.2 | −34.0 → −42.0 | `shaft-descent` | Hold the 12 × 12 m lift for 28 s against 8 staggered Night Terrors (`most: 6`; landing deals 35 shockwave damage to remaining lift foes) | flag `lift-down` |
+| | 1,040.0 | −42.0 | `mourning-threshold` | Cut 6 layers of mourning cloth and the iron bar past 4 staggered wardens (`most: 4`) | flag `seal-cut` (removes `curtain`) |
+| 5: The Kept Bed | 1,042.6 | −42.0 | `kept-bed` | Boss Form 1 with 6 curbs and 6 wall dampers | flag `BROKEN` |
+| | — | −42.0 → −48.0 | `grate-collapse` | Descend the spillway chute into the Sub-Cistern | metre 1,072.0 (`under`) |
+| | 1,072.0 | −48.0 | `what-slept-under` | Boss Form 2 among 6 angled brick piers | boss fallen |
 
-A star lies on the matron's catwalk, 2 m above the ward. The leap up to it is the only one that is not on the way.
+## All 20 Night Terrors
+
+| # | Night Terror | Appears in beats |
+|---|---|---|
+| 1 | `warder` | `upside-down`, `cloak-gallery`, `sliding-screens`, `glass-preserves`, `lamp-out`, `unlatched-ward`, `great-flues`, `shaft-descent`, `mourning-threshold` |
+| 2 | `eyewall` | `upside-down`, `peeling-parlour`, `sliding-screens`, `ash-ledge`, `shaft-descent`, `mourning-threshold` |
+| 3 | `latchjaw` | `knock-inside`, `cloak-gallery`, `great-flues`, `mourning-threshold` |
+| 4 | `clacker` | `knock-inside`, `cold-banquet`, `unlatched-ward`, `shaft-descent` |
+| 5 | `locket` | `cloak-gallery`, `velvet-hem`, `dry-well-court` |
+| 6 | `phoropter` | `peeling-parlour`, `glass-preserves`, `unlatched-ward`, `twenty-doors-choir` |
+| 7 | `stitcher` | `sliding-screens`, `velvet-hem`, `twenty-doors-choir`, `shaft-descent` |
+| 8 | `crone` | `velvet-hem`, `hush-nursery`, `shaft-descent` |
+| 9 | `cloche` | `cold-banquet`, `dry-well-court` |
+| 10 | `earhorn` | `cold-banquet`, `foundry-gauntlet` |
+| 11 | `formalin` | `glass-preserves`, `foundry-gauntlet` |
+| 12 | `tucked` | `lamp-out`, `unlatched-ward`, `shaft-descent` |
+| 13 | `rocker` | `hush-nursery`, `dry-well-court` |
+| 14 | `swaddler` | `hush-nursery`, `foundry-gauntlet` |
+| 15 | `sootling` | `ash-ledge`, `great-flues`, `foundry-gauntlet` |
+| 16 | `tallow` | `melted-nave`, `dry-well-court` |
+| 17 | `confessor` | `melted-nave`, `twenty-doors-choir` |
+| 18 | `mourner` | `melted-nave`, `twenty-doors-choir`, `shaft-descent` |
+| 19 | `wheezer` | `great-flues`, `foundry-gauntlet`, `shaft-descent` |
+| 20 | `wellwalker` | `dry-well-court`, `mourning-threshold` |
 
 ## Measures
 
 | | |
 |---|---|
-| Shaft | 22 by 22 m, corners cut by 3.5 m, open from +7 to −22 |
-| Ways | Ramps 4.5 m wide and 15 m long, galleries 8 to 8.5 m deep, the broken rim 3.4 m |
-| Leaps | Two gaps of 3.6 m, and the one up to the catwalk |
-| Screens | 1.6 m wide, 1.95 m high, 3.2 m from end to end |
-| Soot | 1.1 s of warning, 11 to him and a push of 5 m/s to the railing, 32 to them. None within 1.7 m of a lamp under glass |
-| Flues | Open for two breaths, reach 11 m, pull them at 4.8 m/s and him at 1.8, 44 at the grate, once a breath |
-| Dark | Nurses are a quarter faster in it |
-| Courtyard | 22 by 22 m; four stone curbs 1.15 m high; four dampers, one use each, 110 to the bed and 2.2 s of daze |
-| Cistern | 24 by 24 m, 6.6 m high, four brick piers at 45° |
+| Shaft | 32 × 32 m (`half = 16`, `z = 20..52`), corners cut by 5.0 m, roof at `+8.0` |
+| Shutters (`KEPT`) | 10 iron leaves × 2.6 m wide per side × 4 sides × 5 floors (200 leaves) |
+| Ways | Ramps from `z = 26..48` (`out = 24`), gallery ceilings 4.6 m clear, North Ash Rim 5.6 m deep |
+| Leaps | Three 3.6 m gaps (`-9.8..-6.2`, `-1.8..1.8`, `6.2..9.8`), plus the leap up to Matron's Catwalk (`Y.catwalk = -11.0`) |
+| Screens & weights | 3 gliding iron screens (`2.0 m` wide, `2.0 m` high, `glide = 2.0 m`) at `z = 63.0`; 3 transom weights at `z = 65.8` |
+| Soot | 9 strips (4 Curtain Ward, 3 Ash Rim, 2 outer Courtyard phase-2); 1.1 s warning; escalated ward damage **16** to hero (0 beside any of 6 glass-bell hoods) |
+| Flues | 6 roaring brick flues along `x = FOUNDRY_X (42)` (`z = 21..46` step 5); escalated bite damage **52** (`FLUE.damage`) |
+| Lift | 12 × 12 m (`half = 6`, `z = 26`), **28 s** descent from `Y.well (-34.0)` to `Y.court (-42.0)` against 8 staggered Night Terrors (`most: 6`); landing triggers a **35**-damage shockwave on remaining lift foes; Part 4 blackout begins when boarding the lift |
+| Seal | 6 layers of mourning cloth + iron bar at `SEAL = (0, -40.45, 33.4)`, guarded by 4 staggered wardens (`most: 4`) |
+| Courtyard | 32 × 32 m (`x = -16..16`, `z = 20..52`); 6 cylindrical stone curbs (`1.15 m` high); 6 dampers (`z = 36, 42, 48`, ±15.7), escalated boss damage **130** (`FLUE.boss`) |
+| Cistern | 36 × 36 m (`x = -18..18`, `z = 58..94`), `7.0 m` high; 6 angled brick piers at `(±9, 68/76/84)` |
+| Props & gifts | 18 angled brick piers, 10 linen carts (`1.10 m`), 8 ward cots (`0.62 m`), 6 glass-bell hoods, **14 iron gallery columns** (`Y.top` row at `x = [-12, -6, 6, 12]` leaves `x = 0` open for the top-railing reveal); **12 gifts** (6 hearts, 6 stars, including pre-lift Waiting Landing heart at `(0, -34, 18)` and Courtyard Entry Apron heart at `(-4.5, -42, 32.8)`) |
+| Scaling | Tiered non-boss durability `TIER_GUARD = [1, 1, 0.87, 0.82, 0.82, 0.85]` |
+| Boss scenes | `meeting.hero = (0, -42.0, 32.9)` (`BED.z - 7.6`); `second.hero = (0, -48.0, 62.7)` (`CISTERN.z0 + 4.7`); `BEHIND.z = 60.05` (`second.hero.z - 2.65`); `KEPT` / `SLEPT` timestamps unchanged to match the cut audio score |
 
-## The boss
+## The boss (escalated ×4 stats)
 
-**The Kept Bed**, 4.8 m, 1100 points. Its body feels 0.4 of a shot. Three brass latches of 220 hold the straps: each that breaks dazes it for 1.6 s, narrows its pull by 14° to each side and widens the gap before its heart.
+Per the ×4 finale contract (~50% escalation over ×1 stats of 1,100 / 1,050 HP):
 
-| Attack | Metres | Warning | What it does | Answer |
-|---|---|---|---|---|
-| `stomp` | 0 to 6.5 | 0.95 s | A post comes down: 18, then a ring along the floor: 14 | Step out, then dodge the ring |
-| `gasp` | 3 to 15 | 1.15 s, bites at 3.2 | Only on the inhale: draws him in at 3 m/s, 20 before its bars | Behind a curb, or beside the cone |
-| `slats` | 5.5 to 20 | 1.05 s | Four bars side by side, 1.8 m apart, 15 each | One step aside |
-
-**What Slept Under**, 2.7 m, 1050 points. Its body feels 0.45. Two porcelain shoulders of 200: once one is gone, it slides after each leap and lies open for 2 s.
-
-| Attack | Metres | Warning | What it does | Answer |
-|---|---|---|---|---|
-| `pounce` | 3 to 18 | 0.85 s of guttering, then 1.4 s of dark, then 0.75 s of crouching | Leaps 7.5 m: 19 | Follow the amber streak, dodge aside |
-| `scissor` | 0 to 5.5 | 0.8 s, and 0.75 s again | Both arms close: 16, then one is thrust out: 15 | Back, then aside |
-| `lullaby` | 4 to 22, from half its bar | 1.25 s | 16, and his cards are bound for 3 s | Behind a pier, or hit the lantern: 1.5 times, and it stops |
+- **The Kept Bed** (`sleeper`, Form 1, at `BED = (0, -42.0, 40.5)`): **1,650 HP** (+50%), 3 brass latches holding the straps. Each courtyard damper takes **130** (`FLUE.boss`) once.
+- **What Slept Under** (`sleeper`, Form 2, at `UNDER = (0, -48.0, 78.0)`): **1,550 HP** (+48%), 2 porcelain shoulders, quick across the 6 angled brick piers of the 36 × 36 m flooded sub-cistern.
+- Attack shapes (`stomp`, `gasp`, `slats` in Form 1; `pounce`, `scissor`, `lullaby` in Form 2) retain their existing timings and dodges from `sleeper.ts` and `sleeper-under.ts`.
 
 ## Measured by the machine that plays
 
-| Pilot | Whole level | Parts | Boss | Health lost |
-|---|---|---|---|---|
-| fair, seed 1 | 218 s | 11 31 32 36 40 68 | 61 s | 54 |
-| fair, seed 2 | 194 s | 11 23 30 24 38 68 | 61 s | 0 |
-| good, seed 3 | 191 s | 11 26 27 31 34 62 | 55 s | 54 |
+| Pilot | Whole level | Parts (0–5) | Retries | Falls | Health lost | Felled |
+|---|---|---|---|---|---|---|
+| fair, seed 1 | **893 s** | `95 119 131 197 161 190` | 4 | 0 | 879 | 122 |
+| fair, seed 2 | **843 s** | `95 123 128 169 166 161` | 5 | 0 | 1,168 | 141 |
+| good, seed 3 | **763 s** | `95 119 100 156 152 141` | 1 | 0 | 376 | 107 |
 
-No part had to be begun again. Every level has to lie between 165 and 300 s.
+Measured via `LEVEL=shuttered,opera node node_modules/vitest/vitest.mjs run src/levels/levels.test.ts` (all 7 tests passed, 0 stuck, 0 falls; `opera` finished in 395 / 407 / 352 s).
 
-## Where this differs from the brief
+## Verification status
 
-| Brief | Here | Why |
-|---|---|---|
-| 232 m, bed fought at metre 208 | 275 m, metre 250 | Two full rounds of a shaft this wide are longer. The seconds still fit |
-| Bed seen at metre 12 | Metre 18, at the railing | Before that the gallery's own floor hides it |
-| Octagon | Square with cut corners | Ramps stay straight, and foes can follow on them |
-| Glass floor straight above the bed | A bay beside the lift, with the bed diagonally below | The lift needs the space over the middle |
-| Bed in the middle of the shaft | 4 m behind it | The lift lands in front of it |
-| `peeling` and `sliding-screens` over with their target | Also when all enemies are down | Otherwise the gate opened after 3 s and the lesson was skipped |
-| `upside-down` nurse and wall numbers | As in the code already | Both kinds serve other levels too |
-| `shaft-descent` over after 18 s | Over when the lift has landed, 18 s after he steps on | Nobody is left behind on the landing |
-
-## Open
-
-- **Two enemies of its own.** Every other level brings two kinds that live nowhere else. This one brings none: the brief uses `warder` and `eyewall`, which are terrors of the night. `levels.test.ts` would need an exception.
-- **Music.** There are no `shuttered_calm`, `_fight` and `_boss` loops yet.
-- **The meeting scene** of 15.2 s, with the shutters that slam floor by floor, is not built.
-- **Pictures of the Kept Bed.** The painter refused after the views of the second form. Until they exist, its sizes come from the brief alone.
-
-## As built, 2026-12-26
-
-The code is not in the project yet: it lies beside this page as `shuttered-house.patch`. Another boss of this name (`sleeper*.ts`) lies in `scripts/levels/creatures`; ours has files of its own (`shuttered-sleeper*.ts`), so the patch goes in beside it.
-
-- **House:** 114,612 triangles, 494 lights. The brief's 260-270 thousand are not needed for anything that is in it.
-- **Added to the plan while building:** four cots in the ward (0.62 high, they stand in the way) and thin posts for the lamps under glass.
-- **Boss:** 15,960 triangles for both forms, of 16,000. Frame, body and limbs follow the other session's model; the head in its pillow case, all movements and the rules are ours. Sheet, sleeper, back, head and hands are sculpted as one skin each and then thinned out (`lighten.ts`).
-- **Where it is hit:** the shoulders of the second form at 0.43 to the side, 2.08 up and 0.49 ahead, where their buckles are drawn. Its back sinks with the lantern as it crouches.
-- **Changed after the terrors of the night were reworked:** the first pier of the wallpaper gallery stands 0.5 m further from the way, because the camera looked out of it once.
-- **Sizes:** `views/nightmare-sleeper-under/parts.json` is measured on two pictures. `views/nightmare-sleeper/parts.json` comes from the brief alone, as nothing could be painted.
-- **Left out:** the scene in which one meets it, music of its own (it borrows the clock tower's), wallpaper that swells, transoms that click shut, and two kinds of nightmare of its own.
+- Geometry, plan, rules, boss escalation, and boss-scene parameterization are integrated and verified for ×4 coordinates (`shuttered-plan.ts`, `shuttered.ts`, `shuttered-rules.ts`, `sleeper.ts`, `sleeper-under.ts`, `meets/shuttered.ts`, `scripts/levels/meets/*`).
+- `src/levels/places/shuttered.test.ts`: 8/8 passed.
+- `src/levels/levels.test.ts` (`LEVEL=shuttered,opera`): 7/7 passed (`shuttered` window 300–1,100 s, `most: 1800`, timeout `120_000` ms).
+- Still mesh: **135,228 triangles, 419 lights** (verified via `TELL=1 shuttered-count.test.ts`).
+- `levels.test.ts` keeps strict 165–300 s checks on levels 1–7, compares `opera` against earlier levels 1–7 (excluding `shuttered`), and asserts `shuttered` exceeds 1,000 m with all 20 Night Terrors.

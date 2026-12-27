@@ -95,13 +95,18 @@ export function takeMood(view: TownView): void {
     for (const material of [thing.material].flat() as THREE.RawShaderMaterial[]) {
       if (seen.has(material)) continue;
       seen.add(material);
-      for (const shader of ["vertexShader", "fragmentShader"] as const) {
-        // LIGHT holds AIR, so the longer one goes first.
-        material[shader] = material[shader].replace(LIGHT, () => MY_LIGHT).replace(AIR, () => MY_AIR);
-      }
-      for (const name of ["uAirTint", "uAirHow", "uLift", "uStorey", "uBelow", "uAbove", "uMoonlight", "uMoonFrom"]) material.uniforms[name] ??= view.shared[name]!;
+      wearMood(view, material);
     }
   });
+}
+
+/** One material turned over to the level's mood. */
+export function wearMood(view: TownView, material: THREE.RawShaderMaterial): void {
+  for (const shader of ["vertexShader", "fragmentShader"] as const) {
+    // LIGHT holds AIR, so the longer one goes first.
+    material[shader] = material[shader].replace(LIGHT, () => MY_LIGHT).replace(AIR, () => MY_AIR);
+  }
+  for (const name of ["uAirTint", "uAirHow", "uLift", "uStorey", "uBelow", "uAbove", "uMoonlight", "uMoonFrom"]) material.uniforms[name] ??= view.shared[name]!;
 }
 
 /** The air and the light between a mood and another, `k` 0..1. What the other does not name stays. */
@@ -168,8 +173,12 @@ export function setSky({ shared }: TownView, sky: Sky): void {
     const s = h1(i, 44);
     return [((i + 0.15 + 0.7 * h1(i * 1.7 + 3, 8.1)) / sky.stars) * Math.PI * 2, 0.13 + h1(i * 2.3 + 5, 6.7) ** 1.15 * 0.95, 0.024 + 0.026 * s * s] as const;
   });
+  // How far each column of the picture is turned away from a thing in the sky: once for all its rows.
+  const turned = (x: number): Float64Array => Float64Array.from({ length: w }, (_, i) => around(((i + 0.5) / w) * Math.PI * 2, x));
+  const [toWhirls, toStars, toMoon] = [WHIRLS.map(([x]) => turned(x)), stars.map(([x]) => turned(x)), turned(moon ? moon.heading : 0)];
   for (let j = 0; j < h; j++) {
     const up = ((j + 0.5) / h) * 1.5 - 0.12;
+    const [whirls, near] = [WHIRLS.map((one, n) => [one, toWhirls[n]!] as const).filter(([[, y, size]]) => Math.abs(up - y) / size <= 2.4), stars.map((one, n) => [one, toStars[n]!] as const).filter(([[, y, size]]) => Math.abs(up - y) / size <= 4)];
     for (let i = 0; i < w; i++) {
       const on = ((i + 0.5) / w) * Math.PI * 2;
       [c[0], c[1], c[2]] = low;
@@ -180,22 +189,22 @@ export function setSky({ shared }: TownView, sky: Sky): void {
       over(dark, step(0.55, 0.95, vn(rx * 1.4 + 31, up * 19 - ry * 1.3 + 40)) * 0.6);
       const wave = up - (0.205 + 0.045 * Math.sin(on * 2 + 0.8) + 0.02 * Math.sin(on * 5 + 2));
       over(pale, Math.exp(-wave * wave * 900) * 0.5);
-      for (const [x, y, size, turn] of WHIRLS) {
-        const [dx, dy] = [around(on, x), up - y];
+      for (const [[, y, size, turn], to] of whirls) {
+        const [dx, dy] = [to[i]!, up - y];
         const r = Math.hypot(dx, dy) / size;
         if (r > 2.4) continue;
         const band = (0.5 + 0.5 * Math.sin(r * 10.5 - Math.atan2(dy, dx) * turn - 0.6)) ** 2;
         const k = Math.exp(-r * r * 1.25) * sky.whirls;
         for (let n = 0; n < 3; n++) c[n] = c[n]! + (dark[n]! + (whirl[n]! - dark[n]!) * band - c[n]!) * k;
       }
-      for (const [x, y, size] of stars) {
-        const r = Math.hypot(around(on, x), up - y) / size;
+      for (const [[, y, size], to] of near) {
+        const r = Math.hypot(to[i]!, up - y) / size;
         if (r > 4) continue;
         over(star, Math.exp(-r * r * 0.34) * (0.45 + 0.3 * Math.cos(r * 5.2)), 0.75);
         over(star, Math.exp(-r * r * 2.6), 1.5);
       }
       if (moon) {
-        const [dx, dy] = [around(on, moon.heading), up - moon.up];
+        const [dx, dy] = [toMoon[i]!, up - moon.up];
         const r = Math.hypot(dx, dy) / moon.size;
         if (r < 5) over(moon.halo, Math.exp(-r * r * 0.2) * (0.5 + 0.4 * Math.cos(r * 4.4 + 0.5)));
         const bite = moon.full ? 1 : step(0.5, 0.6, Math.hypot(dx - 0.3 * moon.size, dy - 0.12 * moon.size) / moon.size);
@@ -252,13 +261,27 @@ export interface Field {
 export function bakeField(lamps: readonly Glim[], shades: readonly Shade[], [x0, x1, z0, z1]: readonly [number, number, number, number], storeys: Storeys = { from: -1000, each: 4000, count: 1 }): Field {
   const [wide, deep] = [Math.ceil((x1 - x0) / CELL), Math.ceil((z1 - z0) / CELL)];
   const { from, each, count } = storeys;
-  const cells = wide * deep * count;
-  const [light, toward, weight] = [new Float32Array(cells * 4), new Float32Array(cells * 4), new Float32Array(cells)];
+  const [cells, half] = [wide * deep, THREE.DataUtils.toHalfFloat];
+  // What the graphics card gets. The sums are kept for one storey at a time: a house of twenty would need a gigabyte.
+  const [lit, led] = [new Uint16Array(cells * count * 4), new Uint16Array(cells * count * 4)];
+  const [light, toward, weight] = [new Float32Array(cells * 4), new Float32Array(cells * 2), new Float32Array(cells)];
+  const [none, middle, full] = [half(0), half(0.5), half(1)];
   for (let n = 0; n < count; n++) {
     const [low, high] = [from + n * each, from + (n + 1) * each];
+    const first = n * cells * 4;
+    // Most of a storey is dark and far from any wall.
+    const dark = half((low + 3) / 8);
+    for (let at = first; at < first + cells * 4; at += 4) {
+      lit[at] = lit[at + 1] = lit[at + 2] = none;
+      lit[at + 3] = dark;
+      led[at] = led[at + 1] = middle;
+      led[at + 2] = led[at + 3] = full;
+    }
+    let shone = false;
     const walls = shades.filter((wall) => (wall.low ?? -1e9) < (count > 1 ? low + 1.5 : 1e9) && (wall.high ?? 1e9) > (count > 1 ? low + 1.2 : -1e9));
     for (const lamp of lamps) {
       if (lamp.y < low || lamp.y >= high) continue;
+      shone = true;
       const [r, g, b] = hex(lamp.color);
       const close = walls.filter((wall) => Math.abs(wall.x - lamp.x) < wall.hw + lamp.radius && Math.abs(wall.z - lamp.z) < wall.hd + lamp.radius);
       const span = (v: number, start: number, size: number): number => Math.max(0, Math.min(size - 1, Math.floor((v - start) / CELL)));
@@ -270,42 +293,52 @@ export function bakeField(lamps: readonly Glim[], shades: readonly Shade[], [x0,
           const edge = 1 - d2 / (lamp.radius * lamp.radius);
           if (edge <= 0 || close.some((wall) => isBetween(lamp.x, lamp.z, x, z, wall))) continue;
           const power = (lamp.power * edge * edge) / (1 + d2 * 0.09);
-          const k = (n * deep + j) * wide + i;
+          const k = j * wide + i;
           light[k * 4]! += r * power;
           light[k * 4 + 1]! += g * power;
           light[k * 4 + 2]! += b * power;
           light[k * 4 + 3]! += lamp.y * power;
-          toward[k * 4]! += dx * power;
-          toward[k * 4 + 1]! += dz * power;
+          toward[k * 2]! += dx * power;
+          toward[k * 2 + 1]! += dz * power;
           weight[k]! += power;
         }
       }
     }
-    for (let j = 0; j < deep; j++) {
-      for (let i = 0; i < wide; i++) {
-        const k = (n * deep + j) * wide + i;
-        const [x, z, w] = [x0 + (i + 0.5) * CELL, z0 + (j + 0.5) * CELL, weight[k]!];
-        for (let c = 0; c < 3; c++) light[k * 4 + c]! /= 4;
-        light[k * 4 + 3] = (w > 0 ? light[k * 4 + 3]! / w : low + 3) / 8;
-        for (let c = 0; c < 2; c++) toward[k * 4 + c] = Math.max(0, Math.min(1, (w > 0 ? toward[k * 4 + c]! / w : 0) / 24 + 0.5));
-        let open = 1;
-        for (const wall of walls) {
+    // How open each place is. Only what lies within 4 m of a wall asks after it: a level of a kilometre has hundreds.
+    if (walls.length > 0) {
+      const open = new Float32Array(cells).fill(1);
+      const cell = (v: number, start: number, size: number): number => Math.max(0, Math.min(size - 1, Math.floor((v - start) / CELL)));
+      for (const wall of walls) {
+        const [i0, i1] = [cell(wall.x - wall.hw - 4, x0, wide), cell(wall.x + wall.hw + 4, x0, wide)];
+        const [j0, j1] = [cell(wall.z - wall.hd - 4, z0, deep), cell(wall.z + wall.hd + 4, z0, deep)];
+        for (let j = j0; j <= j1; j++) for (let i = i0; i <= i1; i++) {
+          const [x, z] = [x0 + (i + 0.5) * CELL, z0 + (j + 0.5) * CELL];
           const gap = Math.hypot(Math.max(0, Math.abs(x - wall.x) - wall.hw), Math.max(0, Math.abs(z - wall.z) - wall.hd));
-          if (gap < 4) open *= 1 - 0.5 * Math.exp(-gap / 0.9);
+          if (gap < 4) open[j * wide + i]! *= 1 - 0.5 * Math.exp(-gap / 0.9);
         }
-        toward[k * 4 + 2] = open;
-        toward[k * 4 + 3] = 1;
       }
+      for (let k = 0; k < cells; k++) if (open[k]! < 1) led[first + k * 4 + 2] = half(open[k]!);
     }
+    if (!shone) continue;
+    const share = (sum: number, w: number): number => half(Math.fround(Math.max(0, Math.min(1, sum / w / 24 + 0.5))));
+    for (let k = 0; k < cells; k++) {
+      const w = weight[k]!;
+      if (w <= 0) continue;
+      const at = first + k * 4;
+      for (let c = 0; c < 3; c++) lit[at + c] = half(Math.fround(light[k * 4 + c]! / 4));
+      lit[at + 3] = half(Math.fround(light[k * 4 + 3]! / w / 8));
+      led[at] = share(toward[k * 2]!, w);
+      led[at + 1] = share(toward[k * 2 + 1]!, w);
+    }
+    for (const sums of [light, toward, weight]) sums.fill(0);
   }
-  const texture = (data: Float32Array): THREE.DataTexture => {
-    const packed = Uint16Array.from(data, (v) => THREE.DataUtils.toHalfFloat(v));
+  const texture = (packed: Uint16Array): THREE.DataTexture => {
     const made = new THREE.DataTexture(packed, wide, deep * count, THREE.RGBAFormat, THREE.HalfFloatType);
     made.minFilter = made.magFilter = THREE.LinearFilter;
     made.needsUpdate = true;
     return made;
   };
-  return { lamp: texture(light), toward: texture(toward), uField: new THREE.Vector4(x0, z0, 1 / (wide * CELL), 1 / (deep * CELL)), uStorey: new THREE.Vector4(from, each, count, 0) };
+  return { lamp: texture(lit), toward: texture(led), uField: new THREE.Vector4(x0, z0, 1 / (wide * CELL), 1 / (deep * CELL)), uStorey: new THREE.Vector4(from, each, count, 0) };
 }
 function isBetween(ax: number, az: number, bx: number, bz: number, { x, z, hw, hd }: Shade): boolean {
   let [near, far] = [0, 1];

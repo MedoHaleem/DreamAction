@@ -26,9 +26,11 @@ function terrace(set: Set_, frame: Frame, hand: 1 | -1, edge: number, from: numb
   }
 }
 
-function groundOf(set: Set_): void {
+function groundOf(set: Set_, grown?: Grown): void {
   // One road under everything, so that no gap opens where stretches meet at an angle.
-  roadOf(set, { color: hex("#6a756a"), skin: Skin.road });
+  const road: Look = { color: hex("#6a756a"), skin: Skin.road };
+  if (grown) grown.road(set, road);
+  else roadOf(set, road);
   // The first strokes go from the colour of old paper to that of the street.
   STROKES.forEach(({ forth }, i) => ground(set, CANVAS, [-5, 5], [i ? forth - 1.1 : -4, forth + 1.1], 0.004, { color: blend(hex("#d9bd8a"), hex("#6e7b6f"), i / 6), map: LONG_STROKES }));
   ground(set, CANVAS, [-5, 5], [STROKES.at(-1)!.forth + 1.1, 19.5], 0.004, { color: hex("#6b786c"), skin: Skin.road });
@@ -122,31 +124,44 @@ function streetOf(set: Set_): void {
   ]);
 }
 
-function squareOf(set: Set_): void {
+/** What a longer night puts in the place of some houses here; without it the street is as it always was. */
+export interface Grown {
+  /** The road under everything, with its holes. */
+  road(set: Set_, look: Look): void;
+  /** Whether a block of the skyline stands where something else is now. */
+  drops(frame: Frame, side: number, forth: number): boolean;
+  /** The row right of the square, and the front of the school, each with doors in it. */
+  row(set: Set_): void;
+  school(set: Set_): void;
+  /** All that lies behind them. */
+  more(set: Set_): void;
+}
+function squareOf(set: Set_, grown?: Grown): void {
   // Houses that close the street off on both sides of its mouth, then the two sides of the square.
   terrace(set, STREET, 1, 12, 53, [
     { long: 8, floors: 4, wall: "plaster", lean: "teal", seed: 61, shops: [shut(2.4), door(6)] },
     { long: 8, floors: 5, wall: "redbrick", seed: 63, shops: [open(3, 3.6, "مكتبة", RED), door(6.7)] },
     { long: 8, floors: 4, wall: "brick", seed: 65, shops: [door(1.6), shut(5.2)], ends: "far" },
   ]);
-  terrace(set, STREET, -1, 12, 53, [
+  if (grown) grown.row(set);
+  else terrace(set, STREET, -1, 12, 53, [
     { long: 8, floors: 5, wall: "redbrick", seed: 71, shops: [shut(2.6), door(6.4)], redTop: true },
     { long: 8, floors: 4, wall: "plaster", lean: "teal", seed: 73, shops: [door(1.6), shut(5.2, 3.2)] },
     { long: 8, floors: 5, wall: "brick", lean: "umber", seed: 75, shops: [shut(2.4), shut(5.9)], ends: "far" },
   ]);
   // Beyond it, on the far bank of the bare canvas.
-  houseAt(set, inPlace(STREET, 15.6, 88.4, Math.PI), 9.6, { from: 0, to: 0, floors: 5, wall: "redbrick", seed: 81, shops: [shut(2.6), door(6.4)] }, ["east"]);
-  houseAt(set, inPlace(STREET, 25.4, 88.4, Math.PI), 9.6, { from: 0, to: 0, floors: 4, wall: "plaster", lean: "teal", seed: 83, plain: true });
+  houseAt(set, inPlace(STREET, 15.6, 88.4, Math.PI), 9.6, { from: 0, to: 0, floors: grown ? 2 : 5, ...(grown && { deep: 3 }), wall: "redbrick", seed: 81, shops: [shut(2.6), door(6.4)] }, ["east"]);
+  houseAt(set, inPlace(STREET, 25.4, 88.4, Math.PI), 9.6, { from: 0, to: 0, floors: grown ? 2 : 4, ...(grown && { deep: 3 }), wall: "plaster", lean: "teal", seed: 83, plain: true });
   // Far enough to the side to leave the court of the alley free, which lies behind it.
   houseAt(set, inPlace(STREET, -21.5, 86.8, Math.PI), 9, { from: 0, to: 0, floors: 4, wall: "plaster", lean: "teal", seed: 85, plain: true, deep: 5 });
 
   const shade = tree();
   settle(set, sceneOf(shade), inPlace(STREET, -9.4, 56.6, 0.4, 0.02), nightly(0.72, LEANS.teal), null);
-  for (const { frame, side, forth } of BENCHES) settle(set, sceneOf(bench()), inPlace(frame, side, forth, side > 0 ? Math.PI : 0, 0.02), nightly(0.9, LEANS.teal));
+  for (const { frame, side, forth } of grown ? BENCHES.slice(1) : BENCHES) settle(set, sceneOf(bench()), inPlace(frame, side, forth, side > 0 ? Math.PI : 0, 0.02), nightly(0.9, LEANS.teal));
 }
 
-function alleyOf(set: Set_): void {
-  terrace(set, ALLEY, 1, 2.5, 1, [{ long: 7, floors: 5, wall: "redbrick", seed: 91, shops: [door(2), shut(5, 2.4)], ends: "both", deep: 7 }]);
+function alleyOf(set: Set_, grown?: Grown): void {
+  terrace(set, ALLEY, 1, 2.5, 1, [{ long: 7, floors: 5, wall: "redbrick", seed: 91, shops: [door(2), shut(5, 2.4)], ends: "both", deep: grown ? 4.6 : 7 }]);
   terrace(set, ALLEY, 1, STAIR.outer, 8, [{ long: 11, floors: 4, wall: "brick", seed: 93, shops: [shut(1.7, 2.4)], deep: 3.4 }]);
   stairOf(set);
   terrace(set, ALLEY, 1, 2.5, 19, [{ long: 5.6, floors: 5, wall: "plaster", lean: "teal", seed: 95, shops: [door(2.8)], ends: "both", deep: 2.2 }]);
@@ -262,7 +277,7 @@ function painted(mesh: PaintMesh, onto: Onto, half: number, seed: number): void 
     shape(Array.from({ length: 9 }, (_, k) => [u + Math.cos((k / 8) * Math.PI * 2) * r * (1.2 + 0.5 * Math.sin(k * 5 + seed)), y + Math.sin((k / 8) * Math.PI * 2) * r * 0.6] as const), { color: hex("#7c5a4a"), skin: Skin.brick, id: ids[10]! }, 0.017);
   }
 }
-function yardOf(set: Set_): void {
+function yardOf(set: Set_, grown?: Grown): void {
   const wall = scale(hex("#8f8a78"), 0.72);
   const [body, cap]: [Look, Look] = [{ color: wall, skin: Skin.plaster }, { color: hex("#7f9492"), skin: Skin.stone, map: FINE_STROKES }];
   const run = (side: number, forth: number, hw: number, hd: number, seed: number): void => {
@@ -318,7 +333,8 @@ function yardOf(set: Set_): void {
     set.mesh.quad(at([-w, up * next(), d]), at([w, up, d * 0.8]), at([w * 0.9, up * next(), -d]), at([-w, up, -d]), { color: page ? hex("#b9beb0") : hex(["#7a5a34", "#6a4438", "#7d7444"][i % 3]!), map: FINE_STROKES }, [0, 1, 0]);
   }
   // The school stands on his left, instead of a wall, and homes look over the one on his right.
-  settle(set, school(31.4, 5), inPlace(YARD, 11.08, 0.9, -Math.PI / 2), nightly(0.95, [1.08, 1, 0.84]), { least: 0.5, area: 0.5 });
+  if (grown) grown.school(set);
+  else settle(set, school(31.4, 5), inPlace(YARD, 11.08, 0.9, -Math.PI / 2), nightly(0.95, [1.08, 1, 0.84]), { least: 0.5, area: 0.5 });
   settle(set, sceneOf(blackboard(BOARD.hw)), { ...inPlace(YARD, BOARD.side, BOARD.forth, 0, 0.02), heading: BOARD.turn }, undefined, { least: 0.3, area: 0.1 });
   terrace(set, YARD, -1, 12.6, 2, [
     { long: 13.4, floors: 3, wall: "plaster", lean: "teal", seed: 111, dark: 0.72 },
@@ -459,10 +475,13 @@ function plansOf(set: Set_): void {
   for (const stroke of chair) for (const [dx, dy, wide] of [[0, 0, 1.7], [0.06, 0.1, 0.9]] as const) draw(stroke.map(([x, y]) => [-(x + dx), y - 0.8 + dy] as const), wide);
 }
 
-function skylineOf(set: Set_): void {
+function skylineOf(set: Set_, grown?: Grown): void {
   const next = random(303);
   const tones = ["#3b3040", "#33464c", "#45363c", "#2f4048"];
-  const far = (frame: Frame, side: number, forth: number, floors: number, w = 11, d = 10, sketch = true): void => block(set, inPlace(frame, side, forth, (next() - 0.5) * 0.3), w, d, floors, Math.floor(next() * 900), { tone: tones[Math.floor(next() * 4)]!, awake: 0.13, sketch });
+  const far = (frame: Frame, side: number, forth: number, floors: number, w = 11, d = 10, sketch = true): void => {
+    const [lean, seed, tone] = [(next() - 0.5) * 0.3, Math.floor(next() * 900), tones[Math.floor(next() * 4)]!];
+    if (!grown?.drops(frame, side, forth)) block(set, inPlace(frame, side, forth, lean), w, d, floors, seed, { tone, awake: 0.13, sketch });
+  };
   // Over the first houses, behind the street on both sides, and around the square.
   for (const [side, forth, floors] of [[18, 22, 6], [-17, 20, 5], [-18, 32, 7]] as const) far(CANVAS, side, forth, floors);
   for (const [side, forth, floors] of [[21, 22, 6], [-20, 14, 7], [-20, 28, 6], [-21, 43, 7], [27, 58, 6], [27, 72, 7], [28, 82, 6], [-28, 81, 6], [-27, 56, 6], [-27, 70, 7]] as const) far(STREET, side, forth, floors);
@@ -472,22 +491,25 @@ function skylineOf(set: Set_): void {
   // The minaret stands at the end of the street and can be seen from nearly everywhere.
   const { x, z } = MOSQUE.minaret;
   const tower = within(buildTown().mesh, [x - 2.6, x + 2.6], [0.05, 60], [z - 2.6, z + 2.6], [x, 0, z]);
-  settle(set, sceneOf(tower), inPlace(STREET, 13, 118, 0, 0, 1.25), nightly(0.7, LEANS.teal));
+  settle(set, sceneOf(tower), grown ? inPlace(STREET, 5, 158, 0, 0, 1.6) : inPlace(STREET, 13, 118, 0, 0, 1.25), nightly(0.7, LEANS.teal));
 }
 
-let made: Set_ | null = null;
+const made = new Map<Grown | undefined, Set_>();
 /** Builds it once; the drawing and the lamps are needed again when things begin to move. */
-export function streetSet(): Set_ {
-  if (made) return made;
+export function streetSet(grown?: Grown): Set_ {
+  const known = made.get(grown);
+  if (known) return known;
   const set = createSet();
-  groundOf(set);
+  groundOf(set, grown);
   streetOf(set);
-  squareOf(set);
-  alleyOf(set);
-  yardOf(set);
+  squareOf(set, grown);
+  alleyOf(set, grown);
+  yardOf(set, grown);
   coffeeOf(set);
   plansOf(set);
   lightsOf(set);
-  skylineOf(set);
-  return (made = set);
+  skylineOf(set, grown);
+  grown?.more(set);
+  made.set(grown, set);
+  return set;
 }

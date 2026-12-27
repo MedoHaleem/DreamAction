@@ -15,7 +15,7 @@ export function inFrame({ x, z, turn }: Frame, at: { x: number; z: number }): { 
   const [dx, dz] = [at.x - x, at.z - z];
   return { side: dx * Math.cos(turn) - dz * Math.sin(turn), forth: dx * Math.sin(turn) + dz * Math.cos(turn) };
 }
-const frameAt = (from: Frame, side: number, forth: number, turn: number): Frame => {
+export const frameAt = (from: Frame, side: number, forth: number, turn: number): Frame => {
   const { x, z } = put(from, side, forth);
   return { x, z, turn };
 };
@@ -30,23 +30,23 @@ export const YARD = frameAt(ALLEY, 0, 26, 0.2);
 export const TERRACE = frameAt(YARD, 0, 32.5, 0.65);
 export const ROUND = { ...put(TERRACE, 0, 28), r: 12 };
 
-const box = (frame: Frame, side: number, forth: number, hw: number, hd: number, more: Partial<FloorBox> = {}): FloorBox => {
+export const box = (frame: Frame, side: number, forth: number, hw: number, hd: number, more: Partial<FloorBox> = {}): FloorBox => {
   const { x, z } = put(frame, side, forth);
   return { shape: "box", x, z, hw, hd, turn: frame.turn, y: 0, ...more };
 };
 /** A slope that begins at `from` metres along a stretch and ends at `to`; it rises by `rise` from `y`. */
-const ramp = (frame: Frame, side: number, hw: number, from: number, to: number, y: number, rise: number, more: Partial<FloorBox> = {}): FloorBox => box(frame, side, (from + to) / 2, hw, (to - from) / 2, { y, rise, ...more });
-const disc = (at: Spot, r: number, id?: string): Floor => ({ shape: "ring", x: at.x, z: at.z, r0: 0, r1: r, y: 0, ...(id && { id }) });
-const block = (frame: Frame, side: number, forth: number, hw: number, hd: number, high: number, more: Partial<WallBox> = {}): WallBox => {
+export const ramp = (frame: Frame, side: number, hw: number, from: number, to: number, y: number, rise: number, more: Partial<FloorBox> = {}): FloorBox => box(frame, side, (from + to) / 2, hw, (to - from) / 2, { y, rise, ...more });
+export const disc = (at: Spot, r: number, id?: string): Floor => ({ shape: "ring", x: at.x, z: at.z, r0: 0, r1: r, y: 0, ...(id && { id }) });
+export const block = (frame: Frame, side: number, forth: number, hw: number, hd: number, high: number, more: Partial<WallBox> = {}): WallBox => {
   const { x, z } = put(frame, side, forth);
   return { shape: "box", x, z, hw, hd, turn: frame.turn, low: 0, high, ...more };
 };
-const post = (frame: Frame, side: number, forth: number, r: number, high: number, more: Partial<WallPost> = {}): WallPost => {
+export const post = (frame: Frame, side: number, forth: number, r: number, high: number, more: Partial<WallPost> = {}): WallPost => {
   const { x, z } = put(frame, side, forth);
   return { shape: "post", x, z, r, low: 0, high, ...more };
 };
 /** Houses on one side of a stretch, `edge` metres from its middle. */
-const houses = (frame: Frame, hand: 1 | -1, edge: number, from: number, to: number, high = 10, deep = 1.5): WallBox => block(frame, hand * (edge + deep), (from + to) / 2, deep, (to - from) / 2, high, { tag: "house" });
+export const houses = (frame: Frame, hand: 1 | -1, edge: number, from: number, to: number, high = 10, deep = 1.5): WallBox => block(frame, hand * (edge + deep), (from + to) / 2, deep, (to - from) / 2, high, { tag: "house" });
 
 /** Strokes of the brush that paint the first metres of street, one after another. */
 export const STROKES = [0.7, -0.8, 0.8, -0.7, 0.8, -0.8, 0.5].map((side, i) => ({ id: `stroke-${i + 1}`, side, forth: 4.9 + i * 2.2 }));

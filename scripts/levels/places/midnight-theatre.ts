@@ -2,7 +2,7 @@ import { CURTAIN, DEG, DOCK, round, RUNWAY, SHELL, STAGE, TERRACE, WALK, Y } fro
 import { around, at, boards, checks, cord, cutout, fine, frameAt, keel, L, light, lit, type Look, orb, placed, rail, type Site, T, tint, type Vec3 } from "./midnight-kit";
 import { playBill, spareParts } from "./midnight-bills";
 import { dressHouse } from "./midnight-cuckoo";
-import { lampStand, puppet, waves } from "./midnight-toys";
+import { lampStand, waves } from "./midnight-toys";
 import { drape, swag } from "./opera-kit";
 import { cog, disc, hoop, numerals, planeOf } from "./stairwell-kit";
 
@@ -10,11 +10,20 @@ import { cog, disc, hoop, numerals, planeOf } from "./stairwell-kit";
 
 const { sin, cos, PI } = Math;
 
-/** Where puppets hang in the wings and over the stage: `kind` is their dress, `turn` where they look at first. Their heads are put on by `midnight-moves.ts`. */
-export const HANGING: readonly { x: number; y: number; z: number; turn: number; kind: number; slump: number }[] = [
-  ...[38.6, 36, 33.4, 30.8, 28.2].map((x, i) => ({ x, y: 2.75 + (i % 2) * 0.3, z: -134.2 + (i % 2) * 0.35, turn: 0.2 * (i - 2), kind: i, slump: 0.03 * (i % 3) })),
-  ...[37, 34.2, 31.4, 28.8].map((x, i) => ({ x, y: 2.95 + (i % 2) * 0.35, z: -125.7 - (i % 2) * 0.3, turn: PI + 0.2 * (i - 1), kind: i + 2, slump: 0.04 * (i % 2) })),
-  { x: 24.6, y: 5.2, z: -134.6, turn: 0.4, kind: 1, slump: 0 }, { x: 18.4, y: 6, z: -135.4, turn: -0.2, kind: 3, slump: 0.05 }, { x: 9.6, y: 5.5, z: -135.2, turn: 0.1, kind: 0, slump: 0 }, { x: 3.6, y: 5, z: -127, turn: 1.5, kind: 4, slump: 0.03 },
+/** Where puppets hang in the wings and over the stage: `kind` is their dress, `turn` where they look at first. They are drawn by `midnight-play.ts`. */
+interface Hangs {
+  x: number;
+  y: number;
+  z: number;
+  turn: number;
+  kind: number;
+}
+/** At his benefit the same thirteen hang in two rows before the back wall, and look on. */
+export const AUDIENCE: readonly Hangs[] = Array.from({ length: 13 }, (_, i) => ({ x: i < 7 ? 5 + i * 3 : 6.5 + (i - 7) * 3, y: i < 7 ? 5 : 7, z: i < 7 ? -136.4 : -136.7, turn: 0, kind: i }));
+export const HANGING: readonly Hangs[] = [
+  ...[38.6, 36, 33.4, 30.8, 28.2].map((x, i) => ({ x, y: 2.75 + (i % 2) * 0.3, z: -134.2 + (i % 2) * 0.35, turn: 0.2 * (i - 2), kind: i })),
+  ...[37, 34.2, 31.4, 28.8].map((x, i) => ({ x, y: 2.95 + (i % 2) * 0.35, z: -125.7 - (i % 2) * 0.3, turn: PI + 0.2 * (i - 1), kind: i + 2 })),
+  { x: 24.6, y: 5.2, z: -134.6, turn: 0.4, kind: 1 }, { x: 18.4, y: 6, z: -135.4, turn: -0.2, kind: 3 }, { x: 9.6, y: 5.5, z: -135.2, turn: 0.1, kind: 0 }, { x: 3.6, y: 5, z: -127, turn: 1.5, kind: 4 },
 ];
 export const LAMPS_AT: readonly Vec3[] = [[24, 7.42, -120.5], [-7.4, 6.35, -40]];
 
@@ -154,7 +163,6 @@ export function buildTheatre(site: Site): void {
   m.box(24, 7.18, -120.6, 3.6, 0.2, 2.6, T.umber, "");
   for (const x of [22.4, 25.6]) m.box(x, 0, -119.5, 0.24, 7.2, 0.24, T.umber);
   placed(m, at(...LAMPS_AT[0]!, 0.3), lampStand);
-  for (const { x, y, z, turn, kind, slump } of HANGING) placed(m, at(x, y, z, turn), (p) => puppet(p, kind, slump));
 
   // Hampers, a ladder, sandbags: where things are put that nobody needs tonight.
   for (const [x, z, turn, k] of [[39, -127.6, 0.2, 1], [38.8, -133.8, -0.15, 1.15], [24.8, -122.6, 0.6, 0.9], [3.2, -121.4, 0.3, 1.1]] as const) {

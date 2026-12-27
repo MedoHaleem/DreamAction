@@ -9,6 +9,8 @@ export interface Trial {
 }
 
 export const trialOf = ({ who, count = 1, only = null }: Trial): Level => ({
+  // Whoever lets others in: they are drawn only when the level names them.
+  ...(who === "doorway" ? { calls: ["teeth" as const] } : {}),
   name: "train", title: `Trial: ${who}`, about: "", parts: [{ name: "Trial", at: 0, line: who }],
   path: [{ x: 0, y: 0, z: -9 }, { x: 0, y: 0, z: 9 }],
   floors: [{ shape: "ring", x: 0, z: 0, r0: 0, r1: 14, y: 0 }],

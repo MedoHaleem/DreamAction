@@ -1,11 +1,14 @@
 import { expect, test } from "vitest";
 import { advance, bring, createWorld } from "../play";
 import { flatGap, moodOf, STAND, STEP } from "../world";
-import { ballAt, type House, opera } from "./opera";
+import { type House, opera } from "./opera";
 import { BOWLS, PAST } from "./opera-goals";
 import { CHAMBER, DECK, HOUSE, HUNG, LIFT, PIT, round, S, SACKS, TARGETS, THUNDER, TRAP, TROUGHS, WHIRL, WINGS } from "./opera-plan";
+import { ballAt } from "./opera-thunder";
 
 type Opera = ReturnType<typeof createWorld> & { own: House };
+/** The part to which a number belongs. */
+const partOf = (beat: string): number => opera.beats.find(({ id }) => id === beat)!.part;
 const opened = (part: number): Opera => createWorld(opera, { part }) as Opera;
 const steps = (w: Opera, seconds: number): void => {
   for (let i = 0; i < seconds / STEP; i++) advance(w, STAND);
@@ -33,7 +36,7 @@ test("a late entrance clears the player without moving the mark in the next run"
 });
 
 test("a red key warns, strikes the grounded instrument only once and spares the one above it", () => {
-  const w = opened(1);
+  const w = opened(partOf("downbeat"));
   const at = round(HOUSE, HOUSE.mid, 245, 6);
   Object.assign(w.hero, at);
   playing(w, "downbeat");
@@ -53,7 +56,7 @@ test("a red key warns, strikes the grounded instrument only once and spares the 
 });
 
 test("the lift carries him down under the stage and stays there", () => {
-  const w = opened(2);
+  const w = opened(partOf("crossbeat"));
   Object.assign(w.hero, { x: LIFT.x, y: LIFT.top, z: LIFT.z });
   playing(w, "crossbeat");
   steps(w, LIFT.seconds / 2);
@@ -61,12 +64,12 @@ test("the lift carries him down under the stage and stays there", () => {
   expect(w.hero.y).toBeCloseTo(w.movers.lift!.now.y, 1);
   steps(w, LIFT.seconds / 2 + 1);
   expect(w.hero.y).toBeCloseTo(LIFT.foot, 2);
-  expect(opened(3).movers.lift!.now.y).toBe(LIFT.foot);
+  expect(opened(partOf("mask")).movers.lift!.now.y).toBe(LIFT.foot);
 });
 
 test("the dancing floor turns him with it, first one way, then the other", () => {
   const turned = (beat: string): number => {
-    const w = opened(3);
+    const w = opened(partOf(beat));
     Object.assign(w.hero, { x: 0, y: 0, z: 413 });
     playing(w, beat);
     steps(w, 3);
@@ -112,17 +115,20 @@ test("thunder announces itself, and there is room to stand between its lanes and
   for (const { long, swing } of SACKS) expect(DECK.hw - Math.sin(swing) * long).toBeGreaterThan(1.5);
 });
 
-test("a piece of the balcony is gone once the great chandelier has fallen, and only then can he leap", () => {
-  const w = opened(1);
-  expect(w.off.has("piece")).toBe(false);
-  expect(w.off.has("gap")).toBe(true);
-  const later = opened(2);
-  expect(later.off.has("piece")).toBe(true);
-  expect(later.off.has("gap")).toBe(false);
+test("the falling chandelier takes a piece of the balcony with it and bursts the wall, and only from its wreck can he leap", () => {
+  const w = opened(partOf("gap"));
+  for (const id of ["piece", "burst"]) expect(w.off.has(id), id).toBe(false);
+  Object.assign(w.hero, round(HOUSE, HOUSE.mid, 210, 6));
+  playing(w, "gap");
+  steps(w, 6);
+  expect(w.beats.gap!.done).not.toBeNull();
+  for (const id of ["piece", "burst"]) expect(w.off.has(id), id).toBe(true);
+  expect(w.off.has("crown-leap")).toBe(true);
+  expect(opened(partOf("fugue")).off.has("crown-leap")).toBe(false);
 });
 
 test("mirrors and bellows end their number once the last of them is broken, and whoever still plays falls silent", () => {
-  for (const [part, beat] of [[3, "mask"], [4, "pipes"]] as const) {
+  for (const [part, beat] of [[partOf("mask"), "mask"], [partOf("pipes"), "pipes"]] as const) {
     const w = opened(part);
     playing(w, beat);
     bring(w, { who: "drum", x: TARGETS[beat].at[0].x - 8, z: TARGETS[beat].at[0].z }, beat);
@@ -140,14 +146,14 @@ test("mirrors and bellows end their number once the last of them is broken, and 
 });
 
 test("the harps are over as he is past them, the waltz after its seconds on the floor, and the thunder after two drums", () => {
-  const past = opened(1);
+  const past = opened(partOf("strings"));
   playing(past, "strings");
-  Object.assign(past.hero, round(HOUSE, HOUSE.mid, 219.6, 6));
+  Object.assign(past.hero, round(HOUSE, HOUSE.mid, 218, 6));
   past.s = PAST;
   steps(past, 0.1);
   expect(past.beats.strings!.done).not.toBeNull();
 
-  const waltz = opened(3);
+  const waltz = opened(partOf("unmasked"));
   playing(waltz, "unmasked");
   Object.assign(waltz.hero, { x: 0, y: 0, z: 408 });
   steps(waltz, WHIRL - 0.5);
@@ -155,7 +161,9 @@ test("the harps are over as he is past them, the waltz after its seconds on the 
   steps(waltz, 1);
   expect(waltz.beats.unmasked!.done).not.toBeNull();
 
-  const thunder = opened(2);
+  const thunder = opened(partOf("countertime"));
+  Object.assign(thunder.hero, { x: -30, y: -5, z: 366 });
+  thunder.s = S.trap + 1;
   playing(thunder, "countertime");
   const drums = THUNDER.lanes.map((z) => bring(thunder, { who: "drum", x: TRAP.x, y: -5, z }, "countertime"));
   for (let i = 0; i < 12 / STEP && thunder.own.goals.bowled < BOWLS; i++) {
@@ -172,7 +180,7 @@ test("the harps are over as he is past them, the waltz after its seconds on the 
 });
 
 test("the call light lets him on to the stage after a while in the wings", () => {
-  const w = opened(5);
+  const w = opened(partOf("wings"));
   Object.assign(w.hero, WINGS);
   w.s = S.wings + 5;
   steps(w, WINGS.waits - 0.5);
@@ -182,7 +190,7 @@ test("the call light lets him on to the stage after a while in the wings", () =>
 });
 
 test("the lift of the stage takes him down, two gifts wait on it, and thunder leaves room between its troughs", () => {
-  const w = opened(5);
+  const w = opened(partOf("wings"));
   Object.assign(w.beats["silent-scream"]!, { begun: 0, done: 0 });
   Object.assign(w.beats.wings!, { begun: 0, done: 0 });
   Object.assign(w.hero, { x: 13, y: 0, z: 340 });

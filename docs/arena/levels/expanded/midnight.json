@@ -1,0 +1,2905 @@
+{
+ "title": "The Puppet Causeway",
+ "level": "midnight",
+ "from": {
+  "long": 340
+ },
+ "idea": "Every toy plays with whoever comes near, with him and with the nightmares alike. First the toys play with him, along the way that is there now; then he goes inside them and winds them up himself, round the west by railway, doll’s house and music box; then he walks under, behind and above the show, and finds that nobody holds the strings but the Marionette.",
+ "landmark": "The Great Clock, north of everything. Seen from the curtain, the hand, the doll’s house, the hole in the scenery, the crosses and the bell hall; hidden in the paint shop, under the sea and in the cellar. Its hands move on with every part, from eight to twelve. Second landmark: the two crosses over the middle of the way, above him from the curtain on, under his feet in the last turn.",
+ "turns": [
+  {
+   "name": "The toys play with him",
+   "from": 0,
+   "to": 193.5,
+   "place": "The present way, 0 to 6 m high; crimson, tape yellow, mint and wood",
+   "hands": "The hand hangs slack and the string points west"
+  },
+  {
+   "name": "He winds the toys",
+   "from": 193.5,
+   "to": 641.2,
+   "place": "The west, 2 to 7.6 m high; turpentine green and raw wood, lamplit rose in the house, brass in the works",
+   "hands": "Back over carousel, hand and dominoes to the gate, which stays shut: the floor sinks"
+  },
+  {
+   "name": "Nobody holds the strings",
+   "from": 641.2,
+   "to": 1047.4,
+   "place": "From 7 m below the hall to 15 m above it; ink blue paper, bare canvas and rope, then moonlight on dark beams",
+   "hands": "He is let down on a string to where the Marionette will be"
+  }
+ ],
+ "moves": [
+  "No floor of the present level is moved: shift 0 m. Theatre, walk, terrace, bench, gallery, steps, carousel, pier, hand, quay, dominoes, bell hall, clock face and the scene at midnight keep their coordinates.",
+  "First break: the carousel. The way now goes round the south of its drum and out in the west (heading 105°) through a new gate; it comes back in the north-west (heading 38°). The gate of the pier opens after b-major, no longer after b-gallop.",
+  "Second break: the bell hall. After b-bell-hall a trap at its south edge (z -44.6) goes down; he comes back at the same edge, beside the trap (x -5.6). The rail there needs two openings. b-curtain-call waits until then, and the gate to the arena stays shut all the while.",
+  "The part of the carousel begins as the horses wake, not at the steps (24 m later), so that it can reach to the end of the railway.",
+  "The wall of the wings (z -135.3) gets a door at x 36, shut with a painted flat until the third turn.",
+  "Scenery in the way of the new stretches: the cog at (50, 2, -62), the cloud at (52, 11, -92), the cross at (2, 26, -100) with its strings, the star at (6, 17, -84). The strings of the hand (up to 4.5 m round it) pass 2 m north of the second cross."
+ ],
+ "build": {
+  "storeys": {
+   "from": -9.2,
+   "each": 8,
+   "count": 4,
+   "note": "Sea and cellar, main way with the ground floor of the house, its upper floor with the works, crosses. A lamp of the carousel or the theatre that hangs higher than 6.8 m is told with a height below it, or it lights the wrong storey."
+  },
+  "movers": [
+   "wagon-0 and wagon-1 (railway)",
+   "hand",
+   "trap",
+   "waves 0 to 4, walls only",
+   "cloud",
+   "bar (last string)",
+   "flats of the change of scene, walls only"
+  ],
+  "leaps": [
+   "shop to tin, tin to tin, tin to tin, tin to house: 2.9 to 3.4 m from edge to edge"
+  ],
+  "lostWays": "The way crosses its own old floors on the carousel, the stage and in the bell hall, more than 150 m later. A nightmare that has lost him asks alongPath without telling it where he is, and may walk after the wrong stretch: give it his place (minds.ts, seenWay), or keep these three fights free of what hides him.",
+  "stage": "The curtain is down again and the gate of the wings shut during b-benefit; the old gates must know in which visit they are.",
+  "newcomer": "nestdoll alone (b-first-doll), on the paint line, with Hussars, with Teeth in the house, as helper of the champion, in three mixtures, and before the gate.",
+  "champion": "b-major is a tin_hussar in gold braid with guard 0.65 while he stands and 2 while the horses have him down. It teaches what the Marionette asks: let it wreck itself on what stands around. b-knots teaches the other half: shoot what holds it from above."
+ },
+ "parts": [
+  {
+   "name": "The Toy Theatre",
+   "at": 0,
+   "plain": false,
+   "line": "Somebody has hung the puppets away. Not all of them sleep."
+  },
+  {
+   "name": "The Pendulum Walk",
+   "at": 32.7,
+   "plain": false,
+   "line": "There is the Great Clock. The way to it bends."
+  },
+  {
+   "name": "The Toymaker’s Bench",
+   "at": 94.5,
+   "plain": true,
+   "line": "You are as small as his toys. Mind the boxes."
+  },
+  {
+   "name": "The Midnight Carousel",
+   "at": 179.4,
+   "plain": false,
+   "line": "Nobody rides at this hour."
+  },
+  {
+   "name": "Unfinished Faces",
+   "at": 274.1,
+   "plain": true,
+   "line": "They wake as soon as they can look at you."
+  },
+  {
+   "name": "The Doll’s House",
+   "at": 344.3,
+   "plain": false,
+   "line": "At last a chair in your size."
+  },
+  {
+   "name": "The Works",
+   "at": 434.7,
+   "plain": true,
+   "line": "Somebody has to wind it."
+  },
+  {
+   "name": "The Wrong Way Round",
+   "at": 504.3,
+   "plain": false,
+   "line": "You wound it. Now it plays."
+  },
+  {
+   "name": "The Domino Fall",
+   "at": 594.8,
+   "plain": true,
+   "line": "One push, and there is a way."
+  },
+  {
+   "name": "The Paper Sea",
+   "at": 658.3,
+   "plain": false,
+   "line": "Every stage has a cellar."
+  },
+  {
+   "name": "Under the Stage",
+   "at": 751.4,
+   "plain": true,
+   "line": "This is where the thunder lives."
+  },
+  {
+   "name": "The Empty Wings",
+   "at": 845.4,
+   "plain": false,
+   "line": "You have been here. One hook is free."
+  },
+  {
+   "name": "The Crosses",
+   "at": 935.4,
+   "plain": true,
+   "line": "Look down. Nobody holds the strings."
+  },
+  {
+   "name": "Midnight",
+   "at": 1026.9,
+   "plain": false,
+   "line": "Twelve strokes. The Marionette descends."
+  }
+ ],
+ "path": [
+  {
+   "x": 38,
+   "y": 0,
+   "z": -131
+  },
+  {
+   "x": 31,
+   "y": 0,
+   "z": -128.6
+  },
+  {
+   "x": 25,
+   "y": 0,
+   "z": -129
+  },
+  {
+   "x": 17,
+   "y": 0,
+   "z": -128
+  },
+  {
+   "x": 14,
+   "y": 0,
+   "z": -122.5
+  },
+  {
+   "x": 14,
+   "y": 0,
+   "z": -119
+  },
+  {
+   "x": 14,
+   "y": 0,
+   "z": -113
+  },
+  {
+   "x": 14,
+   "y": 0,
+   "z": -111
+  },
+  {
+   "x": 13.85,
+   "y": 0.21,
+   "z": -108.31
+  },
+  {
+   "x": 13.4,
+   "y": 0.43,
+   "z": -105.66
+  },
+  {
+   "x": 12.65,
+   "y": 0.64,
+   "z": -103.07
+  },
+  {
+   "x": 11.62,
+   "y": 0.86,
+   "z": -100.59
+  },
+  {
+   "x": 10.32,
+   "y": 1.07,
+   "z": -98.23
+  },
+  {
+   "x": 8.76,
+   "y": 1.29,
+   "z": -96.04
+  },
+  {
+   "x": 6.97,
+   "y": 1.5,
+   "z": -94.03
+  },
+  {
+   "x": 4.96,
+   "y": 1.71,
+   "z": -92.24
+  },
+  {
+   "x": 2.77,
+   "y": 1.93,
+   "z": -90.68
+  },
+  {
+   "x": 0.41,
+   "y": 2.14,
+   "z": -89.38
+  },
+  {
+   "x": -2.07,
+   "y": 2.36,
+   "z": -88.35
+  },
+  {
+   "x": -4.66,
+   "y": 2.57,
+   "z": -87.6
+  },
+  {
+   "x": -7.31,
+   "y": 2.79,
+   "z": -87.15
+  },
+  {
+   "x": -10,
+   "y": 3,
+   "z": -87
+  },
+  {
+   "x": -13,
+   "y": 3,
+   "z": -87
+  },
+  {
+   "x": -25,
+   "y": 3,
+   "z": -87
+  },
+  {
+   "x": -27.5,
+   "y": 3,
+   "z": -87
+  },
+  {
+   "x": -35.4,
+   "y": 3,
+   "z": -85.4
+  },
+  {
+   "x": -36,
+   "y": 3,
+   "z": -76
+  },
+  {
+   "x": -30,
+   "y": 3,
+   "z": -71
+  },
+  {
+   "x": -25.2,
+   "y": 3,
+   "z": -71
+  },
+  {
+   "x": -19.5,
+   "y": 3,
+   "z": -69
+  },
+  {
+   "x": -12.8,
+   "y": 3,
+   "z": -73
+  },
+  {
+   "x": -6,
+   "y": 3,
+   "z": -69
+  },
+  {
+   "x": 0,
+   "y": 3,
+   "z": -71
+  },
+  {
+   "x": 2.1,
+   "y": 3,
+   "z": -71
+  },
+  {
+   "x": 9.3,
+   "y": 6,
+   "z": -71
+  },
+  {
+   "x": 12.4,
+   "y": 6,
+   "z": -70
+  },
+  {
+   "x": 12.8,
+   "y": 6,
+   "z": -69.0
+  },
+  {
+   "x": 13.95,
+   "y": 6,
+   "z": -71.8
+  },
+  {
+   "x": 15.8,
+   "y": 6,
+   "z": -74.2
+  },
+  {
+   "x": 18.2,
+   "y": 6,
+   "z": -76.05
+  },
+  {
+   "x": 21.0,
+   "y": 6,
+   "z": -77.2
+  },
+  {
+   "x": 24,
+   "y": 6,
+   "z": -77.6
+  },
+  {
+   "x": 27.0,
+   "y": 6,
+   "z": -77.2
+  },
+  {
+   "x": 29.8,
+   "y": 6,
+   "z": -76.05
+  },
+  {
+   "x": 32.2,
+   "y": 6,
+   "z": -74.2
+  },
+  {
+   "x": 34.05,
+   "y": 6,
+   "z": -71.8
+  },
+  {
+   "x": 35.2,
+   "y": 6,
+   "z": -69.0
+  },
+  {
+   "x": 39.5,
+   "y": 6,
+   "z": -69.4
+  },
+  {
+   "x": 49,
+   "y": 6,
+   "z": -69
+  },
+  {
+   "x": 54,
+   "y": 6,
+   "z": -69
+  },
+  {
+   "x": 57.36,
+   "y": 5.71,
+   "z": -69.19
+  },
+  {
+   "x": 60.68,
+   "y": 5.43,
+   "z": -69.75
+  },
+  {
+   "x": 63.91,
+   "y": 5.14,
+   "z": -70.68
+  },
+  {
+   "x": 67.02,
+   "y": 4.86,
+   "z": -71.97
+  },
+  {
+   "x": 69.96,
+   "y": 4.57,
+   "z": -73.6
+  },
+  {
+   "x": 72.7,
+   "y": 4.29,
+   "z": -75.55
+  },
+  {
+   "x": 75.21,
+   "y": 4,
+   "z": -77.79
+  },
+  {
+   "x": 77.45,
+   "y": 3.71,
+   "z": -80.3
+  },
+  {
+   "x": 79.4,
+   "y": 3.43,
+   "z": -83.04
+  },
+  {
+   "x": 81.03,
+   "y": 3.14,
+   "z": -85.98
+  },
+  {
+   "x": 82.32,
+   "y": 2.86,
+   "z": -89.09
+  },
+  {
+   "x": 83.25,
+   "y": 2.57,
+   "z": -92.32
+  },
+  {
+   "x": 83.81,
+   "y": 2.29,
+   "z": -95.64
+  },
+  {
+   "x": 84,
+   "y": 2,
+   "z": -99
+  },
+  {
+   "x": 84,
+   "y": 2,
+   "z": -105
+  },
+  {
+   "x": 84,
+   "y": 2,
+   "z": -111
+  },
+  {
+   "x": 83,
+   "y": 2,
+   "z": -124.6
+  },
+  {
+   "x": 91,
+   "y": 2,
+   "z": -125
+  },
+  {
+   "x": 96,
+   "y": 2,
+   "z": -119
+  },
+  {
+   "x": 101,
+   "y": 2,
+   "z": -118
+  },
+  {
+   "x": 106.6,
+   "y": 2,
+   "z": -114.4
+  },
+  {
+   "x": 107.4,
+   "y": 2,
+   "z": -106.8
+  },
+  {
+   "x": 103.4,
+   "y": 2,
+   "z": -100.2
+  },
+  {
+   "x": 102,
+   "y": 2,
+   "z": -93.4
+  },
+  {
+   "x": 101,
+   "y": 2,
+   "z": -87
+  },
+  {
+   "x": 100,
+   "y": 2,
+   "z": -73
+  },
+  {
+   "x": 101,
+   "y": 2,
+   "z": -62
+  },
+  {
+   "x": 107.3,
+   "y": 2,
+   "z": -59.6
+  },
+  {
+   "x": 107.4,
+   "y": 2,
+   "z": -60.3
+  },
+  {
+   "x": 107.4,
+   "y": 7.6,
+   "z": -73.4
+  },
+  {
+   "x": 107,
+   "y": 7.6,
+   "z": -76
+  },
+  {
+   "x": 103,
+   "y": 7.6,
+   "z": -82.4
+  },
+  {
+   "x": 99.4,
+   "y": 7.6,
+   "z": -77
+  },
+  {
+   "x": 99.5,
+   "y": 7.6,
+   "z": -71
+  },
+  {
+   "x": 100,
+   "y": 7.6,
+   "z": -58
+  },
+  {
+   "x": 100,
+   "y": 7.6,
+   "z": -51
+  },
+  {
+   "x": 98,
+   "y": 7.6,
+   "z": -43
+  },
+  {
+   "x": 74,
+   "y": 7.6,
+   "z": -41
+  },
+  {
+   "x": 70,
+   "y": 7.6,
+   "z": -40.5
+  },
+  {
+   "x": 62,
+   "y": 7.6,
+   "z": -36
+  },
+  {
+   "x": 55.4,
+   "y": 7.6,
+   "z": -40.6
+  },
+  {
+   "x": 53.6,
+   "y": 7.6,
+   "z": -41.4
+  },
+  {
+   "x": 42,
+   "y": 6.6,
+   "z": -45.6
+  },
+  {
+   "x": 33.4,
+   "y": 6,
+   "z": -53.2
+  },
+  {
+   "x": 31.14,
+   "y": 6,
+   "z": -56.86
+  },
+  {
+   "x": 28.96,
+   "y": 6,
+   "z": -55.52
+  },
+  {
+   "x": 26.54,
+   "y": 6,
+   "z": -54.68
+  },
+  {
+   "x": 24,
+   "y": 6,
+   "z": -54.4
+  },
+  {
+   "x": 24,
+   "y": 6,
+   "z": -52
+  },
+  {
+   "x": 24,
+   "y": 6,
+   "z": -43.9
+  },
+  {
+   "x": 23.26,
+   "y": 6.15,
+   "z": -44.02
+  },
+  {
+   "x": 21.19,
+   "y": 6.56,
+   "z": -44.35
+  },
+  {
+   "x": 18.0,
+   "y": 7.17,
+   "z": -44.86
+  },
+  {
+   "x": 13.93,
+   "y": 7.86,
+   "z": -45.51
+  },
+  {
+   "x": 9.19,
+   "y": 8.46,
+   "z": -46.26
+  },
+  {
+   "x": 4.01,
+   "y": 8.79,
+   "z": -47.09
+  },
+  {
+   "x": -1.4,
+   "y": 8.7,
+   "z": -47.95
+  },
+  {
+   "x": -6.81,
+   "y": 8.15,
+   "z": -48.81
+  },
+  {
+   "x": -11.99,
+   "y": 7.21,
+   "z": -49.64
+  },
+  {
+   "x": -16.73,
+   "y": 6.04,
+   "z": -50.39
+  },
+  {
+   "x": -20.8,
+   "y": 4.88,
+   "z": -51.04
+  },
+  {
+   "x": -23.99,
+   "y": 3.89,
+   "z": -51.55
+  },
+  {
+   "x": -26.06,
+   "y": 3.24,
+   "z": -51.88
+  },
+  {
+   "x": -26.8,
+   "y": 3.0,
+   "z": -52
+  },
+  {
+   "x": -31.6,
+   "y": 3,
+   "z": -52
+  },
+  {
+   "x": -35.3,
+   "y": 3,
+   "z": -50
+  },
+  {
+   "x": -35.5,
+   "y": 3,
+   "z": -46.4
+  },
+  {
+   "x": -35.32,
+   "y": 2.72,
+   "z": -44.39
+  },
+  {
+   "x": -33.96,
+   "y": 2.44,
+   "z": -41.48
+  },
+  {
+   "x": -31.49,
+   "y": 2.16,
+   "z": -39.42
+  },
+  {
+   "x": -28.38,
+   "y": 1.88,
+   "z": -38.61
+  },
+  {
+   "x": -25.14,
+   "y": 1.6,
+   "z": -38.6
+  },
+  {
+   "x": -21.9,
+   "y": 1.32,
+   "z": -38.6
+  },
+  {
+   "x": -18.66,
+   "y": 1.04,
+   "z": -38.6
+  },
+  {
+   "x": -15.42,
+   "y": 0.76,
+   "z": -38.6
+  },
+  {
+   "x": -12.18,
+   "y": 0.48,
+   "z": -38.6
+  },
+  {
+   "x": -8.94,
+   "y": 0.2,
+   "z": -38.6
+  },
+  {
+   "x": -6.6,
+   "y": 0,
+   "z": -38.6
+  },
+  {
+   "x": -1.5,
+   "y": 0,
+   "z": -35
+  },
+  {
+   "x": 0,
+   "y": 0,
+   "z": -39
+  },
+  {
+   "x": 0,
+   "y": 0,
+   "z": -44.6
+  },
+  {
+   "x": 0,
+   "y": -7,
+   "z": -44.6
+  },
+  {
+   "x": 1,
+   "y": -7,
+   "z": -49.4
+  },
+  {
+   "x": 8,
+   "y": -7,
+   "z": -55
+  },
+  {
+   "x": 1,
+   "y": -7,
+   "z": -61
+  },
+  {
+   "x": 9,
+   "y": -7,
+   "z": -67.5
+  },
+  {
+   "x": 5,
+   "y": -7,
+   "z": -74
+  },
+  {
+   "x": 4,
+   "y": -7,
+   "z": -78
+  },
+  {
+   "x": 1.4,
+   "y": -7,
+   "z": -84
+  },
+  {
+   "x": 0.4,
+   "y": -7,
+   "z": -86.4
+  },
+  {
+   "x": 0,
+   "y": -5.6,
+   "z": -89.4
+  },
+  {
+   "x": -1.6,
+   "y": -5.6,
+   "z": -96
+  },
+  {
+   "x": 1,
+   "y": -5.6,
+   "z": -102.6
+  },
+  {
+   "x": 3,
+   "y": -7,
+   "z": -106
+  },
+  {
+   "x": 9,
+   "y": -7,
+   "z": -112
+  },
+  {
+   "x": 13,
+   "y": -7,
+   "z": -118
+  },
+  {
+   "x": 14,
+   "y": -7,
+   "z": -121
+  },
+  {
+   "x": 14,
+   "y": -7,
+   "z": -129
+  },
+  {
+   "x": 20,
+   "y": -7,
+   "z": -135
+  },
+  {
+   "x": 20.4,
+   "y": -7,
+   "z": -141.4
+  },
+  {
+   "x": 18,
+   "y": -7,
+   "z": -141.6
+  },
+  {
+   "x": 1.6,
+   "y": 0,
+   "z": -141.6
+  },
+  {
+   "x": -1.6,
+   "y": 0,
+   "z": -142
+  },
+  {
+   "x": -1.4,
+   "y": 0,
+   "z": -149
+  },
+  {
+   "x": 12,
+   "y": 0,
+   "z": -150.4
+  },
+  {
+   "x": 24,
+   "y": 0,
+   "z": -148.6
+  },
+  {
+   "x": 35.6,
+   "y": 0,
+   "z": -149
+  },
+  {
+   "x": 36,
+   "y": 0,
+   "z": -143
+  },
+  {
+   "x": 36,
+   "y": 0,
+   "z": -134
+  },
+  {
+   "x": 33,
+   "y": 0,
+   "z": -128.4
+  },
+  {
+   "x": 26,
+   "y": 0,
+   "z": -127
+  },
+  {
+   "x": 16,
+   "y": 0,
+   "z": -130
+  },
+  {
+   "x": 9,
+   "y": 0,
+   "z": -125.4
+  },
+  {
+   "x": 6,
+   "y": 0.06,
+   "z": -123.4
+  },
+  {
+   "x": 6,
+   "y": 5.63,
+   "z": -123.19
+  },
+  {
+   "x": 5.52,
+   "y": 14.65,
+   "z": -118.86
+  },
+  {
+   "x": 5,
+   "y": 15,
+   "z": -115.4
+  },
+  {
+   "x": 4,
+   "y": 15,
+   "z": -111
+  },
+  {
+   "x": -1,
+   "y": 15,
+   "z": -101.6
+  },
+  {
+   "x": -3.4,
+   "y": 15,
+   "z": -96.4
+  },
+  {
+   "x": -8.4,
+   "y": 15,
+   "z": -90.6
+  },
+  {
+   "x": -8,
+   "y": 15,
+   "z": -82
+  },
+  {
+   "x": -10.6,
+   "y": 15,
+   "z": -70.6
+  },
+  {
+   "x": -15.4,
+   "y": 15,
+   "z": -64
+  },
+  {
+   "x": -12,
+   "y": 15,
+   "z": -57.4
+  },
+  {
+   "x": -11.4,
+   "y": 15,
+   "z": -54.4
+  },
+  {
+   "x": -9.27,
+   "y": 12.79,
+   "z": -50.07
+  },
+  {
+   "x": -6.64,
+   "y": 7.22,
+   "z": -45.86
+  },
+  {
+   "x": -5.72,
+   "y": 2.5,
+   "z": -44.45
+  },
+  {
+   "x": -5.6,
+   "y": 0,
+   "z": -44.2
+  },
+  {
+   "x": -5,
+   "y": 0,
+   "z": -41.4
+  },
+  {
+   "x": -2.4,
+   "y": 0,
+   "z": -34
+  },
+  {
+   "x": 1.6,
+   "y": 0,
+   "z": -28
+  },
+  {
+   "x": 0,
+   "y": 0,
+   "z": -23
+  },
+  {
+   "x": 0,
+   "y": 0,
+   "z": -20
+  },
+  {
+   "x": 0,
+   "y": 0,
+   "z": -14
+  },
+  {
+   "x": 0,
+   "y": 0,
+   "z": 0
+  }
+ ],
+ "places": [
+  {
+   "name": "",
+   "shape": "box",
+   "x": 1.5,
+   "y": -7,
+   "z": -49.6,
+   "hw": 4.5,
+   "hd": 2.9,
+   "kind": "new"
+  },
+  {
+   "name": "Paper sea",
+   "shape": "box",
+   "x": 5,
+   "y": -7,
+   "z": -63.1,
+   "hw": 8,
+   "hd": 10.9,
+   "kind": "new"
+  },
+  {
+   "name": "Holes; then the ship",
+   "shape": "box",
+   "x": 5,
+   "y": -7,
+   "z": -80.3,
+   "hw": 8,
+   "hd": 6.3,
+   "kind": "new"
+  },
+  {
+   "name": "",
+   "shape": "box",
+   "x": 0.2,
+   "y": -6.3,
+   "z": -87.6,
+   "hw": 2,
+   "hd": 1.4,
+   "kind": "new"
+  },
+  {
+   "name": "",
+   "shape": "box",
+   "x": -0.6,
+   "y": -5.6,
+   "z": -96,
+   "hw": 4.6,
+   "hd": 7.4,
+   "kind": "new"
+  },
+  {
+   "name": "",
+   "shape": "box",
+   "x": 2,
+   "y": -6.3,
+   "z": -104.6,
+   "hw": 2,
+   "hd": 1.5,
+   "kind": "new"
+  },
+  {
+   "name": "",
+   "shape": "box",
+   "x": 8.4,
+   "y": -7,
+   "z": -112.2,
+   "hw": 6.8,
+   "hd": 7.2,
+   "kind": "new"
+  },
+  {
+   "name": "",
+   "shape": "box",
+   "x": 14,
+   "y": -7,
+   "z": -127.8,
+   "hw": 10.4,
+   "hd": 8.6,
+   "kind": "new"
+  },
+  {
+   "name": "",
+   "shape": "box",
+   "x": 20,
+   "y": -7,
+   "z": -140,
+   "hw": 2.6,
+   "hd": 3.6,
+   "kind": "new"
+  },
+  {
+   "name": "Ramp",
+   "shape": "box",
+   "x": 9.8,
+   "y": -3.5,
+   "z": -141.6,
+   "hw": 8.2,
+   "hd": 2,
+   "kind": "new"
+  },
+  {
+   "name": "",
+   "shape": "box",
+   "x": -1.6,
+   "y": 0,
+   "z": -142.4,
+   "hw": 3.2,
+   "hd": 2.8,
+   "kind": "new"
+  },
+  {
+   "name": "Behind the flats",
+   "shape": "box",
+   "x": 16,
+   "y": 0,
+   "z": -149.6,
+   "hw": 21,
+   "hd": 5,
+   "kind": "new"
+  },
+  {
+   "name": "",
+   "shape": "box",
+   "x": 36,
+   "y": 0,
+   "z": -139.8,
+   "hw": 2.6,
+   "hd": 4.8,
+   "kind": "new"
+  },
+  {
+   "name": "Wings",
+   "shape": "box",
+   "x": 33,
+   "y": 0,
+   "z": -130,
+   "hw": 7.2,
+   "hd": 5,
+   "kind": "changed"
+  },
+  {
+   "name": "Stage, cellar below",
+   "shape": "box",
+   "x": 14,
+   "y": 0,
+   "z": -128,
+   "hw": 12.2,
+   "hd": 9,
+   "kind": "changed"
+  },
+  {
+   "name": "",
+   "shape": "box",
+   "x": 14,
+   "y": 0,
+   "z": -114.8,
+   "hw": 3.6,
+   "hd": 4.5,
+   "kind": "kept"
+  },
+  {
+   "name": "Pendulums",
+   "shape": "poly",
+   "points": [
+    [
+     -10,
+     -83.6
+    ],
+    [
+     -6.93,
+     -83.77
+    ],
+    [
+     -3.9,
+     -84.29
+    ],
+    [
+     -0.95,
+     -85.14
+    ],
+    [
+     1.89,
+     -86.31
+    ],
+    [
+     4.58,
+     -87.8
+    ],
+    [
+     7.08,
+     -89.58
+    ],
+    [
+     9.37,
+     -91.63
+    ],
+    [
+     11.42,
+     -93.92
+    ],
+    [
+     13.2,
+     -96.42
+    ],
+    [
+     14.69,
+     -99.11
+    ],
+    [
+     15.86,
+     -101.95
+    ],
+    [
+     16.71,
+     -104.9
+    ],
+    [
+     17.23,
+     -107.93
+    ],
+    [
+     17.4,
+     -111
+    ],
+    [
+     10.6,
+     -111
+    ],
+    [
+     10.47,
+     -108.69
+    ],
+    [
+     10.08,
+     -106.42
+    ],
+    [
+     9.44,
+     -104.2
+    ],
+    [
+     8.56,
+     -102.06
+    ],
+    [
+     7.44,
+     -100.04
+    ],
+    [
+     6.11,
+     -98.16
+    ],
+    [
+     4.57,
+     -96.43
+    ],
+    [
+     2.84,
+     -94.89
+    ],
+    [
+     0.96,
+     -93.56
+    ],
+    [
+     -1.06,
+     -92.44
+    ],
+    [
+     -3.2,
+     -91.56
+    ],
+    [
+     -5.42,
+     -90.92
+    ],
+    [
+     -7.69,
+     -90.53
+    ],
+    [
+     -10,
+     -90.4
+    ]
+   ],
+   "y": 1.5,
+   "kind": "kept"
+  },
+  {
+   "name": "Terrace",
+   "shape": "box",
+   "x": -17.6,
+   "y": 3,
+   "z": -87,
+   "hw": 8.4,
+   "hd": 6,
+   "kind": "kept"
+  },
+  {
+   "name": "Bench",
+   "shape": "box",
+   "x": -36,
+   "y": 3,
+   "z": -80,
+   "hw": 10.3,
+   "hd": 13,
+   "kind": "kept"
+  },
+  {
+   "name": "Paper gallery",
+   "shape": "box",
+   "x": -12,
+   "y": 3,
+   "z": -71,
+   "hw": 14.4,
+   "hd": 4.5,
+   "kind": "kept"
+  },
+  {
+   "name": "",
+   "shape": "box",
+   "x": 7,
+   "y": 5,
+   "z": -71,
+   "hw": 5,
+   "hd": 3.6,
+   "kind": "kept"
+  },
+  {
+   "name": "Carousel",
+   "shape": "ring",
+   "x": 24,
+   "y": 6,
+   "z": -66,
+   "r": 14,
+   "kind": "changed",
+   "inner": 2.4
+  },
+  {
+   "name": "Pier",
+   "shape": "box",
+   "x": 24,
+   "y": 6,
+   "z": -50.6,
+   "hw": 3.6,
+   "hd": 2.7,
+   "kind": "kept"
+  },
+  {
+   "name": "Hand",
+   "shape": "ring",
+   "x": 24,
+   "y": 6,
+   "z": -43.9,
+   "r": 4.3,
+   "kind": "changed",
+   "goes": true
+  },
+  {
+   "name": "Quay",
+   "shape": "box",
+   "x": -35.5,
+   "y": 3,
+   "z": -52,
+   "hw": 4.8,
+   "hd": 6.2,
+   "kind": "kept"
+  },
+  {
+   "name": "",
+   "shape": "box",
+   "x": -35.32338274159439,
+   "y": 2.7199999999999998,
+   "z": -44.39290891097103,
+   "hw": 1.75,
+   "hd": 2.15,
+   "kind": "kept",
+   "turn": 0.219,
+   "goes": true
+  },
+  {
+   "name": "",
+   "shape": "box",
+   "x": -33.96062654611464,
+   "y": 2.44,
+   "z": -41.48191893753814,
+   "hw": 1.75,
+   "hd": 2.15,
+   "kind": "kept",
+   "turn": 0.657,
+   "goes": true
+  },
+  {
+   "name": "",
+   "shape": "box",
+   "x": -31.49221038205512,
+   "y": 2.16,
+   "z": -39.423305638553856,
+   "hw": 1.75,
+   "hd": 2.15,
+   "kind": "kept",
+   "turn": 1.095,
+   "goes": true
+  },
+  {
+   "name": "",
+   "shape": "box",
+   "x": -28.38382318504768,
+   "y": 1.88,
+   "z": -38.605444949178526,
+   "hw": 1.75,
+   "hd": 2.15,
+   "kind": "kept",
+   "turn": 1.532,
+   "goes": true
+  },
+  {
+   "name": "",
+   "shape": "box",
+   "x": -25.143892818282232,
+   "y": 1.5999999999999999,
+   "z": -38.6,
+   "hw": 1.75,
+   "hd": 2.15,
+   "kind": "kept",
+   "turn": 1.571,
+   "goes": true
+  },
+  {
+   "name": "",
+   "shape": "box",
+   "x": -21.903892818282237,
+   "y": 1.3199999999999998,
+   "z": -38.6,
+   "hw": 1.75,
+   "hd": 2.15,
+   "kind": "kept",
+   "turn": 1.571,
+   "goes": true
+  },
+  {
+   "name": "",
+   "shape": "box",
+   "x": -18.663892818282235,
+   "y": 1.0399999999999998,
+   "z": -38.6,
+   "hw": 1.75,
+   "hd": 2.15,
+   "kind": "kept",
+   "turn": 1.571,
+   "goes": true
+  },
+  {
+   "name": "",
+   "shape": "box",
+   "x": -15.423892818282235,
+   "y": 0.7599999999999998,
+   "z": -38.6,
+   "hw": 1.75,
+   "hd": 2.15,
+   "kind": "kept",
+   "turn": 1.571,
+   "goes": true
+  },
+  {
+   "name": "",
+   "shape": "box",
+   "x": -12.183892818282233,
+   "y": 0.47999999999999954,
+   "z": -38.6,
+   "hw": 1.75,
+   "hd": 2.15,
+   "kind": "kept",
+   "turn": 1.571,
+   "goes": true
+  },
+  {
+   "name": "",
+   "shape": "box",
+   "x": -8.943892818282235,
+   "y": 0.19999999999999973,
+   "z": -38.6,
+   "hw": 1.75,
+   "hd": 2.15,
+   "kind": "kept",
+   "turn": 1.571,
+   "goes": true
+  },
+  {
+   "name": "Bell hall",
+   "shape": "box",
+   "x": 0,
+   "y": 0,
+   "z": -27.7,
+   "hw": 7.6,
+   "hd": 14.4,
+   "kind": "changed"
+  },
+  {
+   "name": "",
+   "shape": "box",
+   "x": 0,
+   "y": 0,
+   "z": -44.6,
+   "hw": 3,
+   "hd": 2.4,
+   "kind": "new",
+   "goes": true
+  },
+  {
+   "name": "",
+   "shape": "box",
+   "x": 0,
+   "y": 0,
+   "z": -14,
+   "hw": 3.9,
+   "hd": 2.4,
+   "kind": "kept"
+  },
+  {
+   "name": "Clock face",
+   "shape": "ring",
+   "x": 0,
+   "y": 0,
+   "z": 0,
+   "r": 14,
+   "kind": "kept"
+  },
+  {
+   "name": "",
+   "shape": "box",
+   "x": 45.95,
+   "y": 6,
+   "z": -67,
+   "hw": 7.45,
+   "hd": 6,
+   "kind": "new"
+  },
+  {
+   "name": "Station, railway",
+   "shape": "poly",
+   "points": [
+    [
+     54,
+     -66.6
+    ],
+    [
+     57.63,
+     -66.8
+    ],
+    [
+     61.21,
+     -67.41
+    ],
+    [
+     64.7,
+     -68.42
+    ],
+    [
+     68.06,
+     -69.81
+    ],
+    [
+     71.24,
+     -71.57
+    ],
+    [
+     74.2,
+     -73.67
+    ],
+    [
+     76.91,
+     -76.09
+    ],
+    [
+     79.33,
+     -78.8
+    ],
+    [
+     81.43,
+     -81.76
+    ],
+    [
+     83.19,
+     -84.94
+    ],
+    [
+     84.58,
+     -88.3
+    ],
+    [
+     85.59,
+     -91.79
+    ],
+    [
+     86.2,
+     -95.37
+    ],
+    [
+     86.4,
+     -99
+    ],
+    [
+     81.6,
+     -99
+    ],
+    [
+     81.43,
+     -95.91
+    ],
+    [
+     80.91,
+     -92.86
+    ],
+    [
+     80.05,
+     -89.88
+    ],
+    [
+     78.87,
+     -87.02
+    ],
+    [
+     77.37,
+     -84.32
+    ],
+    [
+     75.58,
+     -81.79
+    ],
+    [
+     73.52,
+     -79.48
+    ],
+    [
+     71.21,
+     -77.42
+    ],
+    [
+     68.68,
+     -75.63
+    ],
+    [
+     65.98,
+     -74.13
+    ],
+    [
+     63.12,
+     -72.95
+    ],
+    [
+     60.14,
+     -72.09
+    ],
+    [
+     57.09,
+     -71.57
+    ],
+    [
+     54,
+     -71.4
+    ]
+   ],
+   "y": 4,
+   "kind": "new",
+   "goes": true
+  },
+  {
+   "name": "",
+   "shape": "box",
+   "x": 84,
+   "y": 2,
+   "z": -104,
+   "hw": 2.4,
+   "hd": 5,
+   "kind": "new",
+   "goes": true
+  },
+  {
+   "name": "Paint shop",
+   "shape": "box",
+   "x": 86,
+   "y": 2,
+   "z": -119,
+   "hw": 11,
+   "hd": 10.1,
+   "kind": "new"
+  },
+  {
+   "name": "",
+   "shape": "ring",
+   "x": 106.6,
+   "y": 2,
+   "z": -114.4,
+   "r": 2.4,
+   "kind": "new"
+  },
+  {
+   "name": "",
+   "shape": "box",
+   "x": 99,
+   "y": 2,
+   "z": -118.4,
+   "hw": 2.2,
+   "hd": 1.8,
+   "kind": "new"
+  },
+  {
+   "name": "Paint tins",
+   "shape": "ring",
+   "x": 107.4,
+   "y": 2,
+   "z": -106.8,
+   "r": 2.4,
+   "kind": "new"
+  },
+  {
+   "name": "",
+   "shape": "ring",
+   "x": 103.4,
+   "y": 2,
+   "z": -100.2,
+   "r": 2.4,
+   "kind": "new"
+  },
+  {
+   "name": "Doll’s house",
+   "shape": "box",
+   "x": 102,
+   "y": 2,
+   "z": -91.1,
+   "hw": 3,
+   "hd": 3.3,
+   "kind": "new"
+  },
+  {
+   "name": "",
+   "shape": "box",
+   "x": 102,
+   "y": 2,
+   "z": -73,
+   "hw": 7,
+   "hd": 15,
+   "kind": "new"
+  },
+  {
+   "name": "",
+   "shape": "box",
+   "x": 107.4,
+   "y": 5,
+   "z": -66.8,
+   "hw": 1.6,
+   "hd": 6.6,
+   "kind": "changed"
+  },
+  {
+   "name": "",
+   "shape": "box",
+   "x": 100,
+   "y": 7.6,
+   "z": -53,
+   "hw": 2.2,
+   "hd": 5.2,
+   "kind": "new"
+  },
+  {
+   "name": "Music barrel",
+   "shape": "box",
+   "x": 87.4,
+   "y": 7.6,
+   "z": -42.4,
+   "hw": 13.4,
+   "hd": 5.4,
+   "kind": "new"
+  },
+  {
+   "name": "Great key",
+   "shape": "ring",
+   "x": 62,
+   "y": 7.6,
+   "z": -40,
+   "r": 9,
+   "kind": "new"
+  },
+  {
+   "name": "",
+   "shape": "box",
+   "x": 72.5,
+   "y": 7.6,
+   "z": -41,
+   "hw": 1.8,
+   "hd": 2.6,
+   "kind": "new"
+  },
+  {
+   "name": "",
+   "shape": "box",
+   "x": 48,
+   "y": 7,
+   "z": -43.6,
+   "hw": 2.6,
+   "hd": 6.6,
+   "kind": "new",
+   "turn": -1.918
+  },
+  {
+   "name": "Ribbon",
+   "shape": "box",
+   "x": 37,
+   "y": 6.3,
+   "z": -50.2,
+   "hw": 2.6,
+   "hd": 7.2,
+   "kind": "new",
+   "turn": -2.295
+  },
+  {
+   "name": "Cloud",
+   "shape": "ring",
+   "x": 6,
+   "y": 0.1,
+   "z": -123.4,
+   "r": 2.6,
+   "kind": "new",
+   "goes": true
+  },
+  {
+   "name": "Fly deck",
+   "shape": "box",
+   "x": 4,
+   "y": 15,
+   "z": -110.2,
+   "hw": 3.4,
+   "hd": 3.2,
+   "kind": "new"
+  },
+  {
+   "name": "",
+   "shape": "box",
+   "x": -0.6,
+   "y": 15,
+   "z": -102,
+   "hw": 1.8,
+   "hd": 6.6,
+   "kind": "new",
+   "turn": -0.464
+  },
+  {
+   "name": "First cross",
+   "shape": "ring",
+   "x": -6,
+   "y": 15,
+   "z": -89.6,
+   "r": 7.5,
+   "kind": "new"
+  },
+  {
+   "name": "",
+   "shape": "box",
+   "x": -9,
+   "y": 15,
+   "z": -76.8,
+   "hw": 1.8,
+   "hd": 6.2,
+   "kind": "new",
+   "turn": -0.227
+  },
+  {
+   "name": "Second cross",
+   "shape": "ring",
+   "x": -12,
+   "y": 15,
+   "z": -64,
+   "r": 7.5,
+   "kind": "new",
+   "inner": 1.6
+  },
+  {
+   "name": "",
+   "shape": "ring",
+   "x": -5.6,
+   "y": 0.1,
+   "z": -44.7,
+   "r": 2.3,
+   "kind": "new",
+   "goes": true
+  }
+ ],
+ "beats": [
+  {
+   "id": "b-wake",
+   "name": "Among the hung puppets",
+   "at": 0,
+   "kind": "quiet",
+   "heat": 1,
+   "is": "kept",
+   "idea": "Rows of puppets hang in the dark wings and turn their heads after him, until the shutter before the stage goes up. One hook among them is empty."
+  },
+  {
+   "id": "b-limelight",
+   "name": "Limelight",
+   "at": 16.4,
+   "kind": "fight",
+   "heat": 3,
+   "is": "kept",
+   "idea": "A lamp goes on, and a tin soldier stands in it: in its wandering light every shot counts twice.",
+   "who": [
+    "tin_hussar ×1",
+    "cuckoo ×1"
+   ]
+  },
+  {
+   "id": "b-reveal",
+   "name": "The curtain",
+   "at": 31.2,
+   "kind": "quiet",
+   "heat": 1,
+   "is": "kept",
+   "idea": "The great curtain rises, and beyond everything stands the Great Clock. High above the way hang the crosses that all strings run to."
+  },
+  {
+   "id": "b-pendulums",
+   "name": "Pendulums",
+   "at": 37.2,
+   "kind": "puzzle",
+   "heat": 3,
+   "is": "kept",
+   "idea": "Three pendulums cross a bridge that climbs and bends, each a beat behind the last."
+  },
+  {
+   "id": "b-lured",
+   "name": "Two latches",
+   "at": 42.2,
+   "kind": "fight",
+   "heat": 5,
+   "is": "kept",
+   "idea": "Two latches hold the gate at the head of the bridge, and spring when a pendulum strikes a nightmare.",
+   "who": [
+    "teeth ×2",
+    "tin_hussar ×1"
+   ]
+  },
+  {
+   "id": "b-duel",
+   "name": "Duel on the terrace",
+   "at": 81.0,
+   "kind": "fight",
+   "heat": 5,
+   "is": "kept",
+   "idea": "A Tin Hussar duels on the terrace while the doors of two tall cuckoo houses fly open.",
+   "who": [
+    "tin_hussar ×1",
+    "cuckoo ×2",
+    "stitcher ×1"
+   ]
+  },
+  {
+   "id": "b-jacks",
+   "name": "Boxes",
+   "at": 97.5,
+   "kind": "puzzle",
+   "heat": 6,
+   "is": "kept",
+   "idea": "Three jack-in-the-boxes crank themselves up and strike along red lanes, until he jams the crank of each.",
+   "who": [
+    "clacker ×1",
+    "tin_hussar ×2",
+    "stitcher ×1"
+   ]
+  },
+  {
+   "id": "b-rehearsal",
+   "name": "Rehearsal",
+   "at": 110.5,
+   "kind": "fight",
+   "heat": 6,
+   "is": "kept",
+   "idea": "Two Hussars march in step between the mask flats: whoever is wound up too far whirls through the other. On the shelf behind them stands a row of nesting dolls, and one has turned round.",
+   "who": [
+    "tin_hussar ×2",
+    "cuckoo ×1"
+   ]
+  },
+  {
+   "id": "b-paper",
+   "name": "Shadows on paper",
+   "at": 125.6,
+   "kind": "puzzle",
+   "heat": 5,
+   "is": "changed",
+   "idea": "Paper screens cross the gallery: a shadow tells who waits behind, a soldier or a laughing head, and three shots tear them.",
+   "who": [
+    "tin_hussar ×1",
+    "cuckoo ×1",
+    "clacker ×1"
+   ]
+  },
+  {
+   "id": "b-still",
+   "name": "The still ring",
+   "at": 154.8,
+   "kind": "quiet",
+   "heat": 1,
+   "is": "kept",
+   "idea": "The carousel stands still in the moonlight, with a heart and a star inside its ring."
+  },
+  {
+   "id": "b-gallop",
+   "name": "Gallop",
+   "at": 179.8,
+   "kind": "fight",
+   "heat": 7,
+   "is": "kept",
+   "idea": "The carousel wakes: its horses gallop round, and ride down whoever stands on their track.",
+   "who": [
+    "crone ×2",
+    "teeth ×3",
+    "tin_hussar ×3"
+   ]
+  },
+  {
+   "id": "b-slack",
+   "name": "The slack hand",
+   "at": 193.5,
+   "kind": "quiet",
+   "heat": 1,
+   "is": "new",
+   "idea": "Behind the bars of the pier the wooden hand hangs limp: its string runs away over the void to a great key far in the west. The gate to the toy station opens."
+  },
+  {
+   "id": "b-first-doll",
+   "name": "One, and one more inside",
+   "at": 203.5,
+   "kind": "fight",
+   "heat": 4,
+   "is": "new",
+   "idea": "A single nesting doll stands behind the luggage scales. It falls open into two, and each of these into two again: the first meeting, with nobody else there.",
+   "who": [
+    "nestdoll ×1"
+   ]
+  },
+  {
+   "id": "b-train",
+   "name": "Three halts",
+   "at": 212.0,
+   "kind": "set",
+   "heat": 5,
+   "is": "new",
+   "idea": "A clockwork train carries him off on two open wagons. At three little halts passengers stand like toys, and whoever he has not shot from the wagon climbs on.",
+   "who": [
+    "teeth ×2",
+    "clacker ×1",
+    "cuckoo ×1"
+   ]
+  },
+  {
+   "id": "b-tunnel",
+   "name": "Under the books",
+   "at": 247.0,
+   "kind": "travel",
+   "heat": 2,
+   "is": "new",
+   "idea": "The line dips through a tunnel of leaning books. It is dark but for his own light, and rows of wooden heads without faces look down from the shelves."
+  },
+  {
+   "id": "b-line",
+   "name": "The paint line",
+   "at": 276.3,
+   "kind": "puzzle",
+   "heat": 6,
+   "is": "new",
+   "idea": "Blank dolls ride past under a row of brushes, and each that gets a face wakes up. Three amber paint pots feed the brushes: break them, and the line stands still.",
+   "who": [
+    "nestdoll ×2",
+    "stitcher ×3",
+    "clacker ×2"
+   ]
+  },
+  {
+   "id": "b-varnish",
+   "name": "Wet varnish",
+   "at": 289.3,
+   "kind": "fight",
+   "heat": 6,
+   "is": "new",
+   "idea": "The broken pots have run out over the floor. On the wet colour nobody can stop: a Hussar who charges there slides on and into whatever stands in his way.",
+   "who": [
+    "tin_hussar ×6",
+    "teeth ×3",
+    "nestdoll ×1"
+   ]
+  },
+  {
+   "id": "b-tins",
+   "name": "From tin to tin",
+   "at": 309.8,
+   "kind": "travel",
+   "heat": 2,
+   "is": "new",
+   "idea": "Three open paint tins stand in the night like stepping stones: he leaps from lid to lid while each one sinks slowly under his weight."
+  },
+  {
+   "id": "b-at-home",
+   "name": "A house of his own size",
+   "at": 344.5,
+   "kind": "quiet",
+   "heat": 1,
+   "is": "new",
+   "idea": "The doll’s house: for the first time table, kettle and chair fit him. The long wall towards the void is missing, and outside a huge painted eye goes slowly past."
+  },
+  {
+   "id": "b-mouseholes",
+   "name": "Mouse holes",
+   "at": 360.8,
+   "kind": "fight",
+   "heat": 6,
+   "is": "new",
+   "idea": "Between kitchen and parlour the wall has mouse holes. The large doll must take the door; what is small enough runs through the holes and comes from the other side.",
+   "who": [
+    "nestdoll ×4",
+    "teeth ×4",
+    "latchjaw ×2"
+   ]
+  },
+  {
+   "id": "b-folding-stair",
+   "name": "The stair that folds",
+   "at": 375.8,
+   "kind": "puzzle",
+   "heat": 4,
+   "is": "new",
+   "idea": "Every few seconds the steps clap flat with a rattle and the stair is a slide: whoever is on it, he or they, goes down to the bottom.",
+   "who": [
+    "clacker ×1"
+   ]
+  },
+  {
+   "id": "b-humps",
+   "name": "Three beds, two sleepers",
+   "at": 395.7,
+   "kind": "fight",
+   "heat": 6,
+   "is": "new",
+   "idea": "Three beds in the nursery, each with a hump under the blanket. Two of them breathe, and the third is a pillow with a star before it.",
+   "who": [
+    "tucked ×2",
+    "cuckoo ×3",
+    "nestdoll ×5"
+   ]
+  },
+  {
+   "id": "b-window",
+   "name": "What the house looks at",
+   "at": 417.7,
+   "kind": "quiet",
+   "heat": 1,
+   "is": "new",
+   "idea": "The bedroom is open to the night: far off the carousel stands dark, the limp hand beside it, and behind both the Great Clock shows almost ten. A heart lies on the sill."
+  },
+  {
+   "id": "b-barrel",
+   "name": "The pinned barrel",
+   "at": 438.7,
+   "kind": "puzzle",
+   "heat": 4,
+   "is": "new",
+   "idea": "The bridge is the barrel of a giant music box. Rows of brass pins come over it one after another, each row with one gap, and each plays a note as it passes the comb."
+  },
+  {
+   "id": "b-wind",
+   "name": "The great key",
+   "at": 473.1,
+   "kind": "set",
+   "heat": 7,
+   "is": "new",
+   "idea": "The key only turns while he stands on its plate, and runs back when he is driven off. They come from both sides to push him down; four turns wind the whole works.",
+   "who": [
+    "tin_hussar ×6",
+    "teeth ×5",
+    "cuckoo ×4",
+    "latchjaw ×2"
+   ]
+  },
+  {
+   "id": "b-tune",
+   "name": "A tune in paper",
+   "at": 489.3,
+   "kind": "travel",
+   "heat": 2,
+   "is": "new",
+   "idea": "He goes down the long punched ribbon of the tune he has wound. Its holes light up in time under his feet, the hand rises on its string, and the carousel begins to turn, the wrong way round."
+  },
+  {
+   "id": "b-major",
+   "name": "The Drum Major",
+   "at": 517.5,
+   "kind": "fight",
+   "heat": 8,
+   "is": "new",
+   "idea": "The carousel again, its roof in rags and its lamps red, the horses galloping backwards and faster. A Hussar in gold braid charges across their track: led into their way he lies there, and then every shot counts.",
+   "who": [
+    "tin_hussar ×1",
+    "crone ×2",
+    "nestdoll ×2",
+    "cuckoo ×3"
+   ]
+  },
+  {
+   "id": "b-hand",
+   "name": "The hand",
+   "at": 527.5,
+   "kind": "quiet",
+   "heat": 1,
+   "is": "changed",
+   "idea": "The open wooden hand, wound up by himself this time, carries him through the night past the face of the clock."
+  },
+  {
+   "id": "b-face",
+   "name": "The shadow on the dial",
+   "at": 561.6,
+   "kind": "set",
+   "heat": 2,
+   "is": "new",
+   "idea": "Halfway across the clock strikes, the hand stops for a breath, and over the lit dial goes the shadow of something large that hangs on strings."
+  },
+  {
+   "id": "b-quay",
+   "name": "Before the first stone",
+   "at": 595.3,
+   "kind": "fight",
+   "heat": 4,
+   "is": "changed",
+   "idea": "On the quay a Hussar stands like a toy before ten dominoes, his back to the hand, and a Hair-Locket behind him draws the hurt ones to itself.",
+   "who": [
+    "tin_hussar ×4",
+    "locket ×1",
+    "cuckoo ×2"
+   ]
+  },
+  {
+   "id": "b-dominoes",
+   "name": "Dominoes",
+   "at": 601.5,
+   "kind": "puzzle",
+   "heat": 2,
+   "is": "kept",
+   "idea": "He leans on the first domino, and they fall, one after another, and lie as a bridge."
+  },
+  {
+   "id": "b-file",
+   "name": "In single file",
+   "at": 606.6,
+   "kind": "fight",
+   "heat": 5,
+   "is": "kept",
+   "idea": "The fallen dominoes are a bare spine over the void, and Cuckoos dive at whoever crosses it.",
+   "who": [
+    "cuckoo ×3"
+   ]
+  },
+  {
+   "id": "b-bell-hall",
+   "name": "Under the bells",
+   "at": 636.2,
+   "kind": "fight",
+   "heat": 6,
+   "is": "kept",
+   "idea": "A Hussar charges under the bells, across the widest pendulum of all. The gate to the clock stands before him, and stays shut.",
+   "who": [
+    "tin_hussar ×4",
+    "cuckoo ×2",
+    "clacker ×2"
+   ]
+  },
+  {
+   "id": "b-trap",
+   "name": "The trap",
+   "at": 641.2,
+   "kind": "set",
+   "heat": 2,
+   "is": "new",
+   "idea": "It is a stage after all: the boards behind the hall are a trap, and sink with him, slowly and creaking, out of sight of the clock."
+  },
+  {
+   "id": "b-waves",
+   "name": "Waves on rollers",
+   "at": 662.2,
+   "kind": "puzzle",
+   "heat": 4,
+   "is": "new",
+   "idea": "The sea behind the theatre: five rows of cut-out waves slide to and fro on rollers. Each has one gap, and a wave that meets him or them sweeps them along."
+  },
+  {
+   "id": "b-pits",
+   "name": "Holes in the water",
+   "at": 701.4,
+   "kind": "fight",
+   "heat": 6,
+   "is": "new",
+   "idea": "Two of the dark places in the paper sea walk. A Well-Crawler swallows whoever is thrown against its rim, and a wave throws well.",
+   "who": [
+    "wellwalker ×2",
+    "teeth ×7",
+    "nestdoll ×1"
+   ]
+  },
+  {
+   "id": "b-cannon",
+   "name": "The ship’s gun",
+   "at": 717.1,
+   "kind": "fight",
+   "heat": 6,
+   "is": "new",
+   "idea": "On the deck a toy cannon turns slowly from side to side. A shot at its amber fuse fires it along the line in which it points just then.",
+   "who": [
+    "tin_hussar ×4",
+    "teeth ×5",
+    "winder ×1"
+   ]
+  },
+  {
+   "id": "b-model",
+   "name": "The small theatre",
+   "at": 738.0,
+   "kind": "quiet",
+   "heat": 1,
+   "is": "new",
+   "idea": "Before the cellar stands a model of this whole theatre with a lamp in it, and in the model a small man in a blue coat who moves when he moves. A star lies beside it."
+  },
+  {
+   "id": "b-thunder",
+   "name": "Thunder",
+   "at": 753.9,
+   "kind": "puzzle",
+   "heat": 5,
+   "is": "new",
+   "idea": "Here thunder is made: iron balls run down three wooden troughs across the cellar, one after another, and roll over whoever stands in the way.",
+   "who": [
+    "latchjaw ×3",
+    "tin_hussar ×3",
+    "clacker ×2"
+   ]
+  },
+  {
+   "id": "b-sandbags",
+   "name": "Counterweights",
+   "at": 777.7,
+   "kind": "travel",
+   "heat": 3,
+   "is": "new",
+   "idea": "The way up behind the scenery. Sandbags fall on the ramp, each where a round shadow grows; at its head a hole in the canvas shows the clock again."
+  },
+  {
+   "id": "b-scene",
+   "name": "Change of scene",
+   "at": 808.2,
+   "kind": "fight",
+   "heat": 7,
+   "is": "new",
+   "idea": "Backs of painted flats in grooves. A small bell rings, they all slide, and the room is another room: who was behind canvas stands before him, and his cover is gone.",
+   "who": [
+    "clacker ×4",
+    "stitcher ×2",
+    "nestdoll ×2"
+   ]
+  },
+  {
+   "id": "b-hooks",
+   "name": "Empty hooks",
+   "at": 852.4,
+   "kind": "quiet",
+   "heat": 1,
+   "is": "new",
+   "idea": "The wings where he woke, from the other side: every hook is empty now, and on the one that was free from the beginning hang four strings in his size."
+  },
+  {
+   "id": "b-benefit",
+   "name": "In the light himself",
+   "at": 874.9,
+   "kind": "fight",
+   "heat": 8,
+   "is": "new",
+   "idea": "The same stage, before a full house of puppets. This time the limelight goes after him: whoever stands in it is struck harder, he too, so he leads it over them and steps out.",
+   "who": [
+    "winder ×2",
+    "tin_hussar ×4",
+    "cuckoo ×2",
+    "nestdoll ×2"
+   ]
+  },
+  {
+   "id": "b-cloud",
+   "name": "The cloud machine",
+   "at": 894.6,
+   "kind": "set",
+   "heat": 2,
+   "is": "new",
+   "idea": "A painted cloud on ropes comes down to fetch the hero, as it does at the end of every old play, and lifts him out through the open roof."
+  },
+  {
+   "id": "b-above",
+   "name": "Where the strings end",
+   "at": 920.0,
+   "kind": "quiet",
+   "heat": 1,
+   "is": "new",
+   "idea": "He stands on the crosses that he has seen since the curtain rose. Below him lies the whole way, bridge, bench, carousel and hand, and nobody holds the strings."
+  },
+  {
+   "id": "b-knots",
+   "name": "Cut the knot",
+   "at": 935.6,
+   "kind": "puzzle",
+   "heat": 6,
+   "is": "new",
+   "idea": "Up here even nightmares hang on strings, from something higher still. An amber knot sits above each head: shot through, it drops its puppet into the night.",
+   "who": [
+    "tin_hussar ×5",
+    "teeth ×5",
+    "crone ×2"
+   ]
+  },
+  {
+   "id": "b-spool",
+   "name": "The winding spool",
+   "at": 963.3,
+   "kind": "fight",
+   "heat": 8,
+   "is": "new",
+   "idea": "On the second cross a great reel winds the strings in. The floor round it turns, and every few seconds the threads on it pull everybody one step nearer to the drum.",
+   "who": [
+    "stitcher ×4",
+    "cuckoo ×2",
+    "nestdoll ×2"
+   ]
+  },
+  {
+   "id": "b-last-string",
+   "name": "Let down",
+   "at": 976.0,
+   "kind": "set",
+   "heat": 2,
+   "is": "new",
+   "idea": "The last string lets him down out of the dark into the bell hall, slowly, turning a little, as the Marionette will be let down after him."
+  },
+  {
+   "id": "b-curtain-call",
+   "name": "Curtain call",
+   "at": 1004.1,
+   "kind": "fight",
+   "heat": 8,
+   "is": "changed",
+   "idea": "The last call: Teeth, a Phone, a Hussar and the largest doll before the portcullis, with the wandering limelight and the pendulum to use against them.",
+   "who": [
+    "teeth ×5",
+    "phone ×1",
+    "tin_hussar ×3",
+    "nestdoll ×2"
+   ]
+  },
+  {
+   "id": "b-hush",
+   "name": "Before twelve",
+   "at": 1027.0,
+   "kind": "quiet",
+   "heat": 1,
+   "is": "new",
+   "idea": "The bells hang still, the gate goes up without a sound, and a heart and a star lie on the threshold of the clock face."
+  },
+  {
+   "id": "b-midnight",
+   "name": "Midnight",
+   "at": 1033.6,
+   "kind": "boss",
+   "heat": 10,
+   "is": "kept",
+   "idea": "The portcullis seals, the clock strikes twelve, and the Marionette descends into the arena.",
+   "who": [
+    "marionette ×1"
+   ]
+  }
+ ],
+ "sights": [
+  {
+   "from": {
+    "x": 14,
+    "z": -119
+   },
+   "to": {
+    "x": 0,
+    "z": 13.5
+   },
+   "label": "The curtain rises on the clock"
+  },
+  {
+   "from": {
+    "x": 95,
+    "z": -66
+   },
+   "to": {
+    "x": 24,
+    "z": -43.9
+   },
+   "label": "The limp hand and the clock, from the doll’s house"
+  },
+  {
+   "from": {
+    "x": 24,
+    "z": -52
+   },
+   "to": {
+    "x": 62,
+    "z": -40
+   },
+   "label": "The string runs to the great key"
+  },
+  {
+   "from": {
+    "x": -6,
+    "z": -90
+   },
+   "to": {
+    "x": 0,
+    "z": 13.5
+   },
+   "label": "Everything from above"
+  }
+ ],
+ "loops": [
+  {
+   "from": {
+    "x": 56,
+    "z": -29
+   },
+   "to": {
+    "x": 33,
+    "z": -51
+   },
+   "label": "back to the carousel, wound up"
+  },
+  {
+   "from": {
+    "x": 48,
+    "z": -146
+   },
+   "to": {
+    "x": 43,
+    "z": -131
+   },
+   "label": "back to where he woke"
+  },
+  {
+   "from": {
+    "x": -23,
+    "z": -58
+   },
+   "to": {
+    "x": -10,
+    "z": -43
+   },
+   "label": "let down again"
+  }
+ ],
+ "gifts": [
+  {
+   "what": "star",
+   "x": 38.6,
+   "y": 0,
+   "z": -126.6
+  },
+  {
+   "what": "heart",
+   "x": 4.4,
+   "y": 0,
+   "z": -134.4
+  },
+  {
+   "what": "star",
+   "x": -19.5,
+   "y": 3,
+   "z": -82.4
+  },
+  {
+   "what": "heart",
+   "x": -44.6,
+   "y": 3,
+   "z": -91
+  },
+  {
+   "what": "star",
+   "x": -33.5,
+   "y": 3,
+   "z": -68.5
+  },
+  {
+   "what": "heart",
+   "x": 27.6,
+   "y": 6,
+   "z": -69.6
+  },
+  {
+   "what": "star",
+   "x": 20.4,
+   "y": 6,
+   "z": -62.4
+  },
+  {
+   "what": "heart",
+   "x": -38.8,
+   "y": 3,
+   "z": -56.8
+  },
+  {
+   "what": "star",
+   "x": -31.9,
+   "y": 3,
+   "z": -47.2
+  },
+  {
+   "what": "heart",
+   "x": 6.2,
+   "y": 0,
+   "z": -40.4
+  },
+  {
+   "what": "star",
+   "x": 5.8,
+   "y": 0,
+   "z": -15.6
+  },
+  {
+   "what": "star",
+   "x": 41.4,
+   "y": 6,
+   "z": -63
+  },
+  {
+   "what": "heart",
+   "x": 79.6,
+   "y": 2,
+   "z": -110.6
+  },
+  {
+   "what": "star",
+   "x": 95.4,
+   "y": 2,
+   "z": -127.4
+  },
+  {
+   "what": "heart",
+   "x": 108,
+   "y": 2,
+   "z": -83.6
+  },
+  {
+   "what": "star",
+   "x": 101.4,
+   "y": 7.6,
+   "z": -83.4
+  },
+  {
+   "what": "heart",
+   "x": 96.3,
+   "y": 7.6,
+   "z": -60
+  },
+  {
+   "what": "star",
+   "x": 76,
+   "y": 7.6,
+   "z": -46.4
+  },
+  {
+   "what": "heart",
+   "x": 66,
+   "y": 7.6,
+   "z": -33.4
+  },
+  {
+   "what": "heart",
+   "x": 26.8,
+   "y": 6,
+   "z": -51
+  },
+  {
+   "what": "heart",
+   "x": -1.6,
+   "y": -7,
+   "z": -48.4
+  },
+  {
+   "what": "star",
+   "x": 11.8,
+   "y": -7,
+   "z": -75.6
+  },
+  {
+   "what": "heart",
+   "x": -4,
+   "y": -5.6,
+   "z": -90
+  },
+  {
+   "what": "star",
+   "x": 13.6,
+   "y": -7,
+   "z": -108
+  },
+  {
+   "what": "heart",
+   "x": 3.4,
+   "y": -7,
+   "z": -116.4
+  },
+  {
+   "what": "heart",
+   "x": 5.4,
+   "y": -7,
+   "z": -135
+  },
+  {
+   "what": "star",
+   "x": 23,
+   "y": -7,
+   "z": -121
+  },
+  {
+   "what": "star",
+   "x": -3.8,
+   "y": 0,
+   "z": -153.4
+  },
+  {
+   "what": "heart",
+   "x": 14,
+   "y": 0,
+   "z": -153.8
+  },
+  {
+   "what": "heart",
+   "x": 39,
+   "y": 0,
+   "z": -127
+  },
+  {
+   "what": "heart",
+   "x": 21.4,
+   "y": 0,
+   "z": -133.4
+  },
+  {
+   "what": "heart",
+   "x": 6.4,
+   "y": 15,
+   "z": -112
+  },
+  {
+   "what": "star",
+   "x": -12,
+   "y": 15,
+   "z": -92
+  },
+  {
+   "what": "heart",
+   "x": -9.6,
+   "y": 15,
+   "z": -75.4
+  },
+  {
+   "what": "heart",
+   "x": -5.8,
+   "y": 4,
+   "z": -44.6
+  },
+  {
+   "what": "heart",
+   "x": -1.4,
+   "y": 0,
+   "z": -11.9
+  },
+  {
+   "what": "star",
+   "x": 1.4,
+   "y": 0,
+   "z": -11.9
+  }
+ ],
+ "secrets": [
+  {
+   "what": "star",
+   "where": "In the corner of the station, at the luggage rack"
+  },
+  {
+   "what": "heart",
+   "where": "In the far corner of the kitchen of the doll’s house"
+  },
+  {
+   "what": "star",
+   "where": "In the west corner of the thunder cellar, off the way between the troughs"
+  }
+ ],
+ "pictures": {
+  "midnight-dolls-house": "Not painted; built from its text. Taken: the open side, rose stripes, rug, round table, mouse holes, the doll in the door, lampshade and moonlight. Different: the overturned tin chair stands in the kitchen, and the stair goes up behind the wall on the other side.",
+  "midnight-paper-sea": "Not painted; built from its text. Taken: bare backs with struts, one gap a row, footlights on one side, the ship with patched sail and lantern, bridges above. Added: a paper moon beside the sea, so that it is told apart from the cellar.",
+  "midnight-crosses": "Not painted; built from its text. Taken: dark beams, the round floor, puppets on strings with amber knots, the clock at the end, toys far below. Different: the reel stands on the second cross and not on the first."
+ },
+ "differs": [
+  "The train is one mover with two wagons and no engine: a tin face in front, a key at the side. It halts by timed arrivals.",
+  "Every fight has a second wave, at most four kinds at once. From the carousel on, nightmares feel 0.9 to 0.75 of a shot.",
+  "The Drum Major has guard 0.65 (planned 0.5), and 2 while he is down.",
+  "The limelight that follows him doubles the damage he takes, and what stands in it with him takes double as well.",
+  "The first Nesting Doll stands like a toy until he comes near.",
+  "The station joins the carousel only behind the gate, and the great key has its gate elsewhere: both could be walked round.",
+  "The floors of the crosses are round. The barrel is drawn as an endless band of brass slats.",
+  "Walls stand behind the great cloth and the drapes, for the camera.",
+  "Thirteen puppets watch the benefit. A shadow on strings crosses the dial while the hand stops."
+ ]
+}

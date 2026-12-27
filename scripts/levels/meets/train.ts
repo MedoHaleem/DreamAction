@@ -9,7 +9,15 @@ import { createIron } from "./train-iron";
 import { createLight, fireboxAt } from "./train-light";
 import { createMaw } from "./train-maw";
 import { CURTAIN, TITLE } from "./train-name";
+import { secondMeet } from "./train-second";
+import { secondFireboxAt } from "./train-second-vfx";
 import { arriving, lightsBehind, momentAt, placeAt } from "./train-stoker";
+
+firebox.leads = (w) => {
+  if (!w.meet) return null;
+  if (w.meet.plan.beat === "stoker-second") return secondFireboxAt(w);
+  return fireboxAt(w);
+};
 
 /** He meets the Stoker. The story is told in `src/levels/meets/train.ts`; the files beside this one draw it. */
 export const meet: Meet = {
@@ -18,7 +26,6 @@ export const meet: Meet = {
     const layer = createStrokes(kit.view);
     const [iron, light, him] = [createIron(kit), createLight(kit), createHerd(kit.view, arriving, 1)];
     const [maw, lit] = [createMaw(kit), lightsBehind(him.meshes)];
-    firebox.leads = fireboxAt;
     return {
       show({ t, clock }) {
         layer.strokes.clear();
@@ -44,3 +51,5 @@ export const meet: Meet = {
     };
   },
 };
+
+export const second: Meet = secondMeet;

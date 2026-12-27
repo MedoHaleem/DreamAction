@@ -3,7 +3,7 @@ import { type PaintMesh, type Vec3 } from "../../../src/ui/campaign/town/mesh";
 import { arch, around, column, drape, fine, footlight, type Frame, frameAt, L, light, mask, orb, polar, type Site, swag, tint } from "./opera-kit";
 import { balustrade } from "./opera-front";
 
-/** The house itself: the balcony he walks along, whose floor is a keyboard; three tiers of boxes; the stalls, where somebody sits; and the pit. */
+/** The house itself: the balcony he walks along, whose floor is a keyboard; three tiers of boxes; and the stalls, where somebody sits. */
 
 const { sin, cos, PI, sqrt } = Math;
 const DEG = PI / 180;
@@ -118,7 +118,8 @@ export function buildHouse(site: Site): void {
     const [cloth, braid] = [{ ...tint(L.violet, 0.76), id: m.freshId() }, { ...L.gilt, id: m.freshId() }];
     for (let i = 0; i < n; i++) plate(a + ((b - a) * i) / n, a + ((b - a) * (i + 1)) / n, 25.4, 27.6, 6.022, cloth);
     for (const r of [25.4, 27.6]) for (let i = 0; i < n; i++) plate(a + ((b - a) * i) / n, a + ((b - a) * (i + 1)) / n, r - 0.06, r + 0.06, 6.04, braid);
-    balustrade(m, Array.from({ length: n + 1 }, (_, i) => at(a + ((b - a) * i) / n, r0 + 0.2, 6)), { body: L.ivory });
+    // Where the wreck will rise there is no rail any more: over this edge he comes back.
+    balustrade(m, Array.from({ length: n + 1 }, (_, i) => a + ((b - a) * i) / n).filter((deg) => a !== caught || deg > caught + 5.5).map((deg) => at(deg, r0 + 0.2, 6)), { body: L.ivory });
   };
   keyboard(from, lip);
   keyboard(caught, to);
@@ -139,7 +140,6 @@ export function buildHouse(site: Site): void {
   plate(caught + 0.5, caught + 1, r0 + 0.6, r1 - 0.3, 6.02, { ...L.lamp, glow: 0.8 });
 
   harpArch(site, 196, 12.4);
-  harpArch(site, 214, 12.4);
   harpArch(site, 243, 12.4);
   harpArch(site, 262, 12.4);
   for (const deg of [186, 201, 216, 238, 254, 268]) {
@@ -183,15 +183,6 @@ export function buildHouse(site: Site): void {
   m.box(20.5, 7.9, 321, 12.6, 0.3, 3, L.gilt);
   m.box(20.6, -2.5, 324, 13.4, 0.3, 5, L.ink, "b");
   m.box(-20.6, -2.5, 324, 13.4, 0.3, 5, L.ink, "b");
-  // The ribs of the roof that is no longer there.
-  for (let i = 0; i < 10; i++) {
-    const deg = 98 + i * 18.2;
-    const rib = Array.from({ length: 9 }, (_, k): Vec3 => at(deg, 31 - 24 * (k / 8), 17.4 + 9 * sin((k / 8) * PI * 0.5)));
-    m.wire(rib, 0.22, L.bronze, 5);
-    m.wire(rib.map(([x, y, z]): Vec3 => [x, y - 0.3, z]), 0.07, L.gilt, 4);
-  }
-  for (const r of [7, 18.6]) m.wire(Array.from({ length: 21 }, (_, i) => at(90 + i * 9, r, r < 10 ? 26.4 : 23.7)), 0.16, L.gilt, 5);
-
   buildStalls(site);
 }
 
@@ -199,45 +190,26 @@ function buildStalls(site: Site): void {
   const { mesh: m, next } = site;
   const y = -2.2;
   FACES.length = 0;
-  m.box(0, y - 0.3, 306, 50, 0.3, 32, tint(L.wine, 0.7), "b");
+  // The east of it is as it was; the west, where the chandelier came down, is in `opera-below.ts`.
+  m.box(12.5, y - 0.36, 305, 25, 0.3, 30, tint(L.wine, 0.7), "b");
+  m.box(-23.5, y - 0.36, 305, 6, 0.3, 30, tint(L.wine, 0.7), "b");
   const f = frameAt(m, 0, 0, 0, 0);
   const ids = [m.freshId(), m.freshId(), m.freshId()];
   for (let row = 0; row < 14; row++) {
     const z = 299.4 + row * 1.42;
     const rise = (13 - row) * 0.1;
     const half = sqrt(Math.max(0, 20.6 ** 2 - (z - HOUSE.z) ** 2));
-    m.box(0, y, z, half * 2, rise + 0.02, 1.42, tint(L.plum, row % 2 ? 0.9 : 1), "bn");
-    for (let x = -Math.floor(half / 0.86) * 0.86; x <= half; x += 0.86) {
-      if (Math.abs(x) < 0.9 || Math.abs(Math.abs(x) - 9.5) < 0.5) continue;
-      // Where the chandelier comes down nobody sits.
-      const under = Math.hypot(x + 11, z - 306.5) < 4.2;
-      const taken = !under && next() < 0.36;
-      if (!under || next() < 0.4) seat(f, x, y + rise, z, taken, ids);
+    if (half < 1) continue;
+    m.box(half / 2 + 0.3, y, z, half - 0.6, rise + 0.02, 1.42, tint(L.plum, row % 2 ? 0.9 : 1), "bn");
+    for (let x = 1.4; x <= half; x += 0.86) {
+      if (Math.abs(x - 9.5) < 0.5) continue;
+      const taken = next() < 0.42;
+      seat(f, x, y + rise, z, taken, ids);
       if (!taken) continue;
       const kind = Math.floor(next() * 60);
       guest(m, f, x, y + rise + 0.48, z, kind, false);
       FACES.push({ at: [x, y + rise + 1.33, z], kind });
     }
-  }
-  // The pit before the stage: stands with their little lamps, chairs, a double bass and a harp without players.
-  m.box(0, -3.8, 323.4, 26, 0.3, 6.4, L.ink, "b");
-  m.box(0, -3.5, 320.1, 26.4, 2.3, 0.3, L.walnut);
-  m.box(0, -1.2, 320.1, 26.6, 0.14, 0.44, L.gilt);
-  for (let i = 0; i < 22; i++) {
-    const [x, z, turn] = [-11.6 + (i % 11) * 2.3 + next() * 0.4, 322 + Math.floor(i / 11) * 2.4 + next() * 0.4, (next() - 0.5) * 0.7 + PI];
-    const s = frameAt(m, x, -3.5, z, turn);
-    s.bar([0, 0, 0], [0, 1.1, 0], 0.025, L.iron, 4);
-    s.sheet([[-0.32, 1.05, 0.08], [0.32, 1.05, 0.08], [0.32, 1.5, -0.1], [-0.32, 1.5, -0.1]], [0, 0.4, 1], fine(L.ivory));
-    s.sheet([[-0.36, 1, 0.07], [0.36, 1, 0.07], [0.36, 1.52, -0.13], [-0.36, 1.52, -0.13]], [0, -0.4, -1], fine(L.ink));
-    s.box(0, 1.52, -0.1, 0.3, 0.05, 0.14, L.lamp);
-    if (i % 4 === 0) light(site, x, -1.6, z, "#ffce94", 0.8, 5.5);
-  }
-  for (const [x, turn] of [[-8.6, 0.4], [7.4, -0.5]] as const) {
-    const b = frameAt(m, x, -3.5, 325.4, turn + PI);
-    for (const [h, r] of [[0.5, 0.5], [1.15, 0.38]] as const) m.lathe(...b.at(0, h - 0.35, 0), [[r * 0.7, 0], [r, 0.2], [r * 0.95, 0.5], [r * 0.6, 0.7]], fine(L.oak), 9);
-    b.box(0, 1.7, 0, 0.1, 1.1, 0.08, L.ink);
-    b.box(0, 2.8, 0, 0.16, 0.24, 0.1, L.oak, { bevel: 0.03 });
-    for (const s of [-0.03, 0.03]) b.bar([s, 0.6, 0.5], [s, 2.8, 0.07], 0.008, L.silver, 3);
   }
   // The lip of the stage: a gilt moulding, garlands, and the shells of the footlights.
   m.box(0, -3.6, 326.8, 30.2, 3.5, 0.34, L.plum, "b");

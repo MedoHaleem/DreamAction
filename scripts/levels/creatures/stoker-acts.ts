@@ -1,5 +1,6 @@
 import "../../../src/levels/foes"; // first, because the kinds and what they share need one another
 import { AJAR, doorAt, HANGS, REACH, rushedBy, STRIDE, sweepAt, TIMES, twistAt } from "../../../src/levels/foes/stoker";
+import { UNCOUPLED_TIMES } from "../../../src/levels/foes/stoker-second";
 import { type Act, type Glow, lerp, type Moment, type Rig, smooth, through } from "../../arena/creatures/rig";
 import { BLADE } from "./stoker-body";
 import { between, type Extra, type Keys, mixed, type Posture, posture, take, type Three } from "./stoker-rig";
@@ -523,6 +524,7 @@ export const ACTS: Readonly<Record<string, Act & { keys?: Keys }>> = {
   "blaze-left": { seconds: TIMES.blaze.seconds, loops: false, keys: BLAZE },
   "blaze-right": { seconds: TIMES.blaze.seconds, loops: false, keys: BLAZE },
   backdraft: { seconds: TIMES.backdraft.seconds, loops: false, keys: BACKDRAFT },
+  breaks: { seconds: UNCOUPLED_TIMES.breaks.seconds, loops: false, keys: BOILS },
 };
 
 /** How far a coal is from the box to the blade, one after the other, and gone once they are thrown. */
@@ -627,11 +629,12 @@ export function pose(rig: Rig, act: string, t: number, moment: Moment): void {
       extra.fire = t < LIT ? 0.05 : lerp(1.6, 0.8, smooth(LIT + 0.1, LIT + 0.6, t)) * smooth(LIT - 0.02, LIT + 0.08, t) + 0.75 * smooth(STAMPS - 0.05, STAMPS + 0.06, t) * (1 - smooth(2.86, 3.1, t));
       tremble = 0.02 * (1 - smooth(1.1, 1.3, t)) + 0.022 * smooth(LIT - 0.06, LIT + 0.04, t) * (1 - smooth(LIT + 0.2, LIT + 0.4, t)) + 0.012 * smooth(STAMPS, STAMPS + 0.1, t) * (1 - smooth(2.9, 3.1, t));
       break;
-    case "boils": {
+    case "boils":
+    case "breaks": {
       const { bursts } = TIMES.boils;
-      extra.fire = through([[0, 0.7], [bursts - 0.05, 1.1], [bursts + 0.08, 2], [1.4, 1.4], [1.9, 0.8]], t);
-      tremble = 0.03 * smooth(0.1, bursts, t) * (1 - smooth(bursts, bursts + 0.08, t)) + 0.012 * smooth(bursts + 0.1, bursts + 0.2, t) * (1 - smooth(1.3, 1.5, t));
-      extra.valve = 0.25 * smooth(0.2, bursts, t) * Math.abs(Math.sin(time * 58)) * (t < bursts ? 1 : 0);
+      extra.fire = through([[0, 0.7], [bursts - 0.05, 1.1], [bursts + 0.08, 2.2], [1.4, 1.8], [2.0, 2.4]], t);
+      tremble = 0.035 * smooth(0.08, bursts, t) + (act === "breaks" ? 0.025 * smooth(bursts, 1.9, t) : 0.012 * smooth(bursts + 0.1, bursts + 0.2, t) * (1 - smooth(1.3, 1.5, t)));
+      extra.valve = 0.35 * smooth(0.15, bursts, t) * Math.abs(Math.sin(time * 58)) + (act === "breaks" ? 0.6 * smooth(bursts, 1.8, t) : 0);
       break;
     }
     case "death":

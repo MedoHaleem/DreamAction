@@ -160,9 +160,12 @@ describe("section transition 3-card picker and retry preservation", () => {
     });
     expect(report.stuck).toBeNull();
     expect(report.won).toBe(true);
-    expect(offered).toEqual([1, 2, 3, 4, 5]);
-    expect(chosen).toHaveLength(5);
-    expect(new Set(chosen).size).toBe(5);
+    // Every part after the first offers one, except those that are `plain`.
+    const offers = LEVELS.train.parts.flatMap((part, i) => (i > 0 && !part.plain ? [i] : []));
+    expect(offers.length).toBeGreaterThanOrEqual(5);
+    expect(offered).toEqual(offers);
+    expect(chosen).toHaveLength(offers.length);
+    expect(new Set(chosen).size).toBe(offers.length);
   });
 });
 

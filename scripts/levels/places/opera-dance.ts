@@ -138,15 +138,16 @@ function buildBall(site: Site): void {
     for (const s of [-1, 1]) m.turnedBox(fx + cos(a) * 0.12 * s, 0.006, fz - sin(a) * 0.12 * s, 0.09, 0.005, 0.26, a + PI / 2 + s * 0.2, fine(L.ivory));
   }
   // Two rings of light, high over the floor, and garlands from the wall to the middle.
-  const top = 10.6;
-  chandelier(m, cx, top - 3.4, cz, 1.35);
+  // All of it hangs from the ceiling on which he will walk later.
+  const top = 6.7;
+  chandelier(m, cx, 4.2, cz, 1);
   light(site, cx, 5.2, cz, "#ffe0c4", 1.9, 13);
   around(8, (a, i) => {
     const [ax, , az] = p(a + 0.2, 7.5);
     light(site, ax, 4.6, az, i % 2 ? "#ffd2bc" : "#d8c2ff", 1.05, 9);
     const [wx, , wz] = p(a + 0.2, 15.8);
-    m.wire(Array.from({ length: 9 }, (_, k): Vec3 => [wx + ((cx - wx) * k) / 8, 7.4 + (top + 1.6 - 7.4) * (k / 8) - 1.2 * sin((k * PI) / 8), wz + ((cz - wz) * k) / 8]), 0.09, i % 2 ? L.rose : L.lilac, 5);
-    for (let k = 1; k < 8; k += 2) orb(m, wx + ((cx - wx) * k) / 8, 7.28 + (top + 1.6 - 7.4) * (k / 8) - 1.2 * sin((k * PI) / 8), wz + ((cz - wz) * k) / 8, 0.13, L.lamp, 6);
+    m.wire(Array.from({ length: 9 }, (_, k): Vec3 => [wx + ((cx - wx) * k) / 8, 7.4 + (top + 1.6 - 7.4) * (k / 8) - 0.9 * sin((k * PI) / 8), wz + ((cz - wz) * k) / 8]), 0.09, i % 2 ? L.rose : L.lilac, 5);
+    for (let k = 1; k < 8; k += 2) orb(m, wx + ((cx - wx) * k) / 8, 7.28 + (top + 1.6 - 7.4) * (k / 8) - 0.9 * sin((k * PI) / 8), wz + ((cz - wz) * k) / 8, 0.13, L.lamp, 6);
   });
   // The guests who never left stand in front of the mirrors: columns with masks as tall as a child.
   around(10, (_, i) => {
@@ -157,7 +158,7 @@ function buildBall(site: Site): void {
     mask(m, frameAt(m, sx, 1.75, sz, a + PI), 0, 0, 0, i, 1.9);
   });
   // The gallery for the band, up over the north side, with chairs pushed back.
-  const g = frameAt(m, cx, 7.5, cz + 15.4, PI);
+  const g = frameAt(m, cx, 6.2, cz + 15.4, PI);
   g.box(0, 0, -1.6, 10, 0.3, 3.2, L.rose, { bevel: 0.05 });
   for (let i = 0; i < 19; i++) m.lathe(...g.at(-4.8 + i * 0.533, 0.3, -0.12), [[0.05, 0], [0.09, 0.25], [0.04, 0.6], [0.06, 0.8]], fine(L.blush), 6);
   g.box(0, 1.1, -0.12, 10, 0.1, 0.24, L.gilt);

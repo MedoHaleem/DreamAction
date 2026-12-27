@@ -3,6 +3,7 @@ import { describe, expect, it } from "vitest";
 import { LEVELS } from "../../../src/levels";
 import type { Blank } from "../../../src/levels/foes/blank";
 import { createPilot, SKILLS, steer } from "../../../src/levels/pilot";
+import { PART } from "../../../src/levels/places/street-beats";
 import { advance, createWorld } from "../../../src/levels/play";
 import { STEP } from "../../../src/levels/world";
 
@@ -37,7 +38,7 @@ function tally(part: number, seed: number): { did: Tally[]; ends: number; cost: 
 
 describe("the Blanks of the street", () => {
   // Where he first meets them nearly every one has to show its stroke; later they are many, and he shoots better.
-  it.each([[0, 0.9], [1, 0.9], [2, 0.5], [3, 0.7], [5, 0.7]])("in part %i show what their brush does, a share of %f of them", (part, share) => {
+  it.each([[PART.white, 0.9], [PART.cars, 0.9], [PART.square, 0.5], [PART.alley, 0.7], [PART.coffee, 0.7]])("in part %i show what their brush does, a share of %f of them", (part, share) => {
     const all = Array.from({ length: 6 }, (_, i) => tally(part, i + 1));
     console.info(all.map(({ did, ends, cost }) => `part ${part}, ${ends.toFixed(0)} s, cost ${cost.toFixed(0)}: ${did.map((one) => Object.entries(one).map(([what, n]) => `${what} ${Math.round(n)}`).join(" ")).join(" | ")}`).join("\n"));
     const blanks = all.flatMap(({ did }) => did);

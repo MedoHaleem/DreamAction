@@ -1,258 +1,487 @@
-import { type Floor, type FloorBox, type Leap, type Pose, type Spot, type Wall, type WallBox } from "../world";
+import type { Floor, Leap, Pose, Spot, Wall, WallBox } from "../world";
+import { AISLE, box, CISTERN, corner, floor, FOUNDRY_X, GRATE, NORTH, pier, RAMP, ramp, rampX, ROOM, SHAFT, SOUTH, type Stretch, T, wall, Y } from "./shuttered-base";
+import { attic } from "./shuttered-attic";
+import { bath } from "./shuttered-bath";
+import { bells } from "./shuttered-bells";
+import { lung } from "./shuttered-lung";
+import { corridor } from "./shuttered-corridor";
+import { furniture } from "./shuttered-furniture";
+import { keys } from "./shuttered-keys";
+import { laundry, WINDOW } from "./shuttered-laundry";
+import { letting } from "./shuttered-letting";
+
+export { CISTERN, FOUNDRY_X, GRATE, NORTH, RAMP, ROOM, SHAFT, SOUTH, Y } from "./shuttered-base";
+export { LONG, S, way } from "./shuttered-way";
+
+/** What is laid out in files of its own, night by night. */
+const STRETCHES: readonly Stretch[] = [corridor, attic, laundry, letting, keys, bath, lung, bells];
 
 /**
- * Where everything lies in the Shuttered House. One square shaft with cut corners runs through all of it, and the way
- * winds down around that shaft twice: x and z are metres from the front door's axis, y is 0 at the top gallery. The
- * pictures and the rules both read this file; nothing here moves by itself (`shuttered-rules.ts`).
+ * Where everything lies in the expanded ×4 Shuttered House. One central octagonal shaft runs through every floor,
+ * and the route descends through six distinct chapters across eleven elevations: x and z are metres from the shaft's
+ * centre axis, y is 0 at the top gallery. Both the geometry builders and `shuttered-rules.ts` read this file.
  */
 
-/** The floors, from the top gallery down to the cistern. */
-export const Y = { top: 0, paper: -4.2, ward: -9.6, catwalk: -7.6, flue: -15.4, court: -22, cistern: -26.2 } as const;
-/** The shaft: its middle, half its width, how much of each corner is cut off, and how far up and down it goes. */
-export const SHAFT = { x: 0, z: 24, half: 11, cut: 3.5, high: 7 } as const;
-const [NORTH, SOUTH] = [SHAFT.z + SHAFT.half, SHAFT.z - SHAFT.half];
-/** Metres of room above a floor. */
-export const ROOM = 4.4;
-/** Where the ramps begin and end, along z, and how far out they reach. */
-export const RAMP = { from: 16.5, to: 31.5, out: 15.5 } as const;
-
-const box = (x0: number, x1: number, z0: number, z1: number): { shape: "box"; x: number; z: number; hw: number; hd: number } => ({ shape: "box", x: (x0 + x1) / 2, z: (z0 + z1) / 2, hw: (x1 - x0) / 2, hd: (z1 - z0) / 2 });
-const floor = (x0: number, x1: number, z0: number, z1: number, y: number, more: Partial<FloorBox> = {}): FloorBox => ({ ...box(x0, x1, z0, z1), y, ...more });
-/** A ramp that falls from `high` to `low` while it runs along z from `from` to `to`. */
-const ramp = (x0: number, x1: number, from: number, to: number, high: number, low: number, more: Partial<FloorBox> = {}): FloorBox => ({
-  ...box(x0, x1, Math.min(from, to), Math.max(from, to)), y: high, rise: low - high, ...(to < from && { turn: Math.PI }), ...more,
-});
-/** The floor that fills a corner of the shaft: a box at 45 degrees behind the cut. */
-const corner = (sx: 1 | -1, sz: 1 | -1, y: number): FloorBox => {
-  const deep = SHAFT.cut / Math.SQRT2;
-  const at = SHAFT.half - SHAFT.cut / 2 + deep / 2 / Math.SQRT2;
-  return { shape: "box", x: SHAFT.x + sx * at, z: SHAFT.z + sz * at, hw: deep, hd: deep / 2, turn: (Math.PI / 4) * sx * sz, y };
-};
-
-/** The third of the ways across the flue walk that is not there: from, to. */
-export const GAPS = [{ from: -6.8, to: -3.2 }, { from: 2.6, to: 6.2 }] as const;
-const RIM = { z0: NORTH, z1: NORTH + 3.4 } as const;
-export const LIFT = { x: 0, z: 17.5, half: 4.5, seconds: 18 } as const;
-export const GRATE = { hw: 1.9, z0: 24, z1: 32 } as const;
-export const CISTERN = { x0: -12, x1: 12, z0: 35.5, z1: 59.5, high: 6.6 } as const;
-/** The bed, as it stands on the grate, and where what slept under it gets up. */
-export const BED: Spot & { heading: number } = { x: 0, y: Y.court, z: 28.2, heading: Math.PI };
-export const UNDER: Spot & { heading: number } = { x: 0, y: Y.cistern, z: 50.5, heading: Math.PI };
-/** The glass in the floor through which he sees the bed once more. */
-export const OCULUS = { x: 7.2, z: 15.2, r: 1.2 } as const;
+/** The three 3.6 m breaks across the North Ash Rim. */
+export const GAPS = [
+  { from: -9.8, to: -6.2 },
+  { from: -1.8, to: 1.8 },
+  { from: 6.2, to: 9.8 },
+] as const;
+export const RIM = { z0: NORTH, z1: NORTH + 5.6 } as const;
+export const LIFT = { x: 0, z: 26, half: 6, seconds: 28 } as const;
+/** The Kept Bed standing on the grate, and where What Slept Under rises in the cistern. */
+export const BED: Spot & { heading: number } = { x: 0, y: Y.court, z: 40.5, heading: Math.PI };
+export const UNDER: Spot & { heading: number } = { x: 0, y: Y.cistern, z: 78, heading: Math.PI };
+/** The 3.6 m glass oculus projecting into the shaft SE bay beside the lift. */
+export const OCULUS = { x: 10.5, z: 22, r: 1.8 } as const;
 
 export const floors: readonly Floor[] = [
-  // 1. The vestibule, in an S, and the top gallery.
-  floor(1, 5, -7, 1.5, Y.top), floor(-3, 5, 1.5, 5, Y.top), floor(-RAMP.out, 5, 5, SOUTH, Y.top), floor(-RAMP.out, -11, SOUTH, RAMP.from, Y.top), corner(-1, -1, Y.top),
-  ramp(-RAMP.out, -11, RAMP.from, RAMP.to, Y.top, Y.paper),
-  // 2. The wallpaper gallery.
-  floor(-RAMP.out, -11, RAMP.to, NORTH, Y.paper), corner(-1, 1, Y.paper), floor(-RAMP.out, RAMP.out, NORTH, 43.5, Y.paper), corner(1, 1, Y.paper), floor(11, RAMP.out, RAMP.to, NORTH, Y.paper),
-  ramp(11, RAMP.out, RAMP.to, RAMP.from, Y.paper, Y.ward),
-  // 3. The curtain ward, and the matron's catwalk above it.
-  floor(11, RAMP.out, SOUTH, RAMP.from, Y.ward), corner(1, -1, Y.ward), floor(-RAMP.out, RAMP.out, 4.5, SOUTH, Y.ward), corner(-1, -1, Y.ward), floor(-RAMP.out, -11, SOUTH, RAMP.from, Y.ward),
-  floor(-10, 9.4, 4.5, 6.3, Y.catwalk, { open: true, tag: "catwalk" }),
-  ramp(-RAMP.out, -11, RAMP.from, RAMP.to, Y.ward, Y.flue),
-  // 4. The flue walk: the broken rim, and the hall with the three flues.
-  floor(-RAMP.out, -11, RAMP.to, RIM.z1, Y.flue), corner(-1, 1, Y.flue),
-  floor(-11, GAPS[0].from, RIM.z0, RIM.z1, Y.flue, { tag: "rim" }), floor(GAPS[0].to, GAPS[1].from, RIM.z0, RIM.z1, Y.flue, { tag: "rim" }), floor(GAPS[1].to, 19.5, RIM.z0, RIM.z1, Y.flue, { tag: "rim" }),
-  corner(1, 1, Y.flue), floor(11, 19.5, SOUTH, NORTH, Y.flue),
-  // 5. The linen passage, the bay with the glass, and the lift.
-  floor(4.7, RAMP.out, 4, SOUTH, Y.flue), floor(4.7, 9.7, SOUTH, 17, Y.flue, { tag: "bay" }), floor(-LIFT.half, 4.7, 7.5, SOUTH, Y.flue),
+  // ---------- Part 0: Top gallery (Vestibule, East Parlour, Portrait Rotunda, West Shutter Cloister) ----------
+  floor(2, 8, -26, -8, Y.top), // Entry Vestibule
+  floor(-4, 28, -8, 2, Y.top), // South vestibule cross-hall into East Parlour
+  floor(16, 30, 2, 20, Y.top), // East Parlour
+  floor(-16, 16, 10, SOUTH, Y.top), // Portrait Rotunda overlooking shaft
+  floor(-3.5, 16, 2, 10, Y.top), // South bay of the Rotunda, where the chandelier has come down
+  floor(-42, -16, 2, 26, Y.top), // West Shutter Cloister & Ramp 1 approach
+  corner(-1, -1, Y.top),
+  // West Ramp 1: Y.top -> Y.paper
+  ramp(-RAMP.out, -16, RAMP.from, RAMP.to, Y.top, Y.paper),
+
+  // ---------- Part 1: Wallpaper level (NW Optician's, North Gallery, Dressmaker's, NE Banquet Pantry) ----------
+  corner(-1, 1, Y.paper),
+  floor(-44, -16, 48, 76, Y.paper), // NW Optician's Parlour
+  floor(-16, 24, NORTH, 66.5, Y.paper), // North Wallpaper Gallery (screens & weights)
+  corner(1, 1, Y.paper),
+  floor(24, 44, 52, 76, Y.paper), // Dressmaker's Workroom
+  floor(24, 42, 36, 52, Y.paper), // NE Banquet Pantry
+  floor(16, 24, RAMP.to, NORTH, Y.paper), // East gallery landing to Ramp 2
+  // East Ramp 2: Y.paper -> Y.ward
+  ramp(16, RAMP.out, RAMP.to, RAMP.from, Y.paper, Y.ward),
+
+  // ---------- Part 2: Curtain Ward (East Conservatory, Grand Ward, Catwalk, West Nursery) ----------
+  floor(16, RAMP.out, SOUTH, RAMP.from, Y.ward), // East gallery exit
+  corner(1, -1, Y.ward),
+  floor(24, 44, 4, 26, Y.ward), // East Specimen Conservatory
+  floor(-24, 24, 2, SOUTH, Y.ward), // Grand Curtain Ward
+  corner(-1, -1, Y.ward),
+  floor(-46, -24, 2, 26, Y.ward), // West Rocking Nursery
+  floor(-RAMP.out, -16, SOUTH, RAMP.from, Y.ward), // West landing to Ramp 3
+  floor(-14, 13.4, 2.2, 4.4, Y.catwalk, { open: true, tag: "catwalk" }), // Matron's Catwalk
+  // West Ramp 3: Y.ward -> Y.flue
+  ramp(-RAMP.out, -16, RAMP.from, RAMP.to, Y.ward, Y.flue),
+
+  // ---------- Part 3: Flue walk (Broken Ash Rim, Sunken Wax Chapel, Great Flue Foundry) ----------
+  floor(-RAMP.out, -16, RAMP.to, RIM.z1, Y.flue),
+  corner(-1, 1, Y.flue),
+  floor(-16, GAPS[0].from, RIM.z0, RIM.z1, Y.flue, { tag: "rim" }),
+  floor(GAPS[0].to, GAPS[1].from, RIM.z0, RIM.z1, Y.flue, { tag: "rim" }),
+  floor(GAPS[1].to, GAPS[2].from, RIM.z0, RIM.z1, Y.flue, { tag: "rim" }),
+  floor(GAPS[2].to, 28, RIM.z0, RIM.z1, Y.flue, { tag: "rim" }),
+  floor(16, 28, RIM.z1, 58, Y.flue), // East rim landing to Chapel Entry Ramp
+  // Chapel Entry Ramp: Y.flue -> Y.chapel
+  ramp(16, 26, 58, 68, Y.flue, Y.chapel),
+  // Sunken Wax Chapel Nave
+  floor(-18, 40, 68, 94, Y.chapel),
+  // Chapel-to-Foundry Ramp: Y.chapel -> Y.foundry (non-overlapping XZ from entry ramp)
+  ramp(28, 38, 68, 56, Y.chapel, Y.foundry),
+  // Great Flue Foundry
+  floor(16, FOUNDRY_X, 16, 56, Y.foundry),
+  // Foundry-to-Linen Ramp: Y.foundry -> Y.linen
+  ramp(16, 26, 16, 4, Y.foundry, Y.linen),
+
+  // ---------- Part 4: Quiet Linen Vault, Oculus Bay, Dry Well Court & Lift ----------
+  floor(4, 26, -8, 8, Y.linen), // Quiet Linen Vault
+  floor(6.5, 15.0, 8, 25, Y.linen, { tag: "bay" }), // Glass Oculus Bay beside shaft SE
+  // Linen-to-Well Ramp (westward along x): Y.linen -> Y.well
+  rampX(4, -12, -2, 6, Y.linen, Y.well),
+  floor(-28, -12, -12, 20, Y.well), // Sunken Dry Well Courtyard
+  floor(-12, 4, 6, 8, Y.well), // Transition north of Linen-to-Well ramp
+  floor(-12, 6, 8, SOUTH, Y.well), // Lift Waiting Landing
   { ...floor(-LIFT.half, LIFT.half, -LIFT.half, LIFT.half, 0), mover: "lift", tag: "lift" },
-  // 6. The courtyard around the grate, the spillway under it, and the cistern.
-  floor(-11, 11, SOUTH, GRATE.z0, Y.court), floor(-11, -GRATE.hw, GRATE.z0, NORTH, Y.court), floor(GRATE.hw, 11, GRATE.z0, NORTH, Y.court), floor(-GRATE.hw, GRATE.hw, GRATE.z1, NORTH, Y.court),
+
+  // ---------- Part 5: Great Courtyard, Grate, Spillway Chute & Flooded Sub-Cistern ----------
+  floor(-16, 16, SOUTH, GRATE.z0, Y.court),
+  floor(-16, -GRATE.hw, GRATE.z0, NORTH, Y.court),
+  floor(GRATE.hw, 16, GRATE.z0, NORTH, Y.court),
+  floor(-GRATE.hw, GRATE.hw, GRATE.z1, NORTH, Y.court, { id: "grate" }),
   floor(-GRATE.hw, GRATE.hw, GRATE.z0, GRATE.z1, Y.court, { id: "grate" }),
   ramp(-GRATE.hw, GRATE.hw, GRATE.z0, CISTERN.z0, Y.court, Y.cistern, { tag: "chute" }),
   floor(CISTERN.x0, CISTERN.x1, CISTERN.z0, CISTERN.z1, Y.cistern, { tag: "water" }),
+  ...STRETCHES.flatMap((one) => one.floors),
 ];
 
 // ---------- What stands in the way ----------
 
-const wall = (x0: number, x1: number, z0: number, z1: number, low: number, high: number, more: Partial<WallBox> = {}): WallBox => ({ ...box(x0, x1, z0, z1), low, high, ...more });
-/** A pier of brick at 45 degrees: cover, and a bank for the Mirror. */
-const pier = (x: number, z: number, y: number, high: number, tag = "pier", half = 0.6): WallBox => ({ shape: "box", x, z, hw: half, hd: half, turn: Math.PI / 4, low: y, high: y + high, tag });
-/** One wall for a stretch of a floor's edge, half a metre thick, outside of it. */
-const T = 0.5;
-
-/** The two brick piers of the wallpaper gallery, the carts, the breasts of the chimneys, the piers of the cistern. */
+/** Brick piers in Optician's Parlour (3), Gallery flanks (2), Wax Chapel (4), Foundry chimney breasts (3), and Cistern banks (6). */
 export const PIERS: readonly WallBox[] = [
-  pier(-7.9, 39.2, Y.paper, ROOM), pier(1.2, 38.4, Y.paper, ROOM),
-  pier(13.7, 20.8, Y.flue, ROOM, "breast", 0.7), pier(13.7, 27.2, Y.flue, ROOM, "breast", 0.7),
-  ...[-1, 1].flatMap((sx) => [-1, 1].map((sz) => pier(sx * 5.6, 47.5 + sz * 4.8, Y.cistern, CISTERN.high, "bank", 0.8))),
+  pier(-26, 62, Y.paper, ROOM), pier(-33, 62, Y.paper, ROOM), pier(-29.5, 69, Y.paper, ROOM),
+  pier(-13, 57, Y.paper, ROOM), pier(13, 57, Y.paper, ROOM),
+  pier(-6, 75, Y.chapel, ROOM, "pier", 0.75), pier(6, 75, Y.chapel, ROOM, "pier", 0.75),
+  pier(-6, 84, Y.chapel, ROOM, "pier", 0.75), pier(6, 84, Y.chapel, ROOM, "pier", 0.75),
+  pier(31, 24, Y.foundry, ROOM, "breast", 0.75), pier(31, 34, Y.foundry, ROOM, "breast", 0.75), pier(31, 44, Y.foundry, ROOM, "breast", 0.75),
+  ...[68, 76, 84].flatMap((z) => [-9, 9].map((x) => pier(x, z, Y.cistern, CISTERN.high, "bank", 0.9))),
 ];
-/** Linen carts, 1.10 m: one shoots over them. */
-export const CARTS: readonly WallBox[] = ([[-6, 7.4, Y.top, 0.2], [6.4, 10.4, Y.ward, -0.15], [-4.8, 9.6, Y.ward, 0.25], [12.4, 40.4, Y.paper, 0.9], [2, 9.9, Y.flue, 1.45]] as const)
-  .map(([x, z, y, turn]) => ({ shape: "box", x, z, hw: 0.75, hd: 0.42, turn, low: y, high: y + 1.1, tag: "cart" }));
-/** The cots of the ward, under the catwalk: one shoots over them. */
-export const COTS: readonly WallBox[] = [7.2, 3.8, -3.6, -7].map((x) => ({ ...box(x - 0.46, x + 0.46, 4.55, 6.45), low: Y.ward, high: Y.ward + 0.62, tag: "cot" }));
-/** Round curbs of stone in the courtyard, 1.15 m high, behind which the bed's breath does not reach. */
-export const CURBS: readonly Wall[] = [[-6.4, 27.4], [6.4, 27.4], [-4.4, 32.4], [4.4, 32.4]].map(([x, z]) => ({ shape: "post", x: x!, z: z!, r: 0.85, low: Y.court, high: Y.court + 1.15, tag: "curb" }));
-/** Lamps under glass: they stay lit, and beside them no ash comes down. */
-export const HOODS: readonly Spot[] = [{ x: 10.4, y: Y.ward, z: 5.2 }, { x: 3.4, y: Y.ward, z: 12.2 }, { x: -4.4, y: Y.ward, z: 12.2 }, { x: -11.6, y: Y.ward, z: 5.2 }];
-/** Thin iron columns in front of the galleries. */
-export const COLUMNS: readonly Wall[] = [
-  ...[-7.5, -1.5, 4.5].map((x) => ({ x, z: SOUTH, y: Y.top })), ...[-6, 0, 6].map((x) => ({ x, z: NORTH, y: Y.paper })), ...[-6, 0, 6].map((x) => ({ x, z: SOUTH, y: Y.ward })),
-].map(({ x, z, y }) => ({ shape: "post", x, z, r: 0.11, low: y, high: y + ROOM, see: true, tag: "column" }));
 
-/** The screens of the wallpaper gallery: the middle of their rails, how far they glide to each side, and how large they are. */
-export const SCREENS = { z: 41.3, at: [-3.4, 4.2, 9.4], glide: 1.6, hw: 0.8, hd: 0.09, high: 1.95 } as const;
+/** Linen carts (1.10 m tall — players can shoot over them). */
+export const CARTS: readonly WallBox[] = (
+  [
+    [-8, 13.5, Y.top, 0.2],
+    [22, 10, Y.top, -0.3],
+    [-25, 9.4, Y.top, 0.15],
+    [32, 42, Y.paper, -0.25],
+    [10, 17.0, Y.ward, -0.15],
+    [-9.5, 12.5, Y.ward, 0.25],
+    [18, 0, Y.linen, 0.5],
+  ] as const
+).map(([x, z, y, turn]) => ({ shape: "box", x, z, hw: 0.75, hd: 0.42, turn, low: y, high: y + 1.1, tag: "cart" }));
+
+/** Eight ward cots tucked beneath the Matron's Catwalk. */
+export const COTS: readonly WallBox[] = [-12.5, -9, -5.5, -2, 2, 5.5, 9, 12.5].map((x) => ({
+  ...box(x - 0.46, x + 0.46, 2.55, 4.45),
+  low: Y.ward,
+  high: Y.ward + 0.62,
+  tag: "cot",
+}));
+
+/** Six cylindrical stone curbs in the Great Courtyard (1.15 m tall, blocking the bed's breath). */
+export const CURBS: readonly Wall[] = (
+  [
+    [-10.5, 35.5],
+    [10.5, 35.5],
+    [-9.5, 40.5],
+    [9.5, 40.5],
+    [-8.5, 47.0],
+    [8.5, 47.0],
+  ] as const
+).map(([x, z]) => ({ shape: "post", x, z, r: 0.9, low: Y.court, high: Y.court + 1.15, tag: "curb" }));
+
+/** Six glass-bell hooded lamps across the Curtain Ward and West Nursery. */
+export const HOODS: readonly Spot[] = [
+  { x: 14.5, y: Y.ward, z: 6.5 },
+  { x: 5.5, y: Y.ward, z: 16.0 },
+  { x: -3.0, y: Y.ward, z: 16.0 },
+  { x: -11.5, y: Y.ward, z: 6.5 },
+  { x: -31.0, y: Y.ward, z: 8.5 },
+  { x: -36.5, y: Y.ward, z: 18.5 },
+];
+
+/** Thin iron columns along the shaft galleries. */
+export const COLUMNS: readonly Wall[] = [
+  ...[-12, -6, 6, 12].map((x) => ({ x, z: SOUTH, y: Y.top })),
+  ...[-11, -5.5, 0, 5.5, 11].map((x) => ({ x, z: NORTH, y: Y.paper })),
+  ...[-11, -5.5, 0, 5.5, 11].map((x) => ({ x, z: SOUTH, y: Y.ward })),
+].map(({ x, z, y }) => ({ shape: "post", x, z, r: 0.12, low: y, high: y + ROOM, see: true, tag: "column" }));
+
+/** Three gliding iron screens in the North Wallpaper Gallery. */
+export const SCREENS = { z: 63.0, at: [-9.0, 0.0, 9.0], glide: 2.0, hw: 1.0, hd: 0.1, high: 2.0 } as const;
+
 export const GATES = {
-  "gate-1": wall(-RAMP.out, -11, RAMP.from - 0.15, RAMP.from + 0.15, Y.top, Y.top + ROOM, { id: "gate-1", see: true, tag: "gate" }),
-  "fire-gate": wall(11, RAMP.out, RAMP.to + 0.35, RAMP.to + 0.65, Y.paper, Y.paper + ROOM, { id: "fire-gate", see: true, tag: "gate" }),
-  "gate-3": wall(-RAMP.out, -11, RAMP.from - 0.15, RAMP.from + 0.15, Y.ward, Y.ward + ROOM, { id: "gate-3", see: true, tag: "gate" }),
-  "gate-4": wall(11, 19.5, SOUTH - 0.15, SOUTH + 0.15, Y.flue, Y.flue + ROOM, { id: "gate-4", see: true, tag: "gate" }),
-  curtain: wall(-11, 11, 22.55, 22.75, Y.court, Y.court + 5.4, { id: "curtain", tag: "curtain" }),
+  "gate-1": wall(-RAMP.out, -16, RAMP.from - 0.15, RAMP.from + 0.15, Y.top, Y.top + ROOM, { id: "gate-1", see: true, tag: "gate" }),
+  "fire-gate": wall(16, RAMP.out, RAMP.to + 0.2, RAMP.to + 0.5, Y.paper, Y.paper + ROOM, { id: "fire-gate", see: true, tag: "gate" }),
+  "gate-3": wall(-RAMP.out, -16, RAMP.from - 0.15, RAMP.from + 0.15, Y.ward, Y.ward + ROOM, { id: "gate-3", see: true, tag: "gate" }),
+  "gate-4": wall(16, 26, 16 - 0.15, 16 + 0.15, Y.foundry, Y.foundry + ROOM, { id: "gate-4", see: true, tag: "gate" }),
+  // Behind him, for as long as the foundry has to do with him.
+  "ramp-gate": wall(28, 38, 59.85, 60.15, Y.foundry + 1, Y.foundry + 1 + ROOM, { id: "ramp-gate", see: true, tag: "gate" }),
+  curtain: wall(-16, 16, 33.7, 34.0, Y.court, Y.court + 5.4, { id: "curtain", tag: "curtain" }),
 } as const satisfies Record<string, WallBox>;
 
-/** A cut corner of the shaft, as a wall. */
+/** A cut corner of the octagonal shaft, as a wall. */
 const cutWall = (sx: 1 | -1, sz: 1 | -1, low: number, high: number): WallBox => {
   const at = SHAFT.half - SHAFT.cut / 2 + T / 2 / Math.SQRT2;
-  return { shape: "box", x: SHAFT.x + sx * at, z: SHAFT.z + sz * at, hw: SHAFT.cut / Math.SQRT2 + 0.2, hd: T / 2, turn: (Math.PI / 4) * sx * sz, low, high, tag: "band" };
+  return {
+    shape: "box",
+    x: SHAFT.x + sx * at,
+    z: SHAFT.z + sz * at,
+    hw: SHAFT.cut / Math.SQRT2 + 0.25,
+    hd: T / 2,
+    turn: (Math.PI / 4) * sx * sz,
+    low,
+    high,
+    tag: "band",
+  };
 };
 const ROOF = SHAFT.high;
-/** Between the rooms the shaft is a wall of brick. `bands` says where, for the pictures as well. */
+
 export interface Band {
   side: "south" | "north";
-  /** Along the side, and up. */
   from: number;
   to: number;
   low: number;
   high: number;
 }
 export const BANDS: readonly Band[] = [
-  { side: "south", from: -11, to: 5, low: Y.top + ROOM, high: ROOF }, { side: "south", from: 5, to: 11, low: Y.ward + ROOM, high: ROOF }, { side: "south", from: -11, to: 5, low: Y.ward + ROOM, high: Y.top - 0.05 },
-  { side: "south", from: -11, to: 11, low: Y.flue + ROOM, high: Y.ward - 0.05 }, { side: "south", from: -11, to: -LIFT.half, low: Y.court, high: Y.flue + ROOM }, { side: "south", from: 9.7, to: 11, low: Y.flue, high: Y.flue + ROOM },
-  { side: "south", from: -LIFT.half, to: 11, low: Y.court, high: Y.flue - 0.05 },
-  { side: "north", from: -11, to: 11, low: Y.paper + ROOM, high: ROOF }, { side: "north", from: -11, to: 11, low: Y.flue + ROOM, high: Y.paper - 0.05 }, { side: "north", from: -11, to: 11, low: Y.court, high: Y.flue - 0.05 },
+  // South shaft wall (z = SOUTH = 20)
+  { side: "south", from: -16, to: 16, low: Y.top + ROOM, high: ROOF },
+  // Between the ward and the top gallery, with the window of the mangle room in it.
+  { side: "south", from: -16, to: WINDOW.x0, low: Y.ward + ROOM, high: Y.top - 0.05 },
+  { side: "south", from: WINDOW.x0, to: WINDOW.x1, low: Y.ward + ROOM, high: Y.paper - 0.05 },
+  { side: "south", from: WINDOW.x0, to: WINDOW.x1, low: Y.paper + ROOM, high: Y.top - 0.05 },
+  { side: "south", from: WINDOW.x1, to: 16, low: Y.ward + ROOM, high: Y.top - 0.05 },
+  // Below Curtain Ward down to Courtyard, leaving Lift (x:-6..6, Y.well..Y.well+ROOM) and Oculus bay (x:6.5..15, Y.linen..Y.linen+ROOM) open
+  { side: "south", from: -16, to: -LIFT.half, low: Y.court, high: Y.ward - 0.05 },
+  { side: "south", from: -LIFT.half, to: LIFT.half, low: Y.court, high: Y.well - 0.05 },
+  { side: "south", from: -LIFT.half, to: LIFT.half, low: Y.well + ROOM, high: Y.ward - 0.05 },
+  { side: "south", from: LIFT.half, to: 6.5, low: Y.court, high: Y.ward - 0.05 },
+  { side: "south", from: 6.5, to: 15.0, low: Y.court, high: Y.linen - 0.05 },
+  { side: "south", from: 6.5, to: 15.0, low: Y.linen + ROOM, high: Y.ward - 0.05 },
+  { side: "south", from: 15.0, to: 16, low: Y.court, high: Y.ward - 0.05 },
+  // North shaft wall (z = NORTH = 52)
+  { side: "north", from: -16, to: 16, low: Y.paper + ROOM, high: ROOF },
+  // Between them the north gallery of the second night, from which one looks down at the bed.
+  { side: "north", from: -16, to: -11, low: Y.flue + ROOM, high: Y.paper - 0.05 },
+  { side: "north", from: 11, to: 16, low: Y.flue + ROOM, high: Y.paper - 0.05 },
+  { side: "north", from: -11, to: 11, low: Y.flue + ROOM, high: Y.ward - 0.05 },
+  { side: "north", from: -11, to: 11, low: Y.ward + ROOM, high: Y.paper - 0.05 },
+  // And the bars of the third, right over it.
+  { side: "north", from: -16, to: -12, low: Y.court, high: Y.flue - 0.05 },
+  { side: "north", from: 12, to: 16, low: Y.court, high: Y.flue - 0.05 },
+  { side: "north", from: -12, to: 12, low: Y.court, high: Y.well - 0.05 },
+  { side: "north", from: -12, to: 12, low: Y.well + ROOM, high: Y.flue - 0.05 },
 ];
-const bandWalls = BANDS.map(({ side, from, to, low, high }) => (side === "south" ? wall(from, to, SOUTH - T, SOUTH, low, high, { tag: "band" }) : wall(from, to, NORTH, NORTH + T, low, high, { tag: "band" })));
+const bandWalls = BANDS.map(({ side, from, to, low, high }) =>
+  side === "south" ? wall(from, to, SOUTH - T, SOUTH, low, high, { tag: "band" }) : wall(from, to, NORTH, NORTH + T, low, high, { tag: "band" }),
+);
 
 export const walls: readonly Wall[] = [
-  // The vestibule.
-  wall(1 - T, 1, -7, 1.5, Y.top, ROOM), wall(5, 5 + T, -7, SOUTH, Y.top, ROOM), wall(1 - T, 5 + T, -7 - T, -7, Y.top, ROOM), wall(-3 - T, 1, 1.5 - T, 1.5, Y.top, ROOM), wall(-3 - T, -3, 1.5, 5, Y.top, ROOM),
-  wall(-RAMP.out, -3, 5 - T, 5, Y.top, ROOM), wall(1.2, 5, 4.8, 5.2, Y.top, ROOM),
-  // The outer walls: west and east through all the ramps, then room by room.
-  wall(-RAMP.out - T, -RAMP.out, 4, 44, Y.flue, ROOM + 1), wall(RAMP.out, RAMP.out + T, 4, 44, Y.flue + ROOM, ROOM + 1),
-  wall(-RAMP.out, RAMP.out, 43.5, 43.5 + T, Y.paper, Y.paper + ROOM),
-  wall(-RAMP.out, RAMP.out, 4.5 - T, 4.5, Y.ward, Y.ward + ROOM),
-  wall(-RAMP.out, 19.5, RIM.z1, RIM.z1 + T, Y.flue, Y.flue + ROOM), wall(19.5, 19.5 + T, SOUTH, RIM.z1 + T, Y.flue, Y.flue + ROOM), wall(RAMP.out, 19.5, SOUTH - T, SOUTH, Y.flue, Y.flue + ROOM),
-  // The linen passage, which bends twice so that nobody sees through it.
-  wall(RAMP.out, RAMP.out + T, 4, SOUTH, Y.flue, Y.flue + ROOM), wall(4.7, RAMP.out, 4 - T, 4, Y.flue, Y.flue + ROOM), wall(4.7 - T, 4.7, 4, 7.5, Y.flue, Y.flue + ROOM), wall(9.9, 10.5, 7, SOUTH, Y.flue, Y.flue + ROOM),
-  wall(-LIFT.half, 4.7, 7.5 - T, 7.5, Y.flue, Y.flue + ROOM), wall(-LIFT.half - T, -LIFT.half, 7.5, SOUTH, Y.flue, Y.flue + ROOM), wall(4.2, 4.7, 11.6, SOUTH, Y.flue, Y.flue + ROOM),
-  // The cut corners where no floor fills them, and the bands between the rooms.
-  cutWall(1, -1, Y.ward + ROOM, ROOF), cutWall(1, 1, Y.paper + ROOM, ROOF), cutWall(-1, 1, Y.paper + ROOM, ROOF), cutWall(-1, -1, Y.top + ROOM, ROOF),
-  cutWall(-1, -1, Y.court, Y.ward - 0.05), cutWall(1, -1, Y.court, Y.flue - 0.05), cutWall(1, -1, Y.flue + ROOM, Y.ward - 0.05), cutWall(-1, 1, Y.court, Y.flue - 0.05), cutWall(1, 1, Y.court, Y.flue - 0.05),
+  // ---------- Part 0 outer walls (Y.top) ----------
+  wall(2 - T, 2, -26, -8, Y.top, Y.top + ROOM),
+  wall(8, 8 + T, -26, -8, Y.top, Y.top + ROOM),
+  wall(2 - T, 8 + T, -26 - T, -26, Y.top, Y.top + ROOM),
+  wall(-4 - T, -4, -8, 2, Y.top, Y.top + ROOM),
+  wall(-4, 2, -8 - T, -8, Y.top, Y.top + ROOM),
+  wall(8, 28 + T, -8 - T, -8, Y.top, Y.top + ROOM),
+  wall(28, 28 + T, -8, 2, Y.top, Y.top + ROOM),
+  wall(28, 30 + T, 2 - T, 2, Y.top, Y.top + ROOM),
+  wall(30, 30 + T, 2, 20 + T, Y.top, Y.top + ROOM),
+  wall(16, 30, 20, 20 + T, Y.top, Y.top + ROOM),
+  wall(-4, 16, 2 - T, 2, Y.top, Y.top + ROOM),
+  wall(-16, -4, 10 - T, 10, Y.top, Y.top + ROOM),
+  wall(-4, -4 + T, 2, 10, Y.top, Y.top + ROOM),
+  // With the door of the back stair, and that of the corridor.
+  wall(-42, -30, 2 - T, 2, Y.top, Y.top + ROOM),
+  wall(-26, -16, 2 - T, 2, Y.top, Y.top + ROOM),
+  wall(-42 - T, -42, 2, 20, Y.top, Y.top + ROOM),
+  wall(-42 - T, -42, 24, 26, Y.top, Y.top + ROOM),
+  wall(-42, -RAMP.out, 26, 26 + T, Y.top, Y.top + ROOM),
+  // West Ramp 1 outer walls
+  wall(-RAMP.out - T, -RAMP.out, RAMP.from, RAMP.to, Y.paper, Y.top + ROOM),
+  wall(-16, -16 + T, RAMP.from, RAMP.to, Y.paper, Y.top + ROOM),
+
+  // ---------- Part 1 outer walls (Y.paper) ----------
+  wall(-44 - T, -44, 48, 76, Y.paper, Y.paper + ROOM),
+  wall(-44, -RAMP.out, 48 - T, 48, Y.paper, Y.paper + ROOM),
+  wall(-44, -16, 76, 76 + T, Y.paper, Y.paper + ROOM),
+  wall(-16 - T, -16, 66.5, 76, Y.paper, Y.paper + ROOM),
+  wall(-16, 24, 66.5, 66.5 + T, Y.paper, Y.paper + ROOM),
+  wall(24 - T, 24, 66.5, 76, Y.paper, Y.paper + ROOM),
+  wall(24, 44, 76, 76 + T, Y.paper, Y.paper + ROOM),
+  wall(44, 44 + T, 52, 76, Y.paper, Y.paper + ROOM),
+  wall(42, 44, 52 - T, 52, Y.paper, Y.paper + ROOM),
+  // With the door of the rooms to let, and that of the linen chute.
+  wall(42, 42 + T, 36, 44, Y.paper, Y.paper + ROOM),
+  wall(42, 42 + T, 48, 52, Y.paper, Y.paper + ROOM),
+  wall(24, 31, 36 - T, 36, Y.paper, Y.paper + ROOM),
+  wall(35, 42, 36 - T, 36, Y.paper, Y.paper + ROOM),
+  wall(24 - T, 24, 36, 48, Y.paper, Y.paper + ROOM), // separates Banquet Pantry from East Ramp 2
+  // East Ramp 2 outer walls
+  wall(RAMP.out, RAMP.out + T, RAMP.from, 36, Y.ward, Y.paper + ROOM),
+  wall(RAMP.out, RAMP.out + T, 36, RAMP.to, Y.ward, Y.paper - 0.1),
+  wall(16 - T, 16, RAMP.from, RAMP.to, Y.ward, Y.paper + ROOM),
+
+  // ---------- Part 2 outer walls (Y.ward) ----------
+  wall(24, 44, 26, 26 + T, Y.ward, Y.ward + ROOM),
+  // With the doors of the second night: to the palm house, back from the listening gallery, and north and south out of the nursery.
+  wall(44, 44 + T, 4, 12, Y.ward, Y.ward + ROOM),
+  wall(44, 44 + T, 16, 26, Y.ward, Y.ward + ROOM),
+  wall(24, 29, 4 - T, 4, Y.ward, Y.ward + ROOM),
+  wall(33, 44, 4 - T, 4, Y.ward, Y.ward + ROOM),
+  wall(24 - T, 24, 2, 4, Y.ward, Y.ward + ROOM),
+  wall(-24, 24, 2 - T, 2, Y.ward, Y.ward + ROOM),
+  wall(-46, -36, 2 - T, 2, Y.ward, Y.ward + ROOM),
+  wall(-32, -24, 2 - T, 2, Y.ward, Y.ward + ROOM),
+  wall(-46 - T, -46, 2, 26, Y.ward, Y.ward + ROOM),
+  wall(-46, -35, 26, 26 + T, Y.ward, Y.ward + ROOM),
+  wall(-31, -RAMP.out, 26, 26 + T, Y.ward, Y.ward + ROOM),
+  wall(-24 - T, -24, 16, 20, Y.ward, Y.ward + ROOM), // forces loop through nursery before Ramp 3
+  // West Ramp 3 outer walls
+  wall(-RAMP.out - T, -RAMP.out, RAMP.from, RAMP.to, Y.flue, Y.ward + ROOM),
+  wall(-16, -16 + T, RAMP.from, RAMP.to, Y.flue, Y.ward + ROOM),
+
+  // ---------- Part 3 outer walls (Y.flue, Y.chapel, Y.foundry) ----------
+  wall(-RAMP.out - T, -RAMP.out, RAMP.to, RIM.z1, Y.flue, Y.flue + ROOM),
+  wall(-RAMP.out, 16, RIM.z1, RIM.z1 + T, Y.flue, Y.flue + ROOM),
+  wall(28, 28 + T, NORTH, 58, Y.flue, Y.flue + ROOM),
+  wall(16 - T, 16, 58, 68, Y.chapel, Y.flue + ROOM), // Chapel entry ramp west wall
+  wall(26, 28, 58, 68, Y.chapel, Y.flue + ROOM), // Divider between entry and exit ramps
+  wall(38, 38 + T, 56, 68, Y.foundry, Y.chapel + ROOM), // Chapel exit ramp east wall
+  // Sunken Wax Chapel outer walls
+  wall(-18, 16, 68 - T, 68, Y.chapel, Y.chapel + ROOM),
+  wall(38, 40, 68 - T, 68, Y.chapel, Y.chapel + ROOM),
+  wall(-18 - T, -18, 68, 94, Y.chapel, Y.chapel + ROOM),
+  wall(40, 40 + T, 68, 94, Y.chapel, Y.chapel + ROOM),
+  wall(-18, 40, 94, 94 + T, Y.chapel, Y.chapel + ROOM),
+  ...AISLE.xs.map((x): Wall => ({ shape: "post", x, z: AISLE.z, r: 0.24, low: Y.chapel, high: Y.chapel + 1.3, tag: "candle-stand" })),
+  // Great Flue Foundry outer walls
+  wall(16, 28, 56, 56 + T, Y.foundry, Y.foundry + ROOM),
+  wall(38, FOUNDRY_X, 56, 56 + T, Y.foundry, Y.foundry + ROOM),
+  // With the coal door, and that of the throat.
+  wall(FOUNDRY_X, FOUNDRY_X + T, 16, 50, Y.foundry, Y.foundry + ROOM),
+  wall(FOUNDRY_X, FOUNDRY_X + T, 54, 56, Y.foundry, Y.foundry + ROOM),
+  wall(26, 34, 16 - T, 16, Y.foundry, Y.foundry + ROOM),
+  wall(38, FOUNDRY_X, 16 - T, 16, Y.foundry, Y.foundry + ROOM),
+  wall(16 - T, 16, 16, 56, Y.foundry, Y.flue - 0.1), // East boundary between Foundry and Shaft
+  // Foundry-to-Linen Ramp outer walls
+  wall(16 - T, 16, 4, 16, Y.linen, Y.foundry + ROOM),
+  wall(26, 26 + T, 4, 16, Y.linen, Y.foundry + ROOM),
+
+  // ---------- Part 4 outer walls (Y.linen, Y.well) ----------
+  wall(26, 26 + T, -8, 8, Y.linen, Y.linen + ROOM),
+  wall(4, 26, -8 - T, -8, Y.linen, Y.linen + ROOM),
+  wall(15, 16, 8, 8 + T, Y.linen, Y.linen + ROOM),
+  wall(4, 6.5, 8, 8 + T, Y.linen, Y.linen + ROOM),
+  wall(4 - T, 4, -8, -2, Y.linen, Y.linen + ROOM),
+  wall(4 - T, 4, 6, 8, Y.linen, Y.linen + ROOM),
+  // Oculus bay walls projecting inside SE shaft
+  wall(6.5 - T, 6.5, 8, 25, Y.linen, Y.linen + ROOM),
+  wall(15.0, 15.0 + T, 8, 25, Y.linen, Y.linen + ROOM),
+  wall(6.5, 15.0, 25, 25 + T, Y.linen, Y.linen + ROOM),
+  // Linen-to-Well Ramp walls (z = -2 and z = 6)
+  wall(-12, 4, -2 - T, -2, Y.well, Y.linen + ROOM),
+  wall(-12, 4, 6, 6 + T, Y.well, Y.linen + ROOM),
+  // Sunken Dry Well Courtyard & waiting landing walls
+  wall(-28 - T, -28, -12, 20, Y.well, Y.well + ROOM),
+  wall(-28, -20, -12 - T, -12, Y.well, Y.well + ROOM),
+  wall(-16, -12, -12 - T, -12, Y.well, Y.well + ROOM),
+  wall(-12, -12 + T, -12, -2, Y.well, Y.well + ROOM),
+  wall(-28, -23, 20, 20 + T, Y.well, Y.well + ROOM),
+  wall(-19, -16, 20, 20 + T, Y.well, Y.well + ROOM),
+  wall(6, 6 + T, 6, SOUTH, Y.well, Y.well + ROOM),
+
+  // ---------- Shaft cut corners & bands ----------
+  cutWall(1, -1, Y.ward + ROOM, ROOF),
+  cutWall(1, 1, Y.paper + ROOM, ROOF),
+  cutWall(-1, 1, Y.paper + ROOM, ROOF),
+  cutWall(-1, -1, Y.top + ROOM, ROOF),
+  cutWall(-1, -1, Y.court, Y.ward - 0.05),
+  cutWall(1, -1, Y.court, Y.linen - 0.05),
+  cutWall(1, -1, Y.linen + ROOM, Y.ward - 0.05),
+  cutWall(-1, 1, Y.court, Y.flue - 0.05),
+  cutWall(1, 1, Y.court, Y.flue - 0.05),
   ...bandWalls,
-  // Around the courtyard, and down the spillway.
-  wall(-11 - T, -11, SOUTH, NORTH, Y.court, Y.flue - 0.6, { tag: "band" }), wall(11, 11 + T, SOUTH, NORTH, Y.court, Y.flue - 0.05, { tag: "band" }),
-  ...[-1, 1].map((side) => wall(side < 0 ? -GRATE.hw - 0.25 : GRATE.hw, side < 0 ? -GRATE.hw : GRATE.hw + 0.25, GRATE.z0 + 0.4, CISTERN.z0, Y.cistern - 0.2, Y.court + 0.5, { id: "kerb", see: true, tag: "kerb" })),
-  // The cistern.
-  wall(CISTERN.x0 - T, CISTERN.x0, CISTERN.z0, CISTERN.z1, Y.cistern, Y.cistern + CISTERN.high), wall(CISTERN.x1, CISTERN.x1 + T, CISTERN.z0, CISTERN.z1, Y.cistern, Y.cistern + CISTERN.high),
+
+  // ---------- Courtyard perimeter, spillway kerbs & cistern ----------
+  wall(-16 - T, -16, SOUTH, NORTH, Y.court, Y.flue - 0.5, { tag: "band" }),
+  wall(16, 16 + T, SOUTH, NORTH, Y.court, Y.flue - 0.05, { tag: "band" }),
+  ...[-1, 1].map((side) =>
+    wall(side < 0 ? -GRATE.hw - 0.25 : GRATE.hw, side < 0 ? -GRATE.hw : GRATE.hw + 0.25, GRATE.z0 + 0.4, CISTERN.z0, Y.cistern - 0.2, Y.court + 0.5, {
+      id: "kerb",
+      see: true,
+      tag: "kerb",
+    }),
+  ),
+  wall(CISTERN.x0 - T, CISTERN.x0, CISTERN.z0, CISTERN.z1, Y.cistern, Y.cistern + CISTERN.high),
+  wall(CISTERN.x1, CISTERN.x1 + T, CISTERN.z0, CISTERN.z1, Y.cistern, Y.cistern + CISTERN.high),
   wall(CISTERN.x0, CISTERN.x1, CISTERN.z1, CISTERN.z1 + T, Y.cistern, Y.cistern + CISTERN.high),
-  wall(CISTERN.x0, -GRATE.hw, CISTERN.z0 - T, CISTERN.z0, Y.cistern, Y.court - 0.1), wall(GRATE.hw, CISTERN.x1, CISTERN.z0 - T, CISTERN.z0, Y.cistern, Y.court - 0.1),
+  wall(CISTERN.x0, -GRATE.hw, CISTERN.z0 - T, CISTERN.z0, Y.cistern, Y.court - 0.1),
+  wall(GRATE.hw, CISTERN.x1, CISTERN.z0 - T, CISTERN.z0, Y.cistern, Y.court - 0.1),
   wall(-GRATE.hw, GRATE.hw, CISTERN.z0 - 0.2, CISTERN.z0, Y.cistern, Y.court - 0.4, { id: "cistern-door", see: true, tag: "gate" }),
-  // Nobody steps back on to the landing once the lift has gone, and nobody off it.
-  wall(-LIFT.half, LIFT.half, SOUTH - 0.12, SOUTH, Y.flue, Y.flue + 2.4, { id: "lift-gate", see: true, tag: "gate" }),
-  ...Object.values(GATES), ...PIERS, ...CARTS, ...COTS, ...CURBS, ...COLUMNS,
+  // Closes off the shaft lift landing once the lift begins descending
+  wall(-LIFT.half, LIFT.half, SOUTH - 0.12, SOUTH, Y.well, Y.well + 2.4, { id: "lift-gate", see: true, tag: "gate" }),
+
+  ...Object.values(GATES),
+  ...PIERS,
+  ...CARTS,
+  ...furniture,
+  ...COTS,
+  ...CURBS,
+  ...COLUMNS,
   ...HOODS.map(({ x, y, z }): Wall => ({ shape: "post", x, z, r: 0.14, low: y, high: y + 2.1, see: true, tag: "hood" })),
   ...SCREENS.at.map((_, i): WallBox => ({ shape: "box", x: 0, z: 0, hw: SCREENS.hw, hd: SCREENS.hd, low: 0, high: SCREENS.high, mover: `screen-${i}`, tag: "screen" })),
+  ...STRETCHES.flatMap((one) => one.walls),
 ];
-/** Not there at first. */
-export const off: readonly string[] = ["kerb", "cistern-door", "lift-gate"];
+
+/** Named walls/floors absent at the start of the level. */
+export const off: readonly string[] = ["kerb", "cistern-door", "lift-gate", "ramp-gate", ...STRETCHES.flatMap((one) => one.off ?? [])];
 
 export const movers: Readonly<Record<string, Pose>> = {
-  lift: { x: LIFT.x, y: Y.flue, z: LIFT.z, turn: 0 },
+  lift: { x: LIFT.x, y: Y.well, z: LIFT.z, turn: 0 },
   ...Object.fromEntries(SCREENS.at.map((x, i) => [`screen-${i}`, { x: x - SCREENS.glide, y: Y.paper, z: SCREENS.z, turn: 0 }])),
+  ...Object.assign({}, ...STRETCHES.map((one) => one.movers ?? {})),
 };
-export const rides: Readonly<Record<string, readonly Spot[]>> = { lift: [{ x: LIFT.x, y: Y.flue, z: LIFT.z }, { x: LIFT.x, y: Y.court, z: LIFT.z }] };
+export const rides: Readonly<Record<string, readonly Spot[]>> = {
+  lift: [
+    { x: LIFT.x, y: Y.well, z: LIFT.z },
+    { x: LIFT.x, y: Y.court, z: LIFT.z },
+  ],
+};
 
-// ---------- What there is to shoot at ----------
+// ---------- Interactive targets ----------
 
-/** The two weights that hold the transoms and with them the fire gate, behind the gliding screens. */
-export const WEIGHTS: readonly Spot[] = [{ x: -4.5, y: Y.paper + 1.35, z: 43.1 }, { x: 5.3, y: Y.paper + 1.35, z: 43.1 }];
-/** The flues of the hall. `x` is the mouth in the wall, the wheel hangs beside it; `into` is the way the draught goes. */
-export const FLUES = [17.4, 24, 30.6].map((z) => ({ mouth: { x: 19.1, y: Y.flue, z }, wheel: { x: 19.15, y: Y.flue + 1.75, z: z + 1.35 } }));
-/** What closes the courtyard: three layers of nailed cloth, and the iron bar behind them. */
-export const SEAL: Spot = { x: 0, y: Y.court + 1.55, z: 22.3 };
-/** The dampers in the walls of the courtyard. */
-export const DAMPERS = ([[-1, 25.6], [1, 25.6], [-1, 30.6], [1, 30.6]] as const).map(([side, z]) => ({ side, mouth: { x: side * 10.7, y: Y.court, z }, wheel: { x: side * 10.65, y: Y.court + 1.8, z: z + (z < 28 ? -1.2 : 1.2) * 0.9 } }));
-
-// ---------- Where the breath hurts ----------
-
-/** Where soot comes out of the flues as the house breathes out: boxes on the floor, each for its part. */
-export const ASH = [
-  { part: 2, x: 7, y: Y.ward, z: 8.75, hw: 1.3, hd: 4.2, to: 1 }, { part: 2, x: -0.6, y: Y.ward, z: 8.75, hw: 1.3, hd: 4.2, to: 1 }, { part: 2, x: -8.2, y: Y.ward, z: 8.75, hw: 1.3, hd: 4.2, to: 1 },
-  { part: 3, x: -9, y: Y.flue, z: 36.7, hw: 1.7, hd: 1.7, to: -1 }, { part: 3, x: -0.3, y: Y.flue, z: 36.7, hw: 1.7, hd: 1.7, to: -1 }, { part: 3, x: 8.2, y: Y.flue, z: 36.7, hw: 1.7, hd: 1.7, to: -1 },
-] as const;
-
-export const leaps: readonly Leap[] = [
-  ...GAPS.map(({ from, to }): Leap => ({ from: { x: from - 0.35, y: Y.flue, z: 36.7 }, to: { x: to + 0.45, y: Y.flue, z: 36.7 }, wide: 1.7 })),
-  // Up to the matron's catwalk, for whoever wants the star.
-  { id: "up", from: { x: 13.2, y: Y.ward, z: 5.4 }, to: { x: 9, y: Y.catwalk, z: 5.4 }, wide: 0.7, lasts: 0.85, high: 1.6 },
+/** Three transom weights behind the three gliding iron screens in the North Wallpaper Gallery. */
+export const WEIGHTS: readonly Spot[] = [
+  { x: -10.2, y: Y.paper + 1.35, z: 65.8 },
+  { x: 1.2, y: Y.paper + 1.35, z: 65.8 },
+  { x: 10.2, y: Y.paper + 1.35, z: 65.8 },
 ];
 
-// ---------- The way through ----------
+/** Six roaring brick flues along the East wall of the Great Flue Foundry (`x = FOUNDRY_X`). */
+export const FLUES = [21, 26, 31, 36, 41, 46].map((z) => ({
+  wallX: FOUNDRY_X,
+  mouth: { x: FOUNDRY_X - 0.6, y: Y.foundry, z },
+  wheel: { x: FOUNDRY_X - 0.55, y: Y.foundry + 1.75, z: z + 1.4 },
+}));
 
-const path: Spot[] = [];
-const marks: Record<string, number> = {};
-let s = 0;
-const go = (y: number, ...spots: readonly (readonly [number, number])[]): void => {
-  for (const [x, z] of spots) {
-    const last = path.at(-1);
-    if (last) s += Math.hypot(x - last.x, y - last.y, z - last.z);
-    path.push({ x, y, z });
-  }
-};
-const mark = (name: string): void => void (marks[name] = Math.round(s * 10) / 10);
+/** Six layers of nailed mourning cloth + iron bar sealing the Great Courtyard. */
+export const SEAL: Spot = { x: 0, y: Y.court + 1.55, z: 33.4 };
 
-go(Y.top, [3, -5.5], [3, 2.6], [-1, 3.6], [-1, 9.6]);
-mark("rail");
-go(Y.top, [-6.5, 10.6]);
-mark("chart");
-go(Y.top, [-11.8, 13.4], [-12.6, RAMP.from]);
-go(Y.paper, [-12.6, RAMP.to]);
-mark("paper");
-go(Y.paper, [-11, 36.4]);
-mark("peeling");
-go(Y.paper, [-3.5, 39.2]);
-mark("screens");
-go(Y.paper, [5, 39.2], [11.4, 36]);
-go(Y.paper, [12.8, RAMP.to]);
-go(Y.ward, [12.8, RAMP.from]);
-mark("ward");
-go(Y.ward, [11.6, 13], [9.4, 9.4]);
-mark("lamps");
-go(Y.ward, [-3.6, 9]);
-mark("unlatched");
-go(Y.ward, [-10.4, 9.8], [-12.4, 13], [-12.8, RAMP.from]);
-go(Y.flue, [-12.8, RAMP.to]);
-mark("flue");
-go(Y.flue, [-11.6, 35.6], [-9.6, 36.7]);
-mark("ledge");
-go(Y.flue, [8.6, 36.7]);
-mark("over");
-go(Y.flue, [12.6, 34.6]);
-mark("trap");
-go(Y.flue, [14.9, 31], [16.4, 24], [14.9, 17], [13.2, SOUTH]);
-mark("linen");
-go(Y.flue, [12.6, 7.6], [9.4, 5.6], [7.2, 8.4], [7.2, 14.4], [6.6, 10.6], [4.4, 9.8], [0, 10.4]);
-mark("landing");
-go(Y.flue, [0, 14.6]);
-mark("lift");
-go(Y.flue, [0, 17.5]);
-go(Y.court, [0, 17.5]);
-mark("sunk");
-go(Y.court, [0, 20.6]);
-mark("cloth");
-go(Y.court, [0, 23.4]);
-mark("yard");
-go(Y.court, [0, GRATE.z0]);
-go(Y.cistern, [0, CISTERN.z0]);
-mark("cistern");
-go(Y.cistern, [0, 39]);
-mark("under");
-go(Y.cistern, [0, 47.5]);
+/** Six wall dampers in the Great Courtyard (three west, three east). */
+export const DAMPERS = (
+  [
+    [-1, 36],
+    [1, 36],
+    [-1, 42],
+    [1, 42],
+    [-1, 48],
+    [1, 48],
+  ] as const
+).map(([side, z]) => ({
+  side,
+  mouth: { x: side * 15.7, y: Y.court, z },
+  wheel: { x: side * 15.65, y: Y.court + 1.8, z: z + (z < 42 ? -1.1 : 1.1) },
+}));
 
-export const way: readonly Spot[] = path;
-export const S = marks as Readonly<Record<"rail" | "chart" | "paper" | "peeling" | "screens" | "ward" | "lamps" | "unlatched" | "flue" | "ledge" | "over" | "trap" | "linen" | "landing" | "lift" | "sunk" | "cloth" | "yard" | "cistern" | "under", number>>;
-export const LONG = s;
+// ---------- Soot strips ----------
+
+export interface AshStrip {
+  where: "ward" | "rim" | "yard";
+  x: number;
+  y: number;
+  z: number;
+  hw: number;
+  hd: number;
+  to: 1 | -1;
+  phase2?: boolean;
+}
+/** Nine soot strips: 4 in the Curtain Ward, 3 across the North Ash Rim, and 2 outer-lane Courtyard Phase-2 strips. */
+export const ASH: readonly AshStrip[] = [
+  { where: "ward", x: 10.0, y: Y.ward, z: 11.5, hw: 1.6, hd: 6.5, to: 1 },
+  { where: "ward", x: 1.5, y: Y.ward, z: 11.5, hw: 1.6, hd: 6.5, to: 1 },
+  { where: "ward", x: -7.0, y: Y.ward, z: 11.5, hw: 1.6, hd: 6.5, to: 1 },
+  { where: "ward", x: -15.5, y: Y.ward, z: 13.5, hw: 1.6, hd: 4.5, to: 1 },
+  { where: "rim", x: -12.6, y: Y.flue, z: 54.8, hw: 2.0, hd: 2.2, to: -1 },
+  { where: "rim", x: -4.0, y: Y.flue, z: 54.8, hw: 2.0, hd: 2.2, to: -1 },
+  { where: "rim", x: 4.0, y: Y.flue, z: 54.8, hw: 2.0, hd: 2.2, to: -1 },
+  { where: "yard", x: -13.0, y: Y.court, z: 42.0, hw: 2.0, hd: 6.5, to: 1, phase2: true },
+  { where: "yard", x: 13.0, y: Y.court, z: 42.0, hw: 2.0, hd: 6.5, to: -1, phase2: true },
+];
+
+export const leaps: readonly Leap[] = [
+  ...GAPS.map(({ from, to }): Leap => ({ from: { x: from - 0.35, y: Y.flue, z: 54.8 }, to: { x: to + 0.45, y: Y.flue, z: 54.8 }, wide: 2.8 })),
+  // Up to the Matron's Catwalk for the tucked star.
+  { id: "up", from: { x: 18.0, y: Y.ward, z: 3.3 }, to: { x: 13.0, y: Y.catwalk, z: 3.3 }, wide: 0.9, lasts: 0.9, high: 2.0 },
+  ...STRETCHES.flatMap((one) => one.leaps ?? []),
+];
+/** What lies in the stretches for him to find. */
+export const giftsThere = STRETCHES.flatMap((one) => one.gifts ?? []);
+

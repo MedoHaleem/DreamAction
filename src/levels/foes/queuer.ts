@@ -1,6 +1,5 @@
 import { lookOf } from "../../arena/banisher";
-import { ATTACKERS } from "../../arena/kinds";
-import { face, gapTo, go, mayAttack, nearerThan, wayTo } from "../minds";
+import { attackersOf, face, gapTo, go, mayAttack, nearerThan, wayTo } from "../minds";
 import { type Foe, type FoeKind, headingTo, hurt, moodOf, near, passes, PLAIN, sees, smooth, tell, turnTo, type World } from "../world";
 import { shapes } from "./queuer-shapes";
 
@@ -69,8 +68,6 @@ export interface Queuer {
   pace: number;
   /** It has him. */
   holds: boolean;
-  /** Struck when a shot moves it no more than a wall, as stone or while it staggers already: what it was doing, and for how long. */
-  goes: { mood: Foe["mood"]; t: number } | null;
   /** It wakes among grey figures that do nothing, so the page draws no ring round it as it does. */
   hangs: true;
 }
@@ -96,19 +93,23 @@ export const queuer: FoeKind = {
     flinch: 0.28, stagger: 1.05, kick: 2.4, stops: 0,
   },
   shapes,
-  starts: (_, foe) => void (foe.own = { still: true, unseen: 0, roused: 0, strides: false, arms: 0, pace: 0, holds: false, goes: null, hangs: true } satisfies Queuer),
+  starts: (_, foe) => void (foe.own = { still: true, unseen: 0, roused: 0, strides: false, arms: 0, pace: 0, holds: false, hangs: true } satisfies Queuer),
   danger: ({ mood, t }) => (mood === "windup" ? GRAB.raise + GRAB.hits - t : mood === "lunge" && t < GRAB.hits ? GRAB.hits - t : null),
   takes(_, foe: Foe<Queuer>, { points, weak, by }) {
     if (by === "angel") return points;
     const { mood, t, own } = foe;
     const sleeps = mood === "rise" && t < QUEUER.wakes;
     const stone = mood === "rise" || (mood === "chase" && own.still);
-    // What a shot does to its mood comes after this answer, so it takes up again what it was doing in its next step. One stagger is one stagger, however often it is hit meanwhile.
-    if (mood === "stagger" || sleeps || (stone && !weak)) own.goes = { mood, t };
-    else if (weak && mood === "chase" && own.still) [own.goes, own.roused] = [{ mood, t }, QUEUER.roused];
-    else if (mood === "chase" && own.roused > 0) own.goes = { mood, t };
+    if (weak && mood === "chase" && own.still) own.roused = QUEUER.roused;
     if (weak) return sleeps ? points / 2 : points;
     return stone ? points * QUEUER.stone : points;
+  },
+  canReel(_, foe: Foe<Queuer>, { weak, by }) {
+    if (by === "angel") return true;
+    if (foe.mood === "stagger") return { reason: "firm", noPush: true };
+    if ((foe.mood === "rise" && foe.t < QUEUER.wakes) || ((foe.mood === "rise" || (foe.mood === "chase" && foe.own.still)) && !weak)) return "stone";
+    if (foe.mood === "chase" && (foe.own.roused > 0 || (weak && foe.own.still))) return { reason: "firm", noPush: true };
+    return true;
   },
   think(w, foe: Foe<Queuer>, dt) {
     const { own } = foe;
@@ -119,11 +120,6 @@ export const queuer: FoeKind = {
     const level = Math.abs(hero.y - foe.y) < 1.4;
     [foe.vx, foe.vz] = [0, 0];
     if (foe.mood !== "chase") own.arms = 0;
-    if (own.goes !== null) {
-      if (foe.mood === "flinch" || foe.mood === "stagger") Object.assign(foe, { mood: own.goes.mood, t: own.goes.t + dt, struck: false });
-      if (own.goes.mood !== "stagger") Object.assign(foe, { kx: 0, kz: 0 });
-      own.goes = null;
-    }
     const watched = isWatched(w, foe);
     own.unseen = watched ? 0 : own.unseen + dt;
     own.roused = foe.mood === "chase" ? Math.max(0, own.roused - dt) : 0;
@@ -149,7 +145,7 @@ export const queuer: FoeKind = {
         }
         const way = wayTo(w, foe);
         // Somebody else is at him: it stands right behind them, or behind him.
-        const waits = (!free || nearerThan(w, foe) >= ATTACKERS) && gap < 2.1;
+        const waits = (!free || nearerThan(w, foe) >= attackersOf(w).near) && gap < 2.1;
         if ((waits || gap < QUEUER.halts) && foe.lost === 0) {
           own.still = true;
           own.pace = 0;

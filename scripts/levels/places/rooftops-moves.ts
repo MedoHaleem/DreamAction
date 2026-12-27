@@ -1,7 +1,8 @@
 import * as THREE from "three";
 import { CROSSING_LINES, LOFT, MASTS, PEN, RIM_TIMES, RIMS, rooftops, type RoofsOwn, SHEETS, SLAB, SLABS, TAUT, TIPPING, TOP, TOWER, UPPER_ROPE, WIND } from "../../../src/levels/places/rooftops";
 import type { Pose, World } from "../../../src/levels/world";
-import { CISTERN_MEETS } from "../../../src/levels/meets/rooftops";
+import { HANGING } from "../../../src/levels/places/rooftops-under";
+import type { AirName } from "../../../src/levels/places/rooftops-wind";
 import { WALLS } from "../../../src/ui/campaign/town/kit";
 import { FINE_STROKES, hex, LONG_STROKES, type Look, PaintMesh, random, type Rgb, scale, Skin, STRIDE, type Vec3 } from "../../../src/ui/campaign/town/mesh";
 import { createHerd, type Herd } from "../../arena/creatures/herd";
@@ -14,7 +15,8 @@ import { driftingRoof, type RoofName, ropeGate, stump } from "./rooftops-drift";
 import { blot, brokenEdge, lies, parapet, roofFloor, settle, STONE } from "./rooftops-house";
 import { type Built, LOFT_HOUSE, type Perch, PIVOT, rawSlab } from "./rooftops-parts";
 import { aerial, fence, plain, rebar, TINT, type Yard } from "./rooftops-props";
-import { craneArm, craneLoad, CRANE } from "./rooftops-site";
+import { heightsMoves, type Tools } from "./rooftops-heights-moves";
+import { underMoves } from "./rooftops-under-moves";
 import { hangHalos, SEA } from "./rooftops-sky";
 
 /** All that moves on the rooftops: cloth, planks, roofs that drift, floors that give way, doors, birds and wind. */
@@ -59,7 +61,7 @@ function loosen(mesh: PaintMesh, dim = 0.8): PaintMesh {
   return mesh;
 }
 
-export function createMoves(kit: Kit, perches: readonly Perch[], crown: Built["crown"]): Shown {
+export function createMoves(kit: Kit, { perches, crown, east }: Pick<Built, "perches" | "crown" | "east">): Shown & { draws: readonly string[] } {
   const place = new THREE.Matrix4();
   const [turnBy, spin, pos, size] = [new THREE.Euler(0, 0, 0, "YXZ"), new THREE.Quaternion(), new THREE.Vector3(), new THREE.Vector3(1, 1, 1)];
   const at = (x: number, y: number, z: number, heading = 0, pitch = 0, roll = 0): THREE.Matrix4 => place.compose(pos.set(x, y, z), spin.setFromEuler(turnBy.set(pitch, heading, roll)), size);
@@ -194,7 +196,7 @@ export function createMoves(kit: Kit, perches: readonly Perch[], crown: Built["c
         falling.delete(id);
       } else if (seen.has(id)) falling.set(id, (falling.get(id) ?? 0) + dt);
       const drop = falling.get(id);
-      if (id === "plank-4" && drop === undefined && (t === null ? hero.z > 120 : t < FALLS + 0.7)) {
+      if (id === "plank-4" && drop === undefined && (t === null ? w.part >= 7 : t < FALLS + 0.7)) {
         // While he meets the boss it is gone for everybody, as it is for whoever walked over it: it would stand before the lens and the moon.
         if (t !== null || !w.meet) showUpright(scene, t);
         continue;
@@ -382,15 +384,20 @@ export function createMoves(kit: Kit, perches: readonly Perch[], crown: Built["c
     one.mesh.box(0.05, -0.12, 0, 0.42, 0.2, 0.36, { color: TINT.concrete, map: FINE_STROKES }, "");
     return one;
   })(), 90, 0.85));
+  /** Whether something that large would stick in a floor, or stand on it. */
+  const inWay = ([x, y, z, big]: readonly [number, number, number, number]): boolean => [
+    ...rooftops.floors.flatMap((floor) => (floor.mover ? [] : [floor.shape === "box" ? { x: floor.x, z: floor.z, r: Math.hypot(floor.hw, floor.hd), y: floor.y } : { x: floor.x, z: floor.z, r: floor.r1, y: floor.y + 6 }])),
+    ...Object.values(HANGING).map((one) => ({ ...one, r: 5 })),
+  ].some((one) => Math.hypot(x - one.x, z - one.z) < one.r + big && y > one.y - 9 && y < one.y + 9);
   /** Pieces of the houses that never fell: under every roof and in the gaps between. */
-  const floats = Array.from({ length: 58 }, (_, i): readonly [number, number, number, number] => {
+  const floats = Array.from({ length: 170 }, (_, i): readonly [number, number, number, number] => {
     const path = rooftops.path;
-    const n = 2 + Math.floor((i / 58) * (path.length - 3));
+    const n = 2 + Math.floor((i / 170) * (path.length - 3));
     const [p, q] = [path[n]!, path[Math.min(path.length - 1, n + 1)]!];
     const t = chance(i, 1);
     const side = (chance(i, 2) > 0.5 ? 1 : -1) * (5.5 + chance(i, 3) * 11);
     return [p.x + (q.x - p.x) * t + side, p.y - 3 - chance(i, 4) * 10, p.z + (q.z - p.z) * t + (chance(i, 5) - 0.5) * 9, 0.6 + chance(i, 6) * 1.5];
-  });
+  }).filter((one) => !inWay(one));
   /** What broke off and is still on its way down. */
   let falls: { x: number; y: number; z: number; vx: number; vy: number; vz: number; t: number; big: number; seed: number }[] = [];
   const crumble = (x: number, y: number, z: number, hw: number, hd: number, count: number): void => {
@@ -439,10 +446,12 @@ export function createMoves(kit: Kit, perches: readonly Perch[], crown: Built["c
     }
     // It leans as a whole, exactly as the rules have it: a floor that is sheared, not turned.
     const { x, z } = own.tilt;
-    place.identity().setPosition(TIPPING.x, TIPPING.y, TIPPING.z);
-    place.elements[1] = x;
-    place.elements[9] = z;
-    tipping.put(place);
+    if (!w.off.has("tipping")) {
+      place.identity().setPosition(TIPPING.x, TIPPING.y, TIPPING.z);
+      place.elements[1] = x;
+      place.elements[9] = z;
+      tipping.put(place);
+    }
     showCrown(own.lean.steep);
     for (const wall of stumps) {
       const { id, out } = RIMS[Number(wall.id!.slice(-1)) - 1]!;
@@ -517,18 +526,29 @@ export function createMoves(kit: Kit, perches: readonly Perch[], crown: Built["c
 
   // ---------- Wind ----------
 
-  const showWind = ({ w, clock, eye }: Scene): void => {
-    const { sign, force, on, t: round } = roofsOwn(w).wind;
-    if (!on) return;
+  /** Where each wind is to be seen: the middle of it, how far across, and whether it goes along with him. */
+  const FIELDS: Record<AirName, { x: number; y: number; z: number; across: number; his?: true }> = {
+    loft: { x: 23, y: LOFT.y, z: 62.7, across: 6.7 }, back: { x: 27, y: LOFT.y, z: 62.7, across: 6.7 }, aloft: { x: 0, y: 0, z: 0, across: 5, his: true }, ridge: { x: -12, y: 8.2, z: 86.4, across: 9 },
+    cinema: { x: 8, y: 6.5, z: 90, across: 7.5 }, scales: { x: 0, y: 0, z: 0, across: 5, his: true }, yard: { x: 64.7, y: 11, z: 178, across: 7.5 },
+  };
+  const showWind = ({ w, clock, eye, hero }: Scene): void => {
+    const { sign, force, on, t: round, place: where, way } = roofsOwn(w).wind;
+    if (!on || !where) return;
+    const field = FIELDS[where];
+    const mid = field.his ? { x: hero.x, y: hero.y, z: hero.z } : field;
+    const [ux, uz] = [Math.sin(way), Math.cos(way)];
+    /** `run` metres along the wind from the middle, `side` metres across it. */
+    const on_ = (run: number, up: number, side: number): Vec3 => [mid.x + ux * run - uz * side, mid.y + up, mid.z + uz * run + ux * side];
     // Close before the eye a stroke would be a pipe and no air.
     const thin = (x: number, z: number): number => Math.min(1, Math.max(0, (Math.hypot(x - eye[0], z - eye[2]) - 3.4) / 1.6));
     // Long pale strokes: thin ones ahead of the gust, and then the gust itself.
     const count = Math.round(8 * sign + 22 * force);
     for (let i = 0; i < count; i++) {
       const run = (clock * (0.42 + 0.3 * chance(i, 1)) * (0.7 + 0.6 * force) + chance(i, 2)) % 1;
-      const [x, y, z] = [38 - run * 30, LOFT.y + 0.35 + chance(i, 3) * 3 + 0.25 * Math.sin(run * 9 + i), 56 + chance(i, 4) * 13.4];
+      const [far, up, side] = [run * 30 - 15, 0.35 + chance(i, 3) * 3 + 0.25 * Math.sin(run * 9 + i), (chance(i, 4) * 2 - 1) * field.across];
       const long = (0.7 + 1.5 * force) * Math.sin(run * Math.PI);
-      kit.quick.beam([x, y, z], [x - long, y + 0.12 * Math.sin(run * 9 + i + 0.8), z], (0.014 + 0.016 * force) * thin(x - long / 2, z), PALE, 0.55);
+      const [a, b] = [on_(far, up, side), on_(far + long, up + 0.12 * Math.sin(run * 9 + i + 0.8), side)];
+      kit.quick.beam(a, b, (0.014 + 0.016 * force) * thin((a[0] + b[0]) / 2, (a[2] + b[2]) / 2), PALE, 0.55);
     }
     // In the gust itself the air is painted as the sky is: strokes that run along the roof and roll up into a curl.
     // Each gust tears a few pieces off somebody's line and carries them over the roof and away.
@@ -536,23 +556,23 @@ export function createMoves(kit: Kit, perches: readonly Perch[], crown: Built["c
     for (let i = 0; i < 4; i++) {
       const run = (since - 0.18 * i + 0.1) / 1.7;
       if (run <= 0 || run >= 1) continue;
-      const [x, z] = [36 - run * 27, 65.2 + i * 1.1 - run * 2.5];
-      const y = LOFT.y + 1.7 + 0.7 * chance(i, 21) + 1.1 * Math.sin(run * 5 + i * 2) * run + run * 1.2;
-      small[[2, 5, 3, 0][i]!]!.put(at(x, y, z, 1.2 * Math.sin(clock * 3 + i) - 1.2, 0.9 + 0.9 * Math.sin(clock * 6 + i * 2), clock * (i % 2 ? 5 : -4) + i), { ...still, time: beats.gusty, seed: i * 2.3, speed: { ahead: 0.9, left: 0 } });
+      const [x, y, z] = on_(run * 27 - 13, 1.7 + 0.7 * chance(i, 21) + 1.1 * Math.sin(run * 5 + i * 2) * run + run * 1.2, i * 1.1 - 2.5 + run * 2.5);
+      small[[2, 5, 3, 0][i]!]!.put(at(x, y, z, way + Math.PI / 2 + 1.2 * Math.sin(clock * 3 + i) - 1.2, 0.9 + 0.9 * Math.sin(clock * 6 + i * 2), clock * (i % 2 ? 5 : -4) + i), { ...still, time: beats.gusty, seed: i * 2.3, speed: { ahead: 0.9, left: 0 } });
     }
     if (force < 0.1) return;
     for (let i = 0; i < 14; i++) {
       const run = (clock * (0.5 + 0.22 * chance(i, 11)) + chance(i, 12)) % 1;
-      const [x, y, z] = [36 - run * 22, LOFT.y + 0.5 + chance(i, 13) * 2.4, 57 + chance(i, 14) * 11.5];
+      const [far, up, side] = [run * 22 - 11, 0.5 + chance(i, 13) * 2.4, (chance(i, 14) * 2 - 1) * field.across * 0.86];
+      const [x, , z] = on_(far, up, side);
       const [r, much] = [0.28 + 0.34 * chance(i, 15), force * thin(x, z) * Math.sin(run * Math.PI)];
       if (much < 0.05) continue;
-      const on = (k: number): Vec3 => {
-        if (k < 4) return [x + 0.8 * (4 - k), y - r + 0.05 * Math.sin(k * 1.7 + i) * (4 - k), z];
+      const curl = (k: number): Vec3 => {
+        if (k < 4) return on_(far - 0.8 * (4 - k), up - r + 0.05 * Math.sin(k * 1.7 + i) * (4 - k), side);
         const a = (k - 4) * 0.45;
         const own = r * (1 - a * 0.12);
-        return [x - Math.sin(a) * own, y - Math.cos(a) * own, z];
+        return on_(far + Math.sin(a) * own, up - Math.cos(a) * own, side);
       };
-      for (let k = 0; k < 16; k++) kit.quick.beam(on(k), on(k + 1), (0.016 + 0.034 * Math.sin(((k + 1) / 17) * Math.PI)) * much, i % 3 ? PALE : hex("#6f93d6"), 0.6);
+      for (let k = 0; k < 16; k++) kit.quick.beam(curl(k), curl(k + 1), (0.016 + 0.034 * Math.sin(((k + 1) / 17) * Math.PI)) * much, i % 3 ? PALE : hex("#6f93d6"), 0.6);
     }
   };
 
@@ -577,7 +597,7 @@ export function createMoves(kit: Kit, perches: readonly Perch[], crown: Built["c
   /** Ropes from the far masts tighten while the great roof comes to rest between them, washing and all. */
   const showRopes = ({ w, mover, clock }: Scene): void => {
     const { carries } = roofsOwn(w);
-    if (carries === null || w.hero.z > 150) return;
+    if (carries === null || w.part !== 7) return;
     const taut = settles((carries - TAUT) / 1.1);
     const c = mover("roof-c");
     const home = CROSSING_LINES[0]![0];
@@ -601,28 +621,18 @@ export function createMoves(kit: Kit, perches: readonly Perch[], crown: Built["c
     }
   };
 
-  // ---------- The crane ----------
+  // ---------- The second turn and the third ----------
 
-  const [arm, load] = [craneArm, craneLoad].map((make, i) => {
-    const one = yard(610 + i);
-    make(one);
-    return known(thing(one, 1, 0.8));
-  }) as [Thing, Thing];
-  /** The neighbours answer: when a foot of the Cistern comes out of the roof, and when it roars, the load swings on its ropes. */
-  const answers = (t: number): number => [...CISTERN_MEETS.feet, CISTERN_MEETS.stamps, CISTERN_MEETS.roars].reduce((sum, at) => sum + (t < at ? 0 : 0.2 * Math.exp(-(t - at) * 1.5) * Math.sin((t - at) * 5)), 0);
-  const showCrane = ({ clock, w }: Scene): void => {
-    // The wind turns the arm a little, and the load comes after it.
-    const turn = -0.16 + 0.11 * Math.sin(clock * 0.13);
-    const late = -0.16 + 0.11 * Math.sin(clock * 0.13 - 0.5);
-    const { x, z, high, hook, drop } = CRANE;
-    arm.put(at(x, high, z, turn));
-    const [top, low]: Vec3[] = [turn, late].map((a, i): Vec3 => [x - Math.cos(a) * hook, high + 0.4 - i * drop, z + Math.sin(a) * hook]) as [Vec3, Vec3];
-    const pushed = w.meet ? answers(w.meet.t) : 0;
-    const sideways = pushed * drop;
-    const sways = 0.05 * Math.sin(clock * 0.8) + pushed;
-    for (const s of [-0.12, 0.12]) kit.quick.beam([top![0] + s, top![1], top![2]], [low![0] + s, low![1], low![2] - sideways], 0.035, TINT.iron);
-    load.put(at(low![0], low![1], low![2] - sideways, late * 2 + clock * 0.05, sways, sways * 0.6));
+  const tools: Tools = {
+    kit, yard, crumble, chance, settles, thing: (one, most, dim) => known(thing(one, most, dim)),
+    at(x, y, z, heading, pitch, roll, sized) {
+      if (sized) size.set(...sized);
+      const all = at(x, y, z, heading, pitch, roll);
+      size.set(1, 1, 1);
+      return all;
+    },
   };
+  const others = [heightsMoves(tools, east), underMoves(tools, kit.level, tipping)];
 
   // ---------- The tower that has not turned round yet ----------
 
@@ -639,6 +649,8 @@ export function createMoves(kit: Kit, perches: readonly Perch[], crown: Built["c
   const birds = createBirds(kit, sitting, windy);
 
   let last = 0;
+  /** Which way the water tower looks before it wakes. */
+  let watches = Math.PI;
   return {
     show(scene) {
       const { w, clock, hero, eye, mover } = scene;
@@ -648,37 +660,41 @@ export function createMoves(kit: Kit, perches: readonly Perch[], crown: Built["c
         Object.assign(drawn, { "rope-front": 0, "rope-back": 0 });
         falling.clear();
         seen.clear();
+        for (const one of others) one.forget();
       }
       const step = Math.max(0, w.time - last);
       last = w.time;
       for (const one of things) one.clear();
       for (const herd of [...sheets, ...small, cistern]) herd.clear();
 
-      if (hero.z < 60) for (const [i, { id, x, z }] of SHEETS.entries()) {
+      if (hero.z < 60 && w.part < 3) for (const [i, { id, x, z }] of SHEETS.entries()) {
         const parted = own.sheets[id] ?? 0;
         sheets[i % 3]!.put(at(x, 2.3, z), { ...still, time: scene.dream, seed: i * 2.3, way: ease(parted), reach: hero.x > x ? -1 : 1, speed: { ahead: 0.05, left: 0 } });
       }
-      const wind = 0.08 + own.wind.sign * 0.45 + own.wind.force * 0.62;
+      // The washing of the loft knows only the winds of the loft; the second of them blows the other way.
+      const aired = own.wind.place === "loft" || own.wind.place === "back";
+      const wind = 0.08 + (aired ? own.wind.sign * 0.45 + own.wind.force * 0.62 : 0);
+      const turned = own.wind.place === "back" ? -1 : 1;
       beats.gusty += step * flutter(wind);
-      if (hero.z > 60) swings(w, step);
+      swings(w, step);
       for (const [i, one] of hung.entries()) {
         const base = one.on ? mover(one.on) : { x: 0, y: 0, z: 0 };
         const [x, y, z] = [one.at[0] + base.x, one.at[1] + base.y, one.at[2] + base.z];
-        if (Math.hypot(x - eye[0], z - eye[2]) > 48) continue;
+        if (Math.hypot(x - eye[0], z - eye[2]) > 48 || (one.windy && x > 31.7 && w.off.has("loft-east"))) continue;
         // Where he stands at the edge and the eye beyond the rope, nothing hangs between them.
         if (one.windy && (x - eye[0]) * (x - hero.x) < 0 && Math.abs(z - (eye[2] + hero.z) / 2) < 2.4) continue;
-        const gust = one.windy ? wind : one.on ? Math.max(-0.7, Math.min(0.7, swing.x * Math.sin(one.heading) + swing.z * Math.cos(one.heading))) : 0.05;
+        const gust = one.windy ? wind * turned : one.on ? Math.max(-0.7, Math.min(0.7, swing.x * Math.sin(one.heading) + swing.z * Math.cos(one.heading))) : 0.05;
         one.herd.put(at(x, y, z, one.heading), { ...still, time: one.windy ? beats.gusty : one.on ? beats.ride : scene.dream, seed: i * 1.9, speed: { ahead: gust, left: 0 } });
       }
       showPlanks(scene, step);
-      if (hero.z > 30) for (const [name, one] of roofThings) {
+      for (const [name, one] of roofThings) {
         const now = mover(name);
         one.put(at(now.x, now.y, now.z, now.turn, 0, 0));
       }
-      if (hero.z > 50) showCrane(scene);
-      if (hero.z > 90 && hero.z < 150) showGates(scene, step);
-      if (hero.z > 30) showFloors(scene);
+      if (w.part === 7) showGates(scene, step);
+      showFloors(scene);
       if (hero.z > 20 && hero.z < 135) showLoft(scene, step);
+      for (const one of others) one.show(scene, step);
       for (const [i, [x, y, z, big]] of floats.entries()) {
         if (Math.abs(z - hero.z) > 60) continue;
         size.set(big, big, big);
@@ -696,13 +712,21 @@ export function createMoves(kit: Kit, perches: readonly Perch[], crown: Built["c
       showWind(scene);
       showWays(scene);
       showRopes(scene);
-      if (w.beats.cistern!.begun === null) cistern.put(by({ x: 13.7, y: TOWER.y, z: 177, turn: Math.PI }), { ...still, act: "rise", time: clock });
+      if (w.beats.cistern!.begun === null) {
+        // From the crane yard on it has seen him, and turns its hatch after him, a little late; as he arrives it looks his way as it always did.
+        const [dx, dz] = [hero.x - 13.7, hero.z - 177];
+        const wish = w.part >= 10 && w.part < 13 && hero.y > 6 ? Math.atan2(dx, dz) : Math.PI;
+        watches += Math.atan2(Math.sin(wish - watches), Math.cos(wish - watches)) * Math.min(1, step * 0.9);
+        cistern.put(by({ x: 13.7, y: TOWER.y, z: 177, turn: watches }), { ...still, act: "rise", time: clock });
+      }
       for (const one of things) one.show();
       for (const herd of [...sheets, ...small, cistern]) herd.show();
       birds.show(scene);
     },
-    happen(event) {
+    draws: ["sack", "brake", "reel", "jet", "bricks", "rim"],
+    happen(event, w) {
       if (event.kind !== "own") return;
+      if (others.some((one) => one.happen(event))) return true;
       const { what, x, y, z } = event;
       const here = { x, y, z };
       switch (what) {
@@ -728,6 +752,7 @@ export function createMoves(kit: Kit, perches: readonly Perch[], crown: Built["c
           return true;
         case "wind":
           kit.sound("boss-whirl", here, 0.9, 0.6);
+          if (roofsOwn(w).wind.place !== "loft") return true;
           // The doors of the loft strain, and feathers come through the cracks.
           kit.sound("boss-creak", { x: 26, y: LOFT.y + 1.3, z: 69.4 }, 1.2, 1.1);
           kit.burst([26, LOFT.y + 1.6, 69.1], 12, hex("#d8dde6"), 2.2, 0.06, 1);

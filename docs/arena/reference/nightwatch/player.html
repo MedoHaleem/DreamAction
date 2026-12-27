@@ -1,0 +1,488 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>The Night Watch — 6 Attack Animation Videos (Front &amp; Side)</title>
+  <style>
+    :root {
+      --bg: #0f1219;
+      --panel: #171c26;
+      --panel-2: #1e2533;
+      --border: #2a3447;
+      --text: #eef2f7;
+      --muted: #98a4b8;
+      --accent: #ffb02e;
+      --threat: #ff4a22;
+      --gather: #4c9aff;
+      --hold: #ffb02e;
+      --strike: #ff4a22;
+      --settle: #36c98e;
+    }
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      background: var(--bg);
+      color: var(--text);
+      font-family: system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+      line-height: 1.45;
+    }
+    .wrap {
+      max-width: 1480px;
+      margin: 0 auto;
+      padding: 18px 20px 28px;
+    }
+    header {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      padding-bottom: 14px;
+      border-bottom: 1px solid var(--border);
+    }
+    h1 {
+      margin: 0;
+      font-size: 1.25rem;
+      font-weight: 700;
+      letter-spacing: 0.01em;
+    }
+    h1 span { color: var(--accent); }
+    .sub {
+      font-size: 0.85rem;
+      color: var(--muted);
+      margin-top: 2px;
+    }
+    .mode-btns {
+      display: flex;
+      gap: 8px;
+    }
+    button {
+      background: var(--panel-2);
+      color: var(--text);
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      padding: 7px 12px;
+      font-size: 0.85rem;
+      font-weight: 600;
+      cursor: pointer;
+      transition: border-color 0.15s, background 0.15s, color 0.15s;
+    }
+    button:hover { border-color: var(--accent); }
+    button.active {
+      background: var(--accent);
+      color: #12141a;
+      border-color: var(--accent);
+    }
+    .tabs {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      margin: 14px 0;
+    }
+    .tab {
+      flex: 1 1 180px;
+      text-align: left;
+      padding: 9px 12px;
+    }
+    .tab .num {
+      display: inline-block;
+      font-size: 0.72rem;
+      font-weight: 700;
+      opacity: 0.75;
+      margin-right: 6px;
+    }
+    .stage-grid {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 14px;
+    }
+    @media (max-width: 900px) {
+      .stage-grid { grid-template-columns: 1fr; }
+    }
+    .card {
+      background: var(--panel);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      overflow: hidden;
+    }
+    .card-head {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      padding: 9px 13px;
+      border-bottom: 1px solid var(--border);
+      font-size: 0.85rem;
+      font-weight: 600;
+    }
+    .badge {
+      font-size: 0.72rem;
+      padding: 2px 8px;
+      border-radius: 999px;
+      background: var(--panel-2);
+      color: var(--accent);
+      border: 1px solid var(--border);
+      font-family: ui-monospace, SFMono-Regular, Consolas, monospace;
+    }
+    video {
+      display: block;
+      width: 100%;
+      aspect-ratio: 16 / 9;
+      background: #cfd4d0;
+    }
+    .card-note {
+      padding: 10px 13px;
+      font-size: 0.8rem;
+      color: var(--muted);
+      border-top: 1px solid var(--border);
+    }
+    .card-note strong { color: var(--text); }
+    .controls {
+      margin-top: 14px;
+      background: var(--panel);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 12px 14px;
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+    .ctrl-row {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 8px;
+    }
+    .spacer { flex: 1; }
+    .time-readout {
+      font-family: ui-monospace, SFMono-Regular, Consolas, monospace;
+      font-size: 0.85rem;
+      color: var(--accent);
+      min-width: 112px;
+      text-align: right;
+    }
+    .scrub-wrap {
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+    }
+    input[type="range"] {
+      width: 100%;
+      accent-color: var(--accent);
+      cursor: pointer;
+    }
+    .phases {
+      display: grid;
+      grid-template-columns: 26fr 10fr 22fr 42fr;
+      gap: 3px;
+      font-size: 0.72rem;
+      font-weight: 600;
+      text-align: center;
+    }
+    .phase {
+      padding: 3px 6px;
+      border-radius: 5px;
+      color: #0d1117;
+    }
+    .p-gather { background: var(--gather); }
+    .p-hold { background: var(--hold); }
+    .p-strike { background: var(--strike); color: #fff; }
+    .p-settle { background: var(--settle); }
+    .all-grid {
+      display: none;
+      flex-direction: column;
+      gap: 16px;
+      margin-top: 14px;
+    }
+    .all-grid.visible { display: flex; }
+    .single-view.hidden { display: none; }
+    .all-row-title {
+      font-size: 0.95rem;
+      font-weight: 700;
+      margin: 0 0 8px;
+      color: var(--accent);
+    }
+  </style>
+</head>
+<body>
+  <div class="wrap">
+    <header>
+      <div>
+        <h1><span>The Night Watch</span> — Stage 3 Boss Attack Reference Videos</h1>
+        <div class="sub">12 locked orthographic clips (6 attacks × Front &amp; Side · 720p · 5.0s · omni-1.2-flash)</div>
+      </div>
+      <div class="mode-btns">
+        <button id="btnSingle" class="active" type="button">Synced Pair View</button>
+        <button id="btnAll" type="button">All 6 Attacks Grid</button>
+      </div>
+    </header>
+
+    <div id="singleView" class="single-view">
+      <div id="tabs" class="tabs"></div>
+
+      <div class="stage-grid">
+        <div class="card">
+          <div class="card-head">
+            <span>Front Orthographic Viewport</span>
+            <span id="frontFile" class="badge"></span>
+          </div>
+          <video id="vidFront" autoplay loop muted playsinline controls preload="auto"></video>
+          <div id="frontNote" class="card-note"></div>
+        </div>
+        <div class="card">
+          <div class="card-head">
+            <span>Side Orthographic Viewport (Facing Left)</span>
+            <span id="sideFile" class="badge"></span>
+          </div>
+          <video id="vidSide" autoplay loop muted playsinline controls preload="auto"></video>
+          <div id="sideNote" class="card-note"></div>
+        </div>
+      </div>
+
+      <div class="controls">
+        <div class="ctrl-row">
+          <button id="btnPlayPause" type="button">Pause</button>
+          <button id="btnRestart" type="button">Restart Sync</button>
+          <button id="btnStepBack" type="button">−0.1s</button>
+          <button id="btnStepFwd" type="button">+0.1s</button>
+          <span class="spacer"></span>
+          <button class="speed" data-rate="0.25" type="button">0.25×</button>
+          <button class="speed" data-rate="0.5" type="button">0.5×</button>
+          <button class="speed active" data-rate="1" type="button">1×</button>
+          <div id="timeReadout" class="time-readout">0.00s / 5.00s</div>
+        </div>
+        <div class="scrub-wrap">
+          <input id="scrubber" type="range" min="0" max="5" step="0.02" value="0" />
+          <div class="phases">
+            <div class="phase p-gather">Gather</div>
+            <div class="phase p-hold">Hold</div>
+            <div class="phase p-strike">Strike</div>
+            <div class="phase p-settle">Overshoot &amp; Settle</div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <div id="allGrid" class="all-grid"></div>
+  </div>
+
+  <script>
+    const ATTACKS = [
+      {
+        id: "01",
+        name: "Chained Bedframe Sweep",
+        front: "01-bed-sweep-front.mp4",
+        side: "01-bed-sweep-side.mp4",
+        frontTiming: "0.46–1.37s / 1.83s / 2.29–3.20s / 3.66–4.95s",
+        frontNote: "Camera locked. Brief duplicate trailing bedframe on viewer right in f07–f08; torso twists ~90° at f05 while shutters stay flat front.",
+        sideTiming: "0.92–1.37s / 1.83s / 2.29–2.75s / 3.20–4.95s",
+        sideNote: "Camera locked left. Forward foot step/slide f02–f08 returning at f09; both bedframes stack forward at f05.",
+      },
+      {
+        id: "02",
+        name: "Overhead Double Bedframe Slam",
+        front: "02-bed-slam-front.mp4",
+        side: "02-bed-slam-side.mp4",
+        frontTiming: "0.46–1.37s / 1.83s / 2.29–2.75s / 3.20–4.95s",
+        frontNote: "Camera locked. Persistent dark ground bar/shadow f07–f11; knees compress lightly on f05 impact (exaggerate in Rig).",
+        sideTiming: "0.92–1.37s / 1.83s / 2.29–2.75s / 3.20–4.95s",
+        sideNote: "Camera locked left. Extra tumbling bar fragment f05–f06 leaving persistent ground bar f07–f11.",
+      },
+      {
+        id: "03",
+        name: "Telekinetic Iron Shutter Clap",
+        front: "03-shutter-clap-front.mp4",
+        side: "03-shutter-clap-side.mp4",
+        frontTiming: "0.92–1.37s / 1.83s / 2.29–3.20s / 3.66–4.95s",
+        frontNote: "Cleanest clip overall — camera locked, feet planted, crisp wide-spread gather to explosive shutter clap + ember burst.",
+        sideTiming: "0.92–1.37s / 1.83s / 2.29–3.20s / 3.66–4.95s",
+        sideNote: "Camera locked left. Shutters overlap in profile until f08; raised knee f03–f09 crowds bedframe (keep legs planted in code).",
+      },
+      {
+        id: "04",
+        name: "The House's Great Inhale / Heave",
+        front: "04-bellows-inhale-front.mp4",
+        side: "04-bellows-inhale-side.mp4",
+        frontTiming: "0.92–1.37s / 1.83s / 2.29–3.20s / 3.66–4.95s",
+        frontNote: "Camera locked. Subtle rib/wing expansion so f06–f08 reads strongest as the exhale shockwave ring (exaggerate wing flare in Rig).",
+        sideTiming: "0.92–1.37s / 1.83s / 2.29–3.20s / 3.66–4.95s",
+        sideNote: "Camera locked left. Strong wing-flare gather f02–f03 and forward exhale heave f05–f06.",
+      },
+      {
+        id: "05",
+        name: "Watch-Lantern Lullaby Pulse",
+        front: "05-lantern-lullaby-front.mp4",
+        side: "05-lantern-lullaby-side.mp4",
+        frontTiming: "0.00–1.37s / 1.83s / 2.29–3.20s / 3.66–4.95s",
+        frontNote: "Camera locked, feet planted. Subtle body gather before chest light orb (f04) and wide arm-flare pulse (f05–f07).",
+        sideTiming: "0.46–1.37s / 1.83s / 2.75s / 3.20–4.95s",
+        sideNote: "Camera locked left, planted stance. Double-peaked VFX (f04 flash → f05 dip → f06 main shockwave ring).",
+      },
+      {
+        id: "06",
+        name: "Gaunt Stilt-Leg Scissor Lunge",
+        front: "06-stilt-lunge-front.mp4",
+        side: "06-stilt-lunge-side.mp4",
+        frontTiming: "0.46–1.37s / 1.83s / 2.29–3.20s / 3.66–4.95s",
+        frontNote: "Camera locked, feet planted. Deep crouch (f01–f03) and one-legged held silhouette (f04); use side clip for forward stride length.",
+        sideTiming: "0.46–1.83s / 1.83s / 2.29–3.66s / 4.12–4.95s",
+        sideNote: "Camera locked left. Strong high-knee gather (f04) and horizontal lunge (f05–f08); abrupt snap back to neutral f08→f09.",
+      },
+    ];
+
+    const tabsEl = document.getElementById("tabs");
+    const vidFront = document.getElementById("vidFront");
+    const vidSide = document.getElementById("vidSide");
+    const frontFile = document.getElementById("frontFile");
+    const sideFile = document.getElementById("sideFile");
+    const frontNote = document.getElementById("frontNote");
+    const sideNote = document.getElementById("sideNote");
+    const scrubber = document.getElementById("scrubber");
+    const timeReadout = document.getElementById("timeReadout");
+    const btnPlayPause = document.getElementById("btnPlayPause");
+    const btnSingle = document.getElementById("btnSingle");
+    const btnAll = document.getElementById("btnAll");
+    const singleView = document.getElementById("singleView");
+    const allGrid = document.getElementById("allGrid");
+
+    let currentIdx = 0;
+    let rate = 1;
+    let allBuilt = false;
+
+    function selectAttack(idx) {
+      currentIdx = idx;
+      const a = ATTACKS[idx];
+      [...tabsEl.children].forEach((b, i) => b.classList.toggle("active", i === idx));
+      vidFront.src = "./" + a.front;
+      vidSide.src = "./" + a.side;
+      vidFront.playbackRate = rate;
+      vidSide.playbackRate = rate;
+      frontFile.textContent = a.front;
+      sideFile.textContent = a.side;
+      frontNote.innerHTML = `<strong>Timing:</strong> ${a.frontTiming}<br /><strong>Audit:</strong> ${a.frontNote}`;
+      sideNote.innerHTML = `<strong>Timing:</strong> ${a.sideTiming}<br /><strong>Audit:</strong> ${a.sideNote}`;
+      Promise.all([vidFront.play().catch(() => {}), vidSide.play().catch(() => {})]);
+      btnPlayPause.textContent = "Pause";
+    }
+
+    ATTACKS.forEach((a, i) => {
+      const btn = document.createElement("button");
+      btn.type = "button";
+      btn.className = "tab";
+      btn.innerHTML = `<span class="num">${a.id}</span>${a.name}`;
+      btn.addEventListener("click", () => selectAttack(i));
+      tabsEl.appendChild(btn);
+    });
+
+    btnPlayPause.addEventListener("click", () => {
+      if (vidFront.paused) {
+        vidSide.currentTime = vidFront.currentTime;
+        vidFront.play();
+        vidSide.play();
+        btnPlayPause.textContent = "Pause";
+      } else {
+        vidFront.pause();
+        vidSide.pause();
+        btnPlayPause.textContent = "Play";
+      }
+    });
+
+    document.getElementById("btnRestart").addEventListener("click", () => {
+      vidFront.currentTime = 0;
+      vidSide.currentTime = 0;
+      vidFront.play();
+      vidSide.play();
+      btnPlayPause.textContent = "Pause";
+    });
+
+    function step(delta) {
+      vidFront.pause();
+      vidSide.pause();
+      btnPlayPause.textContent = "Play";
+      const dur = vidFront.duration || 5;
+      const t = Math.max(0, Math.min(dur, vidFront.currentTime + delta));
+      vidFront.currentTime = t;
+      vidSide.currentTime = t;
+      scrubber.value = String(t);
+      timeReadout.textContent = `${t.toFixed(2)}s / ${dur.toFixed(2)}s`;
+    }
+
+    document.getElementById("btnStepBack").addEventListener("click", () => step(-0.1));
+    document.getElementById("btnStepFwd").addEventListener("click", () => step(0.1));
+
+    document.querySelectorAll(".speed").forEach((btn) => {
+      btn.addEventListener("click", () => {
+        rate = Number(btn.dataset.rate);
+        document.querySelectorAll(".speed").forEach((b) => b.classList.toggle("active", b === btn));
+        vidFront.playbackRate = rate;
+        vidSide.playbackRate = rate;
+      });
+    });
+
+    scrubber.addEventListener("input", () => {
+      const t = Number(scrubber.value);
+      vidFront.currentTime = t;
+      vidSide.currentTime = t;
+    });
+
+    vidFront.addEventListener("timeupdate", () => {
+      const dur = vidFront.duration || 5;
+      scrubber.max = String(dur);
+      scrubber.value = String(vidFront.currentTime);
+      timeReadout.textContent = `${vidFront.currentTime.toFixed(2)}s / ${dur.toFixed(2)}s`;
+      if (Math.abs(vidSide.currentTime - vidFront.currentTime) > 0.12 && !vidFront.paused) {
+        vidSide.currentTime = vidFront.currentTime;
+      }
+    });
+
+    function buildAllGrid() {
+      if (allBuilt) return;
+      allBuilt = true;
+      ATTACKS.forEach((a) => {
+        const section = document.createElement("div");
+        section.innerHTML = `
+          <h2 class="all-row-title">${a.id} — ${a.name}</h2>
+          <div class="stage-grid">
+            <div class="card">
+              <div class="card-head"><span>Front</span><span class="badge">${a.front}</span></div>
+              <video src="./${a.front}" autoplay loop muted playsinline controls preload="metadata"></video>
+            </div>
+            <div class="card">
+              <div class="card-head"><span>Side (Left)</span><span class="badge">${a.side}</span></div>
+              <video src="./${a.side}" autoplay loop muted playsinline controls preload="metadata"></video>
+            </div>
+          </div>
+        `;
+        allGrid.appendChild(section);
+      });
+    }
+
+    btnSingle.addEventListener("click", () => {
+      btnSingle.classList.add("active");
+      btnAll.classList.remove("active");
+      singleView.classList.remove("hidden");
+      allGrid.classList.remove("visible");
+      allGrid.querySelectorAll("video").forEach((v) => v.pause());
+      vidFront.play().catch(() => {});
+      vidSide.play().catch(() => {});
+    });
+
+    btnAll.addEventListener("click", () => {
+      buildAllGrid();
+      btnAll.classList.add("active");
+      btnSingle.classList.remove("active");
+      singleView.classList.add("hidden");
+      allGrid.classList.add("visible");
+      vidFront.pause();
+      vidSide.pause();
+      allGrid.querySelectorAll("video").forEach((v) => {
+        v.playbackRate = rate;
+        v.play().catch(() => {});
+      });
+    });
+
+    // Default to Attack 03 (cleanest) or Attack 01? Start on 01 so they go in order 1..6.
+    selectAttack(0);
+  </script>
+</body>
+</html>

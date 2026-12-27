@@ -1,0 +1,1326 @@
+{
+  "title": "The Night Train",
+  "level": "train",
+  "from": {
+    "long": 196
+  },
+  "idea": "Speed: what sticks out of the train is hit. First on his own train by lamplight; then back through a dark twin of it that has robbed him of the way; then at full speed over the same twin on fire, where at last he himself is what sticks out.",
+  "landmark": "The engine's fire at the head of his own train. Seen small from the first roof (and going on without him), along the whole side of the train from the burnt stairs, large from the last deck of the dark train, and then he stands before it.",
+  "parts": [
+    {
+      "name": "Platform",
+      "at": 0.0,
+      "plain": false
+    },
+    {
+      "name": "Passenger carriage",
+      "at": 33.3,
+      "plain": false
+    },
+    {
+      "name": "Roof run",
+      "at": 68.1,
+      "plain": true
+    },
+    {
+      "name": "The dark train",
+      "at": 119.5,
+      "plain": false
+    },
+    {
+      "name": "Night sleeper",
+      "at": 167.8,
+      "plain": true
+    },
+    {
+      "name": "Burnt carriage",
+      "at": 218.4,
+      "plain": false
+    },
+    {
+      "name": "First class",
+      "at": 258.5,
+      "plain": true
+    },
+    {
+      "name": "Dining carriage",
+      "at": 314.6,
+      "plain": false
+    },
+    {
+      "name": "Goods wagon",
+      "at": 345.5,
+      "plain": true
+    },
+    {
+      "name": "Open wagon",
+      "at": 369.6,
+      "plain": false
+    },
+    {
+      "name": "Leaning car",
+      "at": 433.2,
+      "plain": true
+    },
+    {
+      "name": "Burning roofs",
+      "at": 476.6,
+      "plain": false
+    },
+    {
+      "name": "Engine",
+      "at": 570.4,
+      "plain": true
+    }
+  ],
+  "path": [
+    {
+      "x": -6.8,
+      "y": 0,
+      "z": 0
+    },
+    {
+      "x": -6.8,
+      "y": 0,
+      "z": 17.5
+    },
+    {
+      "x": -1.2,
+      "y": 0,
+      "z": 17.5
+    },
+    {
+      "x": 0,
+      "y": 0,
+      "z": 19.9
+    },
+    {
+      "x": 0,
+      "y": 0,
+      "z": 55
+    },
+    {
+      "x": 0,
+      "y": 3.6,
+      "z": 60.5
+    },
+    {
+      "x": 0,
+      "y": 3.6,
+      "z": 100
+    },
+    {
+      "x": -12,
+      "y": 3.6,
+      "z": 100
+    },
+    {
+      "x": -12,
+      "y": 3.6,
+      "z": 84
+    },
+    {
+      "x": -12,
+      "y": 0,
+      "z": 78
+    },
+    {
+      "x": -14.2,
+      "y": 0,
+      "z": 74.6
+    },
+    {
+      "x": -14.2,
+      "y": 0,
+      "z": 65
+    },
+    {
+      "x": -12,
+      "y": 0,
+      "z": 62.4
+    },
+    {
+      "x": -12,
+      "y": 0,
+      "z": 17.5
+    },
+    {
+      "x": -1.2,
+      "y": 0,
+      "z": 17.5
+    },
+    {
+      "x": 0,
+      "y": 0,
+      "z": 19.9
+    },
+    {
+      "x": 0,
+      "y": 0,
+      "z": 96
+    },
+    {
+      "x": 0,
+      "y": 3.6,
+      "z": 101.6
+    },
+    {
+      "x": 0,
+      "y": 3.6,
+      "z": 118
+    },
+    {
+      "x": 0,
+      "y": 0,
+      "z": 123.5
+    },
+    {
+      "x": 0,
+      "y": 0,
+      "z": 186
+    },
+    {
+      "x": -12,
+      "y": 0,
+      "z": 186
+    },
+    {
+      "x": -12,
+      "y": 0,
+      "z": 243.6
+    },
+    {
+      "x": -14.2,
+      "y": 0,
+      "z": 245.4
+    },
+    {
+      "x": -14.2,
+      "y": 0,
+      "z": 249.8
+    },
+    {
+      "x": -9.6,
+      "y": 0,
+      "z": 249.8
+    },
+    {
+      "x": -9.6,
+      "y": 0,
+      "z": 248.6
+    },
+    {
+      "x": -9.6,
+      "y": 3.6,
+      "z": 242.8
+    },
+    {
+      "x": -11.6,
+      "y": 3.6,
+      "z": 240.5
+    },
+    {
+      "x": -12,
+      "y": 3.6,
+      "z": 218.3
+    },
+    {
+      "x": -12,
+      "y": 5.2,
+      "z": 214.3
+    },
+    {
+      "x": -12,
+      "y": 5.2,
+      "z": 209.5
+    },
+    {
+      "x": -1.2,
+      "y": 3.6,
+      "z": 209.5
+    },
+    {
+      "x": 0,
+      "y": 3.6,
+      "z": 211
+    },
+    {
+      "x": 0,
+      "y": 3.6,
+      "z": 232
+    },
+    {
+      "x": 0,
+      "y": 0,
+      "z": 237.5
+    },
+    {
+      "x": 0,
+      "y": 0,
+      "z": 276
+    }
+  ],
+  "places": [
+    {
+      "name": "Platform",
+      "shape": "box",
+      "x": -6.8,
+      "y": 0,
+      "z": 36,
+      "hw": 2.2,
+      "hd": 45,
+      "kind": "kept",
+      "goes": true
+    },
+    {
+      "name": "Van",
+      "shape": "box",
+      "x": 0,
+      "y": 0,
+      "z": 17.5,
+      "hw": 4,
+      "hd": 7.5,
+      "kind": "changed"
+    },
+    {
+      "name": "",
+      "shape": "box",
+      "x": 0,
+      "y": 0,
+      "z": 26,
+      "hw": 1.4,
+      "hd": 1,
+      "kind": "kept"
+    },
+    {
+      "name": "Passengers",
+      "shape": "box",
+      "x": 0,
+      "y": 0,
+      "z": 41,
+      "hw": 4,
+      "hd": 14,
+      "kind": "changed"
+    },
+    {
+      "name": "",
+      "shape": "box",
+      "x": 0,
+      "y": 0,
+      "z": 57.75,
+      "hw": 1.5,
+      "hd": 2.75,
+      "kind": "changed",
+      "goes": true
+    },
+    {
+      "name": "",
+      "shape": "box",
+      "x": 0,
+      "y": 0,
+      "z": 71.5,
+      "hw": 4,
+      "hd": 11,
+      "kind": "new"
+    },
+    {
+      "name": "",
+      "shape": "box",
+      "x": 0,
+      "y": 0,
+      "z": 94.1,
+      "hw": 4,
+      "hd": 10.100000000000001,
+      "kind": "new"
+    },
+    {
+      "name": "Roof run",
+      "shape": "box",
+      "x": 0,
+      "y": 3.6,
+      "z": 71.5,
+      "hw": 4,
+      "hd": 11,
+      "kind": "kept"
+    },
+    {
+      "name": "",
+      "shape": "box",
+      "x": 0,
+      "y": 3.6,
+      "z": 83.25,
+      "hw": 1.7,
+      "hd": 0.75,
+      "kind": "kept"
+    },
+    {
+      "name": "Hatches",
+      "shape": "box",
+      "x": 0,
+      "y": 3.6,
+      "z": 94.1,
+      "hw": 4,
+      "hd": 10.100000000000001,
+      "kind": "changed"
+    },
+    {
+      "name": "Brake van",
+      "shape": "box",
+      "x": 0,
+      "y": 3.6,
+      "z": 109.7,
+      "hw": 1.7,
+      "hd": 1.7000000000000028,
+      "kind": "changed",
+      "goes": true
+    },
+    {
+      "name": "",
+      "shape": "box",
+      "x": -12,
+      "y": 3.6,
+      "z": 109.7,
+      "hw": 1.7,
+      "hd": 1.7000000000000028,
+      "kind": "changed",
+      "goes": true
+    },
+    {
+      "name": "",
+      "shape": "box",
+      "x": 0,
+      "y": 3.6,
+      "z": 116.6,
+      "hw": 4,
+      "hd": 1.3999999999999986,
+      "kind": "kept"
+    },
+    {
+      "name": "",
+      "shape": "box",
+      "x": 0,
+      "y": 0,
+      "z": 120.75,
+      "hw": 1.5,
+      "hd": 2.75,
+      "kind": "kept"
+    },
+    {
+      "name": "Dining",
+      "shape": "box",
+      "x": 0,
+      "y": 0,
+      "z": 133.5,
+      "hw": 4,
+      "hd": 10,
+      "kind": "kept"
+    },
+    {
+      "name": "",
+      "shape": "box",
+      "x": 0,
+      "y": 0,
+      "z": 144.5,
+      "hw": 1.4,
+      "hd": 1,
+      "kind": "kept"
+    },
+    {
+      "name": "Goods wagon",
+      "shape": "box",
+      "x": 0,
+      "y": 0,
+      "z": 156.5,
+      "hw": 4,
+      "hd": 11,
+      "kind": "kept",
+      "goes": true
+    },
+    {
+      "name": "",
+      "shape": "box",
+      "x": 0,
+      "y": 0,
+      "z": 168.5,
+      "hw": 1.4,
+      "hd": 1,
+      "kind": "kept"
+    },
+    {
+      "name": "Dark roof",
+      "shape": "box",
+      "x": -12,
+      "y": 3.6,
+      "z": 95,
+      "hw": 4,
+      "hd": 11,
+      "kind": "new",
+      "goes": true
+    },
+    {
+      "name": "",
+      "shape": "box",
+      "x": -12,
+      "y": 0,
+      "z": 81,
+      "hw": 1.5,
+      "hd": 3,
+      "kind": "new",
+      "goes": true
+    },
+    {
+      "name": "Mail car",
+      "shape": "box",
+      "x": -12,
+      "y": 0,
+      "z": 67,
+      "hw": 4,
+      "hd": 11,
+      "kind": "new",
+      "goes": true
+    },
+    {
+      "name": "",
+      "shape": "box",
+      "x": -12,
+      "y": 0,
+      "z": 55,
+      "hw": 1.4,
+      "hd": 1,
+      "kind": "new",
+      "goes": true
+    },
+    {
+      "name": "Night sleeper",
+      "shape": "box",
+      "x": -12,
+      "y": 0,
+      "z": 43,
+      "hw": 4,
+      "hd": 11,
+      "kind": "new",
+      "goes": true
+    },
+    {
+      "name": "",
+      "shape": "box",
+      "x": -12,
+      "y": 0,
+      "z": 31,
+      "hw": 1.4,
+      "hd": 1,
+      "kind": "new",
+      "goes": true
+    },
+    {
+      "name": "Mourning van",
+      "shape": "box",
+      "x": -12,
+      "y": 0,
+      "z": 19,
+      "hw": 4,
+      "hd": 11,
+      "kind": "new",
+      "goes": true
+    },
+    {
+      "name": "Open wagon",
+      "shape": "box",
+      "x": 0,
+      "y": 0,
+      "z": 180.5,
+      "hw": 4,
+      "hd": 11,
+      "kind": "new"
+    },
+    {
+      "name": "Smoking saloon",
+      "shape": "box",
+      "x": -12,
+      "y": 0,
+      "z": 187,
+      "hw": 4,
+      "hd": 11,
+      "kind": "new",
+      "goes": true
+    },
+    {
+      "name": "",
+      "shape": "box",
+      "x": -12,
+      "y": 0,
+      "z": 199,
+      "hw": 1.4,
+      "hd": 1,
+      "kind": "new",
+      "goes": true
+    },
+    {
+      "name": "",
+      "shape": "box",
+      "x": -12,
+      "y": 0,
+      "z": 209.5,
+      "hw": 4,
+      "hd": 9.5,
+      "kind": "new",
+      "goes": true
+    },
+    {
+      "name": "",
+      "shape": "box",
+      "x": -12,
+      "y": 0,
+      "z": 220,
+      "hw": 1.4,
+      "hd": 1,
+      "kind": "new",
+      "goes": true
+    },
+    {
+      "name": "Leaning car",
+      "shape": "box",
+      "x": -12,
+      "y": 0,
+      "z": 232,
+      "hw": 4,
+      "hd": 11,
+      "kind": "new",
+      "goes": true
+    },
+    {
+      "name": "Last deck",
+      "shape": "box",
+      "x": -12,
+      "y": 0,
+      "z": 247.5,
+      "hw": 4,
+      "hd": 4.5,
+      "kind": "new",
+      "goes": true
+    },
+    {
+      "name": "",
+      "shape": "box",
+      "x": -12,
+      "y": 3.6,
+      "z": 217.65,
+      "hw": 3.6,
+      "hd": 3.3499999999999943,
+      "kind": "new",
+      "goes": true
+    },
+    {
+      "name": "Crane",
+      "shape": "ring",
+      "x": -12,
+      "y": 5.2,
+      "z": 209.5,
+      "r": 4.8,
+      "inner": 0,
+      "kind": "new",
+      "goes": true
+    },
+    {
+      "name": "",
+      "shape": "box",
+      "x": -4.1,
+      "y": 3.6,
+      "z": 209.5,
+      "hw": 3.4,
+      "hd": 1.4000000000000057,
+      "kind": "new",
+      "goes": true
+    },
+    {
+      "name": "Tank wagons",
+      "shape": "box",
+      "x": 0,
+      "y": 3.6,
+      "z": 212.75,
+      "hw": 3.6,
+      "hd": 19.25,
+      "kind": "new"
+    },
+    {
+      "name": "",
+      "shape": "box",
+      "x": 0,
+      "y": 0,
+      "z": 234.75,
+      "hw": 1.5,
+      "hd": 2.75,
+      "kind": "new"
+    },
+    {
+      "name": "Crew car",
+      "shape": "box",
+      "x": 0,
+      "y": 0,
+      "z": 246.5,
+      "hw": 4,
+      "hd": 9,
+      "kind": "new"
+    },
+    {
+      "name": "",
+      "shape": "box",
+      "x": 0,
+      "y": 0,
+      "z": 256.5,
+      "hw": 1.4,
+      "hd": 1,
+      "kind": "changed"
+    },
+    {
+      "name": "Tender",
+      "shape": "box",
+      "x": 0,
+      "y": 0,
+      "z": 268.5,
+      "hw": 5,
+      "hd": 11,
+      "kind": "changed"
+    }
+  ],
+  "beats": [
+    {
+      "id": "platform",
+      "name": "The train will not wait",
+      "at": 0.0,
+      "kind": "set",
+      "heat": 3,
+      "is": "kept",
+      "idea": "Along a platform that crumbles behind him, into the last open door."
+    },
+    {
+      "id": "luggage",
+      "name": "Left luggage",
+      "at": 9.0,
+      "kind": "fight",
+      "heat": 3,
+      "is": "kept",
+      "idea": "Among trunks that stand about, one opens its lid.",
+      "who": [
+        "trunk ×1"
+      ]
+    },
+    {
+      "id": "tickets",
+      "name": "Tickets, please",
+      "at": 33.9,
+      "kind": "fight",
+      "heat": 4,
+      "is": "kept",
+      "idea": "A narrow aisle: tickets fly along it, benches are cover.",
+      "who": [
+        "conductor ×1"
+      ]
+    },
+    {
+      "id": "tunnel",
+      "name": "Tunnel",
+      "at": 43.9,
+      "kind": "fight",
+      "heat": 5,
+      "is": "kept",
+      "idea": "The lights go out for six seconds, and only what glows can be seen.",
+      "who": [
+        "trunk ×2",
+        "clacker ×1"
+      ]
+    },
+    {
+      "id": "arms",
+      "name": "Signal arms",
+      "at": 67.7,
+      "kind": "travel",
+      "heat": 4,
+      "is": "kept",
+      "idea": "THE RULE, TAUGHT. What sticks out of the train is hit: arms sweep one of three lanes, a red light shows which."
+    },
+    {
+      "id": "hatches",
+      "name": "Hatch to hatch",
+      "at": 91.5,
+      "kind": "fight",
+      "heat": 6,
+      "is": "kept",
+      "idea": "THE RULE, USED. The Conductor comes out of any hatch, and the arms hit him too.",
+      "who": [
+        "conductor ×1",
+        "tucked ×1"
+      ]
+    },
+    {
+      "id": "robbed",
+      "name": "The other train",
+      "at": 97.0,
+      "kind": "set",
+      "heat": 3,
+      "is": "new",
+      "idea": "A second train comes up on the right without one lamp. Its hook takes the brake van out of the way: 11 m of nothing where the leap was. The engine's fire goes on ahead, and the only roof within reach is the dark one."
+    },
+    {
+      "id": "broadside",
+      "name": "Broadside",
+      "at": 121.0,
+      "kind": "fight",
+      "heat": 5,
+      "is": "new",
+      "idea": "Two roofs side by side: the Conductor stays on the lit one and throws across the gap, small ones climb up on the dark side. Ventilators are cover against one of the two only.",
+      "who": [
+        "conductor ×1",
+        "teeth ×5"
+      ]
+    },
+    {
+      "id": "porter",
+      "name": "Heavy luggage",
+      "at": 143.2,
+      "kind": "fight",
+      "heat": 6,
+      "is": "new",
+      "idea": "The Porter, alone. His tower stops every shot, but a sorting rack down the middle leaves two aisles: go round him while he throws.",
+      "who": [
+        "porter ×1"
+      ]
+    },
+    {
+      "id": "mailhook",
+      "name": "The mail hook",
+      "at": 151.6,
+      "kind": "puzzle",
+      "heat": 4,
+      "is": "new",
+      "idea": "THE RULE, TWISTED. Both side doors stand open, and every 4 s an iron hook reaches in from the line, after a red lamp, and snatches whatever stands between them. Lure them there.",
+      "who": [
+        "trunk ×2",
+        "latchjaw ×1"
+      ]
+    },
+    {
+      "id": "letters",
+      "name": "Dead letters",
+      "at": 162.8,
+      "kind": "quiet",
+      "heat": 1,
+      "is": "new",
+      "idea": "Quiet. Every pigeonhole holds a letter to the same carriage and the same seat: his. Behind the parcel cage, seen through its wire, lies a star."
+    },
+    {
+      "id": "curtains",
+      "name": "Behind the curtains",
+      "at": 169.0,
+      "kind": "fight",
+      "heat": 4,
+      "is": "new",
+      "idea": "Bunks in two rows, all curtains drawn. As the train leans they swing open together, and show who lies there; whoever walks close opens one by himself.",
+      "who": [
+        "rocker ×1",
+        "tucked ×1"
+      ]
+    },
+    {
+      "id": "cord",
+      "name": "The emergency cord",
+      "at": 175.9,
+      "kind": "puzzle",
+      "heat": 6,
+      "is": "new",
+      "idea": "THE RULE, TURNED ROUND. Three amber handles hang from the cord. A shot at one brakes the train: whoever stands is thrown forward and lies open; a dive keeps him on his feet.",
+      "who": [
+        "warder ×1",
+        "trunk ×2",
+        "clacker ×1"
+      ]
+    },
+    {
+      "id": "mourning",
+      "name": "The mourning van",
+      "at": 192.6,
+      "kind": "fight",
+      "heat": 7,
+      "is": "new",
+      "idea": "His own luggage van, but with coffins for trunks. The Bell-Shroud silences his cards for as long as she sees him: the coffins hide him from her, and slide.",
+      "who": [
+        "mourner ×1",
+        "teeth ×4"
+      ]
+    },
+    {
+      "id": "samedoor",
+      "name": "The same door",
+      "at": 203.5,
+      "kind": "travel",
+      "heat": 3,
+      "is": "new",
+      "idea": "Door faces door: the leap of the beginning once more, now out of the dark, between two masts. A lamp over the door is gold for as long as the next mast is far enough away. In the van all the trunks stand open and empty. A heart."
+    },
+    {
+      "id": "headporter",
+      "name": "The Head Porter",
+      "at": 226.1,
+      "kind": "fight",
+      "heat": 8,
+      "is": "new",
+      "idea": "CHAMPION. The carriage of the tickets, burnt out: roof gone, benches heaped along the walls, a bare run of 24 m. He throws nothing; he rams along it and sticks fast (as the Stoker will), and is open from behind. A Sootling and three trunks come to his help.",
+      "who": [
+        "porter ×1",
+        "sootling ×1",
+        "trunk ×3"
+      ]
+    },
+    {
+      "id": "stairsgone",
+      "name": "No stairs",
+      "at": 251.9,
+      "kind": "quiet",
+      "heat": 1,
+      "is": "new",
+      "idea": "Quiet. The stair to the roof is burnt away, and behind it stands a door that was never open. From a footboard on the left he looks along the whole side of his train, to the engine's fire at its head. A star on the broken stair, and 20 m of open compartments with other people's nights in them, before anybody comes."
+    },
+    {
+      "id": "firstclass",
+      "name": "One door too many",
+      "at": 275.5,
+      "kind": "fight",
+      "heat": 5,
+      "is": "new",
+      "idea": "First class, under the roof he ran over: velvet, numbered doors on both sides. The Conductor uses all of them; one of them is no door.",
+      "who": [
+        "conductor ×1",
+        "latchjaw ×1",
+        "trunk ×2",
+        "clacker ×1"
+      ]
+    },
+    {
+      "id": "frombelow",
+      "name": "The hatches from below",
+      "at": 283.5,
+      "kind": "fight",
+      "heat": 6,
+      "is": "new",
+      "idea": "Steps on the roof, dust from the boards: a shaft of moonlight falls through the hatch from which the next one drops, one second before it does.",
+      "who": [
+        "teeth ×6",
+        "tucked ×1",
+        "rocker ×1"
+      ]
+    },
+    {
+      "id": "gap",
+      "name": "Two gaps out of step",
+      "at": 298.7,
+      "kind": "travel",
+      "heat": 4,
+      "is": "kept",
+      "idea": "The dark train lets go and falls behind, and the brake van swings back into its place: onto it as it passes the middle, off it on the left."
+    },
+    {
+      "id": "curve",
+      "name": "The curve",
+      "at": 321.4,
+      "kind": "fight",
+      "heat": 7,
+      "is": "kept",
+      "idea": "Whatever is loose slides across every five seconds, and crushes.",
+      "who": [
+        "trunk ×2",
+        "cloche ×2",
+        "rocker ×1"
+      ]
+    },
+    {
+      "id": "quiet",
+      "name": "The river",
+      "at": 345.5,
+      "kind": "quiet",
+      "heat": 1,
+      "is": "kept",
+      "idea": "Quiet. Doors open on both sides, the river and the town below."
+    },
+    {
+      "id": "uncoupled",
+      "name": "The wagon is uncoupled",
+      "at": 359.6,
+      "kind": "set",
+      "heat": 7,
+      "is": "kept",
+      "idea": "Its floor falls away board by board while he holds the forward door.",
+      "who": [
+        "trunk ×2",
+        "wheezer ×1",
+        "conductor ×1"
+      ]
+    },
+    {
+      "id": "station",
+      "name": "It does not stop here",
+      "at": 370.6,
+      "kind": "set",
+      "heat": 5,
+      "is": "new",
+      "idea": "An open wagon, no walls. The station he started from rushes past on the right, rebuilt and lit. What hangs over its edge reaches across the wagon by turns: left, middle, then all but one lane."
+    },
+    {
+      "id": "firetrain",
+      "name": "It comes back burning",
+      "at": 375.6,
+      "kind": "travel",
+      "heat": 3,
+      "is": "new",
+      "idea": "Closed tank wagons bar the way. The dark train draws level again, ahead of where he left it, its windows full of fire. A side door hangs open: leap in at the gold lamp."
+    },
+    {
+      "id": "saloon",
+      "name": "The smoking saloon",
+      "at": 395.6,
+      "kind": "fight",
+      "heat": 6,
+      "is": "new",
+      "idea": "Smoke drifts through the room in low banks and burns whoever stands in it. A Flue-Crawler hides as one stovepipe too many.",
+      "who": [
+        "sootling ×2",
+        "clacker ×2",
+        "trunk ×1"
+      ]
+    },
+    {
+      "id": "underhook",
+      "name": "Under the hook",
+      "at": 412.2,
+      "kind": "puzzle",
+      "heat": 6,
+      "is": "new",
+      "idea": "A breakdown crane on an open deck; its turntable is the way, high above him, and out of reach. A pair of wheels hangs from the hook and swings from side to side: shoot the amber pin as the Porter stands below.",
+      "who": [
+        "porter ×1",
+        "cloche ×2",
+        "teeth ×2",
+        "trunk ×1"
+      ]
+    },
+    {
+      "id": "leaning",
+      "name": "The leaning car",
+      "at": 434.0,
+      "kind": "fight",
+      "heat": 7,
+      "is": "new",
+      "idea": "A dining car that has jumped the rails and hangs over to the right, its low wall torn out. Everything rolls down: he fights from the high side, and lets them come up to him.",
+      "who": [
+        "trunk ×3",
+        "rocker ×1",
+        "cloche ×2",
+        "clacker ×1"
+      ]
+    },
+    {
+      "id": "nobodypulls",
+      "name": "Nobody pulls it",
+      "at": 455.8,
+      "kind": "quiet",
+      "heat": 1,
+      "is": "new",
+      "idea": "Quiet. The first car of the dark train, and before it only rails: it has no engine. Far ahead on the left his own engine fills the night with red. A heart, and a star out on the buffer."
+    },
+    {
+      "id": "bridges",
+      "name": "Low bridges",
+      "at": 477.1,
+      "kind": "travel",
+      "heat": 5,
+      "is": "new",
+      "idea": "THE RULE, TESTED. Back over the burning roof: now every lane is swept at once, by one low bridge after another. Three holes in the roof are deep enough to stand in; their rims turn gold when he has to be down."
+    },
+    {
+      "id": "turntable",
+      "name": "The crane turns",
+      "at": 499.7,
+      "kind": "set",
+      "heat": 8,
+      "is": "new",
+      "idea": "Hold the crane while its jib comes round by four jerks in 20 s. Behind it the counterweight goes round over the edge, and strikes whoever stands in its arc: dive, or lure them there.",
+      "who": [
+        "mourner ×1",
+        "teeth ×4",
+        "clacker ×1",
+        "rocker ×1"
+      ]
+    },
+    {
+      "id": "jib",
+      "name": "What sticks out",
+      "at": 503.7,
+      "kind": "puzzle",
+      "heat": 5,
+      "is": "new",
+      "idea": "THE RULE, AGAINST HIM. The jib slopes from train to train, and now he is what sticks out: masts pass between the trains, each strikes it after its red light. Cross between two."
+    },
+    {
+      "id": "valves",
+      "name": "Steam on the tanks",
+      "at": 522.9,
+      "kind": "fight",
+      "heat": 6,
+      "is": "new",
+      "idea": "Four amber valves along the tank wagons: a shot opens one, and steam blows across for two seconds. As the Stoker's steam will, it leaves the place in front of it free.",
+      "who": [
+        "warder ×2",
+        "sootling ×2",
+        "wheezer ×1"
+      ]
+    },
+    {
+      "id": "crewcar",
+      "name": "Where he sleeps",
+      "at": 550.9,
+      "kind": "quiet",
+      "heat": 1,
+      "is": "new",
+      "idea": "Quiet. The Stoker's own car: a bed of coal, a kettle, a wall of punched tickets, a row of coats nobody fetched. The door to the tender glows round its edges and beats. A heart and a star; the door opens after twenty seconds."
+    },
+    {
+      "id": "stoker",
+      "name": "The Stoker",
+      "at": 572.9,
+      "kind": "boss",
+      "heat": 9,
+      "is": "kept",
+      "idea": "On the tender; signals pass over it that hit only whoever is tall. As his walls fall, the dark train burns out beside him and drops behind.",
+      "who": [
+        "stoker ×1"
+      ]
+    }
+  ],
+  "sights": [
+    {
+      "from": {
+        "x": 2.5,
+        "z": 100
+      },
+      "to": {
+        "x": 2.5,
+        "z": 278
+      },
+      "label": "The engine's fire, first seen from the roof"
+    },
+    {
+      "from": {
+        "x": 5,
+        "z": 57
+      },
+      "to": {
+        "x": 5,
+        "z": 256
+      },
+      "label": "Along the side of the whole train, from the footboard where the stairs were"
+    },
+    {
+      "from": {
+        "x": -13,
+        "z": 251
+      },
+      "to": {
+        "x": -4,
+        "z": 278
+      },
+      "label": "The engine, large, from the last deck of the dark train"
+    },
+    {
+      "from": {
+        "x": -14.5,
+        "z": 201
+      },
+      "to": {
+        "x": -14.5,
+        "z": 209
+      },
+      "label": "The crane's turntable, one storey up"
+    }
+  ],
+  "loops": [
+    {
+      "from": {
+        "x": 4.8,
+        "z": 84
+      },
+      "to": {
+        "x": 4.8,
+        "z": 22
+      },
+      "label": "the first door again: the same carriage, burnt"
+    },
+    {
+      "from": {
+        "x": -7.4,
+        "z": 241
+      },
+      "to": {
+        "x": -7.4,
+        "z": 214
+      },
+      "label": "back, on the roof"
+    }
+  ],
+  "gifts": [
+    {
+      "what": "star",
+      "x": 3,
+      "y": 0,
+      "z": 35.5,
+      "is": "kept"
+    },
+    {
+      "what": "star",
+      "x": 2.6,
+      "y": 3.6,
+      "z": 74,
+      "is": "kept"
+    },
+    {
+      "what": "star",
+      "x": -15.1,
+      "y": 0,
+      "z": 59.2,
+      "is": "tucked away: behind the wire of the parcel cage"
+    },
+    {
+      "what": "heart",
+      "x": 2.6,
+      "y": 0,
+      "z": 12,
+      "is": "new, once the dark train is behind him"
+    },
+    {
+      "what": "star",
+      "x": 4.6,
+      "y": 0,
+      "z": 58.4,
+      "is": "new"
+    },
+    {
+      "what": "heart",
+      "x": 2.9,
+      "y": 0,
+      "z": 71.6,
+      "is": "new"
+    },
+    {
+      "what": "star",
+      "x": 3.3,
+      "y": 3.6,
+      "z": 122.7,
+      "is": "kept"
+    },
+    {
+      "what": "heart",
+      "x": -2.7,
+      "y": 0,
+      "z": 165.9,
+      "is": "kept"
+    },
+    {
+      "what": "heart",
+      "x": -14,
+      "y": 0,
+      "z": 207,
+      "is": "new"
+    },
+    {
+      "what": "star",
+      "x": -14.9,
+      "y": 0,
+      "z": 177.4,
+      "is": "tucked away: in the burning saloon, behind the side door"
+    },
+    {
+      "what": "heart",
+      "x": -14.8,
+      "y": 0,
+      "z": 247.6,
+      "is": "new"
+    },
+    {
+      "what": "star",
+      "x": -12.6,
+      "y": 0,
+      "z": 251.3,
+      "is": "tucked away: out on the buffer beam"
+    },
+    {
+      "what": "heart",
+      "x": -14.6,
+      "y": 3.6,
+      "z": 219.6,
+      "is": "new"
+    },
+    {
+      "what": "star",
+      "x": 0,
+      "y": 3.6,
+      "z": 195,
+      "is": "new"
+    },
+    {
+      "what": "heart",
+      "x": 1.6,
+      "y": 3.6,
+      "z": 231,
+      "is": "new"
+    },
+    {
+      "what": "heart",
+      "x": 3,
+      "y": 0,
+      "z": 253.6,
+      "is": "new"
+    },
+    {
+      "what": "star",
+      "x": 2.8,
+      "y": 0,
+      "z": 246,
+      "is": "new"
+    },
+    {
+      "what": "heart",
+      "x": 3.6,
+      "y": 0,
+      "z": 272.6,
+      "is": "new"
+    }
+  ],
+  "moves": [
+    "Engine: the tender and all on it (CARS.tender, COAL.heaps, the Stoker and his meeting, lamps, light map) goes 88 m along +z, as one constant SHIFT = 88. The numbers from 168 on in src/levels/meets/train.ts and scripts/levels/meets/train-*.ts have to add it too. Nothing before z 169.5 is moved.",
+    "Brake van: its mover stands out at x -12, hooked to the dark train, from the end of 'hatches' (now 'robbed') until 'gap'. Whoever begins in a later part finds it in its place.",
+    "Stairs at z 55 to 60.5: they get a name and go once he is on the dark train; a floor at y 0 lies there instead, 8 m wide, with a footboard out to x 5.2 on the left, and the wall at z 60.7 gets a doorway of 2.8 m.",
+    "Roof over the hatches: the piece z 96 to 101.6, x -1.3 to 1.3 gets a name and goes; a ramp from first class comes up through it. The four lids stay clear of it (they begin at x 1.55).",
+    "Under the two sleeper roofs there was nothing: rooms of 8 by 22 and 8 by 20 m, ceiling 3.3, in the lower storey of the light map.",
+    "Van and passenger carriage have two states, lamplit and burnt. The burnt one has no roof (z 30 to 52), no benches in the run, and heaps along the walls. The carriage door shuts again behind him.",
+    "The dark train runs at x -12, hull -16.2 to -7.8, 4 m from roof to roof and from door to door; masts pass between at x -6.4. It is only there from 'robbed' to 'gap' (z 8 to 106) and from 'station' to the Stoker's last third (z 176 to 252), so the river stays free. Telegraph poles stand on the other side, at x 9.4; gates over the line have to be wide enough for both trains or wait.",
+    "Crane: the jib is a floor on a mover that turns by a quarter, 12 m long and 2.8 m wide, from y 5.2 at the turntable down to 3.6 on the tanks; it begins pointing back along the dark train, with the wheels of 'underhook' on its hook. It may be walked on only once it has stopped.",
+    "Leaning car: its floor rises across, -0.7 at x -16 to 0.7 at x -8. Holes for the low bridges: y 2.6, x -16 to -12.2, 2.4 m long, at z 236, 230 and 224, over the low half of the room.",
+    "Part numbers: rules that ask for w.part === 2, > 4 and so on have to ask for names or for beats, for there are 13 parts now.",
+    "The way goes twice over z 20 to 55, 190 m of way apart, and twice over z 209 to 243 of the dark train, on two floors, 60 m apart: alongPath looks only 14 m about him, so it keeps them apart."
+  ],
+  "pictures": [
+    {
+      "file": "train-dark-twin.jpg",
+      "takes": "The lit, warm roof beside the dark one with its ventilators and red-eyed teeth; each train on a line of its own, a mast with a lamp between them; the Conductor throwing across; the red fire far ahead.",
+      "wrong": "The lines bend, and in the game they run straight side by side. The brake van hangs in the gap; here the hook sets it down beside the dark roof. The small corners round ventilators and signal are the painter's own."
+    },
+    {
+      "file": "train-burnt-carriage.jpg",
+      "takes": "Charred ribs open to the whirling sky, walls with their window frames, smouldering benches along the walls, a run left free down the middle, a bright doorway as the exit.",
+      "wrong": "The Porter throws a case and one with hands lies open. The Head Porter throws nothing: he rams, and real trunks come to his help."
+    },
+    {
+      "file": "train-crane.jpg",
+      "takes": "The riveted round table, a jib with rungs and cables, a mast lamp struck in sparks, the burning car below, black tanks with amber wheels, the open fire ahead.",
+      "wrong": "The jib points up into the sky and could not be walked on. In the game it slopes down to the tanks, and a counterweight, which the picture leaves out, goes round behind it."
+    }
+  ]
+}

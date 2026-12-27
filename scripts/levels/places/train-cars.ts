@@ -381,7 +381,7 @@ export function lantern(b: Brush): void {
   b.wire([[-0.1, 0.28, 0], [-0.08, 0.46, 0], [0, 0.53, 0], [0.08, 0.46, 0], [0.1, 0.28, 0]], 0.01, INK.ironLight, 4);
 }
 /** Rows of small holes full of letters and parcels, a strip of brass under each row. The frame's origin is the middle of its foot. */
-function pigeonholes(b: Brush, w: number, h: number): void {
+export function pigeonholes(b: Brush, w: number, h: number): void {
   const [nx, ny] = [6, 4];
   b.box(0, 0, 0.02, w, h, 0.04, look("#2f2230"), "n");
   for (let i = 0; i <= nx; i++) b.box(-w / 2 + (i * w) / nx, 0, 0.13, 0.035, h, 0.26, INK.woodLight, "n");
@@ -501,13 +501,13 @@ export function plankFloor(b: Brush, z0: number, z1: number, half: number, one: 
   }
 }
 /** A runner of carpet with a border. */
-export function carpet(b: Brush, z0: number, z1: number, half: number): void {
-  b.quad([-half, 0.012, z1], [half, 0.012, z1], [half, 0.012, z0], [-half, 0.012, z0], INK.carpet);
+export function carpet(b: Brush, z0: number, z1: number, half: number, field: Look = INK.carpet, edge: Look = INK.carpetEdge): void {
+  b.quad([-half, 0.012, z1], [half, 0.012, z1], [half, 0.012, z0], [-half, 0.012, z0], field);
   const f = b.in({ y: 0.004, z: (z0 + z1) / 2, nod: -QUARTER });
   const long = z1 - z0;
-  f.band([[-half + 0.12, -long / 2 + 0.12], [half - 0.12, -long / 2 + 0.12], [half - 0.12, long / 2 - 0.12], [-half + 0.12, long / 2 - 0.12]], 0.07, INK.carpetEdge, 0.014, true);
+  f.band([[-half + 0.12, -long / 2 + 0.12], [half - 0.12, -long / 2 + 0.12], [half - 0.12, long / 2 - 0.12], [-half + 0.12, long / 2 - 0.12]], 0.07, edge, 0.014, true);
   const n = Math.round(long / 2.4);
-  for (let i = 0; i < n; i++) f.in({ y: -long / 2 + ((i + 0.5) * long) / n }).band([[-0.42, 0], [0, -0.42], [0.42, 0], [0, 0.42]], 0.05, INK.carpetEdge, 0.014, true);
+  for (let i = 0; i < n; i++) f.in({ y: -long / 2 + ((i + 0.5) * long) / n }).band([[-0.42, 0], [0, -0.42], [0.42, 0], [0, 0.42]], 0.05, edge, 0.014, true);
 }
 
 // ---------- Roofs ----------

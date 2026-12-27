@@ -252,7 +252,8 @@ function trusses({ edge: { mesh, stuff } }: Site): void {
       const broken = z === 72;
       laced(mesh, foot(z), broken ? between(foot(z), head(z), 1) : head(z), 0.34, 0.36, stuff.iron, i, [0, 0, 1]);
       gusset(mesh, plus(head(z), [s * -0.24, -0.05, 0]), 0.52, 0.05, stuff.lit(i + 1), stuff.dark(1), s < 0 ? 1 : -1);
-      if (i === 1) continue;
+      // The last bay on his left stays open: there the way leads down to the barges.
+      if (i === 1 || (s > 0 && z === 72)) continue;
       const [a, b] = i % 2 ? [foot(NODES[i - 1]!), head(z)] : [head(NODES[i - 1]!), foot(z)];
       girder(mesh, a, b, 0.2, 0.26, i % 3 ? stuff.iron : stuff.rust, i, [s, 0, 0]);
     }
@@ -408,11 +409,11 @@ function gap(site: Site): void {
   // The chords reach out over the gap, and the hanging girder is tied to them.
   for (const s of [-1, 1]) {
     const x = s * HEAD;
-    laced(mesh, [x, HIGH, s < 0 ? 65 : 71.6], [s * 4.3, 7.7, 80.6], 0.42, 0.52, stuff.iron, s + 3);
-    strut(mesh, [s * 5.2, 3.4, 71.9], [s * 4.6, 7.2, 76.4], 0.2, 0.22, stuff.lit(2));
-    mesh.wire([[s * 4.3, 7.6, 80.5], [s * 4.35, 6.5, 80.7], [s * 4.2, 5.6, 80.5], [s * 4.5, 4.9, 80.8]], 0.035, stuff.dark(1), 4);
+    laced(mesh, [x, HIGH, s < 0 ? 65 : 71.6], [s * 4.3, 10.4, 80.6], 0.42, 0.52, stuff.iron, s + 3);
+    strut(mesh, [s * 5.2, 3.4, 71.9], [s * 4.6, 8.5, 76.4], 0.2, 0.22, stuff.lit(2));
+    mesh.wire([[s * 4.3, 10.2, 80.5], [s * 4.35, 8.8, 80.7], [s * 4.2, 7.4, 80.5], [s * 4.5, 6.3, 80.8]], 0.035, stuff.dark(1), 4);
   }
-  for (const [z, y] of [[75, 7.05], [79.4, 7.55]] as const) girder(mesh, [-4.6, y, z], [4.6, y, z], 0.3, 0.42, stuff.iron, Math.round(z));
+  for (const [z, y] of [[79.4, 9.85]] as const) girder(mesh, [-4.6, y, z], [4.6, y, z], 0.3, 0.42, stuff.iron, Math.round(z));
 
   // Behind the gap: a yard before the swinging bridge.
   const { x: hx, z: hz } = HUB;

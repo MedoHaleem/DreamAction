@@ -13,6 +13,7 @@ import { FACE } from "./stairwell-hours";
 import { type Lights, P, type Site, siteOf } from "./stairwell-kit";
 import { LAMPS, RIVER } from "./stairwell-outside";
 import { ANCHORS, atticDoor, caseLeaf, fightWheel, grille, HEART, LID, lid, littleLeaf, MASTER, rideWheel, TALLY } from "./stairwell-rooms";
+import { beyond, whereIs } from "./stairwell-beyond";
 import { board, drawbridge, tread } from "./stairwell-ways";
 import { bars, clockBird, clockHand, clockHeart, hand, hanger, idleWheel, patchEdge, patchFill, pendulum, pivot, spring } from "./stairwell-works";
 
@@ -76,15 +77,18 @@ export function moves(kit: Kit, lights: Lights["halos"], mood: Mood, deep: Pick<
   const fumes = smoke(view, SMOKE);
   const shines = halos(view, lights);
 
-  let sunk = -1;
+  const far = beyond({ kit, thing });
+  let sunk = "";
   /** The further down he is, the more of the light is that of the dial. */
-  function light(y: number, held?: Hold["mood"]): void {
-    const k = Math.round(smooth(-8.5, -18.5, y) * 64) / 64;
-    if (!held && k === sunk) return;
-    sunk = held ? -1 : k;
+  function light(eye: Scene["eye"], dt: number, held?: Hold["mood"]): void {
+    const k = Math.round(smooth(-8.5, -18.5, eye[1]) * 64) / 64;
     const between = (a: string, b: string): string => `#${new THREE.Color(a).lerp(new THREE.Color(b), k).getHexString()}`;
     const own: Mood = { ...mood, air: between(mood.air, deep.air), below: between(mood.below, deep.below), above: between(mood.above, deep.above), moon: between(mood.moon, deep.moon) };
-    setMood(view, held ? held(own) : own);
+    const there = far.mood(own, eye, dt);
+    const key = held ? "" : `${k} ${there.key}`;
+    if (!held && key === sunk) return;
+    sunk = key;
+    setMood(view, held ? held(own) : there.mood);
   }
 
   // ---------- What a mover carries ----------
@@ -121,7 +125,7 @@ export function moves(kit: Kit, lights: Lights["halos"], mood: Mood, deep: Pick<
   const ajar = CLOCKS.map(() => 0);
   const dead = CLOCKS.map(() => null as number | null);
 
-  const all: readonly Thing[] = [...carried.map(([, one]) => one), ...treads, scythe, calmScythe, ...hands.flatMap(({ calm, hot }) => [calm, hot]), hub, ...chains.flatMap(({ whole, rest, end }) => [whole, rest, end]), wheel, lids, longs, shorts, leaves, ...birds, springs, ...hearts, ...rows.flatMap(({ edge, fill }) => [edge, fill])];
+  const all: readonly Thing[] = [...carried.map(([, one]) => one), ...treads, scythe, calmScythe, ...hands.flatMap(({ calm, hot }) => [calm, hot]), hub, ...chains.flatMap(({ whole, rest, end }) => [whole, rest, end]), wheel, lids, longs, shorts, leaves, ...birds, springs, ...hearts, ...rows.flatMap(({ edge, fill }) => [edge, fill]), ...far.things];
 
   const [m, n, o] = [new THREE.Matrix4(), new THREE.Matrix4(), new THREE.Matrix4()];
   const put = (one: Thing, pose: Pose): void => one.put(outOfPose(pose, m));
@@ -134,8 +138,8 @@ export function moves(kit: Kit, lights: Lights["halos"], mood: Mood, deep: Pick<
   const HOUR = (11.95 / 12) * TAU;
   const [from, to, eye, up] = [new THREE.Vector3(), new THREE.Vector3(), new THREE.Vector3(), new THREE.Vector3(0, 1, 0)];
 
-  function gallery({ w, dt }: Scene, tower: Tower): void {
-    if (w.part > 4) return;
+  function gallery({ w, dt, hero }: Scene, tower: Tower): void {
+    if (w.part > 4 && (hero.y < Y.gears - 1 || whereIs(hero.x, hero.y, hero.z) !== null)) return;
     const minute = tower.round * TAU;
     for (const [i, clock] of CLOCKS.entries()) {
       const state = tower.clocks[i]!;
@@ -276,7 +280,7 @@ export function moves(kit: Kit, lights: Lights["halos"], mood: Mood, deep: Pick<
   /** A lamp for each beat, over the hatch that goes down with them. */
   function tally({ w }: Scene, tower: Tower): void {
     const { begun, done } = w.beats.chains!;
-    if (w.part < 4 || begun === null || tower.gates.hatch >= 1) return;
+    if (w.part < 8 || begun === null || tower.gates.hatch >= 1) return;
     const lit = done !== null ? HOLD.seconds : Math.floor(w.time - begun);
     for (let i = 0; i < HOLD.seconds; i++) {
       const [x, y, z] = P(TALLY.r0 + ((TALLY.r1 - TALLY.r0) * (i + 0.5)) / HOLD.seconds, TALLY.deg, TALLY.y);
@@ -329,7 +333,7 @@ export function moves(kit: Kit, lights: Lights["halos"], mood: Mood, deep: Pick<
   }
 
   return {
-    draws: ["clock-bird", "clock-heart"],
+    draws: ["clock-bird", "clock-heart", "molten", "sandfall", "sack", "pin", "claw"],
     show(scene) {
       const { w, k, clock } = scene;
       const hold = w.meet ? (staging.at?.(w.meet.t) ?? null) : null;
@@ -373,7 +377,8 @@ export function moves(kit: Kit, lights: Lights["halos"], mood: Mood, deep: Pick<
       tally(scene, tower);
       leaps(scene, tower);
       air(scene, hold?.dust?.(scene.dream) ?? scene.dream);
-      light(scene.eye[1], hold?.mood);
+      light(scene.eye, scene.dt, hold?.mood);
+      far.show(scene, tower);
       const heat = smooth(-19.6, -12.5, scene.eye[1]);
       glass.heat(hold?.heat?.(heat) ?? heat);
       glass.bears(hold?.glass);
@@ -383,6 +388,7 @@ export function moves(kit: Kit, lights: Lights["halos"], mood: Mood, deep: Pick<
     },
     happen(event: Happening): boolean | void {
       if (event.kind !== "own") return;
+      if (far.happen(event)) return true;
       const { what } = event;
       const at = { x: event.x, y: event.y, z: event.z };
       const play = (sound: string, loud: number, pace = 1): true => {

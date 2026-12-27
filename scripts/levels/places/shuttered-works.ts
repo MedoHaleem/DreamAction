@@ -1,6 +1,6 @@
-import { GATES, GRATE, LIFT, SCREENS } from "../../../src/levels/places/shuttered-plan";
+import { CISTERN, GATES, GRATE, LIFT, NORTH, SCREENS, SHAFT } from "../../../src/levels/places/shuttered-plan";
 import { type Look, PaintMesh, type Vec3 } from "../../../src/ui/campaign/town/mesh";
-import { AMBER, drape, fine, frameAt, mixTone, scale, type Site, Skin, TONE, vary } from "./shuttered-kit";
+import { AMBER, drape, flame, fine, frameAt, mixTone, scale, type Site, Skin, TONE, vary } from "./shuttered-kit";
 import { chain } from "./stairwell-kit";
 
 /** The parts of the Shuttered House that move, each around a zero of its own. */
@@ -44,23 +44,36 @@ export function screen(site: Site): void {
     drape(mesh, g, -0.235, 0.235, high - 0.06, 0.24, { color: vary(next, TONE.linen, 0.08), id: mesh.freshId() }, { folds: 5, deep: 0.02, next, torn: 0.05, rows: 2 });
   }
 }
-/** Boards on iron, nine metres each way; its zero is the middle of its top. */
+/** Boards on iron, 12 × 12 m with two hooded lamp posts on the south corners; its zero is the middle of its top. */
 export function platform(site: Site): void {
   const { mesh, next } = site;
   const { half } = LIFT;
-  const n = 20;
+  const n = 22;
   for (let i = 0; i < n; i++) {
     const w = (half * 2) / n;
     mesh.box(-half + (i + 0.5) * w, -0.08, 0, w - 0.02, 0.08, half * 2 - 0.1, { color: vary(next, TONE.board, 0.17), skin: Skin.wood, id: 160 + (i % 3) }, "");
   }
-  for (const z of [-half + 0.1, -1.5, 1.5, half - 0.1]) mesh.box(0, -0.32, z, half * 2, 0.24, 0.2, fine(TONE.iron), "");
+  for (const z of [-half + 0.15, -2.0, 2.0, half - 0.15]) mesh.box(0, -0.32, z, half * 2, 0.24, 0.2, fine(TONE.iron), "");
   for (const s of [-1, 1]) {
     mesh.box(s * (half - 0.05), -0.3, 0, 0.1, 0.34, half * 2, fine(TONE.ironLit), "");
     mesh.box(0, -0.3, s * (half - 0.05), half * 2, 0.34, 0.1, fine(TONE.ironLit), "");
   }
   for (const x of [-1, 1]) for (const z of [-1, 1]) {
-    mesh.box(x * (half - 0.12), -0.02, z * 4.1, 0.3, 0.14, 0.5, fine(TONE.brass));
-    mesh.lathe(x * (half - 0.1), 0.12, z * 4.1, [[0.05, 0], [0.09, 0.08], [0.05, 0.18]], fine(TONE.ironLit), 8);
+    mesh.box(x * (half - 0.12), -0.02, z * (half - 0.4), 0.32, 0.14, 0.52, fine(TONE.brass));
+    mesh.lathe(x * (half - 0.1), 0.12, z * (half - 0.4), [[0.05, 0], [0.09, 0.08], [0.05, 0.18]], fine(TONE.ironLit), 8);
+  }
+  // Two glass-bell hooded lamp posts mounted at the south corners so the hero has safe light descending.
+  const iron = fine(TONE.iron, { id: mesh.freshId() });
+  const brass = fine(TONE.brass, { id: mesh.freshId() });
+  for (const [lx, lz] of [[-5, -4.8], [5, -4.8]] as const) {
+    mesh.lathe(lx, 0, lz, [[0.28, 0], [0.28, 0.05], [0.1, 0.12], [0.045, 0.24], [0.04, 1.55], [0.075, 1.6], [0.04, 1.68], [0.04, 1.88]], iron, 8);
+    mesh.lathe(lx, 1.88, lz, [[0.02, 0], [0.075, 0.05], [0.085, 0.08], [0.03, 0.08]], brass, 8);
+    flame(mesh, lx, 1.97, lz);
+    mesh.lathe(lx, 1.96, lz, [[0.13, 0], [0.16, 0.12], [0.13, 0.28], [0.05, 0.36]], fine(TONE.glass, { glow: 0.65 }), 10);
+    for (let i = 0; i < 4; i++) {
+      const a = (i / 4) * PI * 2;
+      mesh.wire([[0.14, 1.96], [0.175, 2.08], [0.145, 2.24], [0.04, 2.34]].map(([r, h]) => [lx + sin(a) * r!, h!, lz + cos(a) * r!] as Vec3), 0.009, iron, 3);
+    }
   }
 }
 /** One metre of chain, upwards from zero. */
@@ -87,14 +100,18 @@ export function weight({ mesh }: Site, live: boolean): void {
   for (const y of [-0.2, 0.02]) mesh.lathe(0, y, 0, [[0.165, 0], [0.19, 0.02], [0.19, 0.1], [0.165, 0.12]], live ? amber : fine(TONE.brass), 12);
   if (live) for (let i = 0; i < 2; i++) mesh.bar([0, 0.34 + i * 0.3, 0], [0, 0.62 + i * 0.3, 0], 0.018, fine(TONE.ironLit), 4);
 }
-/** One layer of the nailed cloth across the courtyard: 22 m of it, its zero at the floor in the middle. */
+/** One layer of the nailed cloth across the courtyard: 32 m of it, its zero at the floor in the middle. */
 export function mourning(site: Site, i: number): void {
   const { mesh, next } = site;
-  const color = [scale(TONE.mourning, 1.75), TONE.linenDark, scale(TONE.plum, 1.3)][i]!;
-  for (let k = 0; k < 8; k++) {
-    const [x0, x1] = [-11 + k * 2.75, -11 + (k + 1) * 2.75 + 0.12];
-    drape(mesh, frameAt(mesh, 0, 0, (k % 2) * 0.02, 0), x0, x1, 5.35 - (k % 3) * 0.06, 0.06, { color: vary(next, color, 0.12), id: mesh.freshId() }, { folds: 6, deep: 0.1, next, torn: 0.35, rows: 5 });
-    for (const s of [0.2, 1.4, 2.5]) mesh.lathe(x0 + s, 5.1, -0.14, [[0.05, 0], [0.05, 0.04], [0, 0.05]], fine(TONE.ironLit), 6);
+  const palette = [scale(TONE.mourning, 1.75), TONE.linenDark, scale(TONE.plum, 1.3), scale(TONE.mourning, 1.35), mixTone(TONE.linenDark, TONE.plum, 0.45), scale(TONE.slate, 0.9)] as const;
+  const color = palette[i % palette.length]!;
+  const half = SHAFT.half;
+  const panels = 10;
+  const step = (half * 2) / panels;
+  for (let k = 0; k < panels; k++) {
+    const [x0, x1] = [-half + k * step, -half + (k + 1) * step + 0.12];
+    drape(mesh, frameAt(mesh, 0, 0, (k % 2) * 0.02, 0), x0, x1, 5.35 - ((k + i) % 3) * 0.07, 0.06, { color: vary(next, color, 0.12), id: mesh.freshId() }, { folds: 5, deep: 0.1, next, torn: 0.35, rows: 4 });
+    for (const s of [0.25, step * 0.5, step - 0.25]) mesh.lathe(x0 + s, 5.1, -0.14, [[0.05, 0], [0.05, 0.04], [0, 0.05]], fine(TONE.ironLit), 6);
   }
 }
 /** The buckle by which a layer hangs: amber. It looks towards him, along -z. */
@@ -107,28 +124,40 @@ export function buckle({ mesh }: Site): void {
 }
 /** The bar behind it, with its lock. */
 export function crossbar({ mesh }: Site, live: boolean): void {
-  mesh.box(0, -0.09, 0, 9, 0.18, 0.09, fine(TONE.ironLit), "");
-  for (const s of [-1, 1]) mesh.box(s * 4.3, -0.4, 0.02, 0.2, 0.8, 0.12, fine(TONE.iron), "");
+  const span = 12;
+  mesh.box(0, -0.09, 0, span, 0.18, 0.09, fine(TONE.ironLit), "");
+  for (const s of [-1, 1]) mesh.box(s * (span / 2 - 0.2), -0.4, 0.02, 0.2, 0.8, 0.12, fine(TONE.iron), "");
   mesh.box(0, -0.26, -0.03, 0.56, 0.5, 0.18, live ? amber : fine(TONE.brass), "");
   mesh.bar([0, 0.02, -0.13], [0, 0.02, -0.15], 0.05, fine(TONE.soot), 7);
 }
 /** The grate over the spillway, whole; its zero is the middle of its near edge. */
 export function grate({ mesh }: Site): void {
   const long = GRATE.z1 - GRATE.z0;
+  const full = CISTERN.z0 - GRATE.z0;
+  const slabLong = NORTH - GRATE.z0 - long;
   const iron = fine(TONE.ironLit, { id: mesh.freshId() });
   for (let i = 0; i <= 12; i++) mesh.box(-GRATE.hw + (i * GRATE.hw * 2) / 12, -0.1, long / 2, 0.06, 0.1, long, iron, "");
-  for (let i = 0; i <= 13; i++) mesh.box(0, -0.12, (i * long) / 13, GRATE.hw * 2, 0.08, 0.07, fine(TONE.iron), "");
+  for (let i = 0; i <= 10; i++) mesh.box(0, -0.12, (i * long) / 10, GRATE.hw * 2, 0.08, 0.07, fine(TONE.iron), "");
+  // Solid stone-and-iron hatch slab covering z = 45..52 behind the grate bars until it collapses.
+  const slabZ = long + slabLong / 2;
+  mesh.box(0, -0.14, slabZ, GRATE.hw * 2, 0.14, slabLong, { color: scale(TONE.flag, 0.88), skin: Skin.stone, id: mesh.freshId() }, "");
+  mesh.box(0, -0.02, long + 0.08, GRATE.hw * 2 + 0.2, 0.03, 0.16, fine(TONE.iron), "");
+  mesh.box(0, -0.015, NORTH - GRATE.z0 - 0.08, GRATE.hw * 2 + 0.2, 0.025, 0.16, fine(TONE.iron), "");
+  for (let i = 1; i < 3; i++) mesh.box(0, -0.01, long + (i * slabLong) / 3, GRATE.hw * 2, 0.018, 0.06, fine(TONE.damp), "");
+  // Iron side rails along the full spillway mouth.
+  for (const s of [-1, 1]) mesh.box(s * (GRATE.hw + 0.12), -0.12, full / 2, 0.16, 0.14, full, fine(TONE.iron), "");
 }
 /** What is left of it: stumps of the bars around the hole, bent down. */
 export function stumps({ mesh, next }: Site): void {
   const long = GRATE.z1 - GRATE.z0;
+  const full = CISTERN.z0 - GRATE.z0;
   const iron = fine(TONE.ironLit, { id: mesh.freshId() });
   for (const s of [-1, 1]) {
-    for (let i = 0; i <= 26; i++) {
-      const [z, out] = [(i * long) / 26, 0.12 + next() * 0.45];
+    for (let i = 0; i <= 18; i++) {
+      const [z, out] = [(i * long) / 18, 0.12 + next() * 0.45];
       mesh.wire([[s * GRATE.hw, -0.05, z], [s * (GRATE.hw - out * 0.6), -0.09, z], [s * (GRATE.hw - out), -0.12 - out * 0.7, z + (next() - 0.5) * 0.12]], 0.028, iron, 4);
     }
-    mesh.box(s * (GRATE.hw + 0.12), 0, long / 2 + 0.3, 0.2, 0.42, long - 0.2, { color: scale(TONE.flag, 0.8), skin: Skin.stone }, "");
+    mesh.box(s * (GRATE.hw + 0.12), 0, full / 2 + 0.2, 0.2, 0.42, full - 0.2, { color: scale(TONE.flag, 0.8), skin: Skin.stone }, "");
   }
   for (let i = 0; i <= 12; i++) {
     const [x, out] = [-GRATE.hw + (i * GRATE.hw * 2) / 12, 0.1 + next() * 0.5];

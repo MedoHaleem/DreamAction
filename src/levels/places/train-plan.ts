@@ -6,6 +6,8 @@ import type { Spot } from "../world";
  */
 
 export const ROOF = 3.6;
+/** Metres by which the engine stands further forward than it did when the train was a third as long. All that belongs to the Stoker goes with it. */
+export const SHIFT = 88;
 /** Half the width of a carriage within its side walls, and the height of its ceiling. */
 export const HALF = 4;
 export const CEILING = 3.3;
@@ -13,7 +15,7 @@ export const CEILING = 3.3;
 /** Where each piece of the train begins and ends. */
 export const CARS = {
   mail: [-14, 9.6], van: [10, 25], passengers: [27, 55], stairsUp: [55, 60.5], sleeperBack: [60.5, 82.5], sleeperFront: [84, 104.2], brake: [108, 111.4], diningRoof: [115.2, 118],
-  stairsDown: [118, 123.5], dining: [123.5, 143.5], goods: [145.5, 167.5], tender: [169.5, 191.5],
+  stairsDown: [118, 123.5], dining: [123.5, 143.5], goods: [145.5, 167.5], tender: [169.5 + SHIFT, 191.5 + SHIFT],
 } as const;
 
 /** The platform he starts from, in metres of its own: it slides back past the train, and its slabs fall one by one, from behind him and from in front. */
@@ -38,8 +40,8 @@ export const TORN = { to: 0.2, end: 116.5 } as const;
 /** A plank along the edge of the stair well, for whoever is curious: it leads from the roof to a star. */
 export const PLANK = { x: 3.3, half: 0.7, from: 118, to: 123.3 } as const;
 
-/** What slides in the dining carriage: each keeps to its row, and rests `out` metres from the middle. The rails of a row that is `slanted` lead half a metre further forward, once the points are set. */
-export const SLIDES = { out: 2.4, slant: 0.5, rows: [
+/** What slides in the dining carriage: each keeps to its row, and rests `out` metres from the middle. The rails of a row that is `slanted` lead half a metre further forward, once the points are set. A row makes way by `gives` metres for whoever stands behind it, closer than `pocket` along the train, when the curve is over. */
+export const SLIDES = { out: 2.4, slant: 0.5, pocket: 1.1, gives: 1.1, rows: [
   { name: "table 0", z: 124.9, hw: 0.8, hd: 0.65, high: 0.85, slanted: false }, { name: "luggage 0", z: 128.4, hw: 0.7, hd: 0.45, high: 1.1, slanted: true }, { name: "table 1", z: 131.6, hw: 0.8, hd: 0.65, high: 0.85, slanted: false },
   { name: "luggage 1", z: 134.8, hw: 0.7, hd: 0.45, high: 1.1, slanted: true }, { name: "table 2", z: 138, hw: 0.8, hd: 0.65, high: 0.85, slanted: false }, { name: "luggage 2", z: 141.2, hw: 0.7, hd: 0.45, high: 1.1, slanted: false },
 ] } as const;
@@ -63,4 +65,4 @@ export const BENCHES = {
 } as const;
 /** Trunks in the van that are only trunks, with the way they are turned. */
 export const DECOYS = [[-3.15, 10.5, 0], [-1.7, 10.5, 0], [2.9, 12.4, 1.4], [3.2, 15.2, 1.7], [3.1, 19.2, 1.5], [1.7, 22.3, 0.3], [-3.3, 20.2, 1.5], [3.2, 23.8, -0.1]] as const;
-export const COAL = { heaps: [[-2.7, 175.6], [2.7, 180.4], [-2.7, 185.2]], r: 0.9, high: 1.6, side: 4.5, sideHigh: 1.1 } as const;
+export const COAL = { heaps: [[-2.7, 175.6 + SHIFT], [2.7, 180.4 + SHIFT], [-2.7, 185.2 + SHIFT]], r: 0.9, high: 1.6, side: 4.5, sideHigh: 1.1 } as const;

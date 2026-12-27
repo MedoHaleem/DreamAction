@@ -1,5 +1,7 @@
 import { type Floor, footing, type Ground } from "../../../src/levels/ground";
+import { floors as behind } from "../../../src/levels/places/stairwell-behind-plan";
 import { DEG, floors } from "../../../src/levels/places/stairwell-plan";
+import { floors as beneath } from "../../../src/levels/places/stairwell-under-plan";
 import { cross, FINE_STROKES, hex, type Look, norm, PaintMesh, random, type Rgb, scale, type Vec3 } from "../../../src/ui/campaign/town/mesh";
 import { type Glim, glim } from "../mood";
 
@@ -278,7 +280,7 @@ export function chain(mesh: PaintMesh, a: Vec3, b: Vec3, wide: number, look: Loo
 
 // ---------- Light ----------
 
-const STILL: Ground = { floors: floors.filter(({ mover }: Floor) => mover === undefined), walls: [], movers: {}, off: new Set() };
+const STILL: Ground = { floors: [...floors, ...behind, ...beneath].filter(({ mover }: Floor) => mover === undefined), walls: [], movers: {}, off: new Set() };
 /** Between which floors a place lies: neither lets light through. */
 function between(x: number, y: number, z: number): readonly [number, number] {
   const low = footing(STILL, { x, y, z }, 0.1)?.y ?? -99;
@@ -292,7 +294,7 @@ function between(x: number, y: number, z: number): readonly [number, number] {
  * A light that is seen from other heights too. Each storey of the light's map knows only its own lamps, so it stands in
  * those above and below as well, as much weaker as it is there: storeys are low, and so no seam shows.
  */
-export const STOREYS = { from: -23, each: 1.1, count: 35 } as const;
+export const STOREYS = { from: -43.4, each: 1.3, count: 45 } as const;
 export function throwLight(to: Lights, [x, y, z]: Vec3, color: string, power: number, radius: number, reach = 6, free = false): void {
   const { from, each, count } = STOREYS;
   const [least, most] = free ? [-99, 99] : between(x, y, z);

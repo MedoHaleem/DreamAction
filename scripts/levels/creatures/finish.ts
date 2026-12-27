@@ -1,5 +1,5 @@
 import { cross, PaintMesh, type Rgb, type Vec3 } from "../../../src/ui/campaign/town/mesh";
-import type { Creature, Part } from "../../arena/creatures/rig";
+import { cornerKey, type Creature, type Part } from "../../arena/creatures/rig";
 
 /**
  * The last coat for a Night Terror. Its body is built of plain facets; here round forms get soft normals while hard edges stay hard,
@@ -91,10 +91,10 @@ export function finish(parts: readonly Part[], options: Finish = {}): Part[] {
     const { data } = mesh;
     const limit = Math.cos(((typeof crease === "function" ? crease(bone) : crease) * Math.PI) / 180);
     const corners = data.length / STEP;
-    const key = (i: number): string => `${Math.round(data[i]! * 2500)},${Math.round(data[i + 1]! * 2500)},${Math.round(data[i + 2]! * 2500)}`;
+    const key = (i: number): number | string => cornerKey(data[i]!, data[i + 1]!, data[i + 2]!, 2500);
     // Every facet's own way and size, and which facets meet at a point.
     const faces: { n: Vec3; area: number; middle: Vec3; color: Rgb }[] = [];
-    const meet = new Map<string, number[]>();
+    const meet = new Map<number | string, number[]>();
     for (let f = 0; f < corners / 3; f++) {
       const [a, b, c] = [0, 1, 2].map((n) => [0, 1, 2].map((k) => data[(f * 3 + n) * STEP + k]!) as unknown as Vec3) as [Vec3, Vec3, Vec3];
       const n = cross([b[0] - a[0], b[1] - a[1], b[2] - a[2]], [c[0] - a[0], c[1] - a[1], c[2] - a[2]]);

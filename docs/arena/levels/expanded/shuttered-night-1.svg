@@ -1,0 +1,334 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1760 2348" width="1760" height="2348" font-family="Segoe UI, system-ui, sans-serif">
+<title>Blueprint of The Shuttered House. The first night: it moves things</title>
+<defs><marker id="way" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto"><path d="M0 0L10 5L0 10z" fill="#c89211"/></marker><marker id="see" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto"><path d="M0 0L10 5L0 10z" fill="#2c7a7b"/></marker><marker id="loop" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto"><path d="M0 0L10 5L0 10z" fill="#7b3fa0"/></marker></defs>
+<rect width="1760" height="2348" fill="#fff"/>
+<text x="40" y="44" font-size="28" fill="#241f33" font-weight="700">The Shuttered House. The first night: it moves things</text>
+<text x="40" y="70" font-size="14" fill="#241f33" >The house breathes, eight seconds long, and it is making a bed ready for him. Three nights in it, one above the other: in the first the breath moves things, in the second it moves light and</text>
+<text x="40" y="88" font-size="14" fill="#241f33" >water, in the third it moves him. Rooms he knows come back wrong; the last bed is his size.</text>
+<polygon points="881.7,395.6 675.2,395.6 675.2,189 881.7,189" fill="#e6e2da" fill-opacity=".86" stroke="#8d8698" stroke-width="1.4"/>
+<polygon points="675.2,366.1 380.1,366.1 380.1,258.4 675.2,258.4" fill="#e6e2da" fill-opacity=".86" stroke="#8d8698" stroke-width="1.4"/>
+<polygon points="380.1,366.1 232.5,366.1 232.5,189 380.1,189" fill="#e6e2da" fill-opacity=".86" stroke="#8d8698" stroke-width="1.4"/>
+<polygon points="380.1,484.1 247.3,484.1 247.3,366.1 380.1,366.1" fill="#f6e3bd" fill-opacity=".86" stroke="#a97717" stroke-width="1.4"/>
+<polygon points="439.1,395.6 380.1,395.6 380.1,366.1 439.1,366.1" fill="#e6e2da" fill-opacity=".86" stroke="#8d8698" stroke-width="1.4"/>
+<polygon points="335.8,609.5 291.6,609.5 291.6,484.1 335.8,484.1" fill="#cfe3f5" fill-opacity=".86" stroke="#2f6ea5" stroke-width="1.4"/>
+<polygon points="424.3,786.6 232.5,786.6 232.5,609.5 424.3,609.5" fill="#cfe3f5" fill-opacity=".86" stroke="#2f6ea5" stroke-width="1.4"/>
+<polygon points="653,727.5 424.3,727.5 424.3,605.1 653,605.1" fill="#cfe3f5" fill-opacity=".86" stroke="#2f6ea5" stroke-width="1.4"/>
+<polygon points="660.4,956.2 453.9,956.2 453.9,727.5 660.4,727.5" fill="#cfe3f5" fill-opacity=".86" stroke="#2f6ea5" stroke-width="1.4"/>
+<polygon points="453.9,971 291.6,971 291.6,816.1 453.9,816.1" fill="#cfe3f5" fill-opacity=".86" stroke="#2f6ea5" stroke-width="1.4"/>
+<polygon points="291.6,878.8 210.4,878.8 210.4,841.9 291.6,841.9" fill="#cfe3f5" fill-opacity=".86" stroke="#2f6ea5" stroke-width="1.4"/>
+<polygon points="210.4,889.8 166.1,889.8 166.1,646.4 210.4,646.4" fill="#cfe3f5" fill-opacity=".86" stroke="#2f6ea5" stroke-width="1.4"/>
+<polygon points="221.5,646.4 99,646.4 99,521 221.5,521" fill="#cfe3f5" fill-opacity=".86" stroke="#2f6ea5" stroke-width="1.4"/>
+<polygon points="210.4,521 166.1,521 166.1,380.8 210.4,380.8" fill="#cfe3f5" fill-opacity=".86" stroke="#2f6ea5" stroke-width="1.4"/>
+<polygon points="247.3,428.8 210.4,428.8 210.4,391.9 247.3,391.9" fill="#cfe3f5" fill-opacity=".86" stroke="#2f6ea5" stroke-width="1.4"/>
+<polygon points="542.4,941.5 498.1,941.5 498.1,808.7 542.4,808.7" fill="#e6e2da" fill-opacity=".86" stroke="#8d8698" stroke-width="1.4"/>
+<polygon points="586.6,808.7 350.6,808.7 350.6,734.9 586.6,734.9" fill="#e6e2da" fill-opacity=".86" stroke="#8d8698" stroke-width="1.4"/>
+<polygon points="439.1,734.9 335.8,734.9 335.8,602.1 439.1,602.1" fill="#e6e2da" fill-opacity=".86" stroke="#8d8698" stroke-width="1.4"/>
+<polygon points="675.2,675.9 439.1,675.9 439.1,602.1 675.2,602.1" fill="#e6e2da" fill-opacity=".86" stroke="#8d8698" stroke-width="1.4"/>
+<polygon points="867,734.9 675.2,734.9 675.2,557.9 867,557.9" fill="#f6e3bd" fill-opacity=".86" stroke="#a97717" stroke-width="1.4"/>
+<polygon points="734.2,557.9 675.2,557.9 675.2,395.6 734.2,395.6" fill="#e6e2da" fill-opacity=".86" stroke="#8d8698" stroke-width="1.4"/>
+<polygon points="918.6,602.1 867,602.1 867,572.6 918.6,572.6" fill="#cfe3f5" fill-opacity=".86" stroke="#2f6ea5" stroke-width="1.4"/>
+<polygon points="1044,602.1 918.6,602.1 918.6,572.6 1044,572.6" fill="#cfe3f5" fill-opacity=".86" stroke="#2f6ea5" stroke-width="1.4"/>
+<polygon points="1073.5,602.1 1044,602.1 1044,572.6 1073.5,572.6" fill="#cfe3f5" fill-opacity=".86" stroke="#2f6ea5" stroke-width="1.4"/>
+<polygon points="1073.5,572.6 1044,572.6 1044,462 1073.5,462" fill="#cfe3f5" fill-opacity=".86" stroke="#2f6ea5" stroke-width="1.4"/>
+<polygon points="1117.8,462 1014.5,462 1014.5,366.1 1117.8,366.1" fill="#cfe3f5" fill-opacity=".86" stroke="#2f6ea5" stroke-width="1.4"/>
+<polygon points="1014.5,432.5 940.7,432.5 940.7,403 1014.5,403" fill="#cfe3f5" fill-opacity=".86" stroke="#2f6ea5" stroke-width="1.4"/>
+<polygon points="734.2,897.2 608.8,897.2 608.8,867.7 734.2,867.7" fill="#cfe3f5" fill-opacity=".86" stroke="#2f6ea5" stroke-width="1.4"/>
+<polygon points="785.8,912 734.2,912 734.2,853 785.8,853" fill="#cfe3f5" fill-opacity=".86" stroke="#2f6ea5" stroke-width="1.4"/>
+<polygon points="778.4,853 748.9,853 748.9,734.9 778.4,734.9" fill="#cfe3f5" fill-opacity=".86" stroke="#2f6ea5" stroke-width="1.4"/>
+<polygon points="1029.3,550.5 926,550.5 926,476.7 1029.3,476.7" fill="#cfe3f5" fill-opacity=".86" stroke="#2f6ea5" stroke-width="1.4"/>
+<polygon points="940.7,462 852.2,462 852.2,373.4 940.7,373.4" fill="#cfe3f5" fill-opacity=".86" stroke="#2f6ea5" stroke-width="1.4"/>
+<polygon points="911.2,565.2 881.7,565.2 881.7,462 911.2,462" fill="#cfe3f5" fill-opacity=".86" stroke="#2f6ea5" stroke-width="1.4"/>
+<polygon points="911.2,609.5 881.7,609.5 881.7,565.2 911.2,565.2" fill="#cfe3f5" fill-opacity=".86" stroke="#2f6ea5" stroke-width="1.4"/>
+<polygon points="881.7,727.5 689.9,727.5 689.9,557.9 881.7,557.9" fill="#cfe3f5" fill-opacity=".86" stroke="#2f6ea5" stroke-width="1.4"/>
+<polygon points="689.9,727.5 439.1,727.5 439.1,616.9 689.9,616.9" fill="#cfe3f5" fill-opacity=".86" stroke="#2f6ea5" stroke-width="1.4" stroke-dasharray="6 4"/>
+<polygon points="439.1,808.7 321.1,808.7 321.1,616.9 439.1,616.9" fill="#cfe3f5" fill-opacity=".86" stroke="#2f6ea5" stroke-width="1.4"/>
+<polygon points="608.8,941.5 321.1,941.5 321.1,808.7 608.8,808.7" fill="#cfe3f5" fill-opacity=".86" stroke="#2f6ea5" stroke-width="1.4"/>
+<polyline points="520.2,926.7 520.2,779.2 372.7,779.2 372.7,631.6 409.6,631.6 557.1,613.2 660.4,639 837.5,639 837.5,712.8 704.7,712.8 704.7,588.9 867,587.4 918.6,587.4 1044,587.4 1058.8,587.4 1058.8,572.6 1058.8,462 1058.8,417.7 1014.5,417.7 940.7,417.7 896.5,417.7 896.5,462 896.5,565.2 896.5,587.4 844.8,587.4 844.8,690.7 771.1,690.7 771.1,594.8 712,594.8 712,668.5 682.5,668.5 446.5,668.5 358,668.5 358,764.4 394.8,812.4 394.8,882.5 608.8,882.5 734.2,882.5 763.7,882.5 763.7,853 763.7,734.9 763.7,668.5 704.7,588.9 704.7,557.9 704.7,395.6 704.7,336.6 852.2,336.6 852.2,218.5 704.7,218.5 704.7,292.3 630.9,307 512.9,307 409.6,307 276.8,307 276.8,218.5 335.8,218.5 335.8,366.1 276.8,425.1 350.6,425.1 313.7,476.7 313.7,609.5 262,646.4 262,749.7 387.5,749.7 387.5,661.1 431.7,661.1 616.1,661.1 616.1,727.5 616.1,808.7 520.2,816.1 520.2,912 453.9,912 335.8,912 335.8,860.3 291.6,860.3 188.3,860.3 188.3,646.4 132.2,602.1 132.2,580 188.3,535.7 188.3,521 188.3,410.3 247.3,410.3 291.6,403 350.6,380.8 409.6,380.8 409.6,395.8" fill="none" stroke="#c89211" stroke-width="3" stroke-linejoin="round" marker-end="url(#way)"/>
+<text x="520.2" y="891.1" font-size="11" fill="#241f33" text-anchor="middle" paint-order="stroke" stroke="#fff" stroke-width="3">Vestibule</text>
+<text x="387.5" y="684.5" font-size="11" fill="#241f33" text-anchor="middle" paint-order="stroke" stroke="#fff" stroke-width="3">East Parlour</text>
+<text x="557.1" y="655" font-size="11" fill="#241f33" text-anchor="middle" paint-order="stroke" stroke="#fff" stroke-width="3">Portrait Rotunda</text>
+<text x="771.1" y="662.4" font-size="11" fill="#241f33" text-anchor="middle" paint-order="stroke" stroke="#fff" stroke-width="3">Shutter Cloister</text>
+<text x="778.4" y="308.3" font-size="11" fill="#241f33" text-anchor="middle" paint-order="stroke" stroke="#fff" stroke-width="3">Optician</text>
+<text x="527.6" y="328.2" font-size="11" fill="#241f33" text-anchor="middle" paint-order="stroke" stroke="#fff" stroke-width="3">Wallpaper Gallery</text>
+<text x="306.3" y="293.5" font-size="11" fill="#241f33" text-anchor="middle" paint-order="stroke" stroke="#fff" stroke-width="3">Dressmaker</text>
+<text x="313.7" y="441.1" font-size="11" fill="#241f33" text-anchor="middle" paint-order="stroke" stroke="#fff" stroke-width="3">Pantry</text>
+<text x="1066.1" y="430" font-size="11" fill="#241f33" text-anchor="middle" paint-order="stroke" stroke="#fff" stroke-width="3">Landing of the Eighth Door</text>
+<text x="896.5" y="433.7" font-size="11" fill="#241f33" text-anchor="middle" paint-order="stroke" stroke="#fff" stroke-width="3">Telephone Landing</text>
+<text x="785.8" y="658.7" font-size="11" fill="#241f33" text-anchor="middle" paint-order="stroke" stroke="#fff" stroke-width="3">Rain Loft</text>
+<text x="564.5" y="688.2" font-size="11" fill="#241f33" text-anchor="middle" paint-order="stroke" stroke="#fff" stroke-width="3">Beams over the Rotunda</text>
+<text x="380.1" y="728.8" font-size="11" fill="#241f33" text-anchor="middle" paint-order="stroke" stroke="#fff" stroke-width="3">Winding Loft</text>
+<text x="464.9" y="891.1" font-size="11" fill="#241f33" text-anchor="middle" paint-order="stroke" stroke="#fff" stroke-width="3">Nanny's Attic</text>
+<text x="977.6" y="529.6" font-size="11" fill="#241f33" text-anchor="middle" paint-order="stroke" stroke="#fff" stroke-width="3">The walled-up room</text>
+<text x="328.4" y="714" font-size="11" fill="#241f33" text-anchor="middle" paint-order="stroke" stroke="#fff" stroke-width="3">Drying Hall</text>
+<text x="538.7" y="682.3" font-size="11" fill="#241f33" text-anchor="middle" paint-order="stroke" stroke="#fff" stroke-width="3">Mangle Room</text>
+<text x="557.1" y="857.9" font-size="11" fill="#241f33" text-anchor="middle" paint-order="stroke" stroke="#fff" stroke-width="3">Wash-Boiler House</text>
+<text x="372.7" y="909.5" font-size="11" fill="#241f33" text-anchor="middle" paint-order="stroke" stroke="#fff" stroke-width="3">Hat Room</text>
+<text x="188.3" y="784.1" font-size="11" fill="#241f33" text-anchor="middle" paint-order="stroke" stroke="#fff" stroke-width="3">Rooms to Let</text>
+<text x="160.2" y="599.7" font-size="11" fill="#241f33" text-anchor="middle" paint-order="stroke" stroke="#fff" stroke-width="3">Landing of Rooms</text>
+<text x="520.2" y="914.7" font-size="12" fill="#241f33" font-weight="700" text-anchor="middle" paint-order="stroke" stroke="#fff" stroke-width="3">START</text>
+<circle cx="520.2" cy="926.7" r="10" fill="#4f8f6b" stroke="#fff" stroke-width="1.5"/><text x="520.2" y="930.7" font-size="11" font-weight="700" fill="#fff" text-anchor="middle">1</text>
+<circle cx="372.7" cy="779.2" r="10" fill="#4f8f6b" stroke="#fff" stroke-width="1.5"/><text x="372.7" y="783.2" font-size="11" font-weight="700" fill="#fff" text-anchor="middle">2</text>
+<circle cx="409.6" cy="631.6" r="10" fill="#c8622d" stroke="#fff" stroke-width="1.5"/><text x="409.6" y="635.6" font-size="11" font-weight="700" fill="#fff" text-anchor="middle">3</text>
+<circle cx="557.4" cy="613.3" r="10" fill="#c8622d" stroke="#fff" stroke-width="1.5"/><text x="557.4" y="617.3" font-size="11" font-weight="700" fill="#fff" text-anchor="middle">4</text>
+<circle cx="837.5" cy="639.1" r="10" fill="#c8622d" stroke="#fff" stroke-width="1.5"/><text x="837.5" y="643.1" font-size="11" font-weight="700" fill="#fff" text-anchor="middle">5</text>
+<circle cx="704.7" cy="633" r="10" fill="#8a63b0" stroke="#fff" stroke-width="1.5"/><text x="704.7" y="637" font-size="11" font-weight="700" fill="#fff" text-anchor="middle">6</text>
+<circle cx="918.7" cy="587.4" r="10" fill="#5b7fa8" stroke="#fff" stroke-width="1.5"/><text x="918.7" y="591.4" font-size="11" font-weight="700" fill="#fff" text-anchor="middle">7</text>
+<circle cx="1058.8" cy="491.5" r="10" fill="#c8622d" stroke="#fff" stroke-width="1.5"/><text x="1058.8" y="495.5" font-size="11" font-weight="700" fill="#fff" text-anchor="middle">8</text>
+<circle cx="969.9" cy="417.7" r="10" fill="#c8622d" stroke="#fff" stroke-width="1.5"/><text x="969.9" y="421.7" font-size="11" font-weight="700" fill="#fff" text-anchor="middle">9</text>
+<circle cx="896.5" cy="461.7" r="10" fill="#5b7fa8" stroke="#fff" stroke-width="1.5"/><text x="896.5" y="465.7" font-size="11" font-weight="700" fill="#fff" text-anchor="middle">10</text>
+<circle cx="844.8" cy="668.7" r="10" fill="#c8622d" stroke="#fff" stroke-width="1.5"/><text x="844.8" y="672.7" font-size="11" font-weight="700" fill="#fff" text-anchor="middle">11</text>
+<circle cx="682.4" cy="668.5" r="10" fill="#5b7fa8" stroke="#fff" stroke-width="1.5"/><text x="682.4" y="672.5" font-size="11" font-weight="700" fill="#fff" text-anchor="middle">12</text>
+<circle cx="446.3" cy="668.5" r="10" fill="#b0344b" stroke="#fff" stroke-width="1.5"/><text x="446.3" y="672.5" font-size="11" font-weight="700" fill="#fff" text-anchor="middle">13</text>
+<circle cx="394.8" cy="812.5" r="10" fill="#4f8f6b" stroke="#fff" stroke-width="1.5"/><text x="394.8" y="816.5" font-size="11" font-weight="700" fill="#fff" text-anchor="middle">14</text>
+<circle cx="608.9" cy="882.5" r="10" fill="#5b7fa8" stroke="#fff" stroke-width="1.5"/><text x="608.9" y="886.5" font-size="11" font-weight="700" fill="#fff" text-anchor="middle">15</text>
+<circle cx="763.7" cy="698.3" r="10" fill="#c8622d" stroke="#fff" stroke-width="1.5"/><text x="763.7" y="702.3" font-size="11" font-weight="700" fill="#fff" text-anchor="middle">16</text>
+<circle cx="704.7" cy="336.7" r="10" fill="#c8622d" stroke="#fff" stroke-width="1.5"/><text x="704.7" y="340.7" font-size="11" font-weight="700" fill="#fff" text-anchor="middle">17</text>
+<circle cx="822.8" cy="218.5" r="10" fill="#4f8f6b" stroke="#fff" stroke-width="1.5"/><text x="822.8" y="222.5" font-size="11" font-weight="700" fill="#fff" text-anchor="middle">18</text>
+<circle cx="631" cy="307" r="10" fill="#8a63b0" stroke="#fff" stroke-width="1.5"/><text x="631" y="311" font-size="11" font-weight="700" fill="#fff" text-anchor="middle">19</text>
+<circle cx="409.7" cy="307" r="10" fill="#c8622d" stroke="#fff" stroke-width="1.5"/><text x="409.7" y="311" font-size="11" font-weight="700" fill="#fff" text-anchor="middle">20</text>
+<circle cx="321" cy="218.5" r="10" fill="#4f8f6b" stroke="#fff" stroke-width="1.5"/><text x="321" y="222.5" font-size="11" font-weight="700" fill="#fff" text-anchor="middle">21</text>
+<circle cx="335.8" cy="366" r="10" fill="#c8622d" stroke="#fff" stroke-width="1.5"/><text x="335.8" y="370" font-size="11" font-weight="700" fill="#fff" text-anchor="middle">22</text>
+<circle cx="331" cy="452.5" r="10" fill="#8a63b0" stroke="#fff" stroke-width="1.5"/><text x="331" y="456.5" font-size="11" font-weight="700" fill="#fff" text-anchor="middle">23</text>
+<circle cx="277.8" cy="635.1" r="10" fill="#c8622d" stroke="#fff" stroke-width="1.5"/><text x="277.8" y="639.1" font-size="11" font-weight="700" fill="#fff" text-anchor="middle">24</text>
+<circle cx="431.5" cy="661.1" r="10" fill="#8a63b0" stroke="#fff" stroke-width="1.5"/><text x="431.5" y="665.1" font-size="11" font-weight="700" fill="#fff" text-anchor="middle">25</text>
+<circle cx="616.1" cy="764.2" r="10" fill="#b0344b" stroke="#fff" stroke-width="1.5"/><text x="616.1" y="768.2" font-size="11" font-weight="700" fill="#fff" text-anchor="middle">26</text>
+<circle cx="438.9" cy="912" r="10" fill="#4f8f6b" stroke="#fff" stroke-width="1.5"/><text x="438.9" y="916" font-size="11" font-weight="700" fill="#fff" text-anchor="middle">27</text>
+<circle cx="291.3" cy="860.3" r="10" fill="#5b7fa8" stroke="#fff" stroke-width="1.5"/><text x="291.3" y="864.3" font-size="11" font-weight="700" fill="#fff" text-anchor="middle">28</text>
+<circle cx="170.7" cy="632.5" r="10" fill="#b0344b" stroke="#fff" stroke-width="1.5"/><text x="170.7" y="636.5" font-size="11" font-weight="700" fill="#fff" text-anchor="middle">29</text>
+<circle cx="188.3" cy="521.2" r="10" fill="#4f8f6b" stroke="#fff" stroke-width="1.5"/><text x="188.3" y="525.2" font-size="11" font-weight="700" fill="#fff" text-anchor="middle">30</text>
+<circle cx="276.1" cy="405.5" r="10" fill="#4f8f6b" stroke="#fff" stroke-width="1.5"/><text x="276.1" y="409.5" font-size="11" font-weight="700" fill="#fff" text-anchor="middle">31</text>
+<line x1="40" y1="1042" x2="187.5" y2="1042" stroke="#241f33" stroke-width="3"/>
+<text x="195.5" y="1046" font-size="12" fill="#241f33" >20 m</text>
+<rect x="287.5" y="1034" width="16" height="12" fill="#e6e2da" stroke="#8d8698"/>
+<text x="309.5" y="1045" font-size="12" fill="#241f33" >there already</text>
+<rect x="417.5" y="1034" width="16" height="12" fill="#f6e3bd" stroke="#a97717"/>
+<text x="439.5" y="1045" font-size="12" fill="#241f33" >changed</text>
+<rect x="547.5" y="1034" width="16" height="12" fill="#cfe3f5" stroke="#2f6ea5"/>
+<text x="569.5" y="1045" font-size="12" fill="#241f33" >new</text>
+<circle cx="677.5" cy="1040" r="6" fill="#4f8f6b"/>
+<text x="687.5" y="1045" font-size="12" fill="#241f33" >quiet</text>
+<circle cx="807.5" cy="1040" r="6" fill="#5b7fa8"/>
+<text x="817.5" y="1045" font-size="12" fill="#241f33" >on the way</text>
+<circle cx="937.5" cy="1040" r="6" fill="#8a63b0"/>
+<text x="947.5" y="1045" font-size="12" fill="#241f33" >a trick of the place</text>
+<circle cx="1067.5" cy="1040" r="6" fill="#c8622d"/>
+<text x="1077.5" y="1045" font-size="12" fill="#241f33" >fight</text>
+<circle cx="1197.5" cy="1040" r="6" fill="#b0344b"/>
+<text x="1207.5" y="1045" font-size="12" fill="#241f33" >set piece</text>
+<circle cx="1327.5" cy="1040" r="6" fill="#7d1128"/>
+<text x="1337.5" y="1045" font-size="12" fill="#241f33" >boss</text>
+<text x="40" y="1092" font-size="13" fill="#241f33" font-weight="700">Heights along the 1048 m of the way, -7 to 8 m</text>
+<polygon points="40,1216 40,1161.6 72.1,1161.6 104.1,1161.6 136.2,1161.6 144.2,1161.6 176.5,1161.6 199.6,1161.6 238.1,1161.6 254.1,1161.6 283,1161.6 309.9,1161.6 345.2,1161.6 356.4,1161.6 383.9,1149.2 387.1,1149.2 390.3,1149.2 414.5,1136.8 424.2,1136.8 433.8,1136.8 450.1,1124.4 459.7,1124.4 469.4,1124.4 492,1112 496.8,1112 508.1,1112 530.5,1112 546.5,1112 567.4,1112 580.2,1112 596.2,1112 602.6,1112 653.9,1112 673.2,1112 694,1112 707.2,1112 722.4,1112 768.9,1112 796.9,1136.8 803.3,1136.8 809.7,1136.8 836.1,1161.6 850.6,1161.6 872.1,1161.6 878.8,1161.6 915.6,1201.9 928.4,1201.9 960.5,1201.9 986.1,1201.9 1018.2,1201.9 1034.2,1201.9 1050.6,1201.9 1076.2,1201.9 1098.7,1201.9 1127.5,1201.9 1146.8,1201.9 1159.6,1201.9 1191.7,1201.9 1209.8,1201.9 1225.8,1201.9 1239.6,1201.9 1268.5,1201.9 1282.3,1201.9 1304.7,1201.9 1332,1201.9 1351.2,1201.9 1360.8,1201.9 1400.9,1201.9 1415.3,1201.9 1432.9,1201.9 1453.8,1201.9 1474.7,1201.9 1489.1,1201.9 1514.8,1201.9 1526,1201.9 1535.6,1201.9 1558,1201.9 1604.5,1201.9 1620.1,1201.9 1624.9,1201.9 1640.4,1201.9 1643.6,1201.9 1667.6,1201.9 1680.5,1201.9 1690.2,1201.9 1703.9,1201.9 1716.7,1201.9 1720,1202 1720,1216" fill="#dcd6ea" stroke="#241f33" stroke-width="1.4"/>
+<text x="40" y="1252" font-size="13" fill="#241f33" font-weight="700">How hard it presses, beat by beat, 0 to 10</text>
+<rect x="40" y="1369" width="63.1" height="13" fill="#4f8f6b" fill-opacity=".85"/>
+<text x="72.1" y="1396" font-size="10" fill="#241f33" text-anchor="middle">1</text>
+<rect x="104.1" y="1369" width="39.1" height="13" fill="#4f8f6b" fill-opacity=".85"/>
+<text x="124.2" y="1396" font-size="10" fill="#241f33" text-anchor="middle">2</text>
+<rect x="144.2" y="1347" width="31.4" height="35" fill="#c8622d" fill-opacity=".85"/>
+<text x="160.4" y="1396" font-size="10" fill="#241f33" text-anchor="middle">3</text>
+<rect x="176.6" y="1336" width="60.6" height="46" fill="#c8622d" fill-opacity=".85"/>
+<text x="207.4" y="1396" font-size="10" fill="#241f33" text-anchor="middle">4</text>
+<rect x="238.1" y="1325" width="61.2" height="57" fill="#c8622d" fill-opacity=".85"/>
+<text x="269.2" y="1396" font-size="10" fill="#241f33" text-anchor="middle">5</text>
+<rect x="300.3" y="1369" width="55.1" height="13" fill="#8a63b0" fill-opacity=".85"/>
+<text x="328.4" y="1396" font-size="10" fill="#241f33" text-anchor="middle">6</text>
+<rect x="356.4" y="1358" width="50.6" height="24" fill="#5b7fa8" fill-opacity=".85"/>
+<text x="382.3" y="1396" font-size="10" fill="#241f33" text-anchor="middle">7</text>
+<rect x="408.1" y="1336" width="34.6" height="46" fill="#c8622d" fill-opacity=".85"/>
+<text x="425.9" y="1396" font-size="10" fill="#241f33" text-anchor="middle">8</text>
+<rect x="443.6" y="1325" width="24.6" height="57" fill="#c8622d" fill-opacity=".85"/>
+<text x="456.5" y="1396" font-size="10" fill="#241f33" text-anchor="middle">9</text>
+<rect x="469.3" y="1347" width="55.4" height="35" fill="#5b7fa8" fill-opacity=".85"/>
+<text x="497.5" y="1396" font-size="10" fill="#241f33" text-anchor="middle">10</text>
+<rect x="525.7" y="1325" width="75.9" height="57" fill="#c8622d" fill-opacity=".85"/>
+<text x="564.2" y="1396" font-size="10" fill="#241f33" text-anchor="middle">11</text>
+<rect x="602.7" y="1347" width="50.3" height="35" fill="#5b7fa8" fill-opacity=".85"/>
+<text x="628.3" y="1396" font-size="10" fill="#241f33" text-anchor="middle">12</text>
+<rect x="654" y="1303" width="52.2" height="79" fill="#b0344b" fill-opacity=".85"/>
+<text x="680.6" y="1396" font-size="10" fill="#241f33" text-anchor="middle">13</text>
+<rect x="707.2" y="1369" width="60.7" height="13" fill="#4f8f6b" fill-opacity=".85"/>
+<text x="738.1" y="1396" font-size="10" fill="#241f33" text-anchor="middle">14</text>
+<rect x="768.9" y="1336" width="74.2" height="46" fill="#5b7fa8" fill-opacity=".85"/>
+<text x="806.5" y="1396" font-size="10" fill="#241f33" text-anchor="middle">15</text>
+<rect x="844.1" y="1314" width="83.3" height="68" fill="#c8622d" fill-opacity=".85"/>
+<text x="886.3" y="1396" font-size="10" fill="#241f33" text-anchor="middle">16</text>
+<rect x="928.4" y="1325" width="63.1" height="57" fill="#c8622d" fill-opacity=".85"/>
+<text x="960.5" y="1396" font-size="10" fill="#241f33" text-anchor="middle">17</text>
+<rect x="992.5" y="1358" width="57" height="24" fill="#4f8f6b" fill-opacity=".85"/>
+<text x="1021.6" y="1396" font-size="10" fill="#241f33" text-anchor="middle">18</text>
+<rect x="1050.6" y="1314" width="47.1" height="68" fill="#8a63b0" fill-opacity=".85"/>
+<text x="1074.6" y="1396" font-size="10" fill="#241f33" text-anchor="middle">19</text>
+<rect x="1098.7" y="1314" width="56.7" height="68" fill="#c8622d" fill-opacity=".85"/>
+<text x="1127.5" y="1396" font-size="10" fill="#241f33" text-anchor="middle">20</text>
+<rect x="1156.4" y="1369" width="34.3" height="13" fill="#4f8f6b" fill-opacity=".85"/>
+<text x="1174" y="1396" font-size="10" fill="#241f33" text-anchor="middle">21</text>
+<rect x="1191.6" y="1303" width="40.5" height="79" fill="#c8622d" fill-opacity=".85"/>
+<text x="1212.4" y="1396" font-size="10" fill="#241f33" text-anchor="middle">22</text>
+<rect x="1233.2" y="1358" width="43.9" height="24" fill="#8a63b0" fill-opacity=".85"/>
+<text x="1255.6" y="1396" font-size="10" fill="#241f33" text-anchor="middle">23</text>
+<rect x="1278" y="1314" width="81.7" height="68" fill="#c8622d" fill-opacity=".85"/>
+<text x="1319.4" y="1396" font-size="10" fill="#241f33" text-anchor="middle">24</text>
+<rect x="1360.8" y="1325" width="61.5" height="57" fill="#8a63b0" fill-opacity=".85"/>
+<text x="1392" y="1396" font-size="10" fill="#241f33" text-anchor="middle">25</text>
+<rect x="1423.3" y="1303" width="68.1" height="79" fill="#b0344b" fill-opacity=".85"/>
+<text x="1457.8" y="1396" font-size="10" fill="#241f33" text-anchor="middle">26</text>
+<rect x="1492.4" y="1369" width="42.3" height="13" fill="#4f8f6b" fill-opacity=".85"/>
+<text x="1514" y="1396" font-size="10" fill="#241f33" text-anchor="middle">27</text>
+<rect x="1535.7" y="1347" width="72.7" height="35" fill="#5b7fa8" fill-opacity=".85"/>
+<text x="1572.5" y="1396" font-size="10" fill="#241f33" text-anchor="middle">28</text>
+<rect x="1609.4" y="1292" width="33.1" height="90" fill="#b0344b" fill-opacity=".85"/>
+<text x="1626.5" y="1396" font-size="10" fill="#241f33" text-anchor="middle">29</text>
+<rect x="1643.5" y="1358" width="42.3" height="24" fill="#4f8f6b" fill-opacity=".85"/>
+<text x="1665.2" y="1396" font-size="10" fill="#241f33" text-anchor="middle">30</text>
+<rect x="1686.8" y="1369" width="32.2" height="13" fill="#4f8f6b" fill-opacity=".85"/>
+<text x="1703.4" y="1396" font-size="10" fill="#241f33" text-anchor="middle">31</text>
+<line x1="40" y1="1098" x2="40" y2="1404" stroke="#241f33" stroke-width="1" stroke-dasharray="2 4"/>
+<text x="44" y="1110" font-size="10.5" fill="#241f33" >1 The Bricked Vestibule</text>
+<line x1="257.1" y1="1098" x2="257.1" y2="1404" stroke="#241f33" stroke-width="1" stroke-dasharray="2 4"/>
+<text x="261.1" y="1123" font-size="10.5" fill="#241f33" >2 The Same Corridor</text>
+<line x1="496.9" y1="1098" x2="496.9" y2="1404" stroke="#241f33" stroke-width="1" stroke-dasharray="2 4"/>
+<text x="500.9" y="1110" font-size="10.5" fill="#241f33" >3 The Attic in the Rain</text>
+<line x1="707.2" y1="1098" x2="707.2" y2="1404" stroke="#241f33" stroke-width="1" stroke-dasharray="2 4"/>
+<text x="711.2" y="1123" font-size="10.5" fill="#241f33" >4 The Doll's House</text>
+<line x1="915.6" y1="1098" x2="915.6" y2="1404" stroke="#241f33" stroke-width="1" stroke-dasharray="2 4"/>
+<text x="919.6" y="1110" font-size="10.5" fill="#241f33" >5 The Wallpaper Gallery</text>
+<line x1="1098.7" y1="1098" x2="1098.7" y2="1404" stroke="#241f33" stroke-width="1" stroke-dasharray="2 4"/>
+<text x="1102.7" y="1123" font-size="10.5" fill="#241f33" >6 The Dressmaker's Bill</text>
+<line x1="1268.4" y1="1098" x2="1268.4" y2="1404" stroke="#241f33" stroke-width="1" stroke-dasharray="2 4"/>
+<text x="1272.4" y="1110" font-size="10.5" fill="#241f33" >7 The Drying Hall</text>
+<line x1="1489.2" y1="1098" x2="1489.2" y2="1404" stroke="#241f33" stroke-width="1" stroke-dasharray="2 4"/>
+<text x="1493.2" y="1123" font-size="10.5" fill="#241f33" >8 Rooms to Let</text>
+<text x="40" y="1436" font-size="16" fill="#241f33" font-weight="700">Beats</text>
+<circle cx="49" cy="1454" r="9" fill="#4f8f6b"/><text x="49" y="1458" font-size="10" font-weight="700" fill="#fff" text-anchor="middle">1</text>
+<text x="66" y="1458" font-size="12.5" fill="#241f33" font-weight="700">The first breath · 0 m</text>
+<text x="66" y="1473" font-size="11.5" fill="#241f33" >Dust and cloth are drawn towards the shaft and let go again. The street door behind him is bricked up from the inside.</text>
+<circle cx="49" cy="1490" r="9" fill="#4f8f6b"/><text x="49" y="1494" font-size="10" font-weight="700" fill="#fff" text-anchor="middle">2</text>
+<text x="66" y="1494" font-size="12.5" fill="#241f33" font-weight="700">They face the door · 40 m · new</text>
+<text x="66" y="1509" font-size="11.5" fill="#241f33" >The first look from the door shows every chair of the East Parlour turned to the cold fire. When he is inside they face the</text>
+<text x="66" y="1523" font-size="11.5" fill="#241f33" >door. Nothing else happens.</text>
+<circle cx="49" cy="1540" r="9" fill="#c8622d"/><text x="49" y="1544" font-size="10" font-weight="700" fill="#fff" text-anchor="middle">3</text>
+<text x="66" y="1544" font-size="12.5" fill="#241f33" font-weight="700">Upside down · 65 m</text>
+<text x="66" y="1559" font-size="11.5" fill="#241f33" >THE LANDMARK. From the railing he sees the red lamp over a bed, 42 m below. Then two nurses and a portrait that hangs too low.</text>
+<text x="66" y="1573" font-size="11.5" fill="#9b3a17">Who: warder ×3, eyewall ×1, clacker ×1</text>
+<circle cx="49" cy="1590" r="9" fill="#c8622d"/><text x="49" y="1594" font-size="10" font-weight="700" fill="#fff" text-anchor="middle">4</text>
+<text x="66" y="1594" font-size="12.5" fill="#241f33" font-weight="700">What knocks inside · 85 m</text>
+<text x="66" y="1609" font-size="11.5" fill="#241f33" >Knocking doors and rattling jaws ambush the way out of the Rotunda.</text>
+<text x="66" y="1623" font-size="11.5" fill="#9b3a17">Who: latchjaw ×2, clacker ×2, warder ×1</text>
+<circle cx="49" cy="1640" r="9" fill="#c8622d"/><text x="49" y="1644" font-size="10" font-weight="700" fill="#fff" text-anchor="middle">5</text>
+<text x="66" y="1644" font-size="12.5" fill="#241f33" font-weight="700">Behind the coats · 124 m · changed</text>
+<text x="66" y="1659" font-size="11.5" fill="#241f33" >A brass chain ticks behind a long row of coats. The gate to the stairs stays shut this time.</text>
+<text x="66" y="1673" font-size="11.5" fill="#9b3a17">Who: locket ×1, warder ×2, latchjaw ×2, clacker ×1</text>
+<circle cx="49" cy="1690" r="9" fill="#8a63b0"/><text x="49" y="1694" font-size="10" font-weight="700" fill="#fff" text-anchor="middle">6</text>
+<text x="66" y="1694" font-size="12.5" fill="#241f33" font-weight="700">The rope · 162 m · new</text>
+<text x="66" y="1709" font-size="11.5" fill="#241f33" >THE WAY IS BROKEN. Gate 1 hangs on a rope that goes up through a hole in the ceiling. What holds it is in the attic. The west</text>
+<text x="66" y="1723" font-size="11.5" fill="#241f33" >door, shut till now, stands open.</text>
+<circle cx="49" cy="1740" r="9" fill="#5b7fa8"/><text x="49" y="1744" font-size="10" font-weight="700" fill="#fff" text-anchor="middle">7</text>
+<text x="66" y="1744" font-size="12.5" fill="#241f33" font-weight="700">Seven doors · 197 m · new</text>
+<text x="66" y="1759" font-size="11.5" fill="#241f33" >A corridor with seven doors, six pictures and a lamp at its end, a little uphill. He turns right, and it is the same corridor.</text>
+<text x="66" y="1773" font-size="11.5" fill="#241f33" >Whoever counts will need the number.</text>
+<circle cx="49" cy="1790" r="9" fill="#c8622d"/><text x="49" y="1794" font-size="10" font-weight="700" fill="#fff" text-anchor="middle">8</text>
+<text x="66" y="1794" font-size="12.5" fill="#241f33" font-weight="700">The eighth door · 230 m · new</text>
+<text x="66" y="1809" font-size="11.5" fill="#241f33" >The third time there are eight doors, and one of them stands on feet. The Doorway, alone: while it is open small ones come</text>
+<text x="66" y="1823" font-size="11.5" fill="#241f33" >through; a shot at its lock shuts it.</text>
+<text x="66" y="1837" font-size="11.5" fill="#9b3a17">Who: doorway ×1</text>
+<circle cx="49" cy="1854" r="9" fill="#c8622d"/><text x="49" y="1858" font-size="10" font-weight="700" fill="#fff" text-anchor="middle">9</text>
+<text x="66" y="1858" font-size="12.5" fill="#241f33" font-weight="700">Somebody for you · 252 m · new</text>
+<text x="66" y="1873" font-size="11.5" fill="#241f33" >The fourth time all doors stand open by a hand, and behind the last a telephone rings. It rings louder the longer he waits, and</text>
+<text x="66" y="1887" font-size="11.5" fill="#241f33" >the pictures turn to listen.</text>
+<text x="66" y="1901" font-size="11.5" fill="#9b3a17">Who: phone ×1, eyewall ×2, clacker ×2, warder ×1</text>
+<circle cx="49" cy="1918" r="9" fill="#5b7fa8"/><text x="49" y="1922" font-size="10" font-weight="700" fill="#fff" text-anchor="middle">10</text>
+<text x="66" y="1922" font-size="12.5" fill="#241f33" font-weight="700">No doors · 268 m · new</text>
+<text x="66" y="1937" font-size="11.5" fill="#241f33" >The fifth time there is no door at all and one picture: a man in a blue coat, painted from behind, in this corridor. In it</text>
+<text x="66" y="1951" font-size="11.5" fill="#241f33" >something stands behind him. Behind him there is nothing.</text>
+<circle cx="49" cy="1968" r="9" fill="#c8622d"/><text x="49" y="1972" font-size="10" font-weight="700" fill="#fff" text-anchor="middle">11</text>
+<text x="66" y="1972" font-size="12.5" fill="#241f33" font-weight="700">Where no rain rings · 303 m · new</text>
+<text x="66" y="1987" font-size="11.5" fill="#241f33" >Rain falls through the attic roof into tin tubs and buckets. It runs down whatever stands there: two chimney pots are dry under</text>
+<text x="66" y="2001" font-size="11.5" fill="#241f33" >a dripping hole, and two bundles swing against the draught.</text>
+<text x="66" y="2015" font-size="11.5" fill="#9b3a17">Who: sootling ×3, swaddler ×2, clacker ×1, warder ×1, latchjaw ×1</text>
+<circle cx="49" cy="2032" r="9" fill="#5b7fa8"/><text x="49" y="2036" font-size="10" font-weight="700" fill="#fff" text-anchor="middle">12</text>
+<text x="66" y="2036" font-size="12.5" fill="#241f33" font-weight="700">The bale · 351 m · new</text>
+<text x="66" y="2051" font-size="11.5" fill="#241f33" >THE RULE, TAUGHT: the breath moves things. The attic floor over the Rotunda is gone. Two leaps along the beams, and a bale of</text>
+<text x="66" y="2065" font-size="11.5" fill="#241f33" >bedding on a rope swings across with each breath: over on the inhale, back on the exhale.</text>
+<circle cx="49" cy="2082" r="9" fill="#b0344b"/><text x="49" y="2086" font-size="10" font-weight="700" fill="#fff" text-anchor="middle">13</text>
+<text x="66" y="2086" font-size="12.5" fill="#241f33" font-weight="700">The counterweight · 383 m · new</text>
+<text x="66" y="2101" font-size="11.5" fill="#241f33" >Three ropes hold the great weight of gate 1. A rope hangs still only in the held second, and only then does a shot cut it. With</text>
+<text x="66" y="2115" font-size="11.5" fill="#241f33" >each cut the weight drops a storey, and the noise calls more.</text>
+<text x="66" y="2129" font-size="11.5" fill="#9b3a17">Who: rocker ×1, clacker ×2, warder ×2, latchjaw ×2</text>
+<circle cx="49" cy="2146" r="9" fill="#4f8f6b"/><text x="49" y="2150" font-size="10" font-weight="700" fill="#fff" text-anchor="middle">14</text>
+<text x="66" y="2150" font-size="12.5" fill="#241f33" font-weight="700">The doll's house · 416 m · new</text>
+<text x="66" y="2165" font-size="11.5" fill="#241f33" >Quiet. In the nanny's attic stands a doll's house of this house, cut open. A gold light burns in its attic, a red one at the</text>
+<text x="66" y="2179" font-size="11.5" fill="#241f33" >bottom. The doll in the bed is gone, and a tiny stair behind him has wet marks on it. A heart.</text>
+<circle cx="49" cy="2196" r="9" fill="#5b7fa8"/><text x="49" y="2200" font-size="10" font-weight="700" fill="#fff" text-anchor="middle">15</text>
+<text x="66" y="2200" font-size="12.5" fill="#241f33" font-weight="700">The lamps behind him · 455 m · new</text>
+<text x="66" y="2215" font-size="11.5" fill="#241f33" >The back stair: behind him the lamps go out one after another at a walking pace, and what comes with the dark comes no faster</text>
+<text x="66" y="2229" font-size="11.5" fill="#241f33" >than it does. Run, or turn round and fight at the edge of the light.</text>
+<text x="66" y="2243" font-size="11.5" fill="#9b3a17">Who: intruder ×3, clacker ×1</text>
+<circle cx="49" cy="2260" r="9" fill="#c8622d"/><text x="49" y="2264" font-size="10" font-weight="700" fill="#fff" text-anchor="middle">16</text>
+<text x="66" y="2264" font-size="12.5" fill="#241f33" font-weight="700">The coats are gone · 502 m · new</text>
+<text x="66" y="2279" font-size="11.5" fill="#241f33" >THE CLOISTER, CHANGED. The hooks are empty. Where the coats hung people stand in a row and wear them. They stand as long as he</text>
+<text x="66" y="2293" font-size="11.5" fill="#241f33" >looks. Gate 1 is open.</text>
+<text x="66" y="2307" font-size="11.5" fill="#9b3a17">Who: queuer ×4, latchjaw ×1, clacker ×1, warder ×1</text>
+<circle cx="899" cy="1454" r="9" fill="#c8622d"/><text x="899" y="1458" font-size="10" font-weight="700" fill="#fff" text-anchor="middle">17</text>
+<text x="916" y="1458" font-size="12.5" fill="#241f33" font-weight="700">The Optician · 554 m</text>
+<text x="916" y="1473" font-size="11.5" fill="#241f33" >Angled brick piers bend Mirror shots into lenses and wallpaper eyes.</text>
+<text x="916" y="1487" font-size="11.5" fill="#9b3a17">Who: phoropter ×3, eyewall ×2, warder ×1, clacker ×1</text>
+<circle cx="899" cy="1504" r="9" fill="#4f8f6b"/><text x="899" y="1508" font-size="10" font-weight="700" fill="#fff" text-anchor="middle">18</text>
+<text x="916" y="1508" font-size="12.5" fill="#241f33" font-weight="700">The paint is wet · 594 m · new</text>
+<text x="916" y="1523" font-size="11.5" fill="#241f33" >Pictures of this very room, one from each minute of the fight, all still wet. In each there is one figure less. The last one</text>
+<text x="916" y="1537" font-size="11.5" fill="#241f33" >shows him, and the bed.</text>
+<circle cx="899" cy="1554" r="9" fill="#8a63b0"/><text x="899" y="1558" font-size="10" font-weight="700" fill="#fff" text-anchor="middle">19</text>
+<text x="916" y="1558" font-size="12.5" fill="#241f33" font-weight="700">The sliding screens · 630 m · changed</text>
+<text x="916" y="1573" font-size="11.5" fill="#241f33" >THE RULE, USED: three iron screens cross with the draught in front of three weights.</text>
+<text x="916" y="1587" font-size="11.5" fill="#9b3a17">Who: stitcher ×2, eyewall ×2, warder ×1, clacker ×1</text>
+<circle cx="899" cy="1604" r="9" fill="#c8622d"/><text x="899" y="1608" font-size="10" font-weight="700" fill="#fff" text-anchor="middle">20</text>
+<text x="916" y="1608" font-size="12.5" fill="#241f33" font-weight="700">The hem · 660 m</text>
+<text x="916" y="1623" font-size="11.5" fill="#241f33" >Hems and threads sweep between the tables; a locket hides who is hurt.</text>
+<text x="916" y="1637" font-size="11.5" fill="#9b3a17">Who: crone ×3, stitcher ×3, locket ×1, warder ×1</text>
+<circle cx="899" cy="1654" r="9" fill="#4f8f6b"/><text x="899" y="1658" font-size="10" font-weight="700" fill="#fff" text-anchor="middle">21</text>
+<text x="916" y="1658" font-size="12.5" fill="#241f33" font-weight="700">In his size · 696 m · new</text>
+<text x="916" y="1673" font-size="11.5" fill="#241f33" >THE HOUSE MAKES READY, 1. On the last table lies a coat, blue, half done, in his size. Both sleeves are sewn shut at the ends. A</text>
+<text x="916" y="1687" font-size="11.5" fill="#241f33" >star in the pin box.</text>
+<circle cx="899" cy="1704" r="9" fill="#c8622d"/><text x="899" y="1708" font-size="10" font-weight="700" fill="#fff" text-anchor="middle">22</text>
+<text x="916" y="1708" font-size="12.5" fill="#241f33" font-weight="700">The cold banquet · 718 m · changed</text>
+<text x="916" y="1723" font-size="11.5" fill="#241f33" >Silver covers that must not ring. The fire gate behind it is not locked: it glows.</text>
+<text x="916" y="1737" font-size="11.5" fill="#9b3a17">Who: cloche ×3, earhorn ×2, clacker ×1, warder ×1</text>
+<circle cx="899" cy="1754" r="9" fill="#8a63b0"/><text x="899" y="1758" font-size="10" font-weight="700" fill="#fff" text-anchor="middle">23</text>
+<text x="916" y="1758" font-size="12.5" fill="#241f33" font-weight="700">Too hot to touch · 744 m · new</text>
+<text x="916" y="1773" font-size="11.5" fill="#241f33" >THE WAY IS BROKEN AGAIN. A flue under the ceiling heats the gate, and its glow leads him the other way, down a passage into</text>
+<text x="916" y="1787" font-size="11.5" fill="#241f33" >which linen falls from a chute at each exhale: thud, thud, and one bundle that is heavier.</text>
+<circle cx="899" cy="1804" r="9" fill="#c8622d"/><text x="899" y="1808" font-size="10" font-weight="700" fill="#fff" text-anchor="middle">24</text>
+<text x="916" y="1808" font-size="12.5" fill="#241f33" font-weight="700">Moving sheets · 772 m · new</text>
+<text x="916" y="1823" font-size="11.5" fill="#241f33" >THE RULE, TURNED: five rows of sheets run on lines to and fro with the breath. They hide him and the others; a shadow on a sheet</text>
+<text x="916" y="1837" font-size="11.5" fill="#241f33" >has no feet if it is only washing. The empty lines are roads for what flies.</text>
+<text x="916" y="1851" font-size="11.5" fill="#9b3a17">Who: washing ×3, wellwalker ×2, clacker ×1, latchjaw ×1</text>
+<circle cx="899" cy="1868" r="9" fill="#8a63b0"/><text x="899" y="1872" font-size="10" font-weight="700" fill="#fff" text-anchor="middle">25</text>
+<text x="916" y="1872" font-size="12.5" fill="#241f33" font-weight="700">The mangle · 824 m · new</text>
+<text x="916" y="1887" font-size="11.5" fill="#241f33" >Two rollers as high as a man take in a carpet that is the floor, on every inhale, and give it back flat. Cross on the exhale,</text>
+<text x="916" y="1901" font-size="11.5" fill="#241f33" >and lead them onto it on the inhale. Through a gap in the wall the red lamp, two storeys nearer.</text>
+<text x="916" y="1915" font-size="11.5" fill="#9b3a17">Who: latchjaw ×2, tucked ×3, warder ×2, clacker ×1</text>
+<circle cx="899" cy="1932" r="9" fill="#b0344b"/><text x="899" y="1936" font-size="10" font-weight="700" fill="#fff" text-anchor="middle">26</text>
+<text x="916" y="1936" font-size="12.5" fill="#241f33" font-weight="700">The wash-boiler · 863 m · new</text>
+<text x="916" y="1951" font-size="11.5" fill="#241f33" >Four steam cocks round a copper as big as a room. Each one opened blows a white wall across the floor for one breath, and it</text>
+<text x="916" y="1965" font-size="11.5" fill="#241f33" >scalds whoever stands in it. The last one puts out the fire behind the gate.</text>
+<text x="916" y="1979" font-size="11.5" fill="#9b3a17">Who: wheezer ×1, sootling ×1, washing ×2</text>
+<circle cx="899" cy="1996" r="9" fill="#4f8f6b"/><text x="899" y="2000" font-size="10" font-weight="700" fill="#fff" text-anchor="middle">27</text>
+<text x="916" y="2000" font-size="12.5" fill="#241f33" font-weight="700">Whoever stayed · 906 m · new</text>
+<text x="916" y="2015" font-size="11.5" fill="#241f33" >Quiet. Shelves of folded linen up to the ceiling, and on each pile a hat of somebody who came to stay. One pile has none yet. A</text>
+<text x="916" y="2029" font-size="11.5" fill="#241f33" >heart.</text>
+<circle cx="899" cy="2046" r="9" fill="#5b7fa8"/><text x="899" y="2050" font-size="10" font-weight="700" fill="#fff" text-anchor="middle">28</text>
+<text x="916" y="2050" font-size="12.5" fill="#241f33" font-weight="700">The bell board · 933 m · new</text>
+<text x="916" y="2065" font-size="11.5" fill="#241f33" >Rooms to let: a board of brass bells, one for every door. They ring one after another, always for the door that he is about to</text>
+<text x="916" y="2079" font-size="11.5" fill="#241f33" >pass.</text>
+<circle cx="899" cy="2096" r="9" fill="#b0344b"/><text x="899" y="2100" font-size="10" font-weight="700" fill="#fff" text-anchor="middle">29</text>
+<text x="916" y="2100" font-size="12.5" fill="#241f33" font-weight="700">Letting in · 979 m · new</text>
+<text x="916" y="2115" font-size="11.5" fill="#241f33" >THE RULE, TESTED, END OF THE FIRST NIGHT. Eight doors round a landing. On each inhale they are pulled open, and one of them is</text>
+<text x="916" y="2129" font-size="11.5" fill="#241f33" >no door. Shut what lets in; the others slam on the exhale and hit whoever stands in them.</text>
+<text x="916" y="2143" font-size="11.5" fill="#9b3a17">Who: doorway ×1, warder ×3, latchjaw ×2, clacker ×1</text>
+<circle cx="899" cy="2160" r="9" fill="#4f8f6b"/><text x="899" y="2164" font-size="10" font-weight="700" fill="#fff" text-anchor="middle">30</text>
+<text x="916" y="2164" font-size="12.5" fill="#241f33" font-weight="700">Good night · 1000 m · new</text>
+<text x="916" y="2179" font-size="11.5" fill="#241f33" >Quiet. As he goes down the corridor the handles turn beside him, politely, one after another, and click shut. No door opens.</text>
+<circle cx="899" cy="2196" r="9" fill="#4f8f6b"/><text x="899" y="2200" font-size="10" font-weight="700" fill="#fff" text-anchor="middle">31</text>
+<text x="916" y="2200" font-size="12.5" fill="#241f33" font-weight="700">The table is laid · 1027 m · new</text>
+<text x="916" y="2215" font-size="11.5" fill="#241f33" >THE PANTRY, CHANGED. THE HOUSE MAKES READY, 2. The banquet is cleared away and laid for one, with a blue napkin. The fire gate</text>
+<text x="916" y="2229" font-size="11.5" fill="#241f33" >turns from ember to black in 10 s; there is time to look, and a heart on the plate.</text>
+</svg>

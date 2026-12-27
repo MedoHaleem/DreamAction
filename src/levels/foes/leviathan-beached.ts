@@ -2,7 +2,7 @@ import type { Doing } from "../../arena/shape";
 import { type Attack, bossDanger, bossMind, bossTakes, type BossPlan, daze } from "../boss";
 import { FORM } from "../bars";
 import { footing, isThere } from "../ground";
-import { face, gapTo } from "../minds";
+import { face, gapTo, isMoving } from "../minds";
 import {
   ahead, type Blow, blow, clamp, type Foe, headingTo, isClear, layZone, near, passes, roomTo, type Spot, strikeUp, turnTo, type Volume, type WallPost, type World,
 } from "../world";
@@ -24,11 +24,11 @@ import { BARE, byHead, HEAD, plus, sagOf, type Spine } from "./leviathan-curve";
 /** What the picture needs of it: where it lies, and what its body does. By its id, for as long as it crawls. */
 export const crawlers = new Map<number, Leviathan>();
 
-export const RUSH = { far: 10, wide: 1.3, ahead: 5.9, damage: 19 } as const;
+export const RUSH = { far: 10, wide: 1.3, ahead: 5.9, damage: 24 } as const;
 export const HOOKED = 2.4;
 /** The half of its circle that the tail strikes, told from its chest: metres to that side and along. */
-export const WHIP = { from: 0.9, to: 5.9, back: -5.6, front: 6, damage: 15 } as const;
-export const FLOOD = { fast: 6.4, every: 14, damage: 16, tall: 0.45, deep: 0.5, lee: 0.85 } as const;
+export const WHIP = { from: 0.9, to: 5.9, back: -5.6, front: 6, damage: 20 } as const;
+export const FLOOD = { fast: 6.4, every: 9, damage: 20, tall: 0.45, deep: 0.5, lee: 0.85 } as const;
 /** What a shot at its lanterns counts while its throat is shut. They burn low then, and flare up as it opens. */
 const LAMPS = 0.25;
 const [PROWLS, TURNS] = [7.2, 2.1];
@@ -52,7 +52,7 @@ export function crawlDoing(foe: Leviathan): Doing & { act: CrawlName } {
   if (foe.mood === "held") return { act: "stunned", t: 1.6 };
   if (foe.mood === "stagger") return { act: "stunned", t: own.dazed ? Math.min(1, foe.t / own.dazed) * CRAWLS.stunned.seconds : foe.t };
   if (foe.attack !== null) return { act: foe.attack as CrawlName, t: foe.at };
-  return Math.hypot(foe.pace.ahead, foe.pace.left) > 0.25 ? { act: "slithers", t: foe.t } : { act: "lies", t: foe.t };
+  return isMoving(foe) ? { act: "slithers", t: foe.t } : { act: "lies", t: foe.t };
 }
 /** Its stance without the ground, as the rules see it now. */
 export const crawlOf = (foe: Leviathan): Crawl => {
@@ -324,7 +324,7 @@ const snaps: Attack<Own> = {
 };
 
 export const beached: BossPlan<Own> = {
-  attacks: { thrash, flood, snaps }, keeps: PROWLS, pause: [1.05, 0.8], falters: 280, hide: 0.45, turns: 0,
+  attacks: { thrash, flood, snaps }, keeps: PROWLS, pause: [0.6, 0.4], falters: 280, hide: 0.45, turns: 0,
   // At half of its bar it calls the water, whatever it did before.
   changes(w, foe) {
     w.events.push({ kind: "own", what: "leviathan-torn", x: foe.x, y: foe.y + 2, z: foe.z });

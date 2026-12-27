@@ -1,0 +1,1621 @@
+{
+ "title": "The Erased Street",
+ "level": "street",
+ "from": {
+  "long": 254
+ },
+ "idea": "Things are rubbed out and painted. First the white takes things away from him: cover, a street, a bridge. Then he does it himself, among pails, lime and turpentine: he gives a house back and washes a floor away. At last it is he who is rubbed out: without colour whoever hunts by colour does not see him, but his shots hardly count.",
+ "landmark": "The lamp of the coffee house, the one thing that is never erased, on a mast twenty metres over its roof. At the start it hangs small in the bare canvas, before anything is painted; then through the open gate, with the coffee house under it, the one warm place in all the white; from the yard with only its chalk; before the boss he stands under it.",
+ "parts": [
+  {
+   "name": "The white",
+   "at": 0,
+   "plain": false
+  },
+  {
+   "name": "Parked cars",
+   "at": 37.8,
+   "plain": true
+  },
+  {
+   "name": "Small square",
+   "at": 96.7,
+   "plain": false
+  },
+  {
+   "name": "Behind the fronts",
+   "at": 130.6,
+   "plain": true
+  },
+  {
+   "name": "Dyers' yard",
+   "at": 163.8,
+   "plain": false
+  },
+  {
+   "name": "Rubbed-out house",
+   "at": 254.0,
+   "plain": true
+  },
+  {
+   "name": "White square",
+   "at": 347.2,
+   "plain": false
+  },
+  {
+   "name": "Laundry alley",
+   "at": 427.3,
+   "plain": true
+  },
+  {
+   "name": "School yard",
+   "at": 430.8,
+   "plain": false
+  },
+  {
+   "name": "The school",
+   "at": 505.7,
+   "plain": true
+  },
+  {
+   "name": "Map room",
+   "at": 574.6,
+   "plain": false
+  },
+  {
+   "name": "School roof",
+   "at": 639.2,
+   "plain": true
+  },
+  {
+   "name": "Only the chalk",
+   "at": 707.9,
+   "plain": false
+  },
+  {
+   "name": "Coffee house",
+   "at": 767.0,
+   "plain": true
+  }
+ ],
+ "path": [
+  {
+   "x": 0,
+   "y": 0,
+   "z": 0
+  },
+  {
+   "x": 0,
+   "y": 0,
+   "z": 34
+  },
+  {
+   "x": 2.3,
+   "y": 0,
+   "z": 39.3
+  },
+  {
+   "x": 9.0,
+   "y": 0,
+   "z": 49.2
+  },
+  {
+   "x": 11.7,
+   "y": 0,
+   "z": 53.4
+  },
+  {
+   "x": 16.1,
+   "y": 0,
+   "z": 55.3
+  },
+  {
+   "x": 15.8,
+   "y": 0,
+   "z": 63.4
+  },
+  {
+   "x": 23.4,
+   "y": 0,
+   "z": 66.0
+  },
+  {
+   "x": 23.1,
+   "y": 0,
+   "z": 74.1
+  },
+  {
+   "x": 28.8,
+   "y": 0,
+   "z": 78.1
+  },
+  {
+   "x": 30.3,
+   "y": 0,
+   "z": 84.8
+  },
+  {
+   "x": 31.4,
+   "y": -1.4,
+   "z": 88.2
+  },
+  {
+   "x": 35.9,
+   "y": -1.4,
+   "z": 95.3
+  },
+  {
+   "x": 37.7,
+   "y": 0,
+   "z": 98.3
+  },
+  {
+   "x": 39.4,
+   "y": 0,
+   "z": 100.7
+  },
+  {
+   "x": 34.3,
+   "y": 0,
+   "z": 102.8
+  },
+  {
+   "x": 32.2,
+   "y": 0,
+   "z": 104.3
+  },
+  {
+   "x": 28.0,
+   "y": 0,
+   "z": 107.1
+  },
+  {
+   "x": 16.8,
+   "y": 0,
+   "z": 115.4
+  },
+  {
+   "x": 13.8,
+   "y": 0,
+   "z": 119.9
+  },
+  {
+   "x": 6.3,
+   "y": 0,
+   "z": 121.4
+  },
+  {
+   "x": 3.3,
+   "y": 0,
+   "z": 122.2
+  },
+  {
+   "x": -4.2,
+   "y": -3,
+   "z": 127.3
+  },
+  {
+   "x": -8.2,
+   "y": -3,
+   "z": 131.3
+  },
+  {
+   "x": -15.8,
+   "y": -3,
+   "z": 126.3
+  },
+  {
+   "x": -22.2,
+   "y": -3,
+   "z": 127.5
+  },
+  {
+   "x": -24.2,
+   "y": -3,
+   "z": 122.8
+  },
+  {
+   "x": -29.0,
+   "y": 0,
+   "z": 115.8
+  },
+  {
+   "x": -36.5,
+   "y": 0,
+   "z": 111.9
+  },
+  {
+   "x": -38.4,
+   "y": 0,
+   "z": 103.2
+  },
+  {
+   "x": -31.4,
+   "y": 0,
+   "z": 97.5
+  },
+  {
+   "x": -24.3,
+   "y": 3.5,
+   "z": 92.6
+  },
+  {
+   "x": -18.5,
+   "y": 3.5,
+   "z": 92.3
+  },
+  {
+   "x": -11.7,
+   "y": 3.5,
+   "z": 98.5
+  },
+  {
+   "x": -13.0,
+   "y": 3.5,
+   "z": 99.4
+  },
+  {
+   "x": -20.0,
+   "y": 7,
+   "z": 104.2
+  },
+  {
+   "x": -22.4,
+   "y": 7,
+   "z": 105.3
+  },
+  {
+   "x": -25.6,
+   "y": 7,
+   "z": 101.3
+  },
+  {
+   "x": -13.5,
+   "y": 7,
+   "z": 92.5
+  },
+  {
+   "x": 1.4,
+   "y": 7,
+   "z": 82.3
+  },
+  {
+   "x": 7.9,
+   "y": 7,
+   "z": 77.8
+  },
+  {
+   "x": 9.3,
+   "y": 7,
+   "z": 79.9
+  },
+  {
+   "x": 13.0,
+   "y": 3.5,
+   "z": 85.3
+  },
+  {
+   "x": 14.7,
+   "y": 3.5,
+   "z": 87.7
+  },
+  {
+   "x": 19.5,
+   "y": 0,
+   "z": 94.8
+  },
+  {
+   "x": 24.3,
+   "y": 0,
+   "z": 92.7
+  },
+  {
+   "x": 26.4,
+   "y": 0,
+   "z": 91.2
+  },
+  {
+   "x": 28.8,
+   "y": 0,
+   "z": 83.4
+  },
+  {
+   "x": 39.7,
+   "y": 0,
+   "z": 79.6
+  },
+  {
+   "x": 44.5,
+   "y": 0,
+   "z": 85.5
+  },
+  {
+   "x": 47.9,
+   "y": 0,
+   "z": 91.2
+  },
+  {
+   "x": 44.6,
+   "y": 0,
+   "z": 95.9
+  },
+  {
+   "x": 38.8,
+   "y": 0,
+   "z": 99.8
+  },
+  {
+   "x": 45.3,
+   "y": 0,
+   "z": 109.2
+  },
+  {
+   "x": 43.8,
+   "y": 0,
+   "z": 111.3
+  },
+  {
+   "x": 37.2,
+   "y": 0,
+   "z": 132.7
+  },
+  {
+   "x": 37.4,
+   "y": 0,
+   "z": 135.4
+  },
+  {
+   "x": 46.9,
+   "y": 0,
+   "z": 134.3
+  },
+  {
+   "x": 47.9,
+   "y": 1.4,
+   "z": 138.9
+  },
+  {
+   "x": 46.7,
+   "y": 1.4,
+   "z": 141.5
+  },
+  {
+   "x": 47.2,
+   "y": 1.4,
+   "z": 143.7
+  },
+  {
+   "x": 48.1,
+   "y": 0,
+   "z": 148.0
+  },
+  {
+   "x": 50.1,
+   "y": 0,
+   "z": 149.6
+  },
+  {
+   "x": 32.1,
+   "y": 0,
+   "z": 157.5
+  },
+  {
+   "x": 45.4,
+   "y": 0,
+   "z": 159.5
+  },
+  {
+   "x": 45.0,
+   "y": 0,
+   "z": 162.6
+  },
+  {
+   "x": 51.2,
+   "y": 0,
+   "z": 160.0
+  },
+  {
+   "x": 53.8,
+   "y": 0,
+   "z": 159.5
+  },
+  {
+   "x": 69.2,
+   "y": 0,
+   "z": 156.3
+  },
+  {
+   "x": 71.5,
+   "y": 0,
+   "z": 154.8
+  },
+  {
+   "x": 76.9,
+   "y": 0,
+   "z": 153.7
+  },
+  {
+   "x": 83.7,
+   "y": 0,
+   "z": 152.3
+  },
+  {
+   "x": 98.4,
+   "y": 0,
+   "z": 149.4
+  },
+  {
+   "x": 107.3,
+   "y": 3.5,
+   "z": 147.6
+  },
+  {
+   "x": 114.2,
+   "y": 3.5,
+   "z": 146.6
+  },
+  {
+   "x": 113.9,
+   "y": 3.5,
+   "z": 140.2
+  },
+  {
+   "x": 112.1,
+   "y": 7,
+   "z": 131.3
+  },
+  {
+   "x": 114.8,
+   "y": 7,
+   "z": 124.6
+  },
+  {
+   "x": 108.6,
+   "y": 7,
+   "z": 118.7
+  },
+  {
+   "x": 102.3,
+   "y": 7,
+   "z": 123.1
+  },
+  {
+   "x": 82.7,
+   "y": 7,
+   "z": 127.1
+  },
+  {
+   "x": 76.6,
+   "y": 7,
+   "z": 127.3
+  },
+  {
+   "x": 75.2,
+   "y": 7,
+   "z": 120.4
+  },
+  {
+   "x": 78.1,
+   "y": 7,
+   "z": 110.6
+  },
+  {
+   "x": 68.3,
+   "y": 7,
+   "z": 111.2
+  },
+  {
+   "x": 62.5,
+   "y": 7,
+   "z": 112.8
+  },
+  {
+   "x": 59.6,
+   "y": 6,
+   "z": 113.4
+  },
+  {
+   "x": 58.3,
+   "y": 6,
+   "z": 114.0
+  },
+  {
+   "x": 58.7,
+   "y": 6,
+   "z": 115.8
+  },
+  {
+   "x": 60.5,
+   "y": 3,
+   "z": 126.4
+  },
+  {
+   "x": 61.7,
+   "y": 1.4,
+   "z": 132.4
+  },
+  {
+   "x": 59.0,
+   "y": 1.4,
+   "z": 139.0
+  },
+  {
+   "x": 49.8,
+   "y": 1.4,
+   "z": 140.9
+  },
+  {
+   "x": 47.2,
+   "y": 1.4,
+   "z": 141.4
+  },
+  {
+   "x": 47.2,
+   "y": 1.4,
+   "z": 143.8
+  },
+  {
+   "x": 48.1,
+   "y": 0,
+   "z": 148.0
+  },
+  {
+   "x": 47.7,
+   "y": 0,
+   "z": 150.7
+  },
+  {
+   "x": 33.3,
+   "y": 0,
+   "z": 153.1
+  },
+  {
+   "x": 34.3,
+   "y": 0,
+   "z": 157.2
+  },
+  {
+   "x": 49.8,
+   "y": 0,
+   "z": 153.9
+  },
+  {
+   "x": 47.4,
+   "y": 0,
+   "z": 159.1
+  },
+  {
+   "x": 43.4,
+   "y": 0,
+   "z": 164.9
+  },
+  {
+   "x": 45.3,
+   "y": 0,
+   "z": 167.5
+  },
+  {
+   "x": 60.4,
+   "y": 0,
+   "z": 187.4
+  }
+ ],
+ "places": [
+  {
+   "name": "Bare canvas",
+   "shape": "box",
+   "x": 0,
+   "y": 0,
+   "z": 8.1,
+   "hw": 2.2,
+   "hd": 10.3,
+   "turn": 0,
+   "kind": "kept",
+   "goes": true
+  },
+  {
+   "name": "First houses",
+   "shape": "box",
+   "x": 0,
+   "y": 0,
+   "z": 27,
+   "hw": 5,
+   "hd": 8.6,
+   "turn": 0,
+   "kind": "kept"
+  },
+  {
+   "name": "Parked cars",
+   "shape": "box",
+   "x": 15.7,
+   "y": 0,
+   "z": 58.9,
+   "hw": 5.5,
+   "hd": 25.3,
+   "turn": 0.6,
+   "kind": "kept"
+  },
+  {
+   "name": "Small square",
+   "shape": "box",
+   "x": 36.7,
+   "y": 0,
+   "z": 89.6,
+   "hw": 12,
+   "hd": 12,
+   "turn": 0.6,
+   "kind": "changed"
+  },
+  {
+   "name": "Bridge",
+   "shape": "box",
+   "x": 42.4,
+   "y": 0,
+   "z": 105,
+   "hw": 1.7,
+   "hd": 4,
+   "turn": 0.6,
+   "kind": "changed",
+   "goes": true
+  },
+  {
+   "shape": "box",
+   "x": 40.9,
+   "y": 0,
+   "z": 120.8,
+   "hw": 2.5,
+   "hd": 13,
+   "turn": -0.3,
+   "kind": "kept"
+  },
+  {
+   "name": "Laundry alley",
+   "shape": "box",
+   "x": 42.4,
+   "y": 0,
+   "z": 121.8,
+   "hw": 6.3,
+   "hd": 5.5,
+   "turn": -0.3,
+   "kind": "kept"
+  },
+  {
+   "name": "School yard",
+   "shape": "box",
+   "x": 40.3,
+   "y": 0,
+   "z": 149.4,
+   "hw": 11,
+   "hd": 15.5,
+   "turn": 0.2,
+   "kind": "changed"
+  },
+  {
+   "name": "Terrace",
+   "shape": "box",
+   "x": 49.6,
+   "y": 0,
+   "z": 173.2,
+   "hw": 7,
+   "hd": 7,
+   "turn": 0.65,
+   "kind": "changed"
+  },
+  {
+   "name": "Round square",
+   "shape": "ring",
+   "x": 60.4,
+   "y": 0,
+   "z": 187.4,
+   "r": 12,
+   "inner": 0,
+   "kind": "kept"
+  },
+  {
+   "name": "Coffee house and its lamp",
+   "shape": "box",
+   "x": 70.4,
+   "y": 0,
+   "z": 200.5,
+   "hw": 9,
+   "hd": 3.5,
+   "turn": 0.65,
+   "kind": "kept"
+  },
+  {
+   "shape": "box",
+   "x": 31,
+   "y": 0,
+   "z": 105.1,
+   "hw": 1.7,
+   "hd": 1.6,
+   "turn": -0.971,
+   "kind": "new"
+  },
+  {
+   "name": "Behind the fronts",
+   "shape": "box",
+   "x": 23,
+   "y": 0,
+   "z": 111.2,
+   "hw": 2.5,
+   "hd": 8.5,
+   "turn": -0.971,
+   "kind": "new"
+  },
+  {
+   "name": "Limed court",
+   "shape": "box",
+   "x": 10.8,
+   "y": 0,
+   "z": 121.3,
+   "hw": 6.5,
+   "hd": 7.3,
+   "turn": -0.971,
+   "kind": "new"
+  },
+  {
+   "shape": "box",
+   "x": -0.7,
+   "y": -3,
+   "z": 124.9,
+   "hw": 1.7,
+   "hd": 4.3,
+   "turn": -0.971,
+   "kind": "new"
+  },
+  {
+   "name": "Dyers' yard",
+   "shape": "box",
+   "x": -15.5,
+   "y": -3,
+   "z": 130.2,
+   "hw": 11,
+   "hd": 11,
+   "turn": -0.971,
+   "kind": "new"
+  },
+  {
+   "shape": "box",
+   "x": -26.6,
+   "y": -1.5,
+   "z": 119.3,
+   "hw": 4.3,
+   "hd": 1.7,
+   "turn": -0.971,
+   "kind": "new"
+  },
+  {
+   "name": "Empty lot",
+   "shape": "box",
+   "x": -36.4,
+   "y": 0,
+   "z": 108.5,
+   "hw": 10.3,
+   "hd": 10,
+   "turn": -0.971,
+   "kind": "new"
+  },
+  {
+   "name": "The house comes back",
+   "shape": "box",
+   "x": -21.2,
+   "y": 3.5,
+   "z": 97.1,
+   "hw": 8.5,
+   "hd": 9,
+   "turn": -0.971,
+   "kind": "new",
+   "goes": true
+  },
+  {
+   "name": "Turpentine",
+   "shape": "box",
+   "x": -6,
+   "y": 7,
+   "z": 87.4,
+   "hw": 7,
+   "hd": 9,
+   "turn": -0.971,
+   "kind": "new",
+   "goes": true
+  },
+  {
+   "shape": "box",
+   "x": 5.4,
+   "y": 7,
+   "z": 79.5,
+   "hw": 2.5,
+   "hd": 4.9,
+   "turn": -0.971,
+   "kind": "new"
+  },
+  {
+   "name": "Windows",
+   "shape": "box",
+   "x": 15.1,
+   "y": 3.5,
+   "z": 88.4,
+   "hw": 10.3,
+   "hd": 1.9,
+   "turn": -0.971,
+   "kind": "new"
+  },
+  {
+   "shape": "box",
+   "x": 23,
+   "y": 0,
+   "z": 93.6,
+   "hw": 1.7,
+   "hd": 1.7,
+   "turn": -0.971,
+   "kind": "new"
+  },
+  {
+   "name": "Register",
+   "shape": "box",
+   "x": 61.4,
+   "y": 0,
+   "z": 157.9,
+   "hw": 2.2,
+   "hd": 8,
+   "turn": 1.771,
+   "kind": "new"
+  },
+  {
+   "name": "The sponge",
+   "shape": "box",
+   "x": 75.9,
+   "y": 0,
+   "z": 153.9,
+   "hw": 7,
+   "hd": 7,
+   "turn": 1.771,
+   "kind": "new"
+  },
+  {
+   "name": "Forty desks",
+   "shape": "box",
+   "x": 91.1,
+   "y": 0,
+   "z": 150.9,
+   "hw": 7,
+   "hd": 7.5,
+   "turn": 1.771,
+   "kind": "new"
+  },
+  {
+   "shape": "box",
+   "x": 102.8,
+   "y": 1.7,
+   "z": 148.5,
+   "hw": 1.8,
+   "hd": 4.5,
+   "turn": 1.771,
+   "kind": "new"
+  },
+  {
+   "name": "Laboratory",
+   "shape": "box",
+   "x": 114.7,
+   "y": 3.5,
+   "z": 146.6,
+   "hw": 6.5,
+   "hd": 7.5,
+   "turn": 1.771,
+   "kind": "new"
+  },
+  {
+   "shape": "box",
+   "x": 113,
+   "y": 5,
+   "z": 135.7,
+   "hw": 4.5,
+   "hd": 1.7,
+   "turn": 1.771,
+   "kind": "new"
+  },
+  {
+   "name": "Map room",
+   "shape": "box",
+   "x": 110.9,
+   "y": 7,
+   "z": 122.9,
+   "hw": 8.5,
+   "hd": 8.5,
+   "turn": 1.771,
+   "kind": "new",
+   "goes": true
+  },
+  {
+   "name": "Long windows",
+   "shape": "box",
+   "x": 92.7,
+   "y": 7,
+   "z": 125,
+   "hw": 3,
+   "hd": 9.8,
+   "turn": 1.771,
+   "kind": "new"
+  },
+  {
+   "name": "Third floor",
+   "shape": "box",
+   "x": 77.1,
+   "y": 7,
+   "z": 128.2,
+   "hw": 6,
+   "hd": 6.3,
+   "turn": 1.771,
+   "kind": "new"
+  },
+  {
+   "shape": "box",
+   "x": 75.4,
+   "y": 7,
+   "z": 121.4,
+   "hw": 1,
+   "hd": 1.7,
+   "turn": 1.771,
+   "kind": "new"
+  },
+  {
+   "name": "School roof",
+   "shape": "box",
+   "x": 73.2,
+   "y": 7,
+   "z": 110.6,
+   "hw": 10,
+   "hd": 11,
+   "turn": 1.771,
+   "kind": "new"
+  },
+  {
+   "shape": "box",
+   "x": 59.5,
+   "y": 6.5,
+   "z": 113.4,
+   "hw": 2,
+   "hd": 3,
+   "turn": 1.771,
+   "kind": "new",
+   "goes": true
+  },
+  {
+   "name": "Pencil and rubber",
+   "shape": "box",
+   "x": 60.6,
+   "y": 3,
+   "z": 123.9,
+   "hw": 8.5,
+   "hd": 2,
+   "turn": 1.771,
+   "kind": "new",
+   "goes": true
+  },
+  {
+   "name": "Entrance hall",
+   "shape": "box",
+   "x": 58.9,
+   "y": 1.4,
+   "z": 139.5,
+   "hw": 6.5,
+   "hd": 7.3,
+   "turn": 1.771,
+   "kind": "new"
+  },
+  {
+   "shape": "box",
+   "x": 50.7,
+   "y": 1.4,
+   "z": 140.7,
+   "hw": 1.6,
+   "hd": 1.1,
+   "turn": 1.771,
+   "kind": "new"
+  }
+ ],
+ "beats": [
+  {
+   "id": "drawn",
+   "name": "Drawn in front of his feet",
+   "at": 0,
+   "kind": "travel",
+   "heat": 1,
+   "is": "kept",
+   "idea": "Bare canvas. The street paints itself, a few metres ahead, as he walks. Far off in all the white one thing is painted already: a small warm lamp."
+  },
+  {
+   "id": "faceless",
+   "name": "It has no face",
+   "at": 19,
+   "kind": "fight",
+   "heat": 3,
+   "is": "kept",
+   "idea": "The first Blank steps out of the canvas and wipes the lamp post beside it away.",
+   "who": [
+    "blank ×1"
+   ]
+  },
+  {
+   "id": "cover",
+   "name": "Cover that gets erased",
+   "at": 40.8,
+   "kind": "fight",
+   "heat": 5,
+   "is": "kept",
+   "idea": "THE RULE, TAUGHT: things are taken away. Every stroke of a brush takes a piece of the car he stands behind.",
+   "who": [
+    "blank ×2"
+   ]
+  },
+  {
+   "id": "run",
+   "name": "Run",
+   "at": 56.7,
+   "kind": "travel",
+   "heat": 5,
+   "is": "kept",
+   "idea": "The white leaps ahead: through rows of cars, with gaps that change sides."
+  },
+  {
+   "id": "dogs",
+   "name": "The dogs hunt in a circle",
+   "at": 99.6,
+   "kind": "fight",
+   "heat": 5,
+   "is": "kept",
+   "idea": "Two Hounds circle and only come from behind; the fountain keeps his back free.",
+   "who": [
+    "hound ×2"
+   ]
+  },
+  {
+   "id": "paint",
+   "name": "Paint it back",
+   "at": 112.4,
+   "kind": "fight",
+   "heat": 5,
+   "is": "changed",
+   "idea": "Four hanging buckets hold the paint for the bridge that leads out. The laundry alley stands open behind it.",
+   "who": [
+    "blank ×1",
+    "hound ×1"
+   ]
+  },
+  {
+   "id": "taken",
+   "name": "Taken back",
+   "at": 117.8,
+   "kind": "set",
+   "heat": 3,
+   "is": "new",
+   "idea": "THE WAY IS BROKEN. He has one foot on his bridge when a single stroke, as wide as the square, wipes it away. In the row on his right a door swings in the wind, and there is no house behind it."
+  },
+  {
+   "id": "fronts",
+   "name": "Only a front",
+   "at": 137.7,
+   "kind": "travel",
+   "heat": 2,
+   "is": "new",
+   "idea": "A lane between house fronts on wooden props. Their lit windows are a lamp on a nail. Whatever he has passed the white pushes over, flat, with a clap; a front that falls over him leaves the hole of its window to stand in. A star hangs behind one of them."
+  },
+  {
+   "id": "whitewash",
+   "name": "Under the whitewash",
+   "at": 155.7,
+   "kind": "puzzle",
+   "heat": 2,
+   "is": "new",
+   "idea": "Now he takes away. A court with no way out, limed white all over. Where a shot hits, lime falls and an old painted wall shows: a vine that somebody painted leads the eye to a door under the lime."
+  },
+  {
+   "id": "lime",
+   "name": "Fresh lime",
+   "at": 161.7,
+   "kind": "fight",
+   "heat": 5,
+   "is": "new",
+   "idea": "A Blank limes the door shut as often as he frees it: its brush hand first. Two humps under the lime are no doors, and one of them looks back.",
+   "who": [
+    "blank ×1",
+    "eyewall ×1",
+    "teeth ×2"
+   ]
+  },
+  {
+   "id": "colours",
+   "name": "Twelve colours",
+   "at": 168.1,
+   "kind": "quiet",
+   "heat": 1,
+   "is": "new",
+   "idea": "Quiet, down in the dyers' yard. Twelve vats, each lights the wall in its own colour, and wet cloth goes up and down on hoists. At its rim the white has stopped: it does not come where there is so much colour."
+  },
+  {
+   "id": "vat",
+   "name": "Fresh from the vat",
+   "at": 186.5,
+   "kind": "fight",
+   "heat": 5,
+   "is": "new",
+   "idea": "Two of the cloths come out of their vats by themselves. Wet they are heavy and slow, dry they are fast: shoot the amber hook of the hoist above one, and it drops back into the dye.",
+   "who": [
+    "washing ×2",
+    "hound ×5",
+    "phone ×2",
+    "teeth ×3",
+    "clacker ×1"
+   ]
+  },
+  {
+   "id": "kite",
+   "name": "Nobody holds the string",
+   "at": 211.2,
+   "kind": "fight",
+   "heat": 4,
+   "is": "new",
+   "idea": "An empty lot where a house has been rubbed out. The first Kite, alone, under an open sky: its string leads to a peg in the ground. In a corner stands a porch without a house: look up, step under, come out.",
+   "who": [
+    "kite ×1"
+   ]
+  },
+  {
+   "id": "house",
+   "name": "The house comes back",
+   "at": 232,
+   "kind": "puzzle",
+   "heat": 3,
+   "is": "new",
+   "idea": "THE RULE, TURNED ROUND: now he puts back. The plan of a house lies on the ground in pencil, and pails hang over it. Each one he shoots returns a piece of what stood here: a stair, a floor, a wall with its lit window."
+  },
+  {
+   "id": "ceiling",
+   "name": "A ceiling of his own",
+   "at": 255.2,
+   "kind": "fight",
+   "heat": 6,
+   "is": "new",
+   "idea": "On the first floor, without a roof, a second Kite finds him, and Teeth climb the stair. The third pail is the ceiling: painted in time it is his cover, and what circles above must come down to him.",
+   "who": [
+    "kite ×1",
+    "teeth ×3",
+    "hound ×1"
+   ]
+  },
+  {
+   "id": "turpentine",
+   "name": "Turpentine",
+   "at": 290.0,
+   "kind": "fight",
+   "heat": 7,
+   "is": "new",
+   "idea": "A gallery of wet paint, seven metres up. Three amber cans hang above it: shot, one washes the floor below it away, with whoever stands there. The same can will not give it back.",
+   "who": [
+    "hound ×6",
+    "blank ×1",
+    "phone ×2",
+    "teeth ×4",
+    "clacker ×1"
+   ]
+  },
+  {
+   "id": "windows",
+   "name": "Through their windows",
+   "at": 313.0,
+   "kind": "quiet",
+   "heat": 1,
+   "is": "new",
+   "idea": "Quiet, on a catwalk behind the fronts of the square. Through one empty window after another he looks down: everything there is white, the fountain a pencil drawing, and somebody sweeps."
+  },
+  {
+   "id": "sweeper",
+   "name": "White on white",
+   "at": 351.6,
+   "kind": "set",
+   "heat": 8,
+   "is": "new",
+   "idea": "CHAMPION, in the square he knows, wiped to its outlines. A Blank on bare canvas is not to be seen: only its steps, and the amber square when it strikes. Lure it below one of four pails, and it wears the paint for some seconds. The Chair will ask for the same.",
+   "who": [
+    "blank ×1 (guard 0.65)",
+    "hound ×4",
+    "teeth ×2",
+    "clacker ×1"
+   ]
+  },
+  {
+   "id": "own",
+   "name": "His own colours",
+   "at": 384,
+   "kind": "quiet",
+   "heat": 1,
+   "is": "new",
+   "idea": "The fountain runs again, with paint. He lays the bridge a second time, in the colours of his pails, and what he has painted twice stays. A star in the basin. Half a minute without anybody."
+  },
+  {
+   "id": "sheets",
+   "name": "Shapes behind sheets",
+   "at": 427.3,
+   "kind": "fight",
+   "heat": 5,
+   "is": "kept",
+   "idea": "Shadows on the washing show who comes, and a shot tears a sheet down.",
+   "who": [
+    "blank ×1",
+    "eyewall ×1",
+    "teeth ×2",
+    "hound ×2",
+    "clacker ×1"
+   ]
+  },
+  {
+   "id": "quiet",
+   "name": "Chalk",
+   "at": 431.4,
+   "kind": "quiet",
+   "heat": 1,
+   "is": "kept",
+   "idea": "Chalk drawings that move a little, and an old man on a chair. The stoop beside the school door is drawn piece by piece."
+  },
+  {
+   "id": "chalk",
+   "name": "Mind their leads",
+   "at": 457.0,
+   "kind": "fight",
+   "heat": 6,
+   "is": "kept",
+   "idea": "Drawn dogs step out of the ground when he crosses their leads.",
+   "who": [
+    "earhorn ×1"
+   ]
+  },
+  {
+   "id": "nothing",
+   "name": "Nothing behind the gate",
+   "at": 494.7,
+   "kind": "quiet",
+   "heat": 1,
+   "is": "new",
+   "idea": "THE WAY IS BROKEN AGAIN. The gate opens, and behind it lies nothing but white; in the middle of it, forty metres off, burns the lamp of the coffee house. On his left a small school door lets out a strip of light."
+  },
+  {
+   "id": "register",
+   "name": "Forty names",
+   "at": 506.2,
+   "kind": "travel",
+   "heat": 2,
+   "is": "new",
+   "idea": "AND NOW IT TAKES HIM. Along the wall a class register, forty names, each rubbed out as he reaches it. The last line has none. His hat turns white, and then the band on it."
+  },
+  {
+   "id": "sponge",
+   "name": "The sponge",
+   "at": 522.6,
+   "kind": "puzzle",
+   "heat": 3,
+   "is": "new",
+   "idea": "A wet sponge as large as a door goes to and fro on its rail before a blackboard. It takes the colour off him: without it his shots count for little, but whoever hunts by colour does not see him. Under a pail of blue he has it back. Two Teeth beyond the rail show both.",
+   "who": [
+    "teeth ×2"
+   ]
+  },
+  {
+   "id": "absent",
+   "name": "Absent",
+   "at": 536.9,
+   "kind": "travel",
+   "heat": 4,
+   "is": "new",
+   "idea": "Forty desks and nobody at them. The lids open like jaws at whatever has colour, and stay shut for him who has none. The sponge or the pail: he chooses how to go through.",
+   "who": [
+    "teeth ×4"
+   ]
+  },
+  {
+   "id": "blue",
+   "name": "It wears his blue",
+   "at": 561.3,
+   "kind": "fight",
+   "heat": 5,
+   "is": "new",
+   "idea": "In the laboratory a Blank wipes the blue off his coat and puts it on. It runs from him, strong with his colour, behind the jars of the Formalin-Totem. Fell it, and all of it comes back to him.",
+   "who": [
+    "blank ×1",
+    "formalin ×1",
+    "teeth ×4",
+    "phone ×2",
+    "hound ×4",
+    "clacker ×1"
+   ]
+  },
+  {
+   "id": "map",
+   "name": "The map forgets",
+   "at": 586.1,
+   "kind": "fight",
+   "heat": 7,
+   "is": "new",
+   "idea": "The floor is a map of the country, as large as the room. Province after province grows pale and is gone for some seconds, whoever stands on it falls. Only the river stays: whoever knows his geography fights along it.",
+   "who": [
+    "hound ×7",
+    "clacker ×2",
+    "phone ×2",
+    "teeth ×3"
+   ]
+  },
+  {
+   "id": "shadow",
+   "name": "No shadow",
+   "at": 608.5,
+   "kind": "fight",
+   "heat": 6,
+   "is": "new",
+   "idea": "White light through eight tall windows throws his shadow across the passage, and the Shadow-Stitcher nails it down. Whoever has no colour has no shadow either: a sponge lies in its bucket at each end.",
+   "who": [
+    "stitcher ×1",
+    "clacker ×2",
+    "hound ×3",
+    "phone ×1",
+    "teeth ×2"
+   ]
+  },
+  {
+   "id": "third",
+   "name": "The third floor",
+   "at": 628.1,
+   "kind": "quiet",
+   "heat": 1,
+   "is": "new",
+   "idea": "Quiet. A classroom that smells of chalk, the teacher's chair pushed back, the last line of the ledger empty. Out of the window he sees the whole way, wiped."
+  },
+  {
+   "id": "strings",
+   "name": "Two strings",
+   "at": 643.6,
+   "kind": "fight",
+   "heat": 7,
+   "is": "new",
+   "idea": "On the school roof two Kites cross. The peg of each lies in the circle of the other: to cut one, he has to stand under both. Two water tanks on legs to get under; a Phone calls whoever stays there.",
+   "who": [
+    "kite ×2",
+    "phone ×1",
+    "teeth ×3",
+    "hound ×2",
+    "clacker ×1"
+   ]
+  },
+  {
+   "id": "pencil",
+   "name": "Between pencil and rubber",
+   "at": 670.9,
+   "kind": "travel",
+   "heat": 5,
+   "is": "new",
+   "idea": "A pencil as long as a mast draws the way down before him, and a rubber follows and takes it away. The pencil hesitates, draws two ways, crosses one of them out: wait for the line, not for the end."
+  },
+  {
+   "id": "bell",
+   "name": "Everybody out",
+   "at": 694.5,
+   "kind": "fight",
+   "heat": 8,
+   "is": "new",
+   "idea": "THE RULE, TESTED. The bell rings in the entrance hall. A sponge on the left, a pail on the right, and each guest minds one thing: the dog hunts colour, the Stitcher needs a shadow, the Blank steals the blue. Change, and change again.",
+   "who": [
+    "hound ×3",
+    "stitcher ×1",
+    "blank ×1",
+    "phone ×1",
+    "teeth ×1",
+    "clacker ×1"
+   ]
+  },
+  {
+   "id": "leads",
+   "name": "Only the chalk is left",
+   "at": 708.3,
+   "kind": "puzzle",
+   "heat": 4,
+   "is": "new",
+   "idea": "The school door, the stoop, the yard: but the yard is gone. Only the chalk has stayed, and now the leads of the dogs are the ground he walks on. They sway as they did: cross where two of them meet. A heart on the first lead."
+  },
+  {
+   "id": "gone",
+   "name": "Somebody has got up",
+   "at": 749.9,
+   "kind": "travel",
+   "heat": 2,
+   "is": "new",
+   "idea": "In the child's drawing the chair is empty. White soles of chalk lead away from it to the gate, one after the other, as far apart as an old man steps: they are the last of the ground."
+  },
+  {
+   "id": "terrace",
+   "name": "It comes in from the sides",
+   "at": 768.4,
+   "kind": "fight",
+   "heat": 8,
+   "is": "changed",
+   "idea": "The white on both sides leaves eight metres between the tables. New: a Kite is tied to the last of them, and its string goes when a brush takes the table.",
+   "who": [
+    "blank ×1",
+    "latchjaw ×1",
+    "kite ×1"
+   ]
+  },
+  {
+   "id": "set",
+   "name": "Set for two",
+   "at": 781.0,
+   "kind": "quiet",
+   "heat": 1,
+   "is": "new",
+   "idea": "A small table at the edge of the white, a board laid for two, a glass of tea, still warm. He stands under the lamp at last. Before him the round square is drawn, slowly, once around, for as long as nobody hurries it. A heart and a star."
+  },
+  {
+   "id": "chair",
+   "name": "The Empty Chair",
+   "at": 784.9,
+   "kind": "boss",
+   "heat": 10,
+   "is": "kept",
+   "idea": "On a round square that the white makes smaller. Three last buckets give ground, and show who sits there.",
+   "who": [
+    "chair ×1"
+   ]
+  }
+ ],
+ "sights": [
+  {
+   "from": {
+    "x": 0,
+    "z": 4
+   },
+   "to": {
+    "x": 71.3,
+    "z": 201.7
+   },
+   "label": "The one lamp, small in the white"
+  },
+  {
+   "from": {
+    "x": 45.1,
+    "z": 163.2
+   },
+   "to": {
+    "x": 71.3,
+    "z": 201.7
+   },
+   "label": "The lamp through the empty gate"
+  },
+  {
+   "from": {
+    "x": 13.1,
+    "z": 85.2
+   },
+   "to": {
+    "x": 36.7,
+    "z": 89.6
+   },
+   "label": "The square through the windows, wiped"
+  }
+ ],
+ "loops": [
+  {
+   "from": {
+    "x": 52.2,
+    "z": 87.5
+   },
+   "to": {
+    "x": 42.6,
+    "z": 73.5
+   },
+   "label": "the square again, white"
+  },
+  {
+   "from": {
+    "x": 25.7,
+    "z": 142.7
+   },
+   "to": {
+    "x": 29.6,
+    "z": 162.3
+   },
+   "label": "the yard again, only its chalk"
+  }
+ ],
+ "gifts": [
+  {
+   "what": "star",
+   "x": 46.8,
+   "z": 87.6,
+   "y": 0,
+   "about": "old"
+  },
+  {
+   "what": "star",
+   "x": 23.1,
+   "z": 115.9,
+   "y": 0,
+   "about": "Behind the third front, seen through its window"
+  },
+  {
+   "what": "star",
+   "x": 40.0,
+   "z": 88.6,
+   "y": -1.4,
+   "about": "In the fountain, once it runs with paint"
+  },
+  {
+   "what": "star",
+   "x": 46.2,
+   "z": 127.1,
+   "y": 1.8,
+   "about": "old"
+  },
+  {
+   "what": "star",
+   "x": 96.2,
+   "z": 144.1,
+   "y": 0,
+   "about": "In the class room, behind the last desks"
+  },
+  {
+   "what": "heart",
+   "x": 35.9,
+   "z": 152.8,
+   "y": 0,
+   "about": "Second visit: on the first lead"
+  },
+  {
+   "what": "heart",
+   "x": 55.6,
+   "z": 175.5,
+   "y": 0,
+   "about": "Set for two"
+  },
+  {
+   "what": "star",
+   "x": 50.2,
+   "z": 179.6,
+   "y": 0,
+   "about": "Set for two"
+  }
+ ],
+ "pale": "What it means to have no colour (from `sponge` on; before that a stroke only leaves its patch): a sponge, or a Blank's stroke that hits him, takes it for 12 s or until a pail of blue pours over him. His shots count 0.4 (`foe.guard`, set anew in every step), and coat and hat are drawn as pencil lines. Desks do not open. Hounds, Teeth and Clack-Dummy go to where they last saw colour. The Stitcher's pin finds no shadow. Blanks and the Phone find him all the same, so that it is no way to sleep through a fight.",
+ "mixtures": [
+  "Kite: alone (lot), with Teeth (house), two with a Phone (roof), with three he knows (terrace).",
+  "What each asks: Blank: mind your cover; Hound: mind your back; Kite: look up; Stitcher: mind your shadow; Formalin: mind your feet; Phone: do not stay; Eavesdropper: do not shoot too much; Washing: mind the lines.",
+  "New in this level: kite, washing, formalin, stitcher, clacker, phone, teeth."
+ ],
+ "moves": [
+  "No old coordinate moves: canvas, street, square, alley, yard, terrace, round square, the Chair's scene and its place stay. Only the metres along the way change.",
+  "Small square: two doors, 3.4 m wide, in the row on his right (now one wall from 53 to 77 m along the street): at 74.5 m the way out, at 60.5 m the way back. The bench at 61 m goes; the tree stays.",
+  "`paint` no longer ends with the bridge for good: its slabs go again in `taken` and come back in `own`. Buckets hang there a second time, for the champion.",
+  "School yard: a small door in the school wall on his left at 29 m; the painted school door at the stoop (10 m) becomes a real one. The far gate opens in `nothing` onto white, and can be walked through only in `leads`.",
+  "The white follows one line (`SPINE`) today. It needs a line of its own for each of the three turns, its holds told by beat, and a yard that is white but for strips (as the islands on the round square are now).",
+  "Rules that ask for part numbers (`w.part > 4`) or that use `pathTo` for the square and the yard, walked twice now, must ask for the beat.",
+  "The rubbed-out house stands three floors above one another (0, 3.5 and 7 m): `storeys` for the light. In the school no room lies above another.",
+  "BOUNDS of light and paint grow from about 90 by 220 m to about 190 by 220 m."
+ ],
+ "pictures": {
+  "street-dyers-yard": "Not painted; built from its text. Taken: the ramp down, twelve vats that are the only light and colour the walls, hoists with an amber hook, the cloths, the second ramp under the swirling sky. Different: the vats stand in two loose rows, so that one can go round each.",
+  "street-rubbed-out-house": "Not painted; built from its text. Taken: the floor plan in pencil on bare ground, pails on long ropes, the stair without a rail, one warm window, the Kite with its peg, black roofs. Different: the pieces come back in their own colours, and the coffee house's lamp is seen from the floor above and not from the ground.",
+  "street-map-room": "Not painted; built from its text. Taken: provinces as slabs that fade and leave a hole, the river without a break, blackboard and globe, cold light from tall windows. Different: the river enters at the side of the room, and the border of a province burns ember before it goes."
+ },
+ "differs": [
+  "The rubbed-out house's part begins on the first floor, once it has come back: before that the stretch without a new place to go on from was longer than 95 m.",
+  "Two hearts lie on the way instead of eleven, most in the last part; each new part heals 40. From the vats on fights have a second wave that comes out near him, from two sides.",
+  "Ordinary nightmares feel 0.85 to 0.75 of a shot from the dyers' yard on, the champion 0.65 while it is bare and 1 while it wears paint, the Chair 0.75.",
+  "\"Everybody out\" has six at once at most: with seven it was a wall.",
+  "Whoever is cut off from him for seven seconds gets up again near him, so that no fight waits for somebody behind a door.",
+  "The drawn stair is paper that shines by itself: he sees each step before he treads on it.",
+  "He is never without colour outside the school.",
+  "Late arrivals come out 4.6 m from him, before him and at his side by turns.",
+  "The lamp hangs on a mast over the coffee house. It is not to be seen from the catwalk nor from the third floor: houses stand before it.",
+  "The Kite over the house comes 2.6 s after the part has begun, so that the place is seen first.",
+  "Second waves come only when everybody of the first has come and few of them are left; before, they came all at once. From the dyers on they are larger than planned.",
+  "The first door of the row falls shut behind him once he is through the house, so that nobody runs back into the lane.",
+  "Between two attacks nightmares rest for a shorter while the further he comes, most of all from the school yard to its roof; the last part is left as it was."
+ ]
+}

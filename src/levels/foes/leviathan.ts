@@ -174,7 +174,7 @@ const breath: Attack<Own> = {
     if (k < 0 || Math.hypot(hx - dx * k, hz - dz * k) > STREAM.wide + 0.3 || from.y + (to.y - from.y) * k > hero.y + 2) return;
     // Low behind something it finds nobody.
     if (!isClear(w, [from.x, from.y, from.z], [hero.x, hero.y + 0.7, hero.z])) return;
-    if (hurt(w, 18, from, 6)) foe.struck = true;
+    if (hurt(w, 24, from, 6)) foe.struck = true;
   },
 };
 const WAVE_WIDE = 11;
@@ -195,12 +195,12 @@ const wave: Attack<Own> = {
       foe.own.gap = free;
       const [sin, cos] = [Math.sin(foe.heading), Math.cos(foe.heading)];
       for (const [from, to] of [[-WAVE_WIDE, free - 1.4], [free + 1.4, WAVE_WIDE]] as const) {
-        layZone(w, foe, ahead(foe, 1.7, (from + to) / 2), { kind: "leviathan-wave", hw: (to - from) / 2, hd: 0.5, turn: foe.heading, warn: hits - locks, lasts: 3.1, damage: 16, push: 7, vx: sin * WAVE_FAST, vz: cos * WAVE_FAST });
+        layZone(w, foe, ahead(foe, 1.7, (from + to) / 2), { kind: "leviathan-wave", hw: (to - from) / 2, hd: 0.5, turn: foe.heading, warn: hits - locks, lasts: 3.1, damage: 20, push: 7, vx: sin * WAVE_FAST, vz: cos * WAVE_FAST });
       }
     }
     if (!passes(at - dt, dt, hits)) return;
     blow(w, foe, outside(foe, [3.4 * sideOf(foe), 0, 1.2]));
-    if (meetsHim(w, foe)) hurt(w, 16, foe, 7);
+    if (meetsHim(w, foe)) hurt(w, 20, foe, 7);
   },
 };
 export const WAVE_FAST = 7;
@@ -224,7 +224,7 @@ const spit: Attack<Own> = {
         break;
       }
       throwBolt(w, foe, from, lob(from, to, lasts, 9), {
-        kind: "leviathan-spit", damage: 12, r: 0.32, weight: 9, lasts: 3, health: 14, push: 3,
+        kind: "leviathan-spit", damage: 14, r: 0.32, weight: 9, lasts: 3, health: 14, push: 3,
         leaves: { kind: "leviathan-oil", by: foe.id, r: 1.3, warn: 0.35, lasts: 5, damage: 8, every: 0.8 },
       });
     });
@@ -368,7 +368,7 @@ function gripVolumes(foe: Leviathan): Volume[] {
 }
 
 const plan: BossPlan<Own> = {
-  attacks: { bite, breath, wave, spit, coil, dive, surface, arrive, rage }, keeps: 8, pause: [1.2, 0.85], falters: 220, hide: 0.4, turns: 0.05, pieces: PIECES,
+  attacks: { bite, breath, wave, spit, coil, dive, surface, arrive, rage }, keeps: 8, pause: [0.9, 0.55], falters: 220, hide: 0.4, turns: 0.05, pieces: PIECES,
   // Angrier, it goes below at once.
   changes(w, foe) {
     foe.own.stays = Math.max(foe.own.stays, 1);
@@ -433,7 +433,7 @@ function atMark(foe: Leviathan, points: number): number {
   return foe.health > mark * health ? foe.health - mark * health : points * DULL;
 }
 
-const TUNE = { ...PLAIN, radius: 1, weakRadius: 0.44, faces: 1 as const, health: 700, speed: 0, rise: ACTS.rise.seconds, stagger: ACTS.stagger.seconds, tall: 6, heavy: true, rooted: true };
+const TUNE = { ...PLAIN, radius: 1, weakRadius: 0.44, faces: 1 as const, health: 780, speed: 0, rise: ACTS.rise.seconds, stagger: ACTS.stagger.seconds, tall: 6, heavy: true, rooted: true };
 const MARKS = [0.5] as const;
 const BARS: readonly Bar[] = [
   { title: "The Leviathan", health: TUNE.health, marks: MARKS },

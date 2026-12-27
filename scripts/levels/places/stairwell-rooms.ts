@@ -736,12 +736,13 @@ export function rooms(site: Site): void {
   // Along the ledge they hang high, as he is seen from close to the wall there.
   for (const [deg, y] of [[47, 3.9], [16, 3.9], [-18, 2.6]] as const) sconce(site, deg, y);
   for (const [deg, y] of [[-95, 0.6], [-118, -0.4], [-140, -1], [-172.4, -0.2], [-213, -1.1], [-235, -2.4], [-262, -3.8], [-283, -4.9]] as const) sconce(site, deg, y);
-  for (const [deg, y] of [[-386, -6.1], [-412, -7.7], [-122, -9.4], [-160, -9.4], [-204, -9.4], [-239, -9.4], [-276, -9.4], [-318, -9.8], [-335, -10.8]] as const) sconce(site, deg, y);
+  for (const [deg, y] of [[-386, -6.1], [-412, -7.7], [-122, -9.4], [-160, -9.4], [-204, -9.4], [-231, -9.4], [-276, -9.4], [-318, -9.8], [-335, -10.8]] as const) sconce(site, deg, y);
   for (const deg of [-343.6, -354, -366, -378, -391]) sconce(site, deg, -11.35, 16, 0.85, 8);
-  for (const deg of [-405, -421, -438, -455, -472]) sconce(site, deg, Y.hanging + ((Y.dial - Y.hanging) * (deg - TURN.far[1])) / (TURN.foot - TURN.far[1]) + 2.5, 16, 0.75, 7.5);
-  for (const deg of [-486, -520, -558, -594, -632, -672, -710]) candles(site, P(15.55, deg, Y.dial), 3 + Math.floor(next() * 3), 0.6, 7);
+  // Before the door that leads out, and beside the one through which he comes back.
+  for (const [deg, y] of [[-405, -11.8], [-412.6, -12.5], [-427.6, -12.6], [-489.5, -19.3]] as const) sconce(site, deg, y, 16, 0.95, 8);
+  for (const deg of [-497, -520, -558, -594, -632, -672, -710]) candles(site, P(15.55, deg, Y.dial), 3 + Math.floor(next() * 3), 0.6, 7);
   // Burnt down along the edge of the ways, where nobody treads.
-  for (const [r, deg, y] of [[14.3, -11.5, Y.attic], [6.8, -57, Y.attic], [9.1, -137, Y.landing], [6.75, -168, Y.landing], [6.7, -200, Y.landing], [6.8, -296, Y.gallery], [6.7, -340, Y.gallery], [14.5, -441, Y.gears], [14.6, -307, Y.gears], [15.4, -400.5, Y.hanging], [14.6, 38, Y.attic], [14.6, 62, Y.attic]] as const) candles(site, P(r, deg, y + 0.01), 3 + Math.floor(next() * 3), 0.55, 6.5);
+  for (const [r, deg, y] of [[14.3, -11.5, Y.attic], [6.8, -57, Y.attic], [9.1, -137, Y.landing], [6.75, -168, Y.landing], [6.7, -200, Y.landing], [6.8, -296, Y.gallery], [6.7, -340, Y.gallery], [14.5, -441, Y.gears], [14.6, -307.6, Y.gears], [15.4, -400.5, Y.hanging], [14.6, 38, Y.attic], [14.6, 62, Y.attic]] as const) candles(site, P(r, deg, y + 0.01), 3 + Math.floor(next() * 3), 0.55, 6.5);
   // Wheels that were taken out of the works once lean on the walls and lie on the ledges.
   const spare = (deg: number, y: number, size: number, lean: number, r: number, tone = TONE.brass): void => {
     const base = wallPlane(r, deg, y);
@@ -753,5 +754,4 @@ export function rooms(site: Site): void {
   spare(-131, Y.landing, 0.62, 0.22, 14.95, TONE.rust);
   spare(-211.6, Y.landing, 0.8, 0.2, 14.95);
   spare(-438, Y.gears, 0.7, 0.2, 14.95, TONE.brassDark);
-  spare(-305, Y.gears, 0.6, 0.2, 14.95);
 }

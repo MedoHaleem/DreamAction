@@ -10,7 +10,8 @@ import { type Mood, setSky } from "../mood";
 import type { Kit, Scene, Shown, Thing } from "../things";
 import { COLD_TUBES } from "./pharmacy-back";
 import { below, relays } from "./pharmacy-below-moves";
-import { NIGHTS, RAGE, SKIES } from "./pharmacy-moods";
+import { AMBERS, createLongMoves, isNight, watchThis } from "./pharmacy-long-moves";
+import { ASIDES, NIGHTS, RAGE, SKIES } from "./pharmacy-moods";
 import type { Ceiling, Lights, Spark } from "./pharmacy-paint";
 import { clerk, head, KINDS, NECK, seated, standing } from "./pharmacy-people";
 import {
@@ -50,8 +51,9 @@ const airOf = ({ air, haze, below, above, moon, from }: Mood): Air => ({
   uAirTint: hex(air), uAirHow: [haze.clear, haze.each, haze.most], uBelow: hex(below), uAbove: hex(above), uMoonlight: hex(moon), uMoonFrom: new THREE.Vector3(...from).normalize().toArray(),
 });
 /** Changes the air on the way from room to room, as the light fails and as the last one rages. */
-function breathe({ view }: Kit): (z: number, light: number, rage: number) => void {
+function breathe({ view }: Kit): (x: number, z: number, light: number, rage: number) => void {
   const nights = NIGHTS.map(({ mood, z, over }) => ({ air: airOf(mood), z, over }));
+  const asides = ASIDES.map(({ mood, x, z, open }) => ({ air: airOf(mood), x, z, open: open === true }));
   const red = airOf({ ...NIGHTS.at(-1)!.mood, ...RAGE });
   const street = view.shared.tSky!.value as THREE.Texture;
   setSky(view, SKIES.storm);
@@ -59,14 +61,20 @@ function breathe({ view }: Kit): (z: number, light: number, rage: number) => voi
   setSky(view, SKIES.rage);
   const wild = view.shared.tSky!.value as THREE.Texture;
   view.shared.tSky!.value = street;
-  return (z, light, rage) => {
-    view.shared.tSky!.value = z < 0.2 ? street : rage > 0.02 ? wild : storm;
+  return (x, z, light, rage) => {
+    const gaps = asides.map((one) => Math.hypot(Math.max(0, one.x[0] - x, x - one.x[1]), Math.max(0, one.z[0] - z, z - one.z[1])));
+    const outside = asides.some(({ open }, i) => open && gaps[i]! < 1.2);
+    view.shared.tSky!.value = outside || (z < 0.2 && Math.abs(x) < 9) ? street : rage > 0.02 ? wild : storm;
     for (const name of Object.keys(red) as (keyof Air)[]) {
       const now = [...nights[0]!.air[name]];
       for (const night of nights.slice(1)) {
         const k = soft((z - night.z) / night.over + 0.5);
         for (let n = 0; n < 3; n++) now[n] = mix(now[n]!, night.air[name][n]!, k);
       }
+      asides.forEach((one, i) => {
+        const k = 1 - soft(gaps[i]! / 2.4);
+        if (k > 0) for (let n = 0; n < 3; n++) now[n] = mix(now[n]!, one.air[name][n]!, k);
+      });
       for (let n = 0; n < 3; n++) {
         now[n] = mix(now[n]!, red[name][n]!, rage);
         if (name !== "uAirHow" && name !== "uMoonFrom") now[n]! *= mix(name === "uAirTint" ? 0.06 : 0.09, 1, light);
@@ -110,7 +118,7 @@ function people(kit: Kit): (scene: Scene, own: PharmacyOwn) => void {
   return ({ w, hero, eye, dream }, own) => {
     const dt = clamp(w.time - last);
     last = w.time;
-    const [hall, frozen] = [eye[2] > -12 && eye[2] < 66, eye[2] > 134 && eye[2] < 170];
+    const [hall, frozen] = [eye[2] > -12 && eye[2] < 66 && Math.abs(eye[0]) < 15, eye[2] > 134 && eye[2] < 170 && Math.abs(eye[0]) < 15];
     for (const one of [...stand, ...sit, ...heads]) one.clear();
     if (hall || frozen) {
       const everybody = soft((own.board.his ?? 0) / 0.5);
@@ -146,7 +154,7 @@ const STROKES: Readonly<Record<string, readonly [x: number, y: number, up: boole
 function board(kit: Kit): (scene: Scene, own: PharmacyOwn) => void {
   const [lit, unlit] = [kit.thing(segment(true), 14), kit.thing(segment(false), 14)];
   const [at, own_] = [new THREE.Matrix4(), new THREE.Matrix4()];
-  return ({ clock }, { board: { shows, t: called, his } }) => {
+  return ({ w, clock }, { board: { shows, t: called, his } }) => {
     // His own number blinks as the others did.
     const t = his !== null && his < 9 ? BOARD.counts + his : called;
     lit.clear();
@@ -159,7 +167,8 @@ function board(kit: Kit): (scene: Scene, own: PharmacyOwn) => void {
         at.makeRotationY(Math.PI).setPosition(n === 0 ? 0.75 : -0.75, 4.95, 43 - 0.02).multiply(own_.makeTranslation(x * 0.82, y * 0.74, 0));
         if (up) at.multiply(own_.makeRotationZ(Math.PI / 2));
         at.multiply(own_.makeScale(0.74, 0.95, 1));
-        (on && !lame && DIGITS[digit]!.includes(name) ? lit : unlit).put(at);
+        // By night nobody is called any more.
+        (on && !lame && !isNight(w) && DIGITS[digit]!.includes(name) ? lit : unlit).put(at);
       }
     });
     lit.show();
@@ -244,7 +253,7 @@ function carried(kit: Kit): (scene: Scene, own: PharmacyOwn) => void {
     const { w, k, clock, eye, hero, mover, dt } = scene;
     const staged = stagedNow(scene);
     for (const one of everything) one.clear();
-    const near = (z0: number, z1: number): boolean => eye[2] > z0 && eye[2] < z1;
+    const near = (z0: number, z1: number): boolean => eye[2] > z0 && eye[2] < z1 && Math.abs(eye[0]) < 16;
     for (const [thing, name] of single) thing.put(outOfPose(mover(name), at));
     if (near(38, 98)) {
       own.pairs.forEach(({ state, open }, i) => {
@@ -333,7 +342,7 @@ function machinery(kit: Kit): (scene: Scene, own: PharmacyOwn) => void {
     small[i % 3]!.put(at.compose(place.set(x, up, z), spin.setFromEuler(turn.set(ax, ay, az, "YXZ")), scale.set(w, h, d)));
   return ({ eye, dream, clock }, own) => {
     for (const one of things) one.clear();
-    const near = (z0: number, z1: number): boolean => eye[2] > z0 && eye[2] < z1;
+    const near = (z0: number, z1: number): boolean => eye[2] > z0 && eye[2] < z1 && Math.abs(eye[0]) < 16;
     if (near(80, 140)) {
       const [stepA, stepB] = [0.5, 0.5];
       const [countA, countB] = [Math.round((a.half * 2) / stepA), Math.round((b.z1 - b.z0) / stepB)];
@@ -482,7 +491,7 @@ export interface Room {
 export function createMoves(kit: Kit, { ceiling, lights, uCold }: Room): Shown & { draws: readonly string[] } {
   const queue = bands(kit);
   const [folk, count, moved, runs, desk, small, air] = [people(kit), board(kit), carried(kit), machinery(kit), counter(kit), sparks(kit), breathe(kit)];
-  const [under, calls] = [below(kit), relays(kit)];
+  const [under, calls, long] = [below(kit), relays(kit), createLongMoves(kit)];
   const [leaf, ringer] = [kit.thing(door()), kit.thing(bell())];
   const at = new THREE.Matrix4();
   let [rung, rage, last] = [-9, 0, 0];
@@ -518,17 +527,21 @@ export function createMoves(kit: Kit, { ceiling, lights, uCold }: Room): Shown &
     const staged = stagedNow(scene);
     const red = staged?.rage ?? rage;
     ceiling.rage(red);
-    const inCold = eye[2] > 137 && eye[2] < 166;
+    const inMiddle = Math.abs(eye[0]) < 9.4;
+    const inCold = inMiddle && eye[2] > 137 && eye[2] < 166;
     // Down in the shaft and the passage the air is that of the cellar, although the hall lies over them.
     const down = eye[2] > 176 ? eye[2] + 18 * soft((-eye[1] - 0.2) / 1.6) : eye[2];
     const inCellar = eye[2] > CELLAR.z0 - 2 && eye[1] < 2;
     const left = inCold ? own.light : inCellar ? own.cellar : 1;
-    air(down, left, red);
+    // At his second visit the hall lies in its night light.
+    const night = isNight(w) ? 0.32 : 1;
+    air(eye[0], down, inMiddle && eye[2] > 9 && eye[2] < 44 ? mix(0.35, 1, night) : left, red);
     if (staged) uCold.value.set(165.4, 199, staged.shine, 0);
     else if (inCellar) uCold.value.set(CELLAR.z0, CELLAR.z1, own.cellar, 0);
     else uCold.value.set(137.4, 165.4, own.light, 0);
     const list: Spark[] = [{ x: hero.x, z: hero.z, radius: 3, power: inCold || inCellar ? mix(0.34, 0.55, left) : 0.3, color: GOLD }];
     calls(scene, own, list);
+    long.show(scene, list);
     // The first form smoulders; round the second there is only the light of its bottle.
     if (boss && least) list.push({ x: boss.x, z: boss.z, radius: 6, power: 0.7 * rage + 0.15 * Math.sin(scene.clock * 3), color: RED });
     else if (boss) list.push({ x: boss.x, z: boss.z, radius: 4.2, power: 0.9 + 0.12 * Math.sin(scene.clock * 4), color: AMBER });
@@ -544,15 +557,15 @@ export function createMoves(kit: Kit, { ceiling, lights, uCold }: Room): Shown &
       const far = DRAWER.hd + 1.3;
       list.push({ x: x - Math.sin(turn) * far, z: z - Math.cos(turn) * far, radius: 3.4, power: clamp(t * 3) * 2.4 * (0.85 + 0.15 * Math.sin(scene.clock * 14)), color: amber === null ? RED : AMBER });
     }
-    lights.show(list, [mix(0.05, 1, own.light), mix(0.05, 1, own.cellar)]);
+    lights.show(list, [mix(0.05, 1, own.light), mix(0.05, 1, own.cellar), night]);
   };
   return {
-    show, draws: ["knob", "relay"],
+    show, looks: watchThis, draws: ["knob", "relay", ...AMBERS],
     happen(event, w) {
       if (event.kind === "own" && event.what === "bell") rung = w.time;
       desk.happen?.(event, w);
       queue.happen?.(event, w);
-      return sounds(kit, event);
+      return long.happen(event, w) || sounds(kit, event);
     },
   };
 }

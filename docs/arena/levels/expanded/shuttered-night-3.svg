@@ -1,0 +1,357 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1760 2370" width="1760" height="2370" font-family="Segoe UI, system-ui, sans-serif">
+<title>Blueprint of The Shuttered House. The third night: it moves him</title>
+<defs><marker id="way" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto"><path d="M0 0L10 5L0 10z" fill="#c89211"/></marker><marker id="see" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto"><path d="M0 0L10 5L0 10z" fill="#2c7a7b"/></marker><marker id="loop" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto"><path d="M0 0L10 5L0 10z" fill="#7b3fa0"/></marker></defs>
+<rect width="1760" height="2370" fill="#fff"/>
+<text x="40" y="44" font-size="28" fill="#241f33" font-weight="700">The Shuttered House. The third night: it moves him</text>
+<text x="40" y="70" font-size="14" fill="#241f33" >The house breathes, eight seconds long, and it is making a bed ready for him. Three nights in it, one above the other: in the first the breath moves things, in the second it moves light and</text>
+<text x="40" y="88" font-size="14" fill="#241f33" >water, in the third it moves him. Rooms he knows come back wrong; the last bed is his size.</text>
+<polygon points="736.6,442.1 525,442.1 525,230.5 736.6,230.5" fill="#e6e2da" fill-opacity=".86" stroke="#8d8698" stroke-width="1.4"/>
+<polygon points="724.8,665.5 536.7,665.5 536.7,477.4 724.8,477.4" fill="#e6e2da" fill-opacity=".86" stroke="#8d8698" stroke-width="1.4"/>
+<polygon points="646.1,571.5 615.5,571.5 615.5,442.1 646.1,442.1" fill="#e6e2da" fill-opacity=".86" stroke="#8d8698" stroke-width="1.4"/>
+<polygon points="701.3,794.9 607.3,794.9 607.3,747.8 701.3,747.8" fill="#e6e2da" fill-opacity=".86" stroke="#8d8698" stroke-width="1.4"/>
+<polygon points="795.4,853.6 701.3,853.6 701.3,665.5 795.4,665.5" fill="#f6e3bd" fill-opacity=".86" stroke="#a97717" stroke-width="1.4"/>
+<polygon points="701.3,744.9 595.5,744.9 595.5,664.9 701.3,664.9" fill="#f6e3bd" fill-opacity=".86" stroke="#a97717" stroke-width="1.4"/>
+<polygon points="748.4,856.6 724.8,856.6 724.8,853.1 748.4,853.1" fill="#cfe3f5" fill-opacity=".86" stroke="#2f6ea5" stroke-width="1.4"/>
+<polygon points="760.1,965.3 713.1,965.3 713.1,856 760.1,856" fill="#cfe3f5" fill-opacity=".86" stroke="#2f6ea5" stroke-width="1.4"/>
+<polygon points="942.4,965.3 760.1,965.3 760.1,883 942.4,883" fill="#cfe3f5" fill-opacity=".86" stroke="#2f6ea5" stroke-width="1.4"/>
+<polygon points="1059.9,983 942.4,983 942.4,859.5 1059.9,859.5" fill="#cfe3f5" fill-opacity=".86" stroke="#2f6ea5" stroke-width="1.4"/>
+<polygon points="1012.9,859.5 989.4,859.5 989.4,856 1012.9,856" fill="#cfe3f5" fill-opacity=".86" stroke="#2f6ea5" stroke-width="1.4"/>
+<polygon points="1059.9,856.6 930.6,856.6 930.6,664.9 1059.9,664.9" fill="#cfe3f5" fill-opacity=".86" stroke="#2f6ea5" stroke-width="1.4"/>
+<polygon points="1065.8,665.5 936.5,665.5 936.5,536.2 1065.8,536.2" fill="#cfe3f5" fill-opacity=".86" stroke="#2f6ea5" stroke-width="1.4"/>
+<polygon points="1018.8,536.2 983.5,536.2 983.5,403.4 1018.8,403.4" fill="#cfe3f5" fill-opacity=".86" stroke="#2f6ea5" stroke-width="1.4"/>
+<polygon points="1065.8,403.9 901.2,403.9 901.2,177 1065.8,177" fill="#cfe3f5" fill-opacity=".86" stroke="#2f6ea5" stroke-width="1.4"/>
+<polygon points="783.6,406.9 577.9,406.9 577.9,201.1 783.6,201.1" fill="#cfe3f5" fill-opacity=".86" stroke="#2f6ea5" stroke-width="1.4"/>
+<polygon points="671.9,430.4 636.7,430.4 636.7,406.9 671.9,406.9" fill="#cfe3f5" fill-opacity=".86" stroke="#2f6ea5" stroke-width="1.4"/>
+<polygon points="774.8,474.5 553.8,474.5 553.8,429.8 774.8,429.8" fill="#cfe3f5" fill-opacity=".86" stroke="#2f6ea5" stroke-width="1.4"/>
+<polygon points="774.8,665.5 733.7,665.5 733.7,473.9 774.8,473.9" fill="#cfe3f5" fill-opacity=".86" stroke="#2f6ea5" stroke-width="1.4"/>
+<polygon points="536.7,759.6 477.9,759.6 477.9,689 536.7,689" fill="#e6e2da" fill-opacity=".86" stroke="#8d8698" stroke-width="1.4"/>
+<polygon points="607.3,830.1 477.9,830.1 477.9,736.1 607.3,736.1" fill="#e6e2da" fill-opacity=".86" stroke="#8d8698" stroke-width="1.4"/>
+<polygon points="889.4,259.9 854.2,259.9 854.2,201.1 889.4,201.1" fill="#cfe3f5" fill-opacity=".86" stroke="#2f6ea5" stroke-width="1.4"/>
+<polygon points="830.7,259.9 795.4,259.9 795.4,201.1 830.7,201.1" fill="#cfe3f5" fill-opacity=".86" stroke="#2f6ea5" stroke-width="1.4"/>
+<circle cx="160.5" cy="642" r="73.5" fill="#cfe3f5" fill-opacity=".86" stroke="#2f6ea5" stroke-width="1.4"/>
+<polygon points="466.2,453.9 407.4,453.9 407.4,383.4 466.2,383.4" fill="#e6e2da" fill-opacity=".86" stroke="#8d8698" stroke-width="1.4"/>
+<polygon points="536.7,689 383.9,689 383.9,453.9 536.7,453.9" fill="#f6e3bd" fill-opacity=".86" stroke="#a97717" stroke-width="1.4"/>
+<polygon points="436.8,836 401.5,836 401.5,691.4 436.8,691.4" fill="#cfe3f5" fill-opacity=".86" stroke="#2f6ea5" stroke-width="1.4"/>
+<polygon points="430.9,692 407.4,692 407.4,688.5 430.9,688.5" fill="#cfe3f5" fill-opacity=".86" stroke="#2f6ea5" stroke-width="1.4"/>
+<polygon points="460.3,953.6 331,953.6 331,836 460.3,836" fill="#cfe3f5" fill-opacity=".86" stroke="#2f6ea5" stroke-width="1.4"/>
+<polygon points="331,918.3 272.2,918.3 272.2,883 331,883" fill="#cfe3f5" fill-opacity=".86" stroke="#2f6ea5" stroke-width="1.4"/>
+<polygon points="247.5,914.8 224,914.8 224,886.6 247.5,886.6" fill="#cfe3f5" fill-opacity=".86" stroke="#2f6ea5" stroke-width="1.4" stroke-dasharray="6 4"/>
+<polygon points="199.3,914.8 175.8,914.8 175.8,886.6 199.3,886.6" fill="#cfe3f5" fill-opacity=".86" stroke="#2f6ea5" stroke-width="1.4" stroke-dasharray="6 4"/>
+<polygon points="201.7,864.2 173.4,864.2 173.4,840.7 201.7,840.7" fill="#cfe3f5" fill-opacity=".86" stroke="#2f6ea5" stroke-width="1.4" stroke-dasharray="6 4"/>
+<polygon points="219.3,816 125.2,816 125.2,765.5 219.3,765.5" fill="#cfe3f5" fill-opacity=".86" stroke="#2f6ea5" stroke-width="1.4"/>
+<polygon points="178.1,765.5 142.9,765.5 142.9,713.7 178.1,713.7" fill="#cfe3f5" fill-opacity=".86" stroke="#2f6ea5" stroke-width="1.4"/>
+<polygon points="178.1,570.3 142.9,570.3 142.9,518.6 178.1,518.6" fill="#cfe3f5" fill-opacity=".86" stroke="#2f6ea5" stroke-width="1.4"/>
+<polygon points="189.9,518.6 131.1,518.6 131.1,365.7 189.9,365.7" fill="#cfe3f5" fill-opacity=".86" stroke="#2f6ea5" stroke-width="1.4"/>
+<polygon points="242.8,418.6 189.9,418.6 189.9,371.6 242.8,371.6" fill="#cfe3f5" fill-opacity=".86" stroke="#2f6ea5" stroke-width="1.4"/>
+<polygon points="360.4,500.9 242.8,500.9 242.8,342.2 360.4,342.2" fill="#cfe3f5" fill-opacity=".86" stroke="#2f6ea5" stroke-width="1.4"/>
+<polygon points="383.9,489.2 360.4,489.2 360.4,465.7 383.9,465.7" fill="#cfe3f5" fill-opacity=".86" stroke="#2f6ea5" stroke-width="1.4"/>
+<polygon points="736.6,383.4 395.6,383.4 395.6,230.5 736.6,230.5" fill="#e6e2da" fill-opacity=".86" stroke="#8d8698" stroke-width="1.4"/>
+<polygon points="771.9,500.9 724.8,500.9 724.8,444.5 771.9,444.5" fill="#e6e2da" fill-opacity=".86" stroke="#8d8698" stroke-width="1.4"/>
+<polygon points="724.8,477.4 466.2,477.4 466.2,444.5 724.8,444.5" fill="#e6e2da" fill-opacity=".86" stroke="#8d8698" stroke-width="1.4"/>
+<polygon points="536.7,444.5 466.2,444.5 466.2,442.1 536.7,442.1" fill="#e6e2da" fill-opacity=".86" stroke="#8d8698" stroke-width="1.4"/>
+<polygon points="536.7,442.1 477.9,442.1 477.9,383.4 536.7,383.4" fill="#e6e2da" fill-opacity=".86" stroke="#8d8698" stroke-width="1.4"/>
+<polygon points="771.9,665.5 724.8,665.5 724.8,630.3 771.9,630.3" fill="#e6e2da" fill-opacity=".86" stroke="#8d8698" stroke-width="1.4"/>
+<polygon points="771.9,630.3 724.8,630.3 724.8,500.9 771.9,500.9" fill="#f6e3bd" fill-opacity=".86" stroke="#a97717" stroke-width="1.4"/>
+<polyline points="748.4,630.5 748.4,500.9 748.4,461 701.3,461 548.5,461 507.3,461 507.3,442.1 507.3,383.4 548.5,318.7 713.1,318.7 713.1,254 477.9,254 436.8,301.1 436.8,383.4 436.8,453.9 419.2,500.9 501.5,536.2 501.5,618.5 454.4,623.2 419.2,642 419.2,689 419.2,836 419.2,868.9 436.8,906.6 383.9,906.6 354.5,868.9 345.1,900.7 331,900.7 274.6,900.7 187.6,900.7 187.6,806.6 160.5,783.1 160.5,765.5 160.5,713.7 168.7,642 160.5,570.3 160.5,518.6 160.5,395.1 242.8,395.1 289.8,395.1 310.4,385.7 351,395.1 351,442.1 354.5,477.4 407.4,477.4 454.4,506.8 495.6,548 495.6,630.3 507.3,689 507.3,759.6 507.3,806.6 569.1,806.6 569.1,753.7 583.8,771.3 607.3,771.3 701.3,771.3 771.9,771.3 771.9,830.1 736.6,830.1 736.6,856.6 736.6,894.8 801.3,894.8 821.8,924.2 842.4,953.6 863,924.2 883.6,894.8 942.4,906.6 971.7,921.8 971.7,883 1001.1,871.3 1001.1,856.6 995.3,836 995.3,665.5 1001.1,642 1036.4,624.4 1036.4,577.4 1001.1,553.8 1001.1,536.2 994.7,500.9 994.7,448 1001.1,403.9 1001.1,383.4 1042.3,377.5 1027,312.8 971.7,289.3 960,224.6 901.2,230.5 842.4,230.5 783.6,230.5 724.8,265.8 603.7,283.4 654.3,371.6 654.3,430.4 572,453.9 754.2,453.9 754.2,477.4 754.2,665.5 724.8,694.9 654.3,694.9 630.8,694.9 630.8,665.5 630.8,630.3 630.8,630.3 630.8,590.3 630.8,575 630.8,571.5 630.8,442.1 630.8,406.9 630.8,324.6" fill="none" stroke="#c89211" stroke-width="3" stroke-linejoin="round" marker-end="url(#way)"/>
+<text x="595.5" y="477" font-size="11" fill="#241f33" text-anchor="middle" paint-order="stroke" stroke="#fff" stroke-width="3">Ash Rim</text>
+<text x="566.1" y="322.9" font-size="11" fill="#241f33" text-anchor="middle" paint-order="stroke" stroke="#fff" stroke-width="3">Wax Chapel</text>
+<text x="460.3" y="587.5" font-size="11" fill="#241f33" text-anchor="middle" paint-order="stroke" stroke="#fff" stroke-width="3">Flue Foundry</text>
+<text x="542.6" y="799.1" font-size="11" fill="#241f33" text-anchor="middle" paint-order="stroke" stroke="#fff" stroke-width="3">Linen Vault</text>
+<text x="748.4" y="775.6" font-size="11" fill="#241f33" text-anchor="middle" paint-order="stroke" stroke="#fff" stroke-width="3">Dry Well Court</text>
+<text x="630.8" y="587.5" font-size="11" fill="#241f33" text-anchor="middle" paint-order="stroke" stroke="#fff" stroke-width="3">Shaft and Kept Bed</text>
+<text x="630.8" y="352.3" font-size="11" fill="#241f33" text-anchor="middle" paint-order="stroke" stroke="#fff" stroke-width="3">Cistern</text>
+<text x="419.2" y="779.7" font-size="11" fill="#241f33" text-anchor="middle" paint-order="stroke" stroke="#fff" stroke-width="3">The Throat</text>
+<text x="395.6" y="910.8" font-size="11" fill="#241f33" text-anchor="middle" paint-order="stroke" stroke="#fff" stroke-width="3">Drifting Room</text>
+<text x="172.3" y="806.7" font-size="11" fill="#241f33" text-anchor="middle" paint-order="stroke" stroke="#fff" stroke-width="3">Hung Beds' far bank</text>
+<text x="160.5" y="658" font-size="11" fill="#241f33" text-anchor="middle" paint-order="stroke" stroke="#fff" stroke-width="3">The Iron Lung</text>
+<text x="160.5" y="458.1" font-size="11" fill="#241f33" text-anchor="middle" paint-order="stroke" stroke="#fff" stroke-width="3">Where Nothing Breathes</text>
+<text x="301.6" y="437.6" font-size="11" fill="#241f33" text-anchor="middle" paint-order="stroke" stroke="#fff" stroke-width="3">Cinder Yard</text>
+<text x="851.2" y="940.2" font-size="11" fill="#241f33" text-anchor="middle" paint-order="stroke" stroke="#fff" stroke-width="3">Alley of Frames</text>
+<text x="1001.1" y="937.2" font-size="11" fill="#241f33" text-anchor="middle" paint-order="stroke" stroke="#fff" stroke-width="3">First Night Bell</text>
+<text x="995.3" y="776.8" font-size="11" fill="#241f33" text-anchor="middle" paint-order="stroke" stroke="#fff" stroke-width="3">Forty Sleepers</text>
+<text x="1001.1" y="616.9" font-size="11" fill="#241f33" text-anchor="middle" paint-order="stroke" stroke="#fff" stroke-width="3">Nursery of Doors</text>
+<text x="1001.1" y="485.8" font-size="11" fill="#241f33" text-anchor="middle" paint-order="stroke" stroke="#fff" stroke-width="3">Vestibule, made up</text>
+<text x="983.5" y="306.5" font-size="11" fill="#241f33" text-anchor="middle" paint-order="stroke" stroke="#fff" stroke-width="3">Ossuary of Beds</text>
+<text x="680.8" y="320" font-size="11" fill="#241f33" text-anchor="middle" paint-order="stroke" stroke="#fff" stroke-width="3">Third Night Bell</text>
+<text x="664.3" y="468.1" font-size="11" fill="#241f33" text-anchor="middle" paint-order="stroke" stroke="#fff" stroke-width="3">Bars above the Bed</text>
+<text x="748.4" y="618.5" font-size="12" fill="#241f33" font-weight="700" text-anchor="middle" paint-order="stroke" stroke="#fff" stroke-width="3">START</text>
+<circle cx="748.4" cy="613.9" r="10" fill="#4f8f6b" stroke="#fff" stroke-width="1.5"/><text x="748.4" y="617.9" font-size="11" font-weight="700" fill="#fff" text-anchor="middle">59</text>
+<circle cx="748.4" cy="461.2" r="10" fill="#8a63b0" stroke="#fff" stroke-width="1.5"/><text x="748.4" y="465.2" font-size="11" font-weight="700" fill="#fff" text-anchor="middle">60</text>
+<circle cx="507.3" cy="383.4" r="10" fill="#c8622d" stroke="#fff" stroke-width="1.5"/><text x="507.3" y="387.4" font-size="11" font-weight="700" fill="#fff" text-anchor="middle">61</text>
+<circle cx="701.6" cy="254" r="10" fill="#5b7fa8" stroke="#fff" stroke-width="1.5"/><text x="701.6" y="258" font-size="11" font-weight="700" fill="#fff" text-anchor="middle">62</text>
+<circle cx="473.9" cy="258.7" r="10" fill="#4f8f6b" stroke="#fff" stroke-width="1.5"/><text x="473.9" y="262.7" font-size="11" font-weight="700" fill="#fff" text-anchor="middle">63</text>
+<circle cx="436.7" cy="454.2" r="10" fill="#8a63b0" stroke="#fff" stroke-width="1.5"/><text x="436.7" y="458.2" font-size="11" font-weight="700" fill="#fff" text-anchor="middle">64</text>
+<circle cx="501.5" cy="618.3" r="10" fill="#c8622d" stroke="#fff" stroke-width="1.5"/><text x="501.5" y="622.3" font-size="11" font-weight="700" fill="#fff" text-anchor="middle">65</text>
+<circle cx="419.2" cy="689.2" r="10" fill="#5b7fa8" stroke="#fff" stroke-width="1.5"/><text x="419.2" y="693.2" font-size="11" font-weight="700" fill="#fff" text-anchor="middle">66</text>
+<circle cx="419.2" cy="853.8" r="10" fill="#c8622d" stroke="#fff" stroke-width="1.5"/><text x="419.2" y="857.8" font-size="11" font-weight="700" fill="#fff" text-anchor="middle">67</text>
+<circle cx="319.2" cy="900.7" r="10" fill="#8a63b0" stroke="#fff" stroke-width="1.5"/><text x="319.2" y="904.7" font-size="11" font-weight="700" fill="#fff" text-anchor="middle">68</text>
+<circle cx="160.5" cy="725.8" r="10" fill="#b0344b" stroke="#fff" stroke-width="1.5"/><text x="160.5" y="729.8" font-size="11" font-weight="700" fill="#fff" text-anchor="middle">69</text>
+<circle cx="160.5" cy="518.5" r="10" fill="#4f8f6b" stroke="#fff" stroke-width="1.5"/><text x="160.5" y="522.5" font-size="11" font-weight="700" fill="#fff" text-anchor="middle">70</text>
+<circle cx="266.4" cy="395.1" r="10" fill="#c8622d" stroke="#fff" stroke-width="1.5"/><text x="266.4" y="399.1" font-size="11" font-weight="700" fill="#fff" text-anchor="middle">71</text>
+<circle cx="395.9" cy="477.4" r="10" fill="#c8622d" stroke="#fff" stroke-width="1.5"/><text x="395.9" y="481.4" font-size="11" font-weight="700" fill="#fff" text-anchor="middle">72</text>
+<circle cx="507.3" cy="759.7" r="10" fill="#4f8f6b" stroke="#fff" stroke-width="1.5"/><text x="507.3" y="763.7" font-size="11" font-weight="700" fill="#fff" text-anchor="middle">73</text>
+<circle cx="701.2" cy="771.3" r="10" fill="#c8622d" stroke="#fff" stroke-width="1.5"/><text x="701.2" y="775.3" font-size="11" font-weight="700" fill="#fff" text-anchor="middle">74</text>
+<circle cx="763.1" cy="830.1" r="10" fill="#8a63b0" stroke="#fff" stroke-width="1.5"/><text x="763.1" y="834.1" font-size="11" font-weight="700" fill="#fff" text-anchor="middle">75</text>
+<circle cx="801.2" cy="894.8" r="10" fill="#5b7fa8" stroke="#fff" stroke-width="1.5"/><text x="801.2" y="898.8" font-size="11" font-weight="700" fill="#fff" text-anchor="middle">76</text>
+<circle cx="957.9" cy="914.6" r="10" fill="#c8622d" stroke="#fff" stroke-width="1.5"/><text x="957.9" y="918.6" font-size="11" font-weight="700" fill="#fff" text-anchor="middle">77</text>
+<circle cx="996.4" cy="839.9" r="10" fill="#8a63b0" stroke="#fff" stroke-width="1.5"/><text x="996.4" y="843.9" font-size="11" font-weight="700" fill="#fff" text-anchor="middle">78</text>
+<circle cx="1011.1" cy="637.1" r="10" fill="#c8622d" stroke="#fff" stroke-width="1.5"/><text x="1011.1" y="641.1" font-size="11" font-weight="700" fill="#fff" text-anchor="middle">79</text>
+<circle cx="999" cy="524.8" r="10" fill="#4f8f6b" stroke="#fff" stroke-width="1.5"/><text x="999" y="528.8" font-size="11" font-weight="700" fill="#fff" text-anchor="middle">80</text>
+<circle cx="1009.8" cy="382.1" r="10" fill="#c8622d" stroke="#fff" stroke-width="1.5"/><text x="1009.8" y="386.1" font-size="11" font-weight="700" fill="#fff" text-anchor="middle">81</text>
+<circle cx="895.7" cy="230.5" r="10" fill="#5b7fa8" stroke="#fff" stroke-width="1.5"/><text x="895.7" y="234.5" font-size="11" font-weight="700" fill="#fff" text-anchor="middle">82</text>
+<circle cx="753.4" cy="248.7" r="10" fill="#b0344b" stroke="#fff" stroke-width="1.5"/><text x="753.4" y="252.7" font-size="11" font-weight="700" fill="#fff" text-anchor="middle">83</text>
+<circle cx="654.1" cy="430.4" r="10" fill="#4f8f6b" stroke="#fff" stroke-width="1.5"/><text x="654.1" y="434.4" font-size="11" font-weight="700" fill="#fff" text-anchor="middle">84</text>
+<circle cx="754.2" cy="483.2" r="10" fill="#5b7fa8" stroke="#fff" stroke-width="1.5"/><text x="754.2" y="487.2" font-size="11" font-weight="700" fill="#fff" text-anchor="middle">85</text>
+<circle cx="724.8" cy="694.9" r="10" fill="#c8622d" stroke="#fff" stroke-width="1.5"/><text x="724.8" y="698.9" font-size="11" font-weight="700" fill="#fff" text-anchor="middle">86</text>
+<circle cx="630.8" cy="665.5" r="10" fill="#b0344b" stroke="#fff" stroke-width="1.5"/><text x="630.8" y="669.5" font-size="11" font-weight="700" fill="#fff" text-anchor="middle">87</text>
+<circle cx="630.8" cy="590.3" r="10" fill="#4f8f6b" stroke="#fff" stroke-width="1.5"/><text x="630.8" y="594.3" font-size="11" font-weight="700" fill="#fff" text-anchor="middle">88</text>
+<circle cx="630.8" cy="575" r="10" fill="#7d1128" stroke="#fff" stroke-width="1.5"/><text x="630.8" y="579" font-size="11" font-weight="700" fill="#fff" text-anchor="middle">89</text>
+<circle cx="630.8" cy="540.8" r="10" fill="#5b7fa8" stroke="#fff" stroke-width="1.5"/><text x="630.8" y="544.8" font-size="11" font-weight="700" fill="#fff" text-anchor="middle">90</text>
+<circle cx="630.8" cy="406.9" r="10" fill="#7d1128" stroke="#fff" stroke-width="1.5"/><text x="630.8" y="410.9" font-size="11" font-weight="700" fill="#fff" text-anchor="middle">91</text>
+<line x1="40" y1="1042" x2="157.6" y2="1042" stroke="#241f33" stroke-width="3"/>
+<text x="165.6" y="1046" font-size="12" fill="#241f33" >20 m</text>
+<rect x="257.6" y="1034" width="16" height="12" fill="#e6e2da" stroke="#8d8698"/>
+<text x="279.6" y="1045" font-size="12" fill="#241f33" >there already</text>
+<rect x="387.6" y="1034" width="16" height="12" fill="#f6e3bd" stroke="#a97717"/>
+<text x="409.6" y="1045" font-size="12" fill="#241f33" >changed</text>
+<rect x="517.6" y="1034" width="16" height="12" fill="#cfe3f5" stroke="#2f6ea5"/>
+<text x="539.6" y="1045" font-size="12" fill="#241f33" >new</text>
+<circle cx="647.6" cy="1040" r="6" fill="#4f8f6b"/>
+<text x="657.6" y="1045" font-size="12" fill="#241f33" >quiet</text>
+<circle cx="777.6" cy="1040" r="6" fill="#5b7fa8"/>
+<text x="787.6" y="1045" font-size="12" fill="#241f33" >on the way</text>
+<circle cx="907.6" cy="1040" r="6" fill="#8a63b0"/>
+<text x="917.6" y="1045" font-size="12" fill="#241f33" >a trick of the place</text>
+<circle cx="1037.6" cy="1040" r="6" fill="#c8622d"/>
+<text x="1047.6" y="1045" font-size="12" fill="#241f33" >fight</text>
+<circle cx="1167.6" cy="1040" r="6" fill="#b0344b"/>
+<text x="1177.6" y="1045" font-size="12" fill="#241f33" >set piece</text>
+<circle cx="1297.6" cy="1040" r="6" fill="#7d1128"/>
+<text x="1307.6" y="1045" font-size="12" fill="#241f33" >boss</text>
+<text x="40" y="1092" font-size="13" fill="#241f33" font-weight="700">Heights along the 1114 m of the way, -48 to -14 m</text>
+<polygon points="40,1216 40,1112 75.4,1132.9 85.6,1132.9 97.7,1132.9 136.9,1132.9 147.5,1132.9 152.3,1132.9 168.6,1143.3 188.2,1143.3 230.5,1143.3 247.1,1143.3 307.4,1143.3 323.4,1143.3 344.6,1143.3 363.2,1151.1 376.1,1151.1 399.1,1151.1 420.2,1151.1 432.3,1151.1 442.6,1151.1 454.7,1151.1 492.4,1151.1 500.8,1151.1 511.5,1151.1 525.1,1151.1 537.3,1151.1 545.8,1151.1 549.4,1151.1 563.9,1151.1 586.3,1151.1 610.4,1151.1 619.6,1151.1 624.1,1151.1 637.7,1156.3 656.3,1156.3 674.8,1156.3 688.4,1151.1 720.1,1151.1 741.2,1151.1 753.3,1151.1 759.1,1151.1 769.8,1151.1 781.8,1151.1 790.9,1151.1 804.5,1151.1 818.7,1151.1 833.7,1151.1 854.8,1151.1 870.2,1151.1 889,1160.3 901.1,1160.3 916.9,1160.3 930.5,1160.3 936.4,1160.3 942.4,1160.3 966.8,1165.5 984.9,1165.5 1000,1165.5 1009,1165.5 1015.8,1165.5 1025.6,1165.5 1042.2,1165.5 1051.4,1165.5 1060.6,1165.5 1069.8,1165.5 1079,1165.5 1094.4,1165.5 1102.9,1165.5 1112.9,1165.5 1121,1165.5 1124.8,1165.5 1130.3,1165.5 1174,1165.5 1180.2,1165.5 1190.4,1165.5 1202.4,1165.5 1213.3,1165.5 1217.8,1165.5 1227,1165.5 1240.6,1165.5 1252,1165.5 1257.3,1165.5 1268,1165.5 1285,1165.5 1300.5,1165.5 1317.3,1165.5 1332.5,1165.5 1348.1,1158.7 1363.7,1165.5 1381.3,1165.5 1412.7,1165.5 1438.7,1165.5 1453.8,1165.5 1475.8,1165.5 1522.6,1165.5 1528.6,1165.5 1576.9,1165.5 1587.5,1165.5 1605.6,1165.5 1611.7,1165.5 1619.2,1165.5 1628.3,1165.5 1640.3,1186.3 1650.6,1186.3 1654.5,1186.3 1655.4,1186.3 1689.8,1202 1698.9,1202 1720,1202 1720,1216" fill="#dcd6ea" stroke="#241f33" stroke-width="1.4"/>
+<text x="40" y="1252" font-size="13" fill="#241f33" font-weight="700">How hard it presses, beat by beat, 0 to 10</text>
+<rect x="44.5" y="1347" width="40" height="35" fill="#4f8f6b" fill-opacity=".85"/>
+<text x="65" y="1396" font-size="10" fill="#241f33" text-anchor="middle">59</text>
+<rect x="85.6" y="1325" width="82" height="57" fill="#8a63b0" fill-opacity=".85"/>
+<text x="127" y="1396" font-size="10" fill="#241f33" text-anchor="middle">60</text>
+<rect x="168.5" y="1314" width="80.5" height="68" fill="#c8622d" fill-opacity=".85"/>
+<text x="209.3" y="1396" font-size="10" fill="#241f33" text-anchor="middle">61</text>
+<rect x="250" y="1358" width="58" height="24" fill="#5b7fa8" fill-opacity=".85"/>
+<text x="279.5" y="1396" font-size="10" fill="#241f33" text-anchor="middle">62</text>
+<rect x="309" y="1347" width="53.3" height="35" fill="#4f8f6b" fill-opacity=".85"/>
+<text x="336.1" y="1396" font-size="10" fill="#241f33" text-anchor="middle">63</text>
+<rect x="363.3" y="1314" width="55.9" height="68" fill="#8a63b0" fill-opacity=".85"/>
+<text x="391.7" y="1396" font-size="10" fill="#241f33" text-anchor="middle">64</text>
+<rect x="420.2" y="1303" width="33.5" height="79" fill="#c8622d" fill-opacity=".85"/>
+<text x="437.4" y="1396" font-size="10" fill="#241f33" text-anchor="middle">65</text>
+<rect x="454.7" y="1336" width="41.2" height="46" fill="#5b7fa8" fill-opacity=".85"/>
+<text x="475.8" y="1396" font-size="10" fill="#241f33" text-anchor="middle">66</text>
+<rect x="497" y="1314" width="54.5" height="68" fill="#c8622d" fill-opacity=".85"/>
+<text x="524.7" y="1396" font-size="10" fill="#241f33" text-anchor="middle">67</text>
+<rect x="552.5" y="1325" width="81.1" height="57" fill="#8a63b0" fill-opacity=".85"/>
+<text x="593.5" y="1396" font-size="10" fill="#241f33" text-anchor="middle">68</text>
+<rect x="634.5" y="1292" width="52.9" height="90" fill="#b0344b" fill-opacity=".85"/>
+<text x="661.5" y="1396" font-size="10" fill="#241f33" text-anchor="middle">69</text>
+<rect x="688.4" y="1347" width="57.8" height="35" fill="#4f8f6b" fill-opacity=".85"/>
+<text x="717.8" y="1396" font-size="10" fill="#241f33" text-anchor="middle">70</text>
+<rect x="747.2" y="1325" width="53.3" height="57" fill="#c8622d" fill-opacity=".85"/>
+<text x="774.4" y="1396" font-size="10" fill="#241f33" text-anchor="middle">71</text>
+<rect x="801.6" y="1303" width="86.5" height="79" fill="#c8622d" fill-opacity=".85"/>
+<text x="845.3" y="1396" font-size="10" fill="#241f33" text-anchor="middle">72</text>
+<rect x="889.1" y="1369" width="76.7" height="13" fill="#4f8f6b" fill-opacity=".85"/>
+<text x="927.9" y="1396" font-size="10" fill="#241f33" text-anchor="middle">73</text>
+<rect x="966.7" y="1314" width="34.5" height="68" fill="#c8622d" fill-opacity=".85"/>
+<text x="984.5" y="1396" font-size="10" fill="#241f33" text-anchor="middle">74</text>
+<rect x="1002.2" y="1358" width="39" height="24" fill="#8a63b0" fill-opacity=".85"/>
+<text x="1022.2" y="1396" font-size="10" fill="#241f33" text-anchor="middle">75</text>
+<rect x="1042.2" y="1336" width="55.7" height="46" fill="#5b7fa8" fill-opacity=".85"/>
+<text x="1070.5" y="1396" font-size="10" fill="#241f33" text-anchor="middle">76</text>
+<rect x="1098.9" y="1314" width="29.3" height="68" fill="#c8622d" fill-opacity=".85"/>
+<text x="1114.1" y="1396" font-size="10" fill="#241f33" text-anchor="middle">77</text>
+<rect x="1129.2" y="1336" width="52.9" height="46" fill="#8a63b0" fill-opacity=".85"/>
+<text x="1156.2" y="1396" font-size="10" fill="#241f33" text-anchor="middle">78</text>
+<rect x="1183.1" y="1303" width="36.7" height="79" fill="#c8622d" fill-opacity=".85"/>
+<text x="1201.9" y="1396" font-size="10" fill="#241f33" text-anchor="middle">79</text>
+<rect x="1220.8" y="1358" width="37.8" height="24" fill="#4f8f6b" fill-opacity=".85"/>
+<text x="1240.2" y="1396" font-size="10" fill="#241f33" text-anchor="middle">80</text>
+<rect x="1259.6" y="1314" width="73.4" height="68" fill="#c8622d" fill-opacity=".85"/>
+<text x="1296.8" y="1396" font-size="10" fill="#241f33" text-anchor="middle">81</text>
+<rect x="1333.9" y="1347" width="37.8" height="35" fill="#5b7fa8" fill-opacity=".85"/>
+<text x="1353.3" y="1396" font-size="10" fill="#241f33" text-anchor="middle">82</text>
+<rect x="1372.7" y="1292" width="80.2" height="90" fill="#b0344b" fill-opacity=".85"/>
+<text x="1413.3" y="1396" font-size="10" fill="#241f33" text-anchor="middle">83</text>
+<rect x="1453.9" y="1358" width="75.2" height="24" fill="#4f8f6b" fill-opacity=".85"/>
+<text x="1492" y="1396" font-size="10" fill="#241f33" text-anchor="middle">84</text>
+<rect x="1530.1" y="1336" width="56.5" height="46" fill="#5b7fa8" fill-opacity=".85"/>
+<text x="1558.8" y="1396" font-size="10" fill="#241f33" text-anchor="middle">85</text>
+<rect x="1587.5" y="1303" width="30.7" height="79" fill="#c8622d" fill-opacity=".85"/>
+<text x="1603.4" y="1396" font-size="10" fill="#241f33" text-anchor="middle">86</text>
+<rect x="1619.2" y="1292" width="30.4" height="90" fill="#b0344b" fill-opacity=".85"/>
+<text x="1634.9" y="1396" font-size="10" fill="#241f33" text-anchor="middle">87</text>
+<rect x="1650.6" y="1347" width="3" height="35" fill="#4f8f6b" fill-opacity=".85"/>
+<text x="1652.6" y="1396" font-size="10" fill="#241f33" text-anchor="middle">88</text>
+<rect x="1654.5" y="1281" width="8.1" height="101" fill="#7d1128" fill-opacity=".85"/>
+<text x="1659.1" y="1396" font-size="10" fill="#241f33" text-anchor="middle">89</text>
+<rect x="1663.6" y="1336" width="34.3" height="46" fill="#5b7fa8" fill-opacity=".85"/>
+<text x="1681.2" y="1396" font-size="10" fill="#241f33" text-anchor="middle">90</text>
+<rect x="1698.9" y="1270" width="20.1" height="112" fill="#7d1128" fill-opacity=".85"/>
+<text x="1709.4" y="1396" font-size="10" fill="#241f33" text-anchor="middle">91</text>
+<line x1="75.3" y1="1098" x2="75.3" y2="1404" stroke="#241f33" stroke-width="1" stroke-dasharray="2 4"/>
+<text x="79.3" y="1110" font-size="10.5" fill="#241f33" >1 The Flue Foundry</text>
+<line x1="168.5" y1="1098" x2="168.5" y2="1404" stroke="#241f33" stroke-width="1" stroke-dasharray="2 4"/>
+<text x="172.5" y="1123" font-size="10.5" fill="#241f33" >2 The Sunken Chapel</text>
+<line x1="363.3" y1="1098" x2="363.3" y2="1404" stroke="#241f33" stroke-width="1" stroke-dasharray="2 4"/>
+<text x="367.3" y="1110" font-size="10.5" fill="#241f33" >3 The Six Flues</text>
+<line x1="549.5" y1="1098" x2="549.5" y2="1404" stroke="#241f33" stroke-width="1" stroke-dasharray="2 4"/>
+<text x="553.5" y="1123" font-size="10.5" fill="#241f33" >4 The Iron Lung</text>
+<line x1="741.2" y1="1098" x2="741.2" y2="1404" stroke="#241f33" stroke-width="1" stroke-dasharray="2 4"/>
+<text x="745.2" y="1110" font-size="10.5" fill="#241f33" >5 The Shaft Lift</text>
+<line x1="966.7" y1="1098" x2="966.7" y2="1404" stroke="#241f33" stroke-width="1" stroke-dasharray="2 4"/>
+<text x="970.7" y="1123" font-size="10.5" fill="#241f33" >6 The Dry Well</text>
+<line x1="1124.7" y1="1098" x2="1124.7" y2="1404" stroke="#241f33" stroke-width="1" stroke-dasharray="2 4"/>
+<text x="1128.7" y="1110" font-size="10.5" fill="#241f33" >7 The Forty Sleepers</text>
+<line x1="1252" y1="1098" x2="1252" y2="1404" stroke="#241f33" stroke-width="1" stroke-dasharray="2 4"/>
+<text x="1256" y="1123" font-size="10.5" fill="#241f33" >8 The Third Bell</text>
+<line x1="1453.9" y1="1098" x2="1453.9" y2="1404" stroke="#241f33" stroke-width="1" stroke-dasharray="2 4"/>
+<text x="1457.9" y="1110" font-size="10.5" fill="#241f33" >9 The Twenty Doors</text>
+<line x1="1654.5" y1="1098" x2="1654.5" y2="1404" stroke="#241f33" stroke-width="1" stroke-dasharray="2 4"/>
+<text x="1658.5" y="1123" font-size="10.5" fill="#241f33" >10 The Kept Bed</text>
+<text x="40" y="1436" font-size="16" fill="#241f33" font-weight="700">Beats</text>
+<circle cx="49" cy="1454" r="9" fill="#4f8f6b"/><text x="49" y="1458" font-size="10" font-weight="700" fill="#fff" text-anchor="middle">59</text>
+<text x="66" y="1458" font-size="12.5" fill="#241f33" font-weight="700">The sheet on the stair · 3 m · new</text>
+<text x="66" y="1473" font-size="11.5" fill="#241f33" >The sheet that lay on the black water stands in the middle of the wet stair, as tall as somebody, and breathes. As he comes up</text>
+<text x="66" y="1487" font-size="11.5" fill="#241f33" >to it, it falls flat: nobody was in it.</text>
+<circle cx="49" cy="1504" r="9" fill="#8a63b0"/><text x="49" y="1508" font-size="10" font-weight="700" fill="#fff" text-anchor="middle">60</text>
+<text x="66" y="1508" font-size="12.5" fill="#241f33" font-weight="700">The ash rim · 30 m</text>
+<text x="66" y="1523" font-size="11.5" fill="#241f33" >Three broken gaps across the North Ash Rim: disguised sootlings hide beside the ledges while eyewalls cross the shaft.</text>
+<text x="66" y="1537" font-size="11.5" fill="#9b3a17">Who: sootling ×3, eyewall ×2, clacker ×1, warder ×1</text>
+<circle cx="49" cy="1554" r="9" fill="#c8622d"/><text x="49" y="1558" font-size="10" font-weight="700" fill="#fff" text-anchor="middle">61</text>
+<text x="66" y="1558" font-size="12.5" fill="#241f33" font-weight="700">The melted nave · 85 m · changed</text>
+<text x="66" y="1573" font-size="11.5" fill="#241f33" >The Sunken Wax Chapel: tallow figures and confessors circle the four brick piers beneath a hovering mourner.</text>
+<text x="66" y="1587" font-size="11.5" fill="#9b3a17">Who: tallow ×4, confessor ×2, mourner ×1</text>
+<circle cx="49" cy="1604" r="9" fill="#5b7fa8"/><text x="49" y="1608" font-size="10" font-weight="700" fill="#fff" text-anchor="middle">62</text>
+<text x="66" y="1608" font-size="12.5" fill="#241f33" font-weight="700">They light again · 139 m · new</text>
+<text x="66" y="1623" font-size="11.5" fill="#241f33" >Along the north aisle the candles go out one by one as he comes, and light again behind him, as if somebody followed with a</text>
+<text x="66" y="1637" font-size="11.5" fill="#241f33" >match.</text>
+<circle cx="49" cy="1654" r="9" fill="#4f8f6b"/><text x="49" y="1658" font-size="10" font-weight="700" fill="#fff" text-anchor="middle">63</text>
+<text x="66" y="1658" font-size="12.5" fill="#241f33" font-weight="700">Somebody is stoking · 178 m · new</text>
+<text x="66" y="1673" font-size="11.5" fill="#241f33" >Down in the foundry six iron doors are thrown open one after another. With each of them red light jumps up the passage to him,</text>
+<text x="66" y="1687" font-size="11.5" fill="#241f33" >and stays a little longer.</text>
+<circle cx="49" cy="1704" r="9" fill="#8a63b0"/><text x="49" y="1708" font-size="10" font-weight="700" fill="#fff" text-anchor="middle">64</text>
+<text x="66" y="1708" font-size="12.5" fill="#241f33" font-weight="700">The great flues · 214 m</text>
+<text x="66" y="1723" font-size="11.5" fill="#241f33" >Six roaring brick flues: wheezers, sootlings, a latchjaw, and warders are pulled into the grates as wheels are shot open.</text>
+<text x="66" y="1737" font-size="11.5" fill="#9b3a17">Who: wheezer ×2, sootling ×3, latchjaw ×2, warder ×3</text>
+<circle cx="49" cy="1754" r="9" fill="#c8622d"/><text x="49" y="1758" font-size="10" font-weight="700" fill="#fff" text-anchor="middle">65</text>
+<text x="66" y="1758" font-size="12.5" fill="#241f33" font-weight="700">Before the chains slip · 252 m · changed</text>
+<text x="66" y="1773" font-size="11.5" fill="#241f33" >Last stand before the Linen Vault: a mixed foundry gauntlet guards the gate down.</text>
+<text x="66" y="1787" font-size="11.5" fill="#9b3a17">Who: wheezer ×2, sootling ×3, formalin ×1, earhorn ×2, swaddler ×1, warder ×1</text>
+<circle cx="49" cy="1804" r="9" fill="#5b7fa8"/><text x="49" y="1808" font-size="10" font-weight="700" fill="#fff" text-anchor="middle">66</text>
+<text x="66" y="1808" font-size="12.5" fill="#241f33" font-weight="700">The throat · 275 m · new</text>
+<text x="66" y="1823" font-size="11.5" fill="#241f33" >The third night: the breath is looking for him. In a brick duct with ribs it drags him back on the inhale, and on the exhale he</text>
+<text x="66" y="1837" font-size="11.5" fill="#241f33" >runs with it.</text>
+<circle cx="49" cy="1854" r="9" fill="#c8622d"/><text x="49" y="1858" font-size="10" font-weight="700" fill="#fff" text-anchor="middle">67</text>
+<text x="66" y="1858" font-size="12.5" fill="#241f33" font-weight="700">The drifting room · 303 m · new</text>
+<text x="66" y="1873" font-size="11.5" fill="#241f33" >A bedroom that drifts: wardrobes and beds slide across it with each breath and back, cover that travels, and one goes against</text>
+<text x="66" y="1887" font-size="11.5" fill="#241f33" >the draught.</text>
+<text x="66" y="1901" font-size="11.5" fill="#9b3a17">Who: latchjaw ×2, tucked ×3, stitcher ×2, warder ×3</text>
+<circle cx="49" cy="1918" r="9" fill="#8a63b0"/><text x="49" y="1922" font-size="10" font-weight="700" fill="#fff" text-anchor="middle">68</text>
+<text x="66" y="1922" font-size="12.5" fill="#241f33" font-weight="700">Leap on the breath · 340 m · new</text>
+<text x="66" y="1937" font-size="11.5" fill="#241f33" >Beds hang on chains over a black hall, too far apart for him. On the exhale the air at his back carries him from one to the</text>
+<text x="66" y="1951" font-size="11.5" fill="#241f33" >next; on the inhale it holds him off the edge.</text>
+<text x="66" y="1965" font-size="11.5" fill="#9b3a17">Who: eyewall ×2</text>
+<circle cx="49" cy="1982" r="9" fill="#b0344b"/><text x="49" y="1986" font-size="10" font-weight="700" fill="#fff" text-anchor="middle">69</text>
+<text x="66" y="1986" font-size="12.5" fill="#241f33" font-weight="700">The iron lung · 394 m · new</text>
+<text x="66" y="2001" font-size="11.5" fill="#241f33" >An engine of leather and brass as high as a house pumps the draught. As it draws, everything slides towards its slats; as it</text>
+<text x="66" y="2015" font-size="11.5" fill="#241f33" >blows, one of four amber bolts lies bare. The last one stops it.</text>
+<text x="66" y="2029" font-size="11.5" fill="#9b3a17">Who: wheezer ×2, doorway ×1, swaddler ×2, warder ×2, latchjaw ×2</text>
+<circle cx="49" cy="2046" r="9" fill="#4f8f6b"/><text x="49" y="2050" font-size="10" font-weight="700" fill="#fff" text-anchor="middle">70</text>
+<text x="66" y="2050" font-size="12.5" fill="#241f33" font-weight="700">Nothing breathes · 430 m · new</text>
+<text x="66" y="2065" font-size="11.5" fill="#241f33" >The breath stops. For the first time since the door there is no draught and no sound but his own steps. Then it goes on, close</text>
+<text x="66" y="2079" font-size="11.5" fill="#241f33" >by, and it was never the machine.</text>
+<circle cx="49" cy="2096" r="9" fill="#c8622d"/><text x="49" y="2100" font-size="10" font-weight="700" fill="#fff" text-anchor="middle">71</text>
+<text x="66" y="2100" font-size="12.5" fill="#241f33" font-weight="700">It comes from behind · 469 m · new</text>
+<text x="66" y="2115" font-size="11.5" fill="#241f33" >A yard of cinders in which every step leaves a print. Prints appear that are not his, and lead to where somebody will stand.</text>
+<text x="66" y="2129" font-size="11.5" fill="#9b3a17">Who: clacker ×3, crone ×3, intruder ×3, rocker ×1</text>
+<circle cx="49" cy="2146" r="9" fill="#c8622d"/><text x="49" y="2150" font-size="10" font-weight="700" fill="#fff" text-anchor="middle">72</text>
+<text x="66" y="2150" font-size="12.5" fill="#241f33" font-weight="700">What the flues ate · 505 m · new</text>
+<text x="66" y="2165" font-size="11.5" fill="#241f33" >The foundry, changed: the fires are out, it snows ash, and what was fed to the six flues climbs out of them again, burnt, small</text>
+<text x="66" y="2179" font-size="11.5" fill="#241f33" >and quick.</text>
+<text x="66" y="2193" font-size="11.5" fill="#9b3a17">Who: sootling ×4, tallow ×3, warder ×3, wheezer ×1</text>
+<circle cx="49" cy="2210" r="9" fill="#4f8f6b"/><text x="49" y="2214" font-size="10" font-weight="700" fill="#fff" text-anchor="middle">73</text>
+<text x="66" y="2214" font-size="12.5" fill="#241f33" font-weight="700">Keep your voice down · 563 m</text>
+<text x="66" y="2229" font-size="11.5" fill="#241f33" >Quiet folded linen and a 3.6 m glass oculus looking down onto the Kept Bed.</text>
+<circle cx="49" cy="2246" r="9" fill="#c8622d"/><text x="49" y="2250" font-size="10" font-weight="700" fill="#fff" text-anchor="middle">74</text>
+<text x="66" y="2250" font-size="12.5" fill="#241f33" font-weight="700">The dry well · 614 m · changed</text>
+<text x="66" y="2265" font-size="11.5" fill="#241f33" >The Sunken Dry Well Courtyard: wellwalkers rise beside rockers, cloches, a tallow figure, and a locket.</text>
+<text x="66" y="2279" font-size="11.5" fill="#9b3a17">Who: wellwalker ×2, rocker ×1, cloche ×2, tallow ×1, locket ×1, warder ×1</text>
+<circle cx="49" cy="2296" r="9" fill="#8a63b0"/><text x="49" y="2300" font-size="10" font-weight="700" fill="#fff" text-anchor="middle">75</text>
+<text x="66" y="2300" font-size="12.5" fill="#241f33" font-weight="700">There is no lift · 638 m · new</text>
+<text x="66" y="2315" font-size="11.5" fill="#241f33" >The way is broken: the landing is barred, and no platform comes. A plate says to ring three times at night, and a bell rope runs</text>
+<text x="66" y="2329" font-size="11.5" fill="#241f33" >out by the south door.</text>
+<circle cx="899" cy="1454" r="9" fill="#5b7fa8"/><text x="899" y="1458" font-size="10" font-weight="700" fill="#fff" text-anchor="middle">76</text>
+<text x="916" y="1458" font-size="12.5" fill="#241f33" font-weight="700">The alley of frames · 664 m · new</text>
+<text x="916" y="1473" font-size="11.5" fill="#241f33" >Bedsteads stand on end like railings: one sees through them and does not get through. What waits behind them walks along with</text>
+<text x="916" y="1487" font-size="11.5" fill="#241f33" >him, and is on his side at the next corner.</text>
+<text x="916" y="1501" font-size="11.5" fill="#9b3a17">Who: queuer ×2, warder ×2, eyewall ×1, clacker ×2, latchjaw ×1, crone ×1</text>
+<circle cx="899" cy="1518" r="9" fill="#c8622d"/><text x="899" y="1522" font-size="10" font-weight="700" fill="#fff" text-anchor="middle">77</text>
+<text x="916" y="1522" font-size="12.5" fill="#241f33" font-weight="700">One · 702 m · new</text>
+<text x="916" y="1537" font-size="11.5" fill="#241f33" >The first night bell hangs high in a chimney of bed frames, and rings only when it is hit three times within one breath. Its</text>
+<text x="916" y="1551" font-size="11.5" fill="#241f33" >shroud answers.</text>
+<text x="916" y="1565" font-size="11.5" fill="#9b3a17">Who: mourner ×1, confessor ×1, latchjaw ×1</text>
+<circle cx="899" cy="1582" r="9" fill="#8a63b0"/><text x="899" y="1586" font-size="10" font-weight="700" fill="#fff" text-anchor="middle">78</text>
+<text x="916" y="1586" font-size="12.5" fill="#241f33" font-weight="700">Forty sleepers · 722 m · new</text>
+<text x="916" y="1601" font-size="11.5" fill="#241f33" >Forty beds, and somebody in each. Their snoring hides his steps, but in the held second everything hears: whoever moves then</text>
+<text x="916" y="1615" font-size="11.5" fill="#241f33" >wakes the nearest one.</text>
+<circle cx="899" cy="1632" r="9" fill="#c8622d"/><text x="899" y="1636" font-size="10" font-weight="700" fill="#fff" text-anchor="middle">79</text>
+<text x="916" y="1636" font-size="12.5" fill="#241f33" font-weight="700">Two · 758 m · new</text>
+<text x="916" y="1651" font-size="11.5" fill="#241f33" >The second night bell hangs in a ring of three Doorways that open by turns. A shut one is a wall to hide behind, and the bell is</text>
+<text x="916" y="1665" font-size="11.5" fill="#241f33" >there between them.</text>
+<text x="916" y="1679" font-size="11.5" fill="#9b3a17">Who: doorway ×3, queuer ×2, tucked ×2, rocker ×1, warder ×1</text>
+<circle cx="899" cy="1696" r="9" fill="#4f8f6b"/><text x="899" y="1700" font-size="10" font-weight="700" fill="#fff" text-anchor="middle">80</text>
+<text x="916" y="1700" font-size="12.5" fill="#241f33" font-weight="700">Made up for him · 783 m · new</text>
+<text x="916" y="1715" font-size="11.5" fill="#241f33" >The vestibule, the last time. In the middle stands a bed, warm, turned back, with a hollow in the pillow in the shape of his</text>
+<text x="916" y="1729" font-size="11.5" fill="#241f33" >hat. On the hook hangs the blue coat, finished.</text>
+<circle cx="899" cy="1746" r="9" fill="#c8622d"/><text x="899" y="1750" font-size="10" font-weight="700" fill="#fff" text-anchor="middle">81</text>
+<text x="916" y="1750" font-size="12.5" fill="#241f33" font-weight="700">The ossuary · 808 m · new</text>
+<text x="916" y="1765" font-size="11.5" fill="#241f33" >The ossuary: beds heaped to the vault like bones, each heap held by one wire. A shot at its amber knot brings it down on whoever</text>
+<text x="916" y="1779" font-size="11.5" fill="#241f33" >stands there.</text>
+<text x="916" y="1793" font-size="11.5" fill="#9b3a17">Who: tucked ×2, crone ×3, rocker ×2, stitcher ×2, warder ×1, latchjaw ×1</text>
+<circle cx="899" cy="1810" r="9" fill="#5b7fa8"/><text x="899" y="1814" font-size="10" font-weight="700" fill="#fff" text-anchor="middle">82</text>
+<text x="916" y="1814" font-size="12.5" fill="#241f33" font-weight="700">Over the heap · 858 m · new</text>
+<text x="916" y="1829" font-size="11.5" fill="#241f33" >Up over a slope of mattresses. The name plates on the bed ends are those of people from his street.</text>
+<circle cx="899" cy="1846" r="9" fill="#b0344b"/><text x="899" y="1850" font-size="10" font-weight="700" fill="#fff" text-anchor="middle">83</text>
+<text x="916" y="1850" font-size="12.5" fill="#241f33" font-weight="700">Three · 883 m · new</text>
+<text x="916" y="1865" font-size="11.5" fill="#241f33" >The third night bell is as large as he is and hangs so low that it sweeps the floor. It rings itself, with the breath: get out</text>
+<text x="916" y="1879" font-size="11.5" fill="#241f33" >of its way, and lead them into it.</text>
+<text x="916" y="1893" font-size="11.5" fill="#9b3a17">Who: warder ×3, mourner ×1, queuer ×2, doorway ×1, crone ×1, stitcher ×1</text>
+<circle cx="899" cy="1910" r="9" fill="#4f8f6b"/><text x="899" y="1914" font-size="10" font-weight="700" fill="#fff" text-anchor="middle">84</text>
+<text x="916" y="1914" font-size="12.5" fill="#241f33" font-weight="700">Bars above the bed · 937 m · new</text>
+<text x="916" y="1929" font-size="11.5" fill="#241f33" >The landmark, eight metres below him behind bars: the red lamp, and the bed under it, with somebody in it again.</text>
+<circle cx="899" cy="1946" r="9" fill="#5b7fa8"/><text x="899" y="1950" font-size="10" font-weight="700" fill="#fff" text-anchor="middle">85</text>
+<text x="916" y="1950" font-size="12.5" fill="#241f33" font-weight="700">Carried out · 988 m · new</text>
+<text x="916" y="1965" font-size="11.5" fill="#241f33" >A passage for bearers. With each exhale two stretchers roll down it, straight and fast, with something under the blanket; the</text>
+<text x="916" y="1979" font-size="11.5" fill="#241f33" >third lane stays free.</text>
+<circle cx="899" cy="1996" r="9" fill="#c8622d"/><text x="899" y="2000" font-size="10" font-weight="700" fill="#fff" text-anchor="middle">86</text>
+<text x="916" y="2000" font-size="12.5" fill="#241f33" font-weight="700">Twenty doors · 1026 m · changed</text>
+<text x="916" y="2015" font-size="11.5" fill="#241f33" >The waiting choir: mourner, confessor, phoropter, and stitcher gather south of the lift chains.</text>
+<text x="916" y="2029" font-size="11.5" fill="#9b3a17">Who: mourner ×1, confessor ×1, phoropter ×1, stitcher ×1</text>
+<circle cx="899" cy="2046" r="9" fill="#b0344b"/><text x="899" y="2050" font-size="10" font-weight="700" fill="#fff" text-anchor="middle">87</text>
+<text x="916" y="2050" font-size="12.5" fill="#241f33" font-weight="700">Down the shaft · 1047 m · changed</text>
+<text x="916" y="2065" font-size="11.5" fill="#241f33" >The 12 × 12 m lift: twenty-eight seconds down the octagonal shaft against three staggered waves.</text>
+<text x="916" y="2079" font-size="11.5" fill="#9b3a17">Who: warder ×1, eyewall ×1, tucked ×1, clacker ×1, stitcher ×1, wheezer ×1, mourner ×1, crone ×1</text>
+<circle cx="899" cy="2096" r="9" fill="#4f8f6b"/><text x="899" y="2100" font-size="10" font-weight="700" fill="#fff" text-anchor="middle">88</text>
+<text x="916" y="2100" font-size="12.5" fill="#241f33" font-weight="700">The mourning seal · 1068 m · changed</text>
+<text x="916" y="2115" font-size="11.5" fill="#241f33" >The mourning seal: six layers of nailed cloth and the iron bar behind them seal the Great Courtyard.</text>
+<text x="916" y="2129" font-size="11.5" fill="#9b3a17">Who: latchjaw ×1, wellwalker ×1, warder ×1, eyewall ×1</text>
+<circle cx="899" cy="2146" r="9" fill="#7d1128"/><text x="899" y="2150" font-size="10" font-weight="700" fill="#fff" text-anchor="middle">89</text>
+<text x="916" y="2150" font-size="12.5" fill="#241f33" font-weight="700">The Kept Bed · 1070 m</text>
+<text x="916" y="2165" font-size="11.5" fill="#241f33" >The Kept Bed: six stone curbs hold him against the draw, and six wall dampers turn the house's breath against it.</text>
+<text x="916" y="2179" font-size="11.5" fill="#9b3a17">Who: sleeper ×1</text>
+<circle cx="899" cy="2196" r="9" fill="#5b7fa8"/><text x="899" y="2200" font-size="10" font-weight="700" fill="#fff" text-anchor="middle">90</text>
+<text x="916" y="2200" font-size="12.5" fill="#241f33" font-weight="700">Under the bed · 1076 m</text>
+<text x="916" y="2215" font-size="11.5" fill="#241f33" >Down after it: the grate gives way and the spillway chute drops into the Flooded Sub-Cistern.</text>
+<circle cx="899" cy="2232" r="9" fill="#7d1128"/><text x="899" y="2236" font-size="10" font-weight="700" fill="#fff" text-anchor="middle">91</text>
+<text x="916" y="2236" font-size="12.5" fill="#241f33" font-weight="700">What slept under · 1100 m</text>
+<text x="916" y="2251" font-size="11.5" fill="#241f33" >What slept under: quick on four splints across six angled brick piers in a dark it makes itself.</text>
+</svg>

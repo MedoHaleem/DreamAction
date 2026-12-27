@@ -74,23 +74,28 @@ export function aisle(at: Fitter): void {
   const { z0, z1, half, deep, gap, high } = AISLE;
   const middle = (z0 + z1) / 2;
   const long = (z1 - z0) / 2;
-  across(at, [43.4, z0], half + deep, 1.9, 3.6, 7.6, null, plaster(at, "#76998b"));
+  across(at, [43.4, z0], half + deep, 1.9, 3.6, 10, null, null);
+  // The wall over the gate, seen from within, with the hole that the boards begin at.
+  const near = frame(0, z0, 0);
+  for (const [u, y] of [[[-4.9, -2.2], [0, 5.42]], [[-4.9, -2.2], [8.1, 10]], [[-2.2, -1.9], [0, 10]], [[1.9, 4.9], [0, 10]], [[-1.9, 1.9], [3.6, 10]]] as const) at.panel(near, u, y, 0, plaster(at, "#76998b"));
+  at.border(near, [-1.9, 1.9], [0, 3.6], [0, 0.1], 0.16, fine(TINT.steelDark), false);
+  at.slab(near, [-2.21, -2.2], [5.42, 8.1], [-0.6, 0], fine(TINT.steelDark));
   for (const s of [-1, 1] as const) {
     const f = frame(s * (half + deep), middle, -s * HALF);
     // Four stacks on each side, no two alike, with a ladder between them.
     for (let i = 0; i < 4; i++) {
       const [a, b] = [-long + (i * 2 * long) / 4, -long + ((i + 1) * 2 * long) / 4];
-      at.shelf(f, { u: [a + 0.01, b - 0.01], y: [gap + 0.02, high], deep: deep - 0.02, pitch: [0.6, 0.72, 0.55, 0.66][(i + (s > 0 ? 1 : 0)) % 4]!, bay: 1.3, kind: i === 2 ? "big" : "mixed", top: true, back: false, feet: gap, full: 0.93 });
+      at.shelf(f, { u: [a + 0.01, b - 0.01], y: [gap + 0.02, high], deep: deep - 0.02, pitch: [0.6, 0.72, 0.55, 0.66][(i + (s > 0 ? 1 : 0)) % 4]!, bay: 1.3, kind: i === 2 ? "big" : "mixed", top: false, back: false, feet: gap, full: 0.93 });
       at.slab(f, [a, b], [gap - 0.09, gap + 0.02], [0, deep], fine(TINT.steelDark));
       // Its end stands out as a pillar, with what one should find there.
-      at.slab(f, [a - 0.09, a + 0.09], [gap, 6.4], [0, deep + 0.04], fine(TINT.steel), "ku");
+      at.slab(f, [a - 0.09, a + 0.09], [gap, 5.43], [0, deep + 0.04], fine(TINT.steel), "ku");
       at.sign(f, a + 0.62, 4.62, deep + 0.02, 0.8, 0.36, ["٣ أ", "٣ ب", "٣ ج", "٣ د"][i]!, "#47685c", "#d8efe2", 0.25);
     }
-    at.panel(f, [-long, long], [gap, 7.4], 0.005, fine(TINT.back));
+    at.panel(f, [-long, long], [gap, 5.5], 0.005, fine(TINT.back));
     at.panel(f, [-long, long], [0, gap], -0.28, fine(TINT.deep));
     at.shade(s < 0 ? [-half - deep, -half - 0.1] : [half + 0.1, half + deep], [z0, z1]);
   }
-  for (let i = 0; i < 4; i++) for (const x of [-1.75, 1.75]) at.tube(x, 5.7, z0 + 3 + i * 5.1, 2.7, { power: 0.62, radius: 6.6, hang: 0.9 });
+  for (let i = 0; i < 4; i++) for (const x of [-1.75, 1.75]) at.tube(x, 5.02, z0 + 3 + i * 5.1, 2.7, { power: 0.62, radius: 6.6, hang: i === 3 ? 0.2 : 4 });
   // The ladder that rolls along a rail.
   const rail = frame(-half, middle, HALF);
   mesh.bar(rail.at(-long, 4.05, 0.06), rail.at(long, 4.05, 0.06), 0.025, fine(TINT.steelPale), 5);
@@ -105,10 +110,11 @@ export function aisle(at: Fitter): void {
   }
   // Where the aisle narrows: its frame, and the cross that is seen from the first step.
   const end = frame(0, z1 - 0.2, Math.PI);
-  for (const s of [-1, 1] as const) at.panel(end, s < 0 ? [-5.8, -2.8] : [2.8, 5.8], [0, 7.6], 0, plaster(at, "#648678"));
-  at.panel(end, [-2.8, 2.8], [5.05, 7.6], 0, plaster(at, "#648678"));
+  for (const s of [-1, 1] as const) at.panel(end, s < 0 ? [-5.8, -2.8] : [2.8, 5.8], [0, 10], 0, plaster(at, "#648678"));
+  for (const [u, y] of [[[-2.8, -1.6], [5.05, 10]], [[1.6, 2.8], [5.05, 10]], [[-1.6, 1.6], [5.05, 5.4]], [[-1.6, 1.6], [7.9, 10]]] as const) at.panel(end, u, y, 0, plaster(at, "#648678"));
+  at.border(end, [-1.6, 1.6], [5.4, 7.9], [0, 0.1], 0.1, fine(TINT.steelPale), false);
   at.border(end, [-2.8, 2.8], [0, 5.05], [0, 0.16], 0.2, fine(TINT.steelPale), false);
-  cross(at, end, 6.05, 0.62, 0.14);
+  cross(at, end, 8.75, 0.62, 0.14);
   at.lamps.push(glim(0, 5.6, z1 - 1.6, "#7dedbb", 1, 9));
 }
 
@@ -118,14 +124,14 @@ export function narrow(at: Fitter): void {
   const { mesh } = at;
   const { z0, long, middles } = NARROW;
   for (const s of [-1, 1] as const) {
-    at.panel(frame(s * 5.6, (z0 + narrowEnd) / 2, -s * HALF), [-(narrowEnd - z0) / 2, (narrowEnd - z0) / 2], [0, 7], 0, plaster(at, "#47685c"));
+    at.panel(frame(s * 5.6, (z0 + narrowEnd) / 2, -s * HALF), [-(narrowEnd - z0) / 2, (narrowEnd - z0) / 2], [0, 9.2], 0, plaster(at, "#47685c"));
     at.shade(s < 0 ? [-6, -5.6] : [5.6, 6], [z0, narrowEnd]);
   }
   // The rails they roll on, and lamps that hang where they part.
   for (let i = 0; i < middles.length; i++) {
     const z = z0 + long * i;
     for (const off of [0.7, long - 0.7]) mesh.box(0, 0, z + off, 11.2, 0.02, 0.09, fine(TINT.greyDark), "ew");
-    at.tube(middles[i]! * 0.7, 5.75, z + long / 2, 2.4, { power: 0.85, radius: 6.5, hang: 0.7, across: i % 2 === 1 });
+    at.tube(middles[i]! * 0.7, 7.7, z + long / 2, 2.4, { power: 0.85, radius: 6.5, hang: 1, across: i % 2 === 1 });
   }
 }
 
@@ -191,10 +197,18 @@ export function store(at: Fitter): void {
     const wall = plaster(at, "#486558");
     const lower = fine(TINT.steelDark, { id: mesh.freshId() });
     // The first belt comes through the wall, and goes through it again.
-    for (const [z0, z1] of [[front, a.z0], [a.z1, end]] as const) {
+    // On his left the archive opens beside the grille, on his right the way to the garden beside the ice.
+    const [open0, open1, high] = s > 0 ? [92.9, 95.9, 3.5] : [129.9, 132.9, 3.2];
+    for (const [z0, z1] of s > 0 ? [[front, open0], [open1, a.z0], [a.z1, end]] as const : [[front, a.z0], [a.z1, open0], [open1, end]] as const) {
       at.panel(f, run(z0, z1), [1.3, 8.4], 0, wall);
       at.slab(f, run(z0, z1), [0, 1.3], [-0.02, 0.05], lower, "ku");
       at.slab(f, run(z0, z1), [1.26, 1.34], [0, 0.08], fine(TINT.steel), "k");
+    }
+    at.panel(f, run(open0, open1), [high, 8.4], 0, wall);
+    at.border(f, run(open0, open1), [0, high], [0, 0.1], 0.14, fine(TINT.steelPale), false);
+    if (s < 0) {
+      cross(at, frame(-wide, (open0 + open1) / 2, HALF), high + 0.6, 0.36, 0.12);
+      at.lamps.push(glim(-wide + 1, 3.6, 131.4, "#7dedbb", 1, 6));
     }
     at.panel(f, run(a.z0, a.z1), [2.5, 8.4], 0, wall);
     at.border(f, run(a.z0, a.z1), [0, 2.5], [-0.1, 0.12], 0.14, fine(TINT.steelPale), false);
@@ -209,6 +223,7 @@ export function store(at: Fitter): void {
     for (const { what, x, z, hw, hd, turn = 0 } of CLUTTER) if (what === "rack" && Math.sign(x) === s) at.shelf(frame(s * wide, z, -s * HALF), { u: [-hd, hd], y: [0.12, 5.4], deep: hw * 2, pitch: 0.9, bay: 1.4, kind: "big", back: false, top: true, full: 0.88 });
       else if (what === "pallet" && Math.sign(x) === s) pallet(at, x, z, hw * 2, hd * 2, 3, turn);
     for (let z = front + 3.2; z < end; z += 7.3) {
+      if (s < 0 && z > open0 - 0.4 && z < open1 + 0.4) continue;
       at.slab(f, run(z - 0.14, z + 0.14), [0, 8.4], [0, 0.2], fine(TINT.steelDark), "k");
     }
     at.pipe([[s * 8.8, 6.7, front + 0.1], [s * 8.8, 6.7, 108], [s * 8.8, 5.6, 108.4], [s * 8.8, 5.6, 122.9]], 0.16, TINT.steel);
@@ -216,11 +231,13 @@ export function store(at: Fitter): void {
     machines(at, s);
     housing(at, s);
     pallet(at, s * 8, 128.4, 1.7, 1.9, 5);
-    pallet(at, s * 8.02, 130.7, 1.6, 1.9, 4, 0.06);
-    pallet(at, s * 8, 133, 1.7, 1.9, 6);
+    if (s > 0) {
+      pallet(at, s * 8.02, 130.7, 1.6, 1.9, 4, 0.06);
+      pallet(at, s * 8, 133, 1.7, 1.9, 6);
+    }
     pallet(at, s * 8.05, 135.4, 1.6, 1.9, 4, -0.05);
   }
-  across(at, [narrowEnd - 0.05, front], 9.4, 1.75, 5.1, 8.4, null, plaster(at, "#486558"));
+  across(at, [narrowEnd - 0.05, front], 9.4, 1.75, 5.1, 9.2, plaster(at, "#47685c"), plaster(at, "#486558"));
   across(at, [end, 137.4], 9.1, 1.9, 3.6, 8.4, plaster(at, "#486558"), null);
   coldWall(at, end);
   at.shade([-9.1, -PRESS.half], [PRESS.z0, PRESS.z1]);
@@ -410,14 +427,22 @@ export function cold(at: Fitter): void {
   for (const s of [-1, 1] as const) {
     const f = frame(s * MARIAM.x, 142.7, -s * HALF, low);
     const [w, h] = [1.1, 0.5];
-    at.panel(f, [-5.3, 5.3], [0, 5.4 - low], -0.01, fine(TINT.iceDeep));
+    // On his right the duct of ice comes in.
+    const hole = s < 0 ? [-4.3, -1.1] as const : null;
+    if (hole) {
+      at.panel(f, [-5.3, hole[0]], [0, 5.4 - low], -0.01, fine(TINT.iceDeep));
+      at.panel(f, [hole[1], 5.3], [0, 5.4 - low], -0.01, fine(TINT.iceDeep));
+      at.panel(f, hole, [3.4, 5.4 - low], -0.01, fine(TINT.iceDeep));
+      at.border(f, hole, [0, 3.4], [-0.02, 0.1], 0.14, fine(TINT.icePale), false);
+    } else at.panel(f, [-5.3, 5.3], [0, 5.4 - low], -0.01, fine(TINT.iceDeep));
     for (let row = 0; row < 11; row++) for (let i = 0; i < 9; i++) {
       const [u, y] = [(i - 4) * w - (s > 0 ? 0 : 0), 0.25 + row * h];
       const z = 142.7 + s * u;
       if (s > 0 && Math.abs(z - MARIAM.z) < 0.72 && row === 1) continue;
+      if (hole && y < 3.5 && u + w / 2 > hole[0] - 0.1 && u - w / 2 < hole[1] + 0.1) continue;
       coldDrawer(at, f, u, y, w, h, row === 3 && i % 3 === 1 ? names[(i + (s > 0 ? 3 : 0)) % 6]! : null);
     }
-    at.slab(f, [-5.3, 5.3], [0, 0.24], [0, 0.06], fine(TINT.iceDark), "k");
+    for (const u of hole ? [[-5.3, hole[0]], [hole[1], 5.3]] as const : [[-5.3, 5.3]] as const) at.slab(f, u, [0, 0.24], [0, 0.06], fine(TINT.iceDark), "k");
     at.slab(f, [-5.3, 5.3], [5.76, 5.92], [0, 0.18], fine(TINT.icePale), "k");
     icicles(at, f.at(-5, 5.77, 0.12), f.at(5, 5.77, 0.12), 34, 0.55);
     at.shade(s < 0 ? [-4.9, -4.5] : [4.5, 4.9], [137.4, 148]);

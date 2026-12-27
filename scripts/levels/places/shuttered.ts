@@ -4,6 +4,15 @@ import { STOREYS } from "./shuttered-kit";
 import { moves } from "./shuttered-moves";
 import { rooms } from "./shuttered-rooms";
 import { shell } from "./shuttered-shell";
+import { upstairs } from "./shuttered-upstairs";
+import { downstairs } from "./shuttered-downstairs";
+import { furnished } from "./shuttered-furnished";
+import { landmarks } from "./shuttered-landmarks";
+import { bathSide } from "./shuttered-bath-rooms";
+import { deep } from "./shuttered-deep";
+import { bellSide } from "./shuttered-bells-rooms";
+import { lungSide } from "./shuttered-lung-rooms";
+import { chapelSide } from "./shuttered-keys-rooms";
 import { siteOf } from "./stairwell-kit";
 import type { Hooded } from "./shuttered-kit";
 
@@ -28,9 +37,18 @@ export const place: Place = {
     const site = Object.assign(siteOf(97), { hooded: [] as Hooded["hooded"], flames: [] as Hooded["flames"] });
     shell(site);
     rooms(site);
+    upstairs(site);
+    downstairs(site);
+    furnished(site);
+    landmarks(site);
+    chapelSide(site);
+    bathSide(site);
+    deep(site);
+    lungSide(site);
+    bellSide(site);
     lights = site;
     return { mesh: site.mesh, lamps: site.lamps, bounds: BOUNDS, storeys: STOREYS };
   },
   create: (kit) => moves(kit, lights, mood, BOUNDS),
 };
-const BOUNDS: readonly [number, number, number, number] = [-18, 22, -9, 62];
+const BOUNDS: readonly [number, number, number, number] = [-77, 94, -38, 105];

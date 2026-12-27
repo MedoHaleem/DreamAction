@@ -1,0 +1,112 @@
+{
+  "01-bed-sweep-side": {
+    "still": "still-side.png",
+    "exit_code": 0,
+    "elapsed_s": 80.7,
+    "prompt": "Locked orthographic 90-degree side profile view facing strictly to the LEFT edge of the frame throughout, completely static camera, no zoom, no pan, no rotation, no cuts, never turning toward the camera, plain solid light-grey studio background throughout. The exact 3D gothic boss from the starting frame keeps its exact side-profile anatomy, colours and proportions throughout: four white porcelain arms, two tall porcelain legs, glowing amber chest lantern inside the open ribs, tall pleated brown leather bellows canopy wings with dark purple and cream curtains behind the back, two chained black iron bedframes held by the lower hands, and two hovering ember-rimmed wooden window shutters hovering ahead of the torso. Never duplicate or spawn extra bedframes, shutters or limbs. Attack 1 \u2014 Chained Bedframe Horizontal Sweep (side profile facing left): bends porcelain knees and leans torso slightly back to the right while drawing both lower arms and chained black iron bedframes backward behind the hips in a heavy wind-up as the curtains sway back; then whips torso forward to the left, swinging both chained iron bedframes forward in a wide low sweeping arc right above the ground ahead of its left-facing legs with taut chains and trailing momentum, then settles smoothly back upright to the neutral side stance. Clear 4-phase animation timing: 0.0-1.3s slow heavy wind-up gather, 1.3-1.7s tense held silhouette, 1.7-2.8s fast explosive strike, 2.8-5.0s heavy momentum overshoot and smooth recovery back to the neutral standing pose with feet planted cleanly on the invisible ground line. Real-time heavy weight, no camera movement, no text, silent.",
+    "media_id": "e5117b0d-61b3-4f7e-b109-fded335ff3db",
+    "quoted_credits": 15,
+    "status": "ok",
+    "failure_reasons": []
+  },
+  "02-bed-slam-front": {
+    "still": "still-front.png",
+    "exit_code": 0,
+    "elapsed_s": 80.8,
+    "prompt": "Locked orthographic front view, completely static camera, no zoom, no pan, no rotation, no cuts, plain solid light-grey studio background throughout. The exact 3D gothic boss from the starting frame keeps its exact anatomy, colours and proportions throughout: exactly four white porcelain arms, two tall porcelain legs, glowing amber chest lantern, twin pleated brown leather bellows canopy wings with dark purple and cream curtains, exactly two chained black iron bedframes held by the lower hands, and exactly two hovering ember-rimmed wooden window shutters flanking the upper arms. Never duplicate or spawn extra bedframes, shutters or limbs. Attack 2 \u2014 Overhead Double Bedframe Crush: sinks slightly then rears tall, flaring its pleated leather bellows wings while both lower porcelain arms hoist both heavy chained black iron bedframes high up overhead beside the iron headboard in a towering held silhouette with hanging chains taut; then slams both lower arms and heavy iron bedframes straight down hard onto the invisible floor in front of its feet as the knees compress under heavy impact and chains recoil, then rises smoothly back to the upright starting stance. Clear 4-phase animation timing: 0.0-1.3s slow heavy wind-up gather, 1.3-1.7s tense held silhouette, 1.7-2.8s fast explosive strike, 2.8-5.0s heavy momentum overshoot and smooth recovery back to the neutral standing pose with feet planted cleanly on the invisible ground line. Real-time heavy weight, no camera movement, no text, silent.",
+    "media_id": "ae171d2b-4c99-40ca-8d9d-1ab59babaa3e",
+    "quoted_credits": 15,
+    "status": "ok",
+    "failure_reasons": []
+  },
+  "02-bed-slam-side": {
+    "still": "still-side.png",
+    "exit_code": 0,
+    "elapsed_s": 73.6,
+    "prompt": "Locked orthographic 90-degree side profile view facing strictly to the LEFT edge of the frame throughout, completely static camera, no zoom, no pan, no rotation, no cuts, never turning toward the camera, plain solid light-grey studio background throughout. The exact 3D gothic boss from the starting frame keeps its exact side-profile anatomy, colours and proportions throughout: four white porcelain arms, two tall porcelain legs, glowing amber chest lantern inside the open ribs, tall pleated brown leather bellows canopy wings with dark purple and cream curtains behind the back, two chained black iron bedframes held by the lower hands, and two hovering ember-rimmed wooden window shutters hovering ahead of the torso. Never duplicate or spawn extra bedframes, shutters or limbs. Attack 2 \u2014 Overhead Double Bedframe Crush (side profile facing left): sinks slightly then rears tall and arches slightly back while both lower porcelain arms hoist the heavy chained black iron bedframes high overhead in front of the top canopy wings in a dramatic held silhouette; then violently drives both arms and iron bedframes straight down in a forward-left downward arc to smash hard onto the ground line ahead of its feet as the torso crunches forward and porcelain knees compress on impact, then slowly lifts the bedframes and recovers upright to neutral. Clear 4-phase animation timing: 0.0-1.3s slow heavy wind-up gather, 1.3-1.7s tense held silhouette, 1.7-2.8s fast explosive strike, 2.8-5.0s heavy momentum overshoot and smooth recovery back to the neutral standing pose with feet planted cleanly on the invisible ground line. Real-time heavy weight, no camera movement, no text, silent.",
+    "media_id": "dbd17dc9-1bc5-4c0a-91e7-7b2853083669",
+    "quoted_credits": 15,
+    "status": "ok",
+    "failure_reasons": []
+  },
+  "03-shutter-clap-front": {
+    "still": "still-front.png",
+    "exit_code": 0,
+    "elapsed_s": 79.7,
+    "prompt": "Locked orthographic front view, completely static camera, no zoom, no pan, no rotation, no cuts, plain solid light-grey studio background throughout. The exact 3D gothic boss from the starting frame keeps its exact anatomy, colours and proportions throughout: exactly four white porcelain arms, two tall porcelain legs, glowing amber chest lantern, twin pleated brown leather bellows canopy wings with dark purple and cream curtains, exactly two chained black iron bedframes held by the lower hands, and exactly two hovering ember-rimmed wooden window shutters flanking the upper arms. Never duplicate or spawn extra bedframes, shutters or limbs. Attack 3 \u2014 Telekinetic Iron Shutter Clap: plants feet firmly and spreads both upper outer porcelain arms wide outward, telekinetically pushing the two glowing ember-rimmed wooden window shutters further apart to the left and right edges in a tense vibrating held gather while lower arms and bedframes stay low and steady; then violently snaps both upper arms straight inward across the chest as both hovering shutters slam flat together right in front of the ribcage like snapping iron jaws with a brief bright ember flare, holds the impact briefly, then opens both arms as the shutters glide cleanly back to their flanking positions. Clear 4-phase animation timing: 0.0-1.3s slow heavy wind-up gather, 1.3-1.7s tense held silhouette, 1.7-2.8s fast explosive strike, 2.8-5.0s heavy momentum overshoot and smooth recovery back to the neutral standing pose with feet planted cleanly on the invisible ground line. Real-time heavy weight, no camera movement, no text, silent.",
+    "media_id": "73282fe8-66f8-46cd-833d-467e19563425",
+    "quoted_credits": 15,
+    "status": "ok",
+    "failure_reasons": []
+  },
+  "03-shutter-clap-side": {
+    "still": "still-side.png",
+    "exit_code": 0,
+    "elapsed_s": 75.6,
+    "prompt": "Locked orthographic 90-degree side profile view facing strictly to the LEFT edge of the frame throughout, completely static camera, no zoom, no pan, no rotation, no cuts, never turning toward the camera, plain solid light-grey studio background throughout. The exact 3D gothic boss from the starting frame keeps its exact side-profile anatomy, colours and proportions throughout: four white porcelain arms, two tall porcelain legs, glowing amber chest lantern inside the open ribs, tall pleated brown leather bellows canopy wings with dark purple and cream curtains behind the back, two chained black iron bedframes held by the lower hands, and two hovering ember-rimmed wooden window shutters hovering ahead of the torso. Never duplicate or spawn extra bedframes, shutters or limbs. Attack 3 \u2014 Telekinetic Iron Shutter Clap (side profile facing left): plants feet firmly, pulls shoulders and upper porcelain arms back while levitating the hovering ember-rimmed wooden window shutters slightly back and vibrating in a tense held gather; then whips both upper arms forcefully forward to the left as the twin hovering shutters surge forward ahead of the chest and slam tightly together in front of the glowing amber lantern with a sharp torso recoil and brief ember flare, then gently floats the shutters back to the neutral starting position. Clear 4-phase animation timing: 0.0-1.3s slow heavy wind-up gather, 1.3-1.7s tense held silhouette, 1.7-2.8s fast explosive strike, 2.8-5.0s heavy momentum overshoot and smooth recovery back to the neutral standing pose with feet planted cleanly on the invisible ground line. Real-time heavy weight, no camera movement, no text, silent.",
+    "media_id": "bcfb9dae-ae9d-4bf7-a721-f7e635d4205a",
+    "quoted_credits": 15,
+    "status": "ok",
+    "failure_reasons": []
+  },
+  "04-bellows-inhale-front": {
+    "still": "still-front.png",
+    "exit_code": 0,
+    "elapsed_s": 82.4,
+    "prompt": "Locked orthographic front view, completely static camera, no zoom, no pan, no rotation, no cuts, plain solid light-grey studio background throughout. The exact 3D gothic boss from the starting frame keeps its exact anatomy, colours and proportions throughout: exactly four white porcelain arms, two tall porcelain legs, glowing amber chest lantern, twin pleated brown leather bellows canopy wings with dark purple and cream curtains, exactly two chained black iron bedframes held by the lower hands, and exactly two hovering ember-rimmed wooden window shutters flanking the upper arms. Never duplicate or spawn extra bedframes, shutters or limbs. Attack 4 \u2014 The House's Great Inhale and Exhale Heave: plants porcelain feet wide, arches torso and shoulders upward and backward, tilts the bandaged porcelain mask skyward, spreads all four arms wide and flares the twin pleated leather bellows canopy wings wider open as the purple-and-cream curtains billow dramatically backward while the caged amber chest lantern pulses intensely bright drawing air inward; then snaps the bellows wings inward and hunches the ribcage and four arms sharply forward in a heavy compressed exhale heave before smoothly straightening back to the neutral stance. Clear 4-phase animation timing: 0.0-1.3s slow heavy wind-up gather, 1.3-1.7s tense held silhouette, 1.7-2.8s fast explosive strike, 2.8-5.0s heavy momentum overshoot and smooth recovery back to the neutral standing pose with feet planted cleanly on the invisible ground line. Real-time heavy weight, no camera movement, no text, silent.",
+    "media_id": "6a1ba358-0f93-46cb-9409-5a7f2f8cd3c3",
+    "quoted_credits": 15,
+    "status": "ok",
+    "failure_reasons": []
+  },
+  "04-bellows-inhale-side": {
+    "still": "still-side.png",
+    "exit_code": 0,
+    "elapsed_s": 81.1,
+    "prompt": "Locked orthographic 90-degree side profile view facing strictly to the LEFT edge of the frame throughout, completely static camera, no zoom, no pan, no rotation, no cuts, never turning toward the camera, plain solid light-grey studio background throughout. The exact 3D gothic boss from the starting frame keeps its exact side-profile anatomy, colours and proportions throughout: four white porcelain arms, two tall porcelain legs, glowing amber chest lantern inside the open ribs, tall pleated brown leather bellows canopy wings with dark purple and cream curtains behind the back, two chained black iron bedframes held by the lower hands, and two hovering ember-rimmed wooden window shutters hovering ahead of the torso. Never duplicate or spawn extra bedframes, shutters or limbs. Attack 4 \u2014 The House's Great Inhale and Exhale Heave (side profile facing left): plants feet solidly, arches the spine dramatically backward to the right and tilts the bandaged porcelain head upward while the tall pleated leather bellows canopy wings lean back and expand with the purple-and-cream curtains billowing sharply rightward and the glowing amber chest lantern surging intensely bright during a deep inhale; then whips the spine, head, bellows wings and all four arms sharply forward to the left in a hunched explosive exhale heave before smoothly unfolding back upright to the neutral side profile. Clear 4-phase animation timing: 0.0-1.3s slow heavy wind-up gather, 1.3-1.7s tense held silhouette, 1.7-2.8s fast explosive strike, 2.8-5.0s heavy momentum overshoot and smooth recovery back to the neutral standing pose with feet planted cleanly on the invisible ground line. Real-time heavy weight, no camera movement, no text, silent.",
+    "media_id": "e6bad1c7-b74f-438b-b3c2-9a3af084b29a",
+    "quoted_credits": 15,
+    "status": "ok",
+    "failure_reasons": []
+  },
+  "05-lantern-lullaby-front": {
+    "still": "still-front.png",
+    "exit_code": 0,
+    "elapsed_s": 76.3,
+    "prompt": "Locked orthographic front view, completely static camera, no zoom, no pan, no rotation, no cuts, plain solid light-grey studio background throughout. The exact 3D gothic boss from the starting frame keeps its exact anatomy, colours and proportions throughout: exactly four white porcelain arms, two tall porcelain legs, glowing amber chest lantern, twin pleated brown leather bellows canopy wings with dark purple and cream curtains, exactly two chained black iron bedframes held by the lower hands, and exactly two hovering ember-rimmed wooden window shutters flanking the upper arms. Never duplicate or spawn extra bedframes, shutters or limbs. Attack 5 \u2014 Watch-Lantern Lullaby Pulse: stands tall and eerie with feet planted, slowly draws both upper and lower porcelain arms gently inward around the torso to frame the open pale-bone ribcage while the chained bedframes and hovering shutters hang completely hushed and still; tilts the bandaged porcelain mask slowly to the left then to the right like a hypnotizing lullaby while the suspended amber caged Watch-Lantern swings forward and surges with two slow rhythmic blinding amber light pulses radiating across the ribs and porcelain, then gently relaxes all four arms outward back to neutral. Clear 4-phase animation timing: 0.0-1.3s slow heavy wind-up gather, 1.3-1.7s tense held silhouette, 1.7-2.8s fast explosive strike, 2.8-5.0s heavy momentum overshoot and smooth recovery back to the neutral standing pose with feet planted cleanly on the invisible ground line. Real-time heavy weight, no camera movement, no text, silent.",
+    "media_id": "3a55b59b-72a6-4df9-954e-fe5bafca98a1",
+    "quoted_credits": 15,
+    "status": "ok",
+    "failure_reasons": []
+  },
+  "05-lantern-lullaby-side": {
+    "still": "still-side.png",
+    "exit_code": 0,
+    "elapsed_s": 86.1,
+    "prompt": "Locked orthographic 90-degree side profile view facing strictly to the LEFT edge of the frame throughout, completely static camera, no zoom, no pan, no rotation, no cuts, never turning toward the camera, plain solid light-grey studio background throughout. The exact 3D gothic boss from the starting frame keeps its exact side-profile anatomy, colours and proportions throughout: four white porcelain arms, two tall porcelain legs, glowing amber chest lantern inside the open ribs, tall pleated brown leather bellows canopy wings with dark purple and cream curtains behind the back, two chained black iron bedframes held by the lower hands, and two hovering ember-rimmed wooden window shutters hovering ahead of the torso. Never duplicate or spawn extra bedframes, shutters or limbs. Attack 5 \u2014 Watch-Lantern Lullaby Pulse (side profile facing left): stands eerily poised with feet planted, softly draws the four porcelain arms forward-inward framing the open ribcage while the chained bedframes and hovering shutters remain hushed and still; gently nods and tilts the bandaged porcelain head forward and back in a haunting lullaby cadence while the suspended caged amber Watch-Lantern swings forward to the left inside the open ribs and swells through two strong luminous amber pulses, then smoothly lowers the arms back to the neutral side stance. Clear 4-phase animation timing: 0.0-1.3s slow heavy wind-up gather, 1.3-1.7s tense held silhouette, 1.7-2.8s fast explosive strike, 2.8-5.0s heavy momentum overshoot and smooth recovery back to the neutral standing pose with feet planted cleanly on the invisible ground line. Real-time heavy weight, no camera movement, no text, silent.",
+    "media_id": "df6629e5-3cc7-4456-a8e4-6f9b7532fa28",
+    "quoted_credits": 15,
+    "status": "ok",
+    "failure_reasons": []
+  },
+  "06-stilt-lunge-front": {
+    "still": "still-front.png",
+    "exit_code": 0,
+    "elapsed_s": 81.8,
+    "prompt": "Locked orthographic front view, completely static camera, no zoom, no pan, no rotation, no cuts, plain solid light-grey studio background throughout. The exact 3D gothic boss from the starting frame keeps its exact anatomy, colours and proportions throughout: exactly four white porcelain arms, two tall porcelain legs, glowing amber chest lantern, twin pleated brown leather bellows canopy wings with dark purple and cream curtains, exactly two chained black iron bedframes held by the lower hands, and exactly two hovering ember-rimmed wooden window shutters flanking the upper arms. Never duplicate or spawn extra bedframes, shutters or limbs. Attack 6 \u2014 Gaunt Stilt-Leg Scissor Lunge: sinks deep into a predatory crouch bending both tall porcelain knees and lowering the pelvis while sweeping both upper outer porcelain arms wide and high above the shoulders and trailing the chained bedframes back; then explodes forward in a fierce towering stride stepping one skeletal foot solidly forward while both upper porcelain arms slash violently downward across each other in a sharp X-shaped crossing scissor strike right in front of the chest, holds the predatory low lunge impact briefly with chains whipping forward, then steps cleanly back upright into the neutral front pose. Clear 4-phase animation timing: 0.0-1.3s slow heavy wind-up gather, 1.3-1.7s tense held silhouette, 1.7-2.8s fast explosive strike, 2.8-5.0s heavy momentum overshoot and smooth recovery back to the neutral standing pose with feet planted cleanly on the invisible ground line. Real-time heavy weight, no camera movement, no text, silent.",
+    "media_id": "914f2f3b-5208-4564-b981-0738f5df6bdd",
+    "quoted_credits": 15,
+    "status": "ok",
+    "failure_reasons": []
+  },
+  "06-stilt-lunge-side": {
+    "still": "still-side.png",
+    "exit_code": 0,
+    "elapsed_s": 86.8,
+    "prompt": "Locked orthographic 90-degree side profile view facing strictly to the LEFT edge of the frame throughout, completely static camera, no zoom, no pan, no rotation, no cuts, never turning toward the camera, plain solid light-grey studio background throughout. The exact 3D gothic boss from the starting frame keeps its exact side-profile anatomy, colours and proportions throughout: four white porcelain arms, two tall porcelain legs, glowing amber chest lantern inside the open ribs, tall pleated brown leather bellows canopy wings with dark purple and cream curtains behind the back, two chained black iron bedframes held by the lower hands, and two hovering ember-rimmed wooden window shutters hovering ahead of the torso. Never duplicate or spawn extra bedframes, shutters or limbs. Attack 6 \u2014 Gaunt Stilt-Leg Scissor Lunge (side profile facing left): sinks low into a tense predatory crouch bending both tall porcelain knees and hinging the spine forward to the left while raising both upper porcelain arms high back over the shoulders and trailing the chained iron bedframes to the right; then drives explosively forward to the LEFT in one long gaunt stilt-leg lunge step (near skeletal foot striding far forward to the left while rear leg extends long behind) as both upper porcelain arms slash violently downward and forward to the left in a heavy scissor strike with chained bedframes swinging forward, plants firmly on impact, then pulls the front leg back to recover cleanly to the neutral standing side profile. Clear 4-phase animation timing: 0.0-1.3s slow heavy wind-up gather, 1.3-1.7s tense held silhouette, 1.7-2.8s fast explosive strike, 2.8-5.0s heavy momentum overshoot and smooth recovery back to the neutral standing pose with feet planted cleanly on the invisible ground line. Real-time heavy weight, no camera movement, no text, silent.",
+    "media_id": "e56138a0-c6de-455f-a2f8-c4858ee3f7f2",
+    "quoted_credits": 15,
+    "status": "ok",
+    "failure_reasons": []
+  }
+}

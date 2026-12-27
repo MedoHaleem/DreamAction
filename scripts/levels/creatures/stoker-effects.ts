@@ -2,6 +2,7 @@ import * as THREE from "three";
 import type { V3 } from "../../../src/arena/banisher";
 import { hasPiece } from "../../../src/levels/boss";
 import { doorAt, draftOf, flameOf, REACH, rushedBy, type StokerOwn, sweepAt, TIMES, twistAt, type Valve, VALVES } from "../../../src/levels/foes/stoker";
+import { hookAngleAt, UNCOUPLED_REACH, UNCOUPLED_TIMES } from "../../../src/levels/foes/stoker-second";
 import { footing } from "../../../src/levels/ground";
 import { doingOf } from "../../../src/levels/meet";
 import { ahead, type Foe, type World, type Zone } from "../../../src/levels/world";
@@ -262,8 +263,75 @@ export const effects: Effects = (kit) => {
     const t = at ?? dream;
     const old = before.get(foe.id);
     const from = old?.act === act && old.t <= t ? old.t : 0;
-    /** Whether this picture is the first one after a second of the act. */
-    const now = (second: number): boolean => at !== undefined && from < second && t >= second;
+    const now = (sec: number): boolean => at !== undefined && from < sec && t >= sec;
+    if (foe.own.form === 1) {
+      // Form 2 ("The Uncoupled Engine"): ambient smokestack/wing steam, driving-wheel footsteps, and attack trails/SFX.
+      const floor = foe.y + 0.03;
+      const stackL = ahead(foe, -0.25, 0.34, 3.92);
+      const stackR = ahead(foe, -0.25, -0.34, 3.92);
+      const coreAt = ahead(foe, 0.25, 0, 2.74);
+      const busy = act === "meltdownVent" || act === "railCharge" || act === "cinderBarrage" || act === "uncoupled-stagger" ? 2.4 : 1.1;
+      if (Math.random() < dt * 7 * busy) {
+        const s = Math.random() < 0.5 ? stackL : stackR;
+        puff([s.x, s.y, s.z], [spread(0.35), 1.45 + Math.random() * 0.65 * busy, spread(0.35)], { lasts: 1.25, size: 0.12, grows: 0.38, smoke: Math.random() < 0.65 });
+      }
+      if (Math.random() < dt * 4 * busy) {
+        const s = Math.random() < 0.5 ? stackL : stackR;
+        kit.burst([s.x, s.y, s.z], 1, HOT, 2.1, 0.055, 1);
+      }
+      const rolling = act === "uncoupled-walk" || (act === "railCharge" && t > UNCOUPLED_TIMES.railCharge.goes && t < UNCOUPLED_TIMES.railCharge.sticks);
+      const steps = rolling ? Math.floor(foe.way / 1.1) : (old?.steps ?? 0);
+      if (old && old.act === act && steps !== old.steps && rolling) {
+        const fast = act === "railCharge";
+        sound("pursuer-step", foe, fast ? 1.85 : 1.2, fast ? 0.92 : 0.72);
+        kit.burst([foe.x + spread(0.55), floor + 0.08, foe.z + spread(0.55)], fast ? 6 : 3, fast ? HOT : DUST, fast ? 4.2 : 2.1, 0.07);
+        kit.shake(fast ? 0.42 : 0.16);
+      }
+      if (act === "hookSweep") {
+        const { sweep, ends } = UNCOUPLED_TIMES.hookSweep;
+        if (t >= sweep && t < ends + 0.12) {
+          const head = hookAngleAt(t);
+          const tail = hookAngleAt(Math.max(sweep, t - 0.08));
+          const thin = 1 - smooth(ends, ends + 0.12, t);
+          for (let i = 0; i < 4; i++) {
+            quick.hoop([foe.x, foe.y + 1.45 + i * 0.16, foe.z], UNCOUPLED_REACH.hook.far - 0.2 - i * 0.28, (0.18 - i * 0.03) * thin, i % 2 ? CORE : HOT, 1.5 * thin, 10, foe.heading + Math.min(head, tail), foe.heading + Math.max(head, tail));
+          }
+          const tip = ahead(foe, Math.cos(head) * UNCOUPLED_REACH.hook.far, Math.sin(head) * UNCOUPLED_REACH.hook.far, 1.6);
+          if (Math.random() < 0.85) kit.burst([tip.x, tip.y, tip.z], 2, HOT, 3.8, 0.07);
+        }
+      } else if (act === "railCharge") {
+        const { goes, sticks } = UNCOUPLED_TIMES.railCharge;
+        if (now(goes)) sound("pursuer-charge", foe, 1.9, 0.85);
+        if (t > goes && t < sticks) {
+          const spark = ahead(foe, 0.2, spread(0.65), 0.12);
+          kit.burst([spark.x, spark.y, spark.z], 2, HOT, 4.8, 0.07);
+        }
+        if (now(sticks)) {
+          sound("stone", foe, 1.6, 0.65);
+          kit.burst([foe.x, floor + 0.1, foe.z], 16, HOT, 5.2, 0.09);
+        }
+      } else if (act === "pistonVault") {
+        const { jumps, lands } = UNCOUPLED_TIMES.pistonVault;
+        if (now(jumps)) {
+          sound("boss-rise", foe, 1.6, 1.05);
+          kit.burst([foe.x, floor + 0.12, foe.z], 18, STEAM, 5.4, 0.12);
+          kit.shake(0.55);
+        }
+        if (t > jumps && t < lands && Math.random() < dt * 35) kit.burst([coreAt.x, coreAt.y, coreAt.z], 2, HOT, 3.6, 0.07);
+      } else if (act === "meltdownVent") {
+        const { bursts } = UNCOUPLED_TIMES.meltdownVent;
+        if (now(0.25)) sound("windup", foe, 1.6, 0.55);
+        if (t < bursts && Math.random() < dt * 36) kit.burst([coreAt.x + spread(0.6), coreAt.y + spread(0.6), coreAt.z + spread(0.6)], 2, CORE, 3.2, 0.06);
+      } else if (act === "uncoupled-stagger") {
+        if (now(0.08)) {
+          sound("boss-land", foe, 1.6, 0.75);
+          kit.burst([coreAt.x, coreAt.y, coreAt.z], 18, CORE, 5.4, 0.09);
+        }
+        if (t < 2.2 && Math.random() < dt * 14) puff([coreAt.x, coreAt.y, coreAt.z], [spread(0.6), 1.4, spread(0.6)], { lasts: 0.9, size: 0.14, grows: 0.42, smoke: false });
+      }
+      before.set(foe.id, { act, t, phase: foe.own.phase, steps, idle: 0 });
+      return;
+    }
     const p = placesOf(foe, act, t, dream, foe.id, foe.own.phase, foe);
     const kind = act.replace(/-.*/, "");
     const floor = foe.y + 0.03;
@@ -353,10 +421,11 @@ export const effects: Effects = (kit) => {
         if (t > STAMPS && t < STAMPS + 0.4 && Math.random() < dt * 60) for (const side of [1, -1]) spout(side > 0 ? p.valveL : p.valveR, foe.heading, side, 0.55);
         break;
       }
-      case "boils": {
+      case "boils":
+      case "breaks": {
         const { bursts } = TIMES.boils;
-        if (t < bursts) {
-          for (const side of [1, -1]) if (Math.random() < dt * 30 * t) spout(side > 0 ? p.valveL : p.valveR, foe.heading, side, 0.35 * t);
+        if (t < bursts || kind === "breaks") {
+          for (const side of [1, -1]) if (Math.random() < dt * 36 * Math.min(1.5, t + 0.3)) spout(side > 0 ? p.valveL : p.valveR, foe.heading, side, 0.45 * Math.min(1.4, t + 0.2));
           if (Math.random() < dt * 30) kit.burst([foe.x + spread(0.8), floor, foe.z + spread(0.8)], 1, DUST, 1.6, 0.07);
         }
         if (now(0.3)) sound("windup", foe, 1.4, 0.6);
@@ -637,20 +706,23 @@ export const effects: Effects = (kit) => {
   }
 
   return {
-    draws: ["stoker-coal", "stoker-ember", "stoker-fist", "stoker-ring", "stoker-lane", "stoker-steam", "stoker-draft"],
+    draws: [
+      "stoker-coal", "stoker-ember", "stoker-fist", "stoker-ring", "stoker-lane", "stoker-steam", "stoker-draft",
+      "uncoupled-cinder", "uncoupled-slag", "uncoupled-hook", "uncoupled-flail", "uncoupled-vault", "uncoupled-charge", "uncoupled-nova", "uncoupled-ring",
+    ],
     show({ w, k, clock, dream, dt }) {
       for (const thing of all) thing.clear();
       second = dream;
       stands = w;
       for (const zone of w.zones) {
-        if (zone.kind === "stoker-fist") round(zone, clock);
-        else if (zone.kind === "stoker-ring") wave(zone, clock);
-        else if (zone.kind === "stoker-lane") lane(zone, clock);
+        if (zone.kind === "stoker-fist" || zone.kind === "uncoupled-hook" || zone.kind === "uncoupled-flail" || zone.kind === "uncoupled-vault" || zone.kind === "uncoupled-nova") round(zone, clock);
+        else if (zone.kind === "stoker-ring" || zone.kind === "uncoupled-ring") wave(zone, clock);
+        else if (zone.kind === "stoker-lane" || zone.kind === "uncoupled-charge") lane(zone, clock);
         else if (zone.kind === "stoker-steam") scald(zone, clock);
-        else if (zone.kind === "stoker-ember") ember(zone, clock);
+        else if (zone.kind === "stoker-ember" || zone.kind === "uncoupled-slag") ember(zone, clock);
       }
       for (const bolt of w.bolts) {
-        if (bolt.kind !== "stoker-coal") continue;
+        if (bolt.kind !== "stoker-coal" && bolt.kind !== "uncoupled-cinder") continue;
         place.compose(pos.set(bolt.was.x + (bolt.x - bolt.was.x) * k, bolt.was.y + (bolt.y - bolt.was.y) * k, bolt.was.z + (bolt.z - bolt.was.z) * k), spin.setFromEuler(turn.set(bolt.t * 9 + bolt.id, bolt.id, bolt.t * 6)), size.set(1.15, 1.15, 1.15));
         coals.put(place);
         way.set(bolt.vx, bolt.vy, bolt.vz).normalize();
@@ -771,7 +843,14 @@ export const effects: Effects = (kit) => {
     },
     happen(event, w) {
       if (event.kind === "piece" && event.who === "stoker") {
-        vents.push({ foe: event.id, side: VALVES[event.piece as Valve], born: second });
+        if (event.piece in VALVES) {
+          vents.push({ foe: event.id, side: VALVES[event.piece as Valve], born: second });
+        } else {
+          // Brass collar governor orb shattered in Form 2: bright amber shards & steam vent!
+          kit.burst([event.x, event.y, event.z], 24, CORE, 6.5, 0.09);
+          kit.shake(1.1);
+          for (let i = 0; i < 10; i++) puff([event.x, event.y, event.z], [spread(3.2), 2.0 + Math.random() * 1.5, spread(3.2)], { lasts: 0.85, size: 0.16, grows: 0.45, smoke: false });
+        }
         kit.sound("wave", event, 1.6, 1.5);
         // The page has the rest: amber glass, and a jolt.
         return false;
@@ -782,8 +861,8 @@ export const effects: Effects = (kit) => {
         // The page has to answer too: it is the one that lets the body fall.
         return false;
       }
-      if (event.kind === "zone" && event.zone.startsWith("stoker-")) return true;
-      if (event.kind === "bolt" && event.bolt === "stoker-coal") {
+      if (event.kind === "zone" && (event.zone.startsWith("stoker-") || event.zone.startsWith("uncoupled-"))) return true;
+      if (event.kind === "bolt" && (event.bolt === "stoker-coal" || event.bolt === "uncoupled-cinder")) {
         if (event.what === "thrown") return true;
         kit.sound("stone", event, 0.8, 0.9);
         kit.burst([event.x, event.y + 0.1, event.z], 8, HOT, 4, 0.09);
@@ -793,10 +872,50 @@ export const effects: Effects = (kit) => {
       if (event.kind !== "attack" || event.who !== "stoker") return false;
       const ground: V3 = [event.x, event.y + 0.1, event.z];
       if (!event.blow) {
-        kit.sound("boss-creak", event, 1.6, { shovel: 0.8, coals: 0.95, slam: 0.65, rush: 0.7, steam: 1.1, blaze: 0.55, backdraft: 0.45, boils: 0.5 }[event.attack] ?? 0.8);
+        kit.sound("boss-creak", event, 1.6, { shovel: 0.8, coals: 0.95, slam: 0.65, rush: 0.7, steam: 1.1, blaze: 0.55, backdraft: 0.45, boils: 0.5, hookSweep: 0.85, flailWhip: 0.95, pistonVault: 0.72, cinderBarrage: 0.78, railCharge: 0.68, meltdownVent: 0.52 }[event.attack] ?? 0.8);
         return true;
       }
       switch (event.attack) {
+        case "hookSweep":
+          kit.sound("boss-sweep", event, 2.0, 0.9);
+          kit.burst(ground, 14, HOT, 5.2, 0.08);
+          kit.shake(0.65);
+          break;
+        case "flailWhip":
+          kit.sound("pursuer-slam", event, 2.1, 0.78);
+          kit.sound("boss-snap", event, 1.4, 0.85);
+          kit.burst(ground, 24, HOT, 6.2, 0.11);
+          kit.burst(ground, 16, DUST, 5.4, 0.12);
+          kit.shake(1.45);
+          scars = [...scars.slice(-5), { x: event.x, y: event.y, z: event.z, born: second, ...cracks(w, event, UNCOUPLED_REACH.flail.r) }];
+          break;
+        case "pistonVault":
+          kit.sound("pursuer-slam", event, 2.3, 0.58);
+          kit.sound("phone-blast", event, 1.35, 0.52);
+          kit.burst(ground, 32, DUST, 7.2, 0.14);
+          kit.burst(ground, 20, HOT, 6.5, 0.11);
+          kit.shake(1.85);
+          scars = [...scars.slice(-5), { x: event.x, y: event.y, z: event.z, born: second, ...cracks(w, event, UNCOUPLED_REACH.vault.r) }];
+          break;
+        case "cinderBarrage":
+          kit.sound("boss-whirl", event, 1.7, 0.9);
+          kit.sound("phone-blast", event, 1.15, 0.75);
+          kit.burst([event.x, event.y, event.z], 16, HOT, 6.0, 0.1);
+          kit.shake(0.65);
+          break;
+        case "railCharge":
+          kit.sound("boss-land", event, 2.0, 0.72);
+          kit.sound("stone", event, 1.7, 0.65);
+          kit.burst(ground, 26, HOT, 6.0, 0.12);
+          kit.shake(1.4);
+          break;
+        case "meltdownVent":
+          kit.sound("phone-blast", event, 2.3, 0.48);
+          kit.sound("boss-roar", event, 1.9, 0.62);
+          kit.burst([event.x, event.y, event.z], 38, CORE, 8.8, 0.12);
+          kit.burst([event.x, event.y, event.z], 24, EMBER, 8.2, 0.11);
+          kit.shake(2.0);
+          break;
         case "shovel":
           kit.sound("boss-sweep", event, 2, 0.8);
           kit.shake(0.5);

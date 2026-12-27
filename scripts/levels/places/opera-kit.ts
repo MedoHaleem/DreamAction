@@ -1,5 +1,3 @@
-import { footing, type Ground, type Wall, type WallBox } from "../../../src/levels/ground";
-import { FLOORS, type Made, MOVERS, WALLS } from "../../../src/levels/places/opera-plan";
 import { blend, FINE_STROKES, hex, type Look, PaintMesh, random, scale, Skin, type SkinId, type Vec3 } from "../../../src/ui/campaign/town/mesh";
 import { type Glim, glim } from "../mood";
 import { chain, type Four, type Frame, frameAt, P as polar } from "./stairwell-kit";
@@ -195,30 +193,18 @@ export function chandelier(m: PaintMesh, x: number, y: number, z: number, k = 1,
 
 // ---------- Walls ----------
 
-const STILL: Ground = { floors: FLOORS, walls: [], movers: Object.fromEntries(Object.entries(MOVERS).map(([name, pose]) => [name, { now: pose, was: pose }])), off: new Set() };
-/** The height of a floor within a metre or so of one face of a wall, or null where nobody can stand and look at it. */
-function seenFrom(wall: WallBox, side: number): number | null {
-  const turn = wall.turn ?? 0;
-  for (const far of [0.9, 1.8]) for (const along of [0, -0.6, 0.6]) {
-    const at = { x: wall.x + cos(turn) * along * wall.hw + sin(turn) * far * side, y: wall.high - 1.5, z: wall.z - sin(turn) * along * wall.hw + cos(turn) * far * side };
-    const under = footing(STILL, at, 0.1);
-    if (under) return under.y;
-  }
-  return null;
-}
-
 /** Everything that hangs or stands before one face of a wall: `f` has its zero at the foot of the face, x along it and z out of it. */
-type Dresses = (site: Site, f: Frame, long: number, high: number, index: number, foot: number) => void;
-const bays = (long: number, each: number): { n: number; wide: number; at: (i: number) => number } => {
+export type Dresses = (site: Site, f: Frame, long: number, high: number, index: number, foot: number) => void;
+export const bays = (long: number, each: number): { n: number; wide: number; at: (i: number) => number } => {
   const n = max(1, Math.round(long / each));
   return { n, wide: long / n, at: (i) => -long / 2 + ((i + 0.5) * long) / n };
 };
-const framed = (f: Frame, x: number, y: number, w: number, h: number, inside: Look, rim: Look = L.gilt, deep = 0.05): void => {
+export const framed = (f: Frame, x: number, y: number, w: number, h: number, inside: Look, rim: Look = L.gilt, deep = 0.05): void => {
   f.box(x, y, 0.02, w, h, 0.03, inside);
   for (const side of [-1, 1]) f.box(x + (side * w) / 2, y - 0.05, deep, 0.09, h + 0.1, 0.09, rim, { bevel: 0.02 });
   for (const up of [0, h]) f.box(x, y + up - 0.05, deep, w + 0.1, 0.09, 0.09, rim, { bevel: 0.02 });
 };
-const cornice = (f: Frame, long: number, high: number, look: Look, trim: Look): void => {
+export const cornice = (f: Frame, long: number, high: number, look: Look, trim: Look): void => {
   f.box(0, high - 0.5, 0.12, long + 0.3, 0.24, 0.24, look, { bevel: 0.05 });
   f.box(0, high - 0.26, 0.2, long + 0.4, 0.2, 0.4, trim, { bevel: 0.04 });
 };
@@ -243,7 +229,7 @@ export function letters(f: Frame, text: string, x: number, y: number, z: number,
   });
 }
 /** A poster of a night long gone. There are five: the singer, the masked ball, the swan, the man who conducts, and the rose. */
-function poster(m: PaintMesh, f: Frame, x: number, y: number, k: number, i: number): void {
+export function poster(m: PaintMesh, f: Frame, x: number, y: number, k: number, i: number): void {
   const kind = ((i % 5) + 5) % 5;
   const [ground, title, ink] = ([[L.violet, "NOTTE", L.gilt], [L.wine, "BALLO", L.ivory], [L.teal, "CIGNO", L.ivory], [L.ivory, "SILENTIO", L.scarlet], [L.navy, "ROSA", L.blush]] as const)[kind]!;
   framed(f, x, y, 1.25 * k, 1.9 * k, fine(ground), L.gilt, 0.07);
@@ -322,7 +308,7 @@ function poster(m: PaintMesh, f: Frame, x: number, y: number, k: number, i: numb
   }
 }
 /** Silk on a wall: a sprig, over and over, in the cloth's own colour, only lighter. `free` says where something hangs over it. */
-function damask(m: PaintMesh, f: Frame, x: number, y: number, w: number, h: number, look: Look, free: (px: number, py: number) => boolean): void {
+export function damask(m: PaintMesh, f: Frame, x: number, y: number, w: number, h: number, look: Look, free: (px: number, py: number) => boolean): void {
   const ids = [m.freshId(), m.freshId()];
   const [cols, rows] = [max(1, Math.round(w / 0.56)), max(1, Math.round(h / 0.46))];
   for (let row = 0; row < rows; row++) for (let i = 0; i < cols - (row % 2); i++) {
@@ -340,7 +326,7 @@ export function arch(f: Frame, x: number, y: number, w: number, z: number, r: nu
 }
 
 /** Bricks in bond over a piece of a wall. `tone` says what each is painted with, from its middle: what comes back as null has fallen out of the plaster and stays dark. */
-function bricks(site: Site, f: Frame, [x0, x1]: readonly [number, number], [y0, y1]: readonly [number, number], tone: (x: number, y: number) => Look, seed: number, { wide = 0.62, tall = 0.235 } = {}): void {
+export function bricks(site: Site, f: Frame, [x0, x1]: readonly [number, number], [y0, y1]: readonly [number, number], tone: (x: number, y: number) => Look, seed: number, { wide = 0.62, tall = 0.235 } = {}): void {
   const { mesh: m } = site;
   const own = random(seed * 37 + 11);
   const [rows, count] = [max(1, Math.round((y1 - y0) / tall)), max(1, Math.round((x1 - x0) / wide))];
@@ -359,9 +345,10 @@ function bricks(site: Site, f: Frame, [x0, x1]: readonly [number, number], [y0, 
   }
 }
 /** Where old whitewash still clings to the bricks: a slow field of patches with ragged edges. */
-const washed = (x: number, y: number, seed: number): boolean => sin(x * 0.55 + seed * 1.7) + sin(y * 0.8 - x * 0.31 + seed) + 0.35 * sin(x * 2.9 + y * 3.7) > 1.12;
+export const washed = (x: number, y: number, seed: number): boolean => sin(x * 0.55 + seed * 1.7) + sin(y * 0.8 - x * 0.31 + seed) + 0.35 * sin(x * 2.9 + y * 3.7) > 1.12;
 
-const DRESS: Record<Exclude<Made, "thing" | "silk" | "flat" | "forest" | "veil" | "chamber">, Dresses> = {
+type Old = "foyer" | "court" | "balcony" | "brick" | "shaft" | "trap" | "wardrobe" | "mirror" | "organ";
+export const DRESS: Record<Old, Dresses> = {
   foyer(site, f, long, high, index) {
     const { n, wide, at } = bays(long, 3.6);
     f.box(0, 0, 0.09, long, 0.34, 0.18, L.ink, { bevel: 0.04 });
@@ -567,40 +554,6 @@ const DRESS: Record<Exclude<Made, "thing" | "silk" | "flat" | "forest" | "veil" 
     cornice(f, long, high, L.plum, L.brass);
   },
 };
-const CORE: Record<Exclude<Made, "thing" | "silk" | "flat" | "forest" | "veil" | "chamber">, Look> = { foyer: L.wine, court: L.slate, balcony: L.navy, brick: L.brick, shaft: L.soot, trap: L.soot, wardrobe: L.teal, mirror: L.blush, organ: L.violet };
-
-/** All the walls of the rules, each dressed on the sides from which it can be seen. */
-export function buildWalls(site: Site): void {
-  WALLS.forEach((wall: Wall, index) => {
-    if (wall.shape !== "box" || wall.id || wall.tag === "thing" || wall.tag === "chamber") return;
-    const tag = wall.tag as keyof typeof DRESS;
-    const { x, z, low, high, hw, hd, turn = 0 } = wall;
-    frameAt(site.mesh, x, low, z, turn).box(0, tag === "balcony" ? -6.5 : 0, 0, hw * 2 + 0.1, high - low + (tag === "balcony" ? 6.5 : 0), hd * 2 - 0.02, CORE[tag]);
-    for (const side of [1, -1]) {
-      const floor = seenFrom(wall, side);
-      if (floor === null) {
-        // The ballroom is seen from outside as well, from the terraces: there it is the dark back of a house.
-        if (tag === "mirror") {
-          const out = frameAt(site.mesh, x + sin(turn) * hd * side, low, z + cos(turn) * hd * side, side > 0 ? turn : turn + PI);
-          out.box(0, 0, 0, hw * 2 + 0.12, high - low + 0.02, 0.08, L.plum);
-          const bays = max(1, Math.round((hw * 2) / 2.6));
-          for (let i = 0; i <= bays; i++) out.box((i / bays - 0.5) * hw * 2, 0, 0.1, 0.24, high - low, 0.14, tint(L.violet, 0.9));
-          for (const y of [0.9, high - low - 0.34]) out.box(0, y, 0.12, hw * 2 + 0.1, 0.16, 0.2, L.brass);
-        }
-        continue;
-      }
-      const foot = max(low, floor - 0.02);
-      const face = frameAt(site.mesh, x + sin(turn) * hd * side, foot, z + cos(turn) * hd * side, side > 0 ? turn : turn + PI);
-      // The great pipes stand before the long wall in the east: that one stays plain.
-      if (tag === "organ" && hw > 20) continue;
-      // Along the stair the floor climbs past the wall, so its panels hang where the wall begins.
-      const climbs = tag === "court" && hw < 3.2 && z < 274;
-      if (climbs) DRESS.court(site, frameAt(site.mesh, x + sin(turn) * hd * side, low, z + cos(turn) * hd * side, side > 0 ? turn : turn + PI), hw * 2, high - low, index, foot - low);
-      else DRESS[tag](site, face, hw * 2, high - foot, index, 0);
-    }
-  });
-}
-
 /** An empty face: brow, cheeks, nose and dark eyes, on a wall or on somebody's head. */
 export function mask(m: PaintMesh, f: Frame, x: number, y: number, z: number, kind: number, k = 1): void {
   const look = fine([L.ivory, L.gilt, L.blush, L.silver][((kind % 4) + 4) % 4]!);

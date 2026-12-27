@@ -6,7 +6,8 @@ import { type Weapon, weaponStats } from "../arena/weapons";
 import { isBetween, kindOf } from "./bars";
 import { deal } from "./blows";
 import { castRay, facing, type Floor, isClear, type Wall } from "./ground";
-import { type Banisher, type Blow, chance, clamp, type Cluster, floorAt, type Foe, type ResonanceArc, sees, type Volume, type World } from "./world";
+export { isMoving } from "./minds";
+import { type Banisher, type Blow, chance, clamp, type Cluster, floorAt, type Foe, type ResonanceArc, sees, type Spot, type Volume, type World } from "./world";
 
 /** Where nightmares can be met, and what a shot does to them. */
 
@@ -17,7 +18,6 @@ function rowAt(shape: Shape | undefined, t: number | null): Row {
   const [from, to, k] = [shape.rows[Math.floor(at)]!, shape.rows[Math.ceil(at)]!, at % 1];
   return from.map((v, i) => v + (to[i]! - v) * k) as unknown as Row;
 }
-export const isMoving = ({ pace }: Foe): boolean => Math.hypot(pace.ahead, pace.left) > 0.25;
 
 /** Its measured shape right now: weak spot up and out, lowest and highest, and how far its three thirds stand out. */
 export function rowOf(w: World, foe: Foe): Row {
@@ -45,6 +45,81 @@ export function weakOf(w: World, foe: Foe): V3 {
 }
 
 export const isAloft = (foe: Foe): boolean => foe.mood === "rise" || isBetween(foe) || (kindOf(foe).aloft?.(foe) ?? false);
+
+export interface ReachOptions {
+  /** Symmetric vertical window `|foe.y - at.y| <= height`. Omit when using `bodySpan` or no height check. */
+  height?: number;
+  /** Asymmetric vertical check matching blast spheres: `at.y` lies within `[foe.y - radius, foe.y + tall + radius]`. */
+  bodySpan?: boolean;
+  /** When true (default), adds each foe's `tune.radius` to `radius`. Set false for center-to-center range checks. */
+  includeRadius?: boolean;
+  /** Fallback direction yaw when a foe sits directly on `at` (`far <= 1e-6`). Defaults to `0`. */
+  heading?: number;
+}
+
+export interface Reached {
+  foe: Foe;
+  /** Flat distance from `at` to `foe`'s center. */
+  far: number;
+  /** Unit flat vector from `at` to `foe`, or `[sin(heading), 0, cos(heading)]` when `far <= 1e-6`. */
+  way: V3;
+}
+
+/**
+ * Snapshots reachable foes around `at`, excluding held and aloft foes and applying the caller's vertical window.
+ * Safe to mutate or remove foes while iterating because `w.foes` is snapshotted first.
+ */
+export function* foesInReach(w: World, at: Spot, radius: number, opts: ReachOptions = {}): Generator<Reached> {
+  const { height, bodySpan = false, includeRadius = true, heading = 0 } = opts;
+  for (const foe of [...w.foes]) {
+    if (foe.mood === "held" || isAloft(foe)) continue;
+    const { tall, radius: foeRadius } = kindOf(foe).tune;
+    if (bodySpan) {
+      if (at.y < foe.y - radius || at.y > foe.y + tall + radius) continue;
+    } else if (height !== undefined && Math.abs(foe.y - at.y) > height) continue;
+    const [dx, dz] = [foe.x - at.x, foe.z - at.z];
+    const far = Math.hypot(dx, dz);
+    if (far > radius + (includeRadius ? foeRadius : 0)) continue;
+    yield { foe, far, way: far > 1e-6 ? [dx / far, 0, dz / far] : [Math.sin(heading), 0, Math.cos(heading)] };
+  }
+}
+
+function distToSegment(p: V3, a: V3, b: V3): number {
+  const [abx, aby, abz] = [b[0] - a[0], b[1] - a[1], b[2] - a[2]];
+  const lenSq = abx * abx + aby * aby + abz * abz;
+  if (lenSq < 1e-8) return Math.hypot(p[0] - a[0], p[1] - a[1], p[2] - a[2]);
+  const t = clamp(((p[0] - a[0]) * abx + (p[1] - a[1]) * aby + (p[2] - a[2]) * abz) / lenSq, 0, 1);
+  return Math.hypot(p[0] - (a[0] + abx * t), p[1] - (a[1] + aby * t), p[2] - (a[2] + abz * t));
+}
+
+export interface ClearBoltsOptions {
+  /** Emit `{ kind: "bolt", what: "broken" }` for each cleared bolt. */
+  announce?: boolean;
+  /** Optional symmetric vertical window `|bolt.y - at.y| <= height` (radial mode only). */
+  height?: number;
+  /** Include each bolt's radius `bolt.r` in the clear threshold. */
+  includeRadius?: boolean;
+  /** Clear bolts within `radius` (+ `bolt.r` when `includeRadius`) of this 3D line segment instead of flat distance to `at`. */
+  segment?: readonly [V3, V3];
+}
+
+/** Removes enemy bolts within `radius` of `at` (or of `segment`), optionally emitting `"broken"` events. */
+export function clearBolts(w: World, at: Spot, radius: number, opts: ClearBoltsOptions = {}): void {
+  const { announce = false, height, includeRadius = false, segment } = opts;
+  const kept = [];
+  for (const bolt of w.bolts) {
+    const limit = radius + (includeRadius ? bolt.r : 0);
+    const hit = segment
+      ? distToSegment([bolt.x, bolt.y, bolt.z], segment[0], segment[1]) <= limit
+      : Math.hypot(bolt.x - at.x, bolt.z - at.z) <= limit && (height === undefined || Math.abs(bolt.y - at.y) <= height);
+    if (hit) {
+      if (announce) w.events.push({ kind: "bolt", bolt: bolt.kind, what: "broken", x: bolt.x, y: bolt.y, z: bolt.z });
+    } else {
+      kept.push(bolt);
+    }
+  }
+  w.bolts = kept;
+}
 
 function toBall(o: V3, d: V3, { x, y, z }: { x: number; y: number; z: number }, r: number): number {
   const [ox, oy, oz] = [o[0] - x, o[1] - y, o[2] - z];
@@ -183,19 +258,17 @@ function applyRadialDamage(
   const from: V3 = [sx - middle[0] * 0.12, sy - middle[1] * 0.12, sz - middle[2] * 0.12];
   let landed = false;
   let stars = 0;
-  for (const foe of [...w.foes]) {
+  const flat = Math.hypot(middle[0], middle[2]) || 1;
+  const heading = Math.atan2(middle[0], middle[2]);
+  for (const { foe, far, way } of foesInReach(w, { x: sx, y: sy, z: sz }, radius, { bodySpan: true, heading })) {
     const { boss, tune } = kindOf(foe);
-    if (foe === exclude || foe.mood === "held" || isAloft(foe) || sy < foe.y - radius || sy > foe.y + tune.tall + radius) continue;
-    const [dx, dz] = [foe.x - sx, foe.z - sz];
-    const far = Math.hypot(dx, dz);
-    if (far > radius + tune.radius) continue;
+    if (foe === exclude) continue;
     // Walls and floors keep it off: it takes a clear way to his middle or to his head.
     if (![0.5, 0.9].some((high) => isClear(w, from, [foe.x, foe.y + tune.tall * high, foe.z]))) continue;
     landed = true;
     const frac = taper ? 0.6 - 0.4 * Math.min(1, far / radius) : 1;
-    const flat = Math.hypot(middle[0], middle[2]) || 1;
-    const nx = far > 1e-6 ? dx / far : middle[0] / flat;
-    const nz = far > 1e-6 ? dz / far : middle[2] / flat;
+    const nx = far > 1e-6 ? way[0] : middle[0] / flat;
+    const nz = far > 1e-6 ? way[2] : middle[2] / flat;
     const raw = damage * frac;
     const pieces = burstOn(w, foe, [sx, sy, sz], radius, damage);
     const pushed = push > 0 ? push * (0.5 + 0.5 * (1 - Math.min(1, far / radius))) : null;
@@ -305,10 +378,8 @@ export function shoot(w: World, eye: V3): void {
       const findNext = (fromFoe: Foe): Foe | null => {
         let nearest: Foe | null = null;
         let least = bounceRange;
-        for (const cand of w.foes) {
-          if (seen.has(cand) || cand.mood === "held" || isAloft(cand) || Math.abs(cand.y - fromFoe.y) > 5) continue;
-          const far = Math.hypot(cand.x - fromFoe.x, cand.z - fromFoe.z);
-          if (far > bounceRange || (nearest !== null && far >= least) || !sees(w, fromFoe, cand)) continue;
+        for (const { foe: cand, far } of foesInReach(w, fromFoe, bounceRange, { height: 5, includeRadius: false })) {
+          if (seen.has(cand) || (nearest !== null && far >= least) || !sees(w, fromFoe, cand)) continue;
           nearest = cand;
           least = far;
         }
@@ -361,24 +432,19 @@ export function shoot(w: World, eye: V3): void {
     for (let i = 1; i < hitOrder.length; i++) {
       resonance.push({ from: hitOrder[i - 1]!.pos, to: hitOrder[i]!.pos });
     }
-    const extraLinks: { anchorPos: V3; foe: Foe; pos: V3; dist: number }[] = [];
-    for (const cand of w.foes) {
-      if (inConstellation.has(cand) || cand.mood === "held" || isAloft(cand)) continue;
-      let bestAnchor: { foe: Foe; pos: V3 } | null = null;
-      let bestDist: number = resonanceRange;
-      for (const anchor of hitOrder) {
-        if (Math.abs(cand.y - anchor.foe.y) > 5) continue;
-        const dist = Math.hypot(cand.x - anchor.foe.x, cand.z - anchor.foe.z);
-        if (dist <= bestDist && sees(w, anchor.foe, cand)) {
-          bestDist = dist;
-          bestAnchor = anchor;
-        }
-      }
-      if (bestAnchor) {
-        extraLinks.push({ anchorPos: bestAnchor.pos, foe: cand, pos: [cand.x, cand.y + kindOf(cand).tune.tall * 0.55, cand.z], dist: bestDist });
+    const bestLinks = new Map<Foe, { anchorPos: V3; foe: Foe; pos: V3; dist: number }>();
+    for (const anchor of hitOrder) {
+      for (const { foe: cand, far: dist } of foesInReach(w, anchor.foe, resonanceRange, { height: 5, includeRadius: false })) {
+        if (inConstellation.has(cand)) continue;
+        const prev = bestLinks.get(cand);
+        if (prev && dist > prev.dist) continue;
+        if (!sees(w, anchor.foe, cand)) continue;
+        bestLinks.set(cand, { anchorPos: anchor.pos, foe: cand, pos: [cand.x, cand.y + kindOf(cand).tune.tall * 0.55, cand.z], dist });
       }
     }
-    extraLinks.sort((a, b) => a.dist - b.dist);
+    const foeOrder = new Map(w.foes.map((f, i) => [f, i]));
+    const extraLinks = [...bestLinks.values()];
+    extraLinks.sort((a, b) => a.dist - b.dist || foeOrder.get(a.foe)! - foeOrder.get(b.foe)!);
     for (const link of extraLinks.slice(0, resonanceExtra)) {
       inConstellation.add(link.foe);
       resonance.push({ from: link.anchorPos, to: link.pos });

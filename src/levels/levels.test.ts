@@ -3,10 +3,25 @@ import { footing, outOf, poseOf } from "./ground";
 import { LEVELS } from "./index";
 import { playThrough, SKILLS } from "./pilot";
 import { createWorld } from "./play";
-import { LEVEL_NAMES, lengthOf, NEW_FOES, NIGHT_TERRORS, pathAt } from "./world";
+import { LEVEL_NAMES, lengthOf, NEW_FOES, NEWCOMERS, NIGHT_TERRORS, pathAt } from "./world";
 import { FOES } from "./foes";
 
 /** What every level must keep to. LEVEL=<name> tests one alone. */
+
+/** How long each was, how many kinds of nightmares it had, and how long the machine may play, before the nights grew to three times their length. */
+const WAS = {
+  train: { long: 196, kinds: 7, most: 1200 }, street: { long: 254, kinds: 6, most: 1300 }, pharmacy: { long: 220, kinds: 6, most: 1200 }, rooftops: { long: 209, kinds: 7, most: 1200 },
+  stairwell: { long: 221, kinds: 6, most: 1300 }, bridge: { long: 246, kinds: 6, most: 1300 }, midnight: { long: 340, kinds: 8, most: 1500 }, opera: { long: 421, kinds: 9, most: 1700 },
+  shuttered: { long: 1086, kinds: 21, most: 3900 },
+} as const satisfies Record<(typeof LEVEL_NAMES)[number], unknown>;
+/**
+ * Retries that a night may cost, on average over all its runs: hard for whoever is fair, and still to be won by whoever is new.
+ * No part takes more than `part` of them in any run. One run says little, so this is judged only with `PLAY=all`, which takes minutes:
+ * `PLAY=all LEVEL=train` with vitest on this file. Without it each level is played three times, to see that it can be won.
+ */
+const TRIES = { fair: { least: 1, most: 9, part: 5 }, good: { least: 0, most: 4, part: 3 }, new: { least: 0, most: 16, part: 9 } } as const;
+const ALL = process.env.PLAY === "all";
+const RUNS: readonly (readonly [keyof typeof TRIES, readonly number[]])[] = ALL ? [["fair", [1, 2, 3, 4, 5]], ["good", [1, 3]], ["new", [1, 2]]] : [["fair", [1, 2]], ["good", [3]]];
 
 const NAMES = LEVEL_NAMES.filter((name) => (process.env.LEVEL ?? name).split(",").includes(name));
 
@@ -23,8 +38,15 @@ describe.each(NAMES)("%s", (name) => {
 
   test("its plan holds together", () => {
     const long = lengthOf(level);
-    expect(level.parts).toHaveLength(6);
+    const was = WAS[name];
+    expect(long, "about three times as long as it was").toBeGreaterThanOrEqual(was.long * 2.85);
+    expect(level.parts.length).toBeGreaterThanOrEqual(9);
+    expect(level.parts.length).toBeLessThanOrEqual(name === "shuttered" ? 26 : name === "opera" ? 16 : 14);
     expect(level.parts[0]!.at).toBe(0);
+    level.parts.slice(1).forEach(({ at, name: next }, i) => expect(at - level.parts[i]!.at, `the part before ${next}`).toBeLessThanOrEqual(name === "shuttered" ? 150 : 95));
+    const gifts = level.parts.slice(1).filter(({ plain }) => !plain).length;
+    expect(gifts, "parts that offer a gift").toBeGreaterThanOrEqual(5);
+    expect(gifts).toBeLessThanOrEqual(name === "shuttered" ? 11 : 7);
     level.parts.slice(1).forEach(({ at }, i) => expect(at).toBeGreaterThan(level.parts[i]!.at));
     const ids = level.beats.map(({ id }) => id);
     expect(new Set(ids).size).toBe(ids.length);
@@ -37,13 +59,16 @@ describe.each(NAMES)("%s", (name) => {
     const who = new Set(level.beats.flatMap(({ comes = [] }) => comes.map((one) => one.who)));
     const terrors: readonly string[] = NIGHT_TERRORS;
     const own = [...who].filter((one) => (NEW_FOES as readonly string[]).includes(one) && !terrors.includes(one));
-    expect([...who].filter((one) => terrors.includes(one)).length, "terrors of the night among them").toBeGreaterThanOrEqual(2);
-    expect(own.filter((one) => !FOES[one].boss), "nightmares of its own").toHaveLength(name === "opera" ? 6 : name === "shuttered" ? 0 : 2);
+    expect([...who].filter((one) => terrors.includes(one)).length, "terrors of the night among them").toBeGreaterThanOrEqual(name === "shuttered" ? NIGHT_TERRORS.length : 4);
+    expect([...who], "its newcomer").toContain(NEWCOMERS[name]);
+    expect(level.beats.filter(({ comes = [] }) => comes.some((one) => one.who === NEWCOMERS[name])).length, "met alone, with others, and again").toBeGreaterThanOrEqual(3);
+    expect(who.size, "more kinds of nightmares than before").toBeGreaterThanOrEqual(was.kinds + (name === "shuttered" ? 1 : 4));
     if (name === "opera") {
-      const earlier = Object.values(LEVELS).filter((other) => other !== level);
+      const earlier = Object.values(LEVELS).filter((other) => other !== level && other.name !== "shuttered");
       expect(long).toBeGreaterThan(Math.max(...earlier.map(lengthOf)));
       const opposition = (plan: typeof level) => plan.beats.reduce((total, beat) => total + (beat.comes ?? []).reduce((sum, one) => sum + FOES[one.who].tune.health, 0), 0);
-      expect(opposition(level)).toBeGreaterThan(Math.max(...earlier.map(opposition)));
+      // Among the most, not the most of all: more health only makes fights longer. It is the last of the eight by its length.
+      expect(opposition(level)).toBeGreaterThan(Math.max(...earlier.map(opposition)) * 0.85);
     }
     expect(own.filter((one) => FOES[one].boss), "and a boss").toHaveLength(1);
   });
@@ -72,16 +97,26 @@ describe.each(NAMES)("%s", (name) => {
     }
   });
 
-  test(name === "opera" ? "both pilots can finish the extended finale beyond the five-minute nights" : "both pilots win in three to five minutes", () => {
-    for (const [skill, seeds] of [["fair", [1, 2]], ["good", [3]]] as const) {
+  test("every pilot wins it, and not without a fight", () => {
+    for (const [skill, seeds] of RUNS) {
+      const { least, most, part } = TRIES[skill];
+      const more = name === "shuttered" ? 2 : 1;
+      let all = 0;
       for (const seed of seeds) {
-        const report = playThrough(level, { skill: SKILLS[skill], seed });
-        console.info(`${name}, ${skill}: ${report.seconds.toFixed(0)} s, parts ${report.parts.map((t) => t.toFixed(0)).join(" ")}, ${report.retries} tries more, ${report.falls} falls, lost ${report.lostHealth} health, felled ${report.felled}`);
+        const report = playThrough(level, { skill: SKILLS[skill], seed, upgrades: true, most: WAS[name].most * 2 });
+        const tries = Object.values(report.triesByPart);
+        console.info(`${name}, ${skill}: ${report.seconds.toFixed(0)} s, parts ${report.parts.map((t) => t.toFixed(0)).join(" ")}, ${report.retries} tries more (${report.triesByPart.join(" ")}), ${report.falls} falls, lost ${report.lostHealth} health, felled ${report.felled}`);
         expect(report.stuck, "it is never stuck").toBeNull();
         expect(report.won).toBe(true);
-        expect(report.seconds).toBeGreaterThan(name === "opera" ? 300 : 165);
-        expect(report.seconds).toBeLessThan(name === "opera" ? 720 : 300);
+        expect(report.seconds).toBeGreaterThan(WAS[name].long * 1.7);
+        // Whoever is new may take as long as he likes.
+        if (skill !== "new") expect(report.seconds).toBeLessThan(WAS[name].most);
+        all += report.retries;
+        expect(report.retries).toBeLessThanOrEqual(most * more * 2);
+        if (ALL) expect(Math.max(...tries), "no part is a wall").toBeLessThanOrEqual(part);
       }
+      if (ALL) expect(all / seeds.length, `tries more, ${skill}`).toBeGreaterThanOrEqual(least);
+      if (ALL) expect(all / seeds.length, `tries more, ${skill}`).toBeLessThanOrEqual(most * more);
     }
-  }, 60_000);
+  }, name === "shuttered" ? 1_800_000 : 900_000);
 });

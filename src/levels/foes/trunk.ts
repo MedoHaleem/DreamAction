@@ -1,4 +1,3 @@
-import type { Mood } from "../../arena/kinds";
 import { gapTo, face, mayAttack, nearerThan, wayTo } from "../minds";
 import { ahead, chance, clamp, type Foe, type FoeKind, headingTo, hurt, isSafe, moodOf, PLAIN, sees, smooth, tell, turnTo, type Volume, type World } from "../world";
 import { shapes } from "./trunk-shapes";
@@ -124,8 +123,6 @@ export interface Luggage {
   embers: boolean;
   /** Shot at while it waited. */
   knocked: boolean;
-  /** What it was doing when a shot met it that does not hold it up, and for how long. */
-  goesOn: { mood: Mood; t: number } | null;
   /** Its jaws are around him, and close; once they have (`struck`), it has him by the coat. That lasts as a windup, so that it counts as one who attacks, and a hit on its lock breaks it. */
   holds: boolean;
   /** Has not attacked yet, or was broken off: it does so out of its next dash. */
@@ -231,7 +228,7 @@ export const trunk: FoeKind = {
   starts(w, foe: Case, own) {
     foe.own = {
       why: "hide", placed: own.placed === true, wakes: typeof own.wakes === "number" ? own.wakes : TRUNK.wakes, awake: own.awake === true,
-      glows: own.glows === true, embers: own.glows === true, knocked: false, goesOn: null, holds: false, fresh: true, stubborn: true, dash: -0.2, to: foe.heading, zig: chance(w) < 0.5 ? 1 : -1, steady: 0, duck: 0, fast: 0,
+      glows: own.glows === true, embers: own.glows === true, knocked: false, holds: false, fresh: true, stubborn: true, dash: -0.2, to: foe.heading, zig: chance(w) < 0.5 ? 1 : -1, steady: 0, duck: 0, fast: 0,
     };
     if (foe.own.placed) moodOf(foe, "rest");
   },
@@ -243,8 +240,6 @@ export const trunk: FoeKind = {
     [foe.vx, foe.vz] = [0, 0];
     [own.duck, own.steady] = [Math.max(0, own.duck - dt), Math.max(0, own.steady - dt)];
     if (foe.mood !== "windup") letsGo(w, foe);
-    if (own.goesOn && (foe.mood === "flinch" || foe.mood === "stagger")) [foe.mood, foe.t] = [own.goesOn.mood, own.goesOn.t + foe.t];
-    own.goesOn = null;
     // Whatever strikes it while it waits only wakes it.
     if (!own.awake && (foe.mood === "flinch" || foe.mood === "stagger")) {
       own.knocked = true;
@@ -335,9 +330,9 @@ export const trunk: FoeKind = {
       case "held":
     }
   },
+  canReel: (_, foe: Case) => ((foe.own.why === "wake" && foe.mood === "rest") || (foe.own.stubborn && foe.mood === "windup" && !foe.own.holds) ? "armor" : true),
   takes(w, foe: Case, { points, weak }) {
     if (foe.own.why === "hide" && foe.mood === "rest") foe.own.knocked = true;
-    if ((foe.own.why === "wake" && foe.mood === "rest") || (foe.own.stubborn && foe.mood === "windup" && !foe.own.holds)) foe.own.goesOn = { mood: foe.mood, t: foe.t };
     if (weak) letsGo(w, foe);
     if (points > 0) return points;
     // The lid holds: it ducks under it.

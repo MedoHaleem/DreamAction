@@ -6,7 +6,7 @@ import { footing, type Ground, pushOut, walk, type Walker } from "./ground";
 import { LEVELS } from "./index";
 import { playThrough, SKILLS } from "./pilot";
 import { advance, bring, createWorld } from "./play";
-import { type Level, type Orders, STAND, STEP, type World } from "./world";
+import { inZone, type Level, moodOf, type Orders, STAND, STEP, type World } from "./world";
 
 const plain = (more: Partial<Level> = {}): Level => ({
   name: "train", title: "", about: "", parts: [{ name: "a", at: 0, line: "" }, { name: "b", at: 20, line: "" }], path: [{ x: 0, y: 0, z: 0 }, { x: 0, y: 0, z: 40 }],
@@ -357,5 +357,219 @@ describe("a whole level", () => {
     console.info(JSON.stringify(report));
     expect(report.stuck).toBeNull();
     expect(report.won).toBe(true);
+  });
+});
+
+describe("whoever has lost him", () => {
+  test.each([[false, 1], [true, -1]] as const)("comes out before him, and behind him where a gate is shut (%s)", (shut, side) => {
+    const w = createWorld(plain({
+      path: [{ x: 0, y: 0, z: -40 }, { x: 0, y: 0, z: 40 }], floors: [{ shape: "box", x: 0, z: 0, hw: 3, hd: 60, y: 0 }],
+      // Behind the first wall it cannot see him; the second is the gate before him.
+      walls: [-30, ...(shut ? [2] : [])].map((z) => ({ shape: "box", x: 0, z, hw: 3, hd: 0.1, low: 0, high: 3 })), beats: [{ id: "end", part: 1, at: 79, idea: "", until: "now" }],
+    }), { seed: 1 });
+    Object.assign(w.hero, { x: 0, y: 0, z: 0 });
+    w.s = 40;
+    run(w, {}, 0.1);
+    // The gift of the new part would hold the world.
+    w.pendingChoices = null;
+    const foe = bring(w, { who: "intruder", x: 0, y: 0, z: -35 }, "end");
+    Object.assign(foe, { mood: "chase", lost: 1e3 });
+    run(w, {}, STEP * 2);
+    expect(Math.sign(foe.z - w.hero.z)).toBe(side);
+    expect(Math.abs(foe.z - w.hero.z)).toBeLessThan(6);
+  });
+});
+
+describe("AI, navigation, and director integration", () => {
+  test("routes around 0.8 m low cover without triggering the 9s lost teleport", () => {
+    const level = plain({
+      parts: [{ name: "a", at: 0, line: "" }],
+      path: [{ x: 0, y: 0, z: -8 }, { x: 0, y: 0, z: 8 }],
+      floors: [{ shape: "box", x: 0, z: 0, hw: 8, hd: 10, y: 0 }],
+      walls: [
+        { shape: "box", x: 0, z: 0, hw: 3, hd: 0.4, low: 0, high: 0.8 },
+      ],
+      beats: [{ id: "end", part: 0, at: 99, idea: "", until: { reach: 999 } }],
+    });
+    const w = createWorld(level, { seed: 3, skipUpgradeOffer: true });
+    Object.assign(w.hero, { x: 0, y: 0, z: 5 });
+    const foe = bring(w, { who: "intruder", x: 0, z: -2.5, heading: 0 }, "end");
+    moodOf(foe, "chase");
+
+    for (let i = 0; i < 8 / STEP; i++) {
+      advance(w, press({ yaw: Math.PI }));
+    }
+
+    expect(w.ai?.teleports).toBe(0);
+    expect(foe.z).toBeGreaterThan(2);
+  });
+
+  test("steers around active hazard zones during chase", () => {
+    const level = plain({
+      path: [{ x: 0, y: 0, z: -12 }, { x: 0, y: 0, z: 12 }],
+      floors: [{ shape: "box", x: 0, z: 0, hw: 12, hd: 14, y: 0 }],
+      beats: [{ id: "end", part: 0, at: 99, idea: "", until: { reach: 999 } }],
+    });
+    const w = createWorld(level, { seed: 5, skipUpgradeOffer: true });
+    Object.assign(w.hero, { x: 0, y: 0, z: 8 });
+    const foe = bring(w, { who: "intruder", x: 0, z: -4, heading: 0 }, "end");
+    moodOf(foe, "chase");
+    const zone = {
+      id: 999,
+      kind: "fire",
+      by: -1,
+      x: 0.5,
+      y: 0,
+      z: 0,
+      r: 1.8,
+      warn: 0,
+      lasts: 15,
+      damage: 15,
+      every: 0.5,
+      t: 0.5,
+      hit: null,
+    };
+    w.zones.push(zone);
+
+    let enteredZone = false;
+    for (let i = 0; i < 5 / STEP; i++) {
+      advance(w, press({ yaw: Math.PI }));
+      if (inZone(zone, foe, 0)) enteredZone = true;
+    }
+
+    expect(enteredZone).toBe(false);
+    expect(foe.z).toBeGreaterThan(2);
+  });
+
+  test("caps concurrent near/far attackers and enforces attack cadence buffer", () => {
+    const level = plain({
+      parts: [{ name: "a", at: 0, line: "" }],
+      path: [{ x: 0, y: 0, z: -20 }, { x: 0, y: 0, z: 20 }],
+      floors: [{ shape: "box", x: 0, z: 0, hw: 20, hd: 22, y: 0 }],
+      beats: [{ id: "end", part: 0, at: 99, idea: "", until: { reach: 999 } }],
+    });
+    const w = createWorld(level, { seed: 2, skipUpgradeOffer: true });
+    Object.assign(w.hero, { x: 0, y: 0, z: 0, yaw: 0 });
+
+    const melees = [
+      bring(w, { who: "intruder", x: -0.8, z: 1.8, heading: Math.PI }, "end"),
+      bring(w, { who: "intruder", x: 0.8, z: 1.8, heading: Math.PI }, "end"),
+      bring(w, { who: "intruder", x: 0, z: 2.0, heading: Math.PI }, "end"),
+      bring(w, { who: "intruder", x: -1.5, z: 1.6, heading: Math.PI }, "end"),
+      bring(w, { who: "intruder", x: 1.5, z: 1.6, heading: Math.PI }, "end"),
+    ];
+    const rangeds = [
+      bring(w, { who: "phone", x: -2, z: 6, heading: Math.PI }, "end"),
+      bring(w, { who: "phone", x: 0, z: 6.5, heading: Math.PI }, "end"),
+      bring(w, { who: "phone", x: 2, z: 6, heading: Math.PI }, "end"),
+    ];
+    for (const f of [...melees, ...rangeds]) {
+      moodOf(f, "chase");
+      f.t = 1.0;
+    }
+
+    // On the very first step, cadence buffer ensures at most 1 melee and 1 ranged start windup simultaneously.
+    advance(w, press({}));
+    const firstStepNearWindup = melees.filter((f) => f.mood === "windup").length;
+    const firstStepFarWindup = rangeds.filter((f) => f.mood === "windup").length;
+    expect(firstStepNearWindup).toBe(1);
+    expect(firstStepFarWindup).toBe(1);
+
+    let maxNear = 0;
+    let maxFar = 0;
+    for (let i = 0; i < 4 / STEP; i++) {
+      advance(w, press({}));
+      const nearActive = melees.filter((f) => f.mood === "windup" || f.mood === "lunge").length;
+      const farActive = rangeds.filter((f) => f.mood === "windup" || f.mood === "lunge").length;
+      maxNear = Math.max(maxNear, nearActive);
+      maxFar = Math.max(maxFar, farActive);
+      expect(nearActive).toBeLessThanOrEqual(2);
+      expect(farActive).toBeLessThanOrEqual(1);
+    }
+    expect(maxNear).toBeGreaterThanOrEqual(1);
+    expect(maxFar).toBe(1);
+    expect(Object.keys(w.ai?.attacks ?? {}).length).toBeGreaterThan(0);
+    expect(w.ai?.trace.some((e) => e.kind === "reject")).toBe(true);
+  });
+
+  test("tracks director pacing, ai telemetry, off-screen phone warning shot, and static director opt-out", () => {
+    const level = plain({
+      path: [{ x: 0, y: 0, z: -20 }, { x: 0, y: 0, z: 20 }],
+      floors: [{ shape: "box", x: 0, z: 0, hw: 20, hd: 22, y: 0 }],
+      beats: [{ id: "end", part: 0, at: 99, idea: "", until: { reach: 999 } }],
+    });
+
+    const wStatic = createWorld(level, { directorStatic: true, skipUpgradeOffer: true });
+    expect(wStatic.director?.static).toBe(true);
+    expect(wStatic.ai).toBeDefined();
+    wStatic.hero.health = 20;
+    run(wStatic, {}, 1);
+    expect(wStatic.director?.intensity).toBe(0);
+    expect(wStatic.director?.phase).toBe("buildup");
+
+    // Dynamic director progresses phases and off-screen phone first shot misses laterally.
+    const w = createWorld(level, { seed: 4, skipUpgradeOffer: true });
+    expect(w.director?.static).toBe(false);
+    Object.assign(w.hero, { x: 0, y: 0, z: 0, yaw: 0 });
+    const phoneFoe = bring(w, { who: "phone", x: 0, z: -8, heading: 0 }, "end");
+    moodOf(phoneFoe, "chase");
+    phoneFoe.t = 1.0;
+
+    let firstBoltVx: number | null = null;
+    for (let i = 0; i < 2 / STEP; i++) {
+      advance(w, press({}));
+      if (firstBoltVx === null && w.bolts.length > 0) {
+        firstBoltVx = w.bolts[0]!.vx;
+      }
+    }
+    expect(firstBoltVx).not.toBeNull();
+    expect(Math.abs(firstBoltVx!)).toBeGreaterThan(0.5);
+
+    // Trigger intensity spike to drive director through buildup -> sustain -> fade -> relax.
+    w.hero.health = 30;
+    run(w, {}, 0.2);
+    expect(w.director?.phase).toBe("sustain");
+    w.foes.length = 0;
+    run(w, {}, 8);
+    expect(w.director?.peakCount).toBeGreaterThanOrEqual(1);
+    expect(["fade", "relax", "buildup"]).toContain(w.director?.phase);
+  });
+
+  test("logs traceTeleport on 9s lost failsafe and trickles beat arrivals without delaying bosses", () => {
+    const w = createWorld(plain({
+      parts: [{ name: "a", at: 0, line: "" }],
+      path: [{ x: 0, y: 0, z: -40 }, { x: 0, y: 0, z: 40 }],
+      floors: [{ shape: "box", x: 0, z: 0, hw: 3, hd: 60, y: 0 }],
+      walls: [{ shape: "box", x: 0, z: -20, hw: 3, hd: 0.2, low: 0, high: 3 }],
+      beats: [{
+        id: "b1",
+        part: 0,
+        at: 0,
+        idea: "trickle",
+        most: 5,
+        until: { reach: 999 },
+        comes: [
+          { who: "intruder", x: 0, z: -34 },
+          { who: "intruder", x: 1, z: -34 },
+          { who: "intruder", x: -1, z: -34 },
+          { who: "intruder", x: 0, z: -32 },
+        ],
+      }],
+    }), { seed: 1, skipUpgradeOffer: true });
+
+    // During fade phase, moveBeats spawns the first arrival and caps trickle arrivals at max(3, ceil(most * 0.6)).
+    w.director!.phase = "fade";
+    w.director!.intensity = 0.5;
+    advance(w, press({}));
+    expect(w.foes.length).toBeLessThanOrEqual(3);
+    expect(w.beats.b1!.queue.length).toBe(1);
+
+    // Genuine 9s lost failsafe behind a tall wall logs traceTeleport in w.ai.
+    w.foes.length = 0;
+    const stuckFoe = bring(w, { who: "intruder", x: 0, z: 10 }, "b1");
+    Object.assign(stuckFoe, { mood: "chase", lost: 9.1 });
+    advance(w, press({}));
+    expect(w.ai?.teleports).toBe(1);
+    expect(w.ai?.trace.some((e) => e.kind === "teleport" && e.id === stuckFoe.id && e.reason === "lost-failsafe")).toBe(true);
   });
 });

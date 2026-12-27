@@ -1,0 +1,4513 @@
+{
+ "title": "The Shuttered House",
+ "level": "shuttered",
+ "from": {
+  "long": 1086
+ },
+ "idea": "The house breathes, eight seconds long, and it is making a bed ready for him. Three nights in it, one above the other: in the first the breath moves things, in the second it moves light and water, in the third it moves him. Rooms he knows come back wrong; the last bed is his size.",
+ "landmark": "The red lamp over the Kept Bed, at the bottom of the shaft. First from the railing at the top (42 m), through a gap in the wall of the mangle room (35 m), from the north gallery with nobody in the bed (28 m), through bars (8 m), and then he stands under it. Everything else in the house lies; the lamp never does.",
+ "nights": [
+  {
+   "name": "The first night: it moves things",
+   "at": 0
+  },
+  {
+   "name": "The second night: it moves light and water",
+   "at": 1048
+  },
+  {
+   "name": "The third night: it moves him",
+   "at": 2006.9
+  }
+ ],
+ "parts": [
+  {
+   "name": "The Bricked Vestibule",
+   "at": 0,
+   "plain": true
+  },
+  {
+   "name": "The Same Corridor",
+   "at": 135.4,
+   "plain": true
+  },
+  {
+   "name": "The Attic in the Rain",
+   "at": 285,
+   "plain": false
+  },
+  {
+   "name": "The Doll's House",
+   "at": 416.2,
+   "plain": true
+  },
+  {
+   "name": "The Wallpaper Gallery",
+   "at": 546.2,
+   "plain": true
+  },
+  {
+   "name": "The Dressmaker's Bill",
+   "at": 660.4,
+   "plain": false
+  },
+  {
+   "name": "The Drying Hall",
+   "at": 766.3,
+   "plain": true
+  },
+  {
+   "name": "Rooms to Let",
+   "at": 904,
+   "plain": true
+  },
+  {
+   "name": "The Conservatory",
+   "at": 1048,
+   "plain": false
+  },
+  {
+   "name": "The Chapel of Keys",
+   "at": 1192.2,
+   "plain": true
+  },
+  {
+   "name": "The Curtain Ward",
+   "at": 1324.5,
+   "plain": true
+  },
+  {
+   "name": "The Vestibule, Again",
+   "at": 1454.1,
+   "plain": true
+  },
+  {
+   "name": "The Operating Theatre",
+   "at": 1565.6,
+   "plain": false
+  },
+  {
+   "name": "The Bath House",
+   "at": 1713,
+   "plain": true
+  },
+  {
+   "name": "The Ward, the Wrong Way Round",
+   "at": 1814.7,
+   "plain": true
+  },
+  {
+   "name": "The Vapour Dome",
+   "at": 1889.7,
+   "plain": true
+  },
+  {
+   "name": "The Flue Foundry",
+   "at": 2030.3,
+   "plain": false
+  },
+  {
+   "name": "The Sunken Chapel",
+   "at": 2092.1,
+   "plain": true
+  },
+  {
+   "name": "The Six Flues",
+   "at": 2221.2,
+   "plain": true
+  },
+  {
+   "name": "The Iron Lung",
+   "at": 2344.6,
+   "plain": true
+  },
+  {
+   "name": "The Shaft Lift",
+   "at": 2471.7,
+   "plain": false
+  },
+  {
+   "name": "The Dry Well",
+   "at": 2621.2,
+   "plain": true
+  },
+  {
+   "name": "The Forty Sleepers",
+   "at": 2725.9,
+   "plain": true
+  },
+  {
+   "name": "The Third Bell",
+   "at": 2810.3,
+   "plain": true
+  },
+  {
+   "name": "The Twenty Doors",
+   "at": 2944.1,
+   "plain": true
+  },
+  {
+   "name": "The Kept Bed",
+   "at": 3077.1,
+   "plain": false
+  }
+ ],
+ "path": [
+  {
+   "x": 5,
+   "y": 0,
+   "z": -24
+  },
+  {
+   "x": 5,
+   "y": 0,
+   "z": -4
+  },
+  {
+   "x": 25,
+   "y": 0,
+   "z": -4
+  },
+  {
+   "x": 25,
+   "y": 0,
+   "z": 16
+  },
+  {
+   "x": 20,
+   "y": 0,
+   "z": 16
+  },
+  {
+   "x": 0,
+   "y": 0,
+   "z": 18.5
+  },
+  {
+   "x": -14,
+   "y": 0,
+   "z": 15
+  },
+  {
+   "x": -38,
+   "y": 0,
+   "z": 15
+  },
+  {
+   "x": -38,
+   "y": 0,
+   "z": 5
+  },
+  {
+   "x": -20,
+   "y": 0,
+   "z": 5
+  },
+  {
+   "x": -20,
+   "y": 0,
+   "z": 21.8
+  },
+  {
+   "x": -42,
+   "y": 0,
+   "z": 22
+  },
+  {
+   "x": -49,
+   "y": 0,
+   "z": 22
+  },
+  {
+   "x": -66,
+   "y": 2,
+   "z": 22
+  },
+  {
+   "x": -68,
+   "y": 2,
+   "z": 22
+  },
+  {
+   "x": -68,
+   "y": 2,
+   "z": 24
+  },
+  {
+   "x": -68,
+   "y": 4,
+   "z": 39
+  },
+  {
+   "x": -68,
+   "y": 4,
+   "z": 45
+  },
+  {
+   "x": -62,
+   "y": 4,
+   "z": 45
+  },
+  {
+   "x": -52,
+   "y": 6,
+   "z": 45
+  },
+  {
+   "x": -46,
+   "y": 6,
+   "z": 45
+  },
+  {
+   "x": -46,
+   "y": 6,
+   "z": 39
+  },
+  {
+   "x": -46,
+   "y": 8,
+   "z": 25
+  },
+  {
+   "x": -46,
+   "y": 8,
+   "z": 22
+  },
+  {
+   "x": -39,
+   "y": 8,
+   "z": 22
+  },
+  {
+   "x": -39,
+   "y": 8,
+   "z": 8
+  },
+  {
+   "x": -29,
+   "y": 8,
+   "z": 8
+  },
+  {
+   "x": -29,
+   "y": 8,
+   "z": 21
+  },
+  {
+   "x": -21,
+   "y": 8,
+   "z": 21
+  },
+  {
+   "x": -21,
+   "y": 8,
+   "z": 11
+  },
+  {
+   "x": -17,
+   "y": 8,
+   "z": 11
+  },
+  {
+   "x": 15,
+   "y": 8,
+   "z": 11
+  },
+  {
+   "x": 27,
+   "y": 8,
+   "z": 11
+  },
+  {
+   "x": 27,
+   "y": 8,
+   "z": -2
+  },
+  {
+   "x": 22,
+   "y": 8,
+   "z": -8.5
+  },
+  {
+   "x": 22,
+   "y": 8,
+   "z": -18
+  },
+  {
+   "x": -7,
+   "y": 8,
+   "z": -18
+  },
+  {
+   "x": -24,
+   "y": 4,
+   "z": -18
+  },
+  {
+   "x": -28,
+   "y": 4,
+   "z": -18
+  },
+  {
+   "x": -28,
+   "y": 4,
+   "z": -14
+  },
+  {
+   "x": -28,
+   "y": 0,
+   "z": 2
+  },
+  {
+   "x": -28,
+   "y": 0,
+   "z": 11
+  },
+  {
+   "x": -20,
+   "y": 0,
+   "z": 21.8
+  },
+  {
+   "x": -20,
+   "y": 0,
+   "z": 26
+  },
+  {
+   "x": -20,
+   "y": -6.5,
+   "z": 48
+  },
+  {
+   "x": -20,
+   "y": -6.5,
+   "z": 56
+  },
+  {
+   "x": -40,
+   "y": -6.5,
+   "z": 56
+  },
+  {
+   "x": -40,
+   "y": -6.5,
+   "z": 72
+  },
+  {
+   "x": -20,
+   "y": -6.5,
+   "z": 72
+  },
+  {
+   "x": -20,
+   "y": -6.5,
+   "z": 62
+  },
+  {
+   "x": -10,
+   "y": -6.5,
+   "z": 60
+  },
+  {
+   "x": 6,
+   "y": -6.5,
+   "z": 60
+  },
+  {
+   "x": 20,
+   "y": -6.5,
+   "z": 60
+  },
+  {
+   "x": 38,
+   "y": -6.5,
+   "z": 60
+  },
+  {
+   "x": 38,
+   "y": -6.5,
+   "z": 72
+  },
+  {
+   "x": 30,
+   "y": -6.5,
+   "z": 72
+  },
+  {
+   "x": 30,
+   "y": -6.5,
+   "z": 52
+  },
+  {
+   "x": 38,
+   "y": -6.5,
+   "z": 44
+  },
+  {
+   "x": 28,
+   "y": -6.5,
+   "z": 44
+  },
+  {
+   "x": 33,
+   "y": -6.5,
+   "z": 37
+  },
+  {
+   "x": 33,
+   "y": -6.5,
+   "z": 19
+  },
+  {
+   "x": 40,
+   "y": -6.5,
+   "z": 14
+  },
+  {
+   "x": 40,
+   "y": -6.5,
+   "z": 0
+  },
+  {
+   "x": 23,
+   "y": -6.5,
+   "z": 0
+  },
+  {
+   "x": 23,
+   "y": -6.5,
+   "z": 12
+  },
+  {
+   "x": 17,
+   "y": -6.5,
+   "z": 12
+  },
+  {
+   "x": -8,
+   "y": -6.5,
+   "z": 12
+  },
+  {
+   "x": -8,
+   "y": -6.5,
+   "z": 3
+  },
+  {
+   "x": -8,
+   "y": -6.5,
+   "z": -8
+  },
+  {
+   "x": 5,
+   "y": -6.5,
+   "z": -9
+  },
+  {
+   "x": 5,
+   "y": -6.5,
+   "z": -22
+  },
+  {
+   "x": 14,
+   "y": -6.5,
+   "z": -22
+  },
+  {
+   "x": 30,
+   "y": -6.5,
+   "z": -22
+  },
+  {
+   "x": 30,
+   "y": -6.5,
+   "z": -15
+  },
+  {
+   "x": 36,
+   "y": -6.5,
+   "z": -15
+  },
+  {
+   "x": 50,
+   "y": -6.5,
+   "z": -15
+  },
+  {
+   "x": 50,
+   "y": -6.5,
+   "z": 14
+  },
+  {
+   "x": 57.6,
+   "y": -6.5,
+   "z": 20
+  },
+  {
+   "x": 57.6,
+   "y": -6.5,
+   "z": 23
+  },
+  {
+   "x": 50,
+   "y": -6.5,
+   "z": 29
+  },
+  {
+   "x": 50,
+   "y": -6.5,
+   "z": 31
+  },
+  {
+   "x": 50,
+   "y": -6.5,
+   "z": 46
+  },
+  {
+   "x": 42,
+   "y": -6.5,
+   "z": 46
+  },
+  {
+   "x": 36,
+   "y": -6.5,
+   "z": 47
+  },
+  {
+   "x": 28,
+   "y": -6.5,
+   "z": 50
+  },
+  {
+   "x": 20,
+   "y": -6.5,
+   "z": 50
+  },
+  {
+   "x": 20,
+   "y": -6.5,
+   "z": 48
+  },
+  {
+   "x": 20,
+   "y": -13.5,
+   "z": 26
+  },
+  {
+   "x": 20,
+   "y": -13.5,
+   "z": 22
+  },
+  {
+   "x": 38,
+   "y": -13.5,
+   "z": 22
+  },
+  {
+   "x": 38,
+   "y": -13.5,
+   "z": 14.6
+  },
+  {
+   "x": 40,
+   "y": -13.5,
+   "z": 14
+  },
+  {
+   "x": 46,
+   "y": -13.5,
+   "z": 14
+  },
+  {
+   "x": 50,
+   "y": -13.5,
+   "z": 14
+  },
+  {
+   "x": 50,
+   "y": -13.5,
+   "z": 24
+  },
+  {
+   "x": 57,
+   "y": -13.5,
+   "z": 24
+  },
+  {
+   "x": 57,
+   "y": -13.5,
+   "z": 8
+  },
+  {
+   "x": 63,
+   "y": -13.5,
+   "z": 6
+  },
+  {
+   "x": 68,
+   "y": -13.5,
+   "z": 6
+  },
+  {
+   "x": 81,
+   "y": -13.5,
+   "z": 6
+  },
+  {
+   "x": 81,
+   "y": -13.5,
+   "z": -6
+  },
+  {
+   "x": 76,
+   "y": -13.5,
+   "z": -8
+  },
+  {
+   "x": 76,
+   "y": -13.5,
+   "z": -13
+  },
+  {
+   "x": 76,
+   "y": -15.5,
+   "z": -24
+  },
+  {
+   "x": 76,
+   "y": -15.5,
+   "z": -28
+  },
+  {
+   "x": 70,
+   "y": -15.5,
+   "z": -28
+  },
+  {
+   "x": 62,
+   "y": -15.5,
+   "z": -29
+  },
+  {
+   "x": 62,
+   "y": -15.5,
+   "z": -21.5
+  },
+  {
+   "x": 50,
+   "y": -15.5,
+   "z": -21.5
+  },
+  {
+   "x": 50,
+   "y": -15.5,
+   "z": -31
+  },
+  {
+   "x": 42,
+   "y": -15.5,
+   "z": -28
+  },
+  {
+   "x": 34,
+   "y": -13.5,
+   "z": -28
+  },
+  {
+   "x": 28,
+   "y": -13.5,
+   "z": -32
+  },
+  {
+   "x": 18,
+   "y": -13.5,
+   "z": -24
+  },
+  {
+   "x": 12,
+   "y": -13.5,
+   "z": -28
+  },
+  {
+   "x": -10,
+   "y": -13.5,
+   "z": -28
+  },
+  {
+   "x": -10,
+   "y": -13.5,
+   "z": -20
+  },
+  {
+   "x": -10,
+   "y": -13.5,
+   "z": -8.5
+  },
+  {
+   "x": 2,
+   "y": -13.5,
+   "z": -8.5
+  },
+  {
+   "x": 31,
+   "y": -13.5,
+   "z": -8.5
+  },
+  {
+   "x": 31,
+   "y": -13.5,
+   "z": 4
+  },
+  {
+   "x": 31,
+   "y": -13.5,
+   "z": 8
+  },
+  {
+   "x": 22,
+   "y": -13.5,
+   "z": 7
+  },
+  {
+   "x": 18,
+   "y": -13.5,
+   "z": 15
+  },
+  {
+   "x": 4,
+   "y": -13.5,
+   "z": 11
+  },
+  {
+   "x": -16,
+   "y": -13.5,
+   "z": 11
+  },
+  {
+   "x": -24,
+   "y": -13.5,
+   "z": 11
+  },
+  {
+   "x": -42,
+   "y": -13.5,
+   "z": 11
+  },
+  {
+   "x": -42,
+   "y": -13.5,
+   "z": 22
+  },
+  {
+   "x": -28,
+   "y": -13.5,
+   "z": 22
+  },
+  {
+   "x": -33,
+   "y": -13.5,
+   "z": 25
+  },
+  {
+   "x": -33,
+   "y": -13.5,
+   "z": 50
+  },
+  {
+   "x": -25,
+   "y": -13.5,
+   "z": 55.5
+  },
+  {
+   "x": 0,
+   "y": -13.5,
+   "z": 55.5
+  },
+  {
+   "x": 0,
+   "y": -13.5,
+   "z": 58.5
+  },
+  {
+   "x": 0,
+   "y": -16,
+   "z": 65
+  },
+  {
+   "x": -6,
+   "y": -16,
+   "z": 71
+  },
+  {
+   "x": -4,
+   "y": -16,
+   "z": 79
+  },
+  {
+   "x": 5,
+   "y": -16,
+   "z": 79
+  },
+  {
+   "x": 6,
+   "y": -16,
+   "z": 73.5
+  },
+  {
+   "x": 10.5,
+   "y": -16,
+   "z": 73.5
+  },
+  {
+   "x": 19,
+   "y": -13.5,
+   "z": 73.5
+  },
+  {
+   "x": 26,
+   "y": -13.5,
+   "z": 66
+  },
+  {
+   "x": 34,
+   "y": -13.5,
+   "z": 70
+  },
+  {
+   "x": 33,
+   "y": -13.5,
+   "z": 86
+  },
+  {
+   "x": 33,
+   "y": -13.5,
+   "z": 101
+  },
+  {
+   "x": 26,
+   "y": -13.5,
+   "z": 101
+  },
+  {
+   "x": 26,
+   "y": -13.5,
+   "z": 90
+  },
+  {
+   "x": 18,
+   "y": -13.5,
+   "z": 90
+  },
+  {
+   "x": 18,
+   "y": -13.5,
+   "z": 100
+  },
+  {
+   "x": 9,
+   "y": -13.5,
+   "z": 97
+  },
+  {
+   "x": 4,
+   "y": -15,
+   "z": 97
+  },
+  {
+   "x": -4,
+   "y": -15,
+   "z": 90.6
+  },
+  {
+   "x": -11,
+   "y": -15,
+   "z": 99
+  },
+  {
+   "x": -20,
+   "y": -15,
+   "z": 95
+  },
+  {
+   "x": -25,
+   "y": -13.5,
+   "z": 95
+  },
+  {
+   "x": -46,
+   "y": -13.5,
+   "z": 95
+  },
+  {
+   "x": -54,
+   "y": -13.5,
+   "z": 100
+  },
+  {
+   "x": -65,
+   "y": -13.5,
+   "z": 98
+  },
+  {
+   "x": -65,
+   "y": -13.5,
+   "z": 88
+  },
+  {
+   "x": -58,
+   "y": -13.5,
+   "z": 83
+  },
+  {
+   "x": -54,
+   "y": -13.5,
+   "z": 76
+  },
+  {
+   "x": -63.6,
+   "y": -13.5,
+   "z": 68
+  },
+  {
+   "x": -54,
+   "y": -13.5,
+   "z": 58
+  },
+  {
+   "x": -58,
+   "y": -13.5,
+   "z": 45
+  },
+  {
+   "x": -54,
+   "y": -13.5,
+   "z": 38
+  },
+  {
+   "x": -61,
+   "y": -13.5,
+   "z": 31
+  },
+  {
+   "x": -60,
+   "y": -13.5,
+   "z": 22
+  },
+  {
+   "x": -60,
+   "y": -13.5,
+   "z": 17.5
+  },
+  {
+   "x": -68.5,
+   "y": -13.5,
+   "z": 9
+  },
+  {
+   "x": -60,
+   "y": -13.5,
+   "z": 0.5
+  },
+  {
+   "x": -60,
+   "y": -13.5,
+   "z": -5
+  },
+  {
+   "x": -60,
+   "y": -13.5,
+   "z": -14
+  },
+  {
+   "x": -34,
+   "y": -13.5,
+   "z": -14
+  },
+  {
+   "x": -34,
+   "y": -13.5,
+   "z": 2
+  },
+  {
+   "x": -32.4,
+   "y": -13.5,
+   "z": 14
+  },
+  {
+   "x": -27,
+   "y": -13.5,
+   "z": 22.5
+  },
+  {
+   "x": -20,
+   "y": -13.5,
+   "z": 23
+  },
+  {
+   "x": -20,
+   "y": -13.5,
+   "z": 26
+  },
+  {
+   "x": -20,
+   "y": -21.5,
+   "z": 48
+  },
+  {
+   "x": -20,
+   "y": -21.5,
+   "z": 54.8
+  },
+  {
+   "x": -12,
+   "y": -21.5,
+   "z": 54.8
+  },
+  {
+   "x": 14,
+   "y": -21.5,
+   "z": 54.8
+  },
+  {
+   "x": 21,
+   "y": -21.5,
+   "z": 54.8
+  },
+  {
+   "x": 21,
+   "y": -21.5,
+   "z": 58
+  },
+  {
+   "x": 21,
+   "y": -25.5,
+   "z": 68
+  },
+  {
+   "x": 14,
+   "y": -25.5,
+   "z": 79
+  },
+  {
+   "x": -14,
+   "y": -25.5,
+   "z": 79
+  },
+  {
+   "x": -14,
+   "y": -25.5,
+   "z": 90
+  },
+  {
+   "x": 26,
+   "y": -25.5,
+   "z": 90
+  },
+  {
+   "x": 33,
+   "y": -25.5,
+   "z": 82
+  },
+  {
+   "x": 33,
+   "y": -25.5,
+   "z": 68
+  },
+  {
+   "x": 33,
+   "y": -28.5,
+   "z": 56
+  },
+  {
+   "x": 36,
+   "y": -28.5,
+   "z": 48
+  },
+  {
+   "x": 22,
+   "y": -28.5,
+   "z": 42
+  },
+  {
+   "x": 22,
+   "y": -28.5,
+   "z": 28
+  },
+  {
+   "x": 30,
+   "y": -28.5,
+   "z": 27.2
+  },
+  {
+   "x": 36,
+   "y": -28.5,
+   "z": 24
+  },
+  {
+   "x": 36,
+   "y": -28.5,
+   "z": 16
+  },
+  {
+   "x": 36,
+   "y": -28.5,
+   "z": -9
+  },
+  {
+   "x": 36,
+   "y": -28.5,
+   "z": -14.6
+  },
+  {
+   "x": 33,
+   "y": -28.5,
+   "z": -21
+  },
+  {
+   "x": 42,
+   "y": -28.5,
+   "z": -21
+  },
+  {
+   "x": 47,
+   "y": -28.5,
+   "z": -14.6
+  },
+  {
+   "x": 48.6,
+   "y": -28.5,
+   "z": -20
+  },
+  {
+   "x": 51,
+   "y": -28.5,
+   "z": -20
+  },
+  {
+   "x": 60.6,
+   "y": -28.5,
+   "z": -20
+  },
+  {
+   "x": 75.4,
+   "y": -28.5,
+   "z": -20
+  },
+  {
+   "x": 75.4,
+   "y": -28.5,
+   "z": -4
+  },
+  {
+   "x": 80,
+   "y": -28.5,
+   "z": 0
+  },
+  {
+   "x": 80,
+   "y": -28.5,
+   "z": 3
+  },
+  {
+   "x": 80,
+   "y": -30.5,
+   "z": 11.8
+  },
+  {
+   "x": 78.6,
+   "y": -30.5,
+   "z": 24
+  },
+  {
+   "x": 80,
+   "y": -30.5,
+   "z": 36.2
+  },
+  {
+   "x": 80,
+   "y": -28.5,
+   "z": 45
+  },
+  {
+   "x": 80,
+   "y": -28.5,
+   "z": 66
+  },
+  {
+   "x": 66,
+   "y": -28.5,
+   "z": 66
+  },
+  {
+   "x": 58,
+   "y": -28.5,
+   "z": 66
+  },
+  {
+   "x": 54.5,
+   "y": -28.5,
+   "z": 67.6
+  },
+  {
+   "x": 47.6,
+   "y": -28.5,
+   "z": 66
+  },
+  {
+   "x": 47.6,
+   "y": -28.5,
+   "z": 58
+  },
+  {
+   "x": 47,
+   "y": -28.5,
+   "z": 52
+  },
+  {
+   "x": 38,
+   "y": -28.5,
+   "z": 52
+  },
+  {
+   "x": 30,
+   "y": -28.5,
+   "z": 47
+  },
+  {
+   "x": 23,
+   "y": -28.5,
+   "z": 40
+  },
+  {
+   "x": 23,
+   "y": -28.5,
+   "z": 26
+  },
+  {
+   "x": 21,
+   "y": -28.5,
+   "z": 16
+  },
+  {
+   "x": 21,
+   "y": -32,
+   "z": 4
+  },
+  {
+   "x": 21,
+   "y": -32,
+   "z": -4
+  },
+  {
+   "x": 10.5,
+   "y": -32,
+   "z": -4
+  },
+  {
+   "x": 10.5,
+   "y": -32,
+   "z": 5
+  },
+  {
+   "x": 8,
+   "y": -32,
+   "z": 2
+  },
+  {
+   "x": 4,
+   "y": -32,
+   "z": 2
+  },
+  {
+   "x": -12,
+   "y": -34,
+   "z": 2
+  },
+  {
+   "x": -24,
+   "y": -34,
+   "z": 2
+  },
+  {
+   "x": -24,
+   "y": -34,
+   "z": -8
+  },
+  {
+   "x": -18,
+   "y": -34,
+   "z": -8
+  },
+  {
+   "x": -18,
+   "y": -34,
+   "z": -12.5
+  },
+  {
+   "x": -18,
+   "y": -34,
+   "z": -19
+  },
+  {
+   "x": -29,
+   "y": -34,
+   "z": -19
+  },
+  {
+   "x": -32.5,
+   "y": -34,
+   "z": -24
+  },
+  {
+   "x": -36,
+   "y": -34,
+   "z": -29
+  },
+  {
+   "x": -39.5,
+   "y": -34,
+   "z": -24
+  },
+  {
+   "x": -43,
+   "y": -34,
+   "z": -19
+  },
+  {
+   "x": -53,
+   "y": -34,
+   "z": -21
+  },
+  {
+   "x": -58,
+   "y": -34,
+   "z": -23.6
+  },
+  {
+   "x": -58,
+   "y": -34,
+   "z": -17
+  },
+  {
+   "x": -63,
+   "y": -34,
+   "z": -15
+  },
+  {
+   "x": -63,
+   "y": -34,
+   "z": -12.5
+  },
+  {
+   "x": -62,
+   "y": -34,
+   "z": -9
+  },
+  {
+   "x": -62,
+   "y": -34,
+   "z": 20
+  },
+  {
+   "x": -63,
+   "y": -34,
+   "z": 24
+  },
+  {
+   "x": -69,
+   "y": -34,
+   "z": 27
+  },
+  {
+   "x": -69,
+   "y": -34,
+   "z": 35
+  },
+  {
+   "x": -63,
+   "y": -34,
+   "z": 39
+  },
+  {
+   "x": -63,
+   "y": -34,
+   "z": 42
+  },
+  {
+   "x": -61.9,
+   "y": -34,
+   "z": 48
+  },
+  {
+   "x": -61.9,
+   "y": -34,
+   "z": 57
+  },
+  {
+   "x": -63,
+   "y": -34,
+   "z": 64.5
+  },
+  {
+   "x": -63,
+   "y": -34,
+   "z": 68
+  },
+  {
+   "x": -70,
+   "y": -34,
+   "z": 69
+  },
+  {
+   "x": -67.4,
+   "y": -34,
+   "z": 80
+  },
+  {
+   "x": -58,
+   "y": -34,
+   "z": 84
+  },
+  {
+   "x": -56,
+   "y": -34,
+   "z": 95
+  },
+  {
+   "x": -46,
+   "y": -34,
+   "z": 94
+  },
+  {
+   "x": -36,
+   "y": -31.4,
+   "z": 94
+  },
+  {
+   "x": -26,
+   "y": -34,
+   "z": 94
+  },
+  {
+   "x": -16,
+   "y": -34,
+   "z": 88
+  },
+  {
+   "x": 4.6,
+   "y": -34,
+   "z": 85
+  },
+  {
+   "x": -4,
+   "y": -34,
+   "z": 70
+  },
+  {
+   "x": -4,
+   "y": -34,
+   "z": 60
+  },
+  {
+   "x": 10,
+   "y": -34,
+   "z": 56
+  },
+  {
+   "x": -21,
+   "y": -34,
+   "z": 56
+  },
+  {
+   "x": -21,
+   "y": -34,
+   "z": 52
+  },
+  {
+   "x": -21,
+   "y": -34,
+   "z": 20
+  },
+  {
+   "x": -16,
+   "y": -34,
+   "z": 15
+  },
+  {
+   "x": -4,
+   "y": -34,
+   "z": 15
+  },
+  {
+   "x": 0,
+   "y": -34,
+   "z": 15
+  },
+  {
+   "x": 0,
+   "y": -34,
+   "z": 20
+  },
+  {
+   "x": 0,
+   "y": -34,
+   "z": 26
+  },
+  {
+   "x": 0,
+   "y": -42,
+   "z": 26
+  },
+  {
+   "x": 0,
+   "y": -42,
+   "z": 32.8
+  },
+  {
+   "x": 0,
+   "y": -42,
+   "z": 35.4
+  },
+  {
+   "x": 0,
+   "y": -42,
+   "z": 36
+  },
+  {
+   "x": 0,
+   "y": -48,
+   "z": 58
+  },
+  {
+   "x": 0,
+   "y": -48,
+   "z": 64
+  },
+  {
+   "x": 0,
+   "y": -48,
+   "z": 78
+  }
+ ],
+ "places": [
+  {
+   "name": "Vestibule",
+   "shape": "box",
+   "x": 5,
+   "y": 0,
+   "z": -17,
+   "hw": 3,
+   "hd": 9,
+   "kind": "kept"
+  },
+  {
+   "shape": "box",
+   "x": 12,
+   "y": 0,
+   "z": -3,
+   "hw": 16,
+   "hd": 5,
+   "kind": "kept",
+   "is": "cross-hall"
+  },
+  {
+   "shape": "box",
+   "x": 23,
+   "y": 0,
+   "z": 11,
+   "hw": 7,
+   "hd": 9,
+   "kind": "kept",
+   "called": "East Parlour"
+  },
+  {
+   "name": "Portrait Rotunda",
+   "shape": "box",
+   "x": 0,
+   "y": 0,
+   "z": 15,
+   "hw": 16,
+   "hd": 5,
+   "kind": "kept"
+  },
+  {
+   "name": "Shutter Cloister",
+   "shape": "box",
+   "x": -29,
+   "y": 0,
+   "z": 14,
+   "hw": 13,
+   "hd": 12,
+   "kind": "changed"
+  },
+  {
+   "shape": "box",
+   "x": -20,
+   "y": 0,
+   "z": 37,
+   "hw": 4,
+   "hd": 11,
+   "kind": "kept",
+   "is": "ramp 1",
+   "along": "z",
+   "rise": -6.5
+  },
+  {
+   "name": "Optician",
+   "shape": "box",
+   "x": -30,
+   "y": -6.5,
+   "z": 62,
+   "hw": 14,
+   "hd": 14,
+   "kind": "kept"
+  },
+  {
+   "shape": "box",
+   "x": 4,
+   "y": -6.5,
+   "z": 59.3,
+   "hw": 20,
+   "hd": 7.3,
+   "kind": "kept",
+   "called": "Wallpaper Gallery"
+  },
+  {
+   "name": "Dressmaker",
+   "shape": "box",
+   "x": 34,
+   "y": -6.5,
+   "z": 64,
+   "hw": 10,
+   "hd": 12,
+   "kind": "kept"
+  },
+  {
+   "shape": "box",
+   "x": 33,
+   "y": -6.5,
+   "z": 44,
+   "hw": 9,
+   "hd": 8,
+   "kind": "changed",
+   "called": "Pantry"
+  },
+  {
+   "shape": "box",
+   "x": 20,
+   "y": -6.5,
+   "z": 50,
+   "hw": 4,
+   "hd": 2,
+   "kind": "kept",
+   "is": "landing"
+  },
+  {
+   "shape": "box",
+   "x": 20,
+   "y": -13.5,
+   "z": 37,
+   "hw": 4,
+   "hd": 11,
+   "kind": "kept",
+   "is": "ramp 2",
+   "along": "z",
+   "rise": 7
+  },
+  {
+   "shape": "box",
+   "x": 20,
+   "y": -13.5,
+   "z": 23,
+   "hw": 4,
+   "hd": 3,
+   "kind": "kept",
+   "is": "east landing"
+  },
+  {
+   "shape": "box",
+   "x": 34,
+   "y": -13.5,
+   "z": 15,
+   "hw": 10,
+   "hd": 11,
+   "kind": "changed",
+   "called": "Conservatory"
+  },
+  {
+   "shape": "box",
+   "x": 0,
+   "y": -13.5,
+   "z": 11,
+   "hw": 24,
+   "hd": 9,
+   "kind": "kept",
+   "called": "Curtain Ward"
+  },
+  {
+   "shape": "box",
+   "x": -35,
+   "y": -13.5,
+   "z": 14,
+   "hw": 11,
+   "hd": 12,
+   "kind": "changed",
+   "called": "Nursery"
+  },
+  {
+   "shape": "box",
+   "x": -20,
+   "y": -13.5,
+   "z": 23,
+   "hw": 4,
+   "hd": 3,
+   "kind": "kept",
+   "is": "west landing"
+  },
+  {
+   "shape": "box",
+   "x": -20,
+   "y": -13.5,
+   "z": 37,
+   "hw": 4,
+   "hd": 11,
+   "kind": "changed",
+   "is": "ramp 3",
+   "along": "z",
+   "rise": -8
+  },
+  {
+   "shape": "box",
+   "x": -20,
+   "y": -21.5,
+   "z": 52.8,
+   "hw": 4,
+   "hd": 4.8,
+   "kind": "kept",
+   "is": "rim landing"
+  },
+  {
+   "shape": "box",
+   "x": 6,
+   "y": -21.5,
+   "z": 54.8,
+   "hw": 22,
+   "hd": 2.8,
+   "kind": "kept",
+   "called": "Ash Rim"
+  },
+  {
+   "shape": "box",
+   "x": 22,
+   "y": -21.5,
+   "z": 57.8,
+   "hw": 6,
+   "hd": 0.2,
+   "kind": "kept"
+  },
+  {
+   "shape": "box",
+   "x": 21,
+   "y": -21.5,
+   "z": 63,
+   "hw": 5,
+   "hd": 5,
+   "kind": "kept",
+   "is": "chapel stair",
+   "along": "z",
+   "rise": -4
+  },
+  {
+   "shape": "box",
+   "x": 11,
+   "y": -25.5,
+   "z": 81,
+   "hw": 29,
+   "hd": 13,
+   "kind": "kept",
+   "called": "Wax Chapel"
+  },
+  {
+   "shape": "box",
+   "x": 33,
+   "y": -28.5,
+   "z": 62,
+   "hw": 5,
+   "hd": 6,
+   "kind": "kept",
+   "is": "foundry stair",
+   "along": "z",
+   "rise": 3
+  },
+  {
+   "shape": "box",
+   "x": 29,
+   "y": -28.5,
+   "z": 36,
+   "hw": 13,
+   "hd": 20,
+   "kind": "changed",
+   "called": "Flue Foundry"
+  },
+  {
+   "shape": "box",
+   "x": 21,
+   "y": -32,
+   "z": 10,
+   "hw": 5,
+   "hd": 6,
+   "kind": "kept",
+   "is": "linen stair",
+   "along": "z",
+   "rise": 3.5
+  },
+  {
+   "shape": "box",
+   "x": 15,
+   "y": -32,
+   "z": 0,
+   "hw": 11,
+   "hd": 8,
+   "kind": "kept",
+   "called": "Linen Vault"
+  },
+  {
+   "shape": "box",
+   "x": 10.8,
+   "y": -32,
+   "z": 16.5,
+   "hw": 4.3,
+   "hd": 8.5,
+   "kind": "kept",
+   "is": "oculus bay"
+  },
+  {
+   "shape": "box",
+   "x": -4,
+   "y": -34,
+   "z": 2,
+   "hw": 8,
+   "hd": 4,
+   "kind": "kept",
+   "is": "well stair",
+   "along": "x",
+   "rise": 2
+  },
+  {
+   "shape": "box",
+   "x": -20,
+   "y": -34,
+   "z": 4,
+   "hw": 8,
+   "hd": 16,
+   "kind": "changed",
+   "called": "Dry Well Court"
+  },
+  {
+   "shape": "box",
+   "x": -3,
+   "y": -34,
+   "z": 13.3,
+   "hw": 9,
+   "hd": 6.8,
+   "kind": "changed",
+   "is": "lift landing"
+  },
+  {
+   "name": "Shaft and Kept Bed",
+   "shape": "box",
+   "x": 0,
+   "y": -42,
+   "z": 36,
+   "hw": 16,
+   "hd": 16,
+   "kind": "kept"
+  },
+  {
+   "shape": "box",
+   "x": 0,
+   "y": -42,
+   "z": 47,
+   "hw": 2.6,
+   "hd": 11,
+   "kind": "kept",
+   "is": "spillway",
+   "along": "z",
+   "rise": -6
+  },
+  {
+   "shape": "box",
+   "x": 0,
+   "y": -48,
+   "z": 76,
+   "hw": 18,
+   "hd": 18,
+   "kind": "kept",
+   "called": "Cistern"
+  },
+  {
+   "shape": "box",
+   "x": -45.5,
+   "y": 0,
+   "z": 22,
+   "hw": 3.5,
+   "hd": 2,
+   "kind": "new",
+   "is": "door of the first corridor",
+   "night": 1
+  },
+  {
+   "shape": "box",
+   "x": -57.5,
+   "y": 2,
+   "z": 22,
+   "hw": 8.5,
+   "hd": 2,
+   "kind": "new",
+   "is": "first corridor",
+   "along": "x",
+   "rise": -2,
+   "night": 1
+  },
+  {
+   "shape": "box",
+   "x": -68,
+   "y": 2,
+   "z": 22,
+   "hw": 2,
+   "hd": 2,
+   "kind": "new",
+   "night": 1
+  },
+  {
+   "shape": "box",
+   "x": -68,
+   "y": 2,
+   "z": 31.5,
+   "hw": 2,
+   "hd": 7.5,
+   "kind": "new",
+   "is": "second corridor",
+   "along": "z",
+   "rise": 2,
+   "night": 1
+  },
+  {
+   "name": "Landing of the Eighth Door",
+   "shape": "box",
+   "x": -69,
+   "y": 4,
+   "z": 45.5,
+   "hw": 7,
+   "hd": 6.5,
+   "kind": "new",
+   "night": 1
+  },
+  {
+   "shape": "box",
+   "x": -57,
+   "y": 4,
+   "z": 45,
+   "hw": 5,
+   "hd": 2,
+   "kind": "new",
+   "is": "third corridor",
+   "along": "x",
+   "rise": 2,
+   "night": 1
+  },
+  {
+   "shape": "box",
+   "x": -46,
+   "y": 6,
+   "z": 45,
+   "hw": 6,
+   "hd": 6,
+   "kind": "new",
+   "night": 1,
+   "called": "Telephone Landing"
+  },
+  {
+   "shape": "box",
+   "x": -46,
+   "y": 8,
+   "z": 32,
+   "hw": 2,
+   "hd": 7,
+   "kind": "new",
+   "is": "fourth corridor",
+   "along": "z",
+   "rise": -2,
+   "night": 1
+  },
+  {
+   "shape": "box",
+   "x": -46,
+   "y": 8,
+   "z": 22,
+   "hw": 2,
+   "hd": 3,
+   "kind": "new",
+   "night": 1
+  },
+  {
+   "shape": "box",
+   "x": -31,
+   "y": 8,
+   "z": 14.5,
+   "hw": 13,
+   "hd": 11.5,
+   "kind": "new",
+   "night": 1,
+   "called": "Rain Loft"
+  },
+  {
+   "shape": "box",
+   "x": -1,
+   "y": 8,
+   "z": 10.5,
+   "hw": 17,
+   "hd": 7.5,
+   "kind": "new",
+   "goes": true,
+   "night": 1,
+   "called": "Beams over the Rotunda"
+  },
+  {
+   "shape": "box",
+   "x": 24,
+   "y": 8,
+   "z": 5,
+   "hw": 8,
+   "hd": 13,
+   "kind": "new",
+   "night": 1,
+   "called": "Winding Loft"
+  },
+  {
+   "shape": "box",
+   "x": 12.5,
+   "y": 8,
+   "z": -17,
+   "hw": 19.5,
+   "hd": 9,
+   "kind": "new",
+   "night": 1,
+   "called": "Nanny's Attic"
+  },
+  {
+   "shape": "box",
+   "x": -15.5,
+   "y": 4,
+   "z": -18,
+   "hw": 8.5,
+   "hd": 2,
+   "kind": "new",
+   "is": "back stair",
+   "along": "x",
+   "rise": 4,
+   "night": 1
+  },
+  {
+   "shape": "box",
+   "x": -27.5,
+   "y": 4,
+   "z": -18,
+   "hw": 3.5,
+   "hd": 4,
+   "kind": "new",
+   "night": 1
+  },
+  {
+   "shape": "box",
+   "x": -28,
+   "y": 4,
+   "z": -6,
+   "hw": 2,
+   "hd": 8,
+   "kind": "new",
+   "is": "back stair",
+   "along": "z",
+   "rise": -4,
+   "night": 1
+  },
+  {
+   "shape": "box",
+   "x": -57,
+   "y": 4,
+   "z": 32,
+   "hw": 7,
+   "hd": 5,
+   "kind": "new",
+   "is": "secret: a star, seen through the keyhole of the third corridor, entered from the fourth",
+   "night": 1,
+   "called": "The walled-up room"
+  },
+  {
+   "shape": "box",
+   "x": 33,
+   "y": -6.5,
+   "z": 27.5,
+   "hw": 3,
+   "hd": 8.5,
+   "kind": "new",
+   "is": "linen chute passage",
+   "night": 1
+  },
+  {
+   "name": "Drying Hall",
+   "shape": "box",
+   "x": 31,
+   "y": -6.5,
+   "z": 7,
+   "hw": 13,
+   "hd": 12,
+   "kind": "new",
+   "night": 1
+  },
+  {
+   "shape": "box",
+   "x": 2.5,
+   "y": -6.5,
+   "z": 11.3,
+   "hw": 15.5,
+   "hd": 8.3,
+   "kind": "new",
+   "night": 1,
+   "called": "Mangle Room"
+  },
+  {
+   "shape": "box",
+   "x": 0,
+   "y": -6.5,
+   "z": -12.5,
+   "hw": 14,
+   "hd": 15.5,
+   "kind": "new",
+   "night": 1,
+   "called": "Wash-Boiler House"
+  },
+  {
+   "shape": "box",
+   "x": 25,
+   "y": -6.5,
+   "z": -19.5,
+   "hw": 11,
+   "hd": 10.5,
+   "kind": "new",
+   "night": 1,
+   "called": "Hat Room"
+  },
+  {
+   "shape": "box",
+   "x": 41.5,
+   "y": -6.5,
+   "z": -15,
+   "hw": 5.5,
+   "hd": 2.5,
+   "kind": "new",
+   "is": "bell board passage",
+   "night": 1
+  },
+  {
+   "name": "Rooms to Let",
+   "shape": "box",
+   "x": 50,
+   "y": -6.5,
+   "z": -2.5,
+   "hw": 3,
+   "hd": 16.5,
+   "kind": "new",
+   "night": 1
+  },
+  {
+   "name": "Landing of Rooms",
+   "shape": "box",
+   "x": 53.8,
+   "y": -6.5,
+   "z": 22.5,
+   "hw": 8.3,
+   "hd": 8.5,
+   "kind": "new",
+   "night": 1
+  },
+  {
+   "shape": "box",
+   "x": 50,
+   "y": -6.5,
+   "z": 40.5,
+   "hw": 3,
+   "hd": 9.5,
+   "kind": "new",
+   "is": "corridor of door handles",
+   "night": 1
+  },
+  {
+   "shape": "box",
+   "x": 44.5,
+   "y": -6.5,
+   "z": 46,
+   "hw": 2.5,
+   "hd": 2.5,
+   "kind": "new",
+   "is": "pantry door",
+   "night": 1
+  },
+  {
+   "shape": "box",
+   "x": 56.5,
+   "y": -13.5,
+   "z": 14.5,
+   "hw": 10.5,
+   "hd": 13.5,
+   "kind": "new",
+   "night": 2,
+   "called": "Dead Palm House"
+  },
+  {
+   "shape": "box",
+   "x": 45,
+   "y": -13.5,
+   "z": 14,
+   "hw": 1,
+   "hd": 2.5,
+   "kind": "new",
+   "night": 2
+  },
+  {
+   "name": "Dark Room",
+   "shape": "box",
+   "x": 77,
+   "y": -13.5,
+   "z": -1,
+   "hw": 9,
+   "hd": 12,
+   "kind": "new",
+   "night": 2
+  },
+  {
+   "shape": "box",
+   "x": 67.5,
+   "y": -13.5,
+   "z": 6,
+   "hw": 0.5,
+   "hd": 2.5,
+   "kind": "new",
+   "night": 2
+  },
+  {
+   "shape": "box",
+   "x": 76,
+   "y": -15.5,
+   "z": -18.5,
+   "hw": 2.5,
+   "hd": 5.5,
+   "kind": "new",
+   "is": "snuffed passage",
+   "along": "z",
+   "rise": 2,
+   "night": 2
+  },
+  {
+   "shape": "box",
+   "x": 74.3,
+   "y": -15.5,
+   "z": -28,
+   "hw": 4.3,
+   "hd": 4,
+   "kind": "new",
+   "is": "snuffed passage",
+   "night": 2
+  },
+  {
+   "name": "Chapel of Keys",
+   "shape": "box",
+   "x": 56,
+   "y": -15.5,
+   "z": -27.5,
+   "hw": 14,
+   "hd": 9.5,
+   "kind": "new",
+   "night": 2
+  },
+  {
+   "shape": "box",
+   "x": 38,
+   "y": -13.5,
+   "z": -28,
+   "hw": 4,
+   "hd": 2.5,
+   "kind": "new",
+   "is": "lock stair",
+   "along": "x",
+   "rise": -2,
+   "night": 2
+  },
+  {
+   "shape": "box",
+   "x": 23,
+   "y": -13.5,
+   "z": -27.5,
+   "hw": 11,
+   "hd": 9.5,
+   "kind": "new",
+   "night": 2,
+   "called": "Hall of Locks"
+  },
+  {
+   "name": "Confession Row",
+   "shape": "box",
+   "x": -2,
+   "y": -13.5,
+   "z": -28.5,
+   "hw": 14,
+   "hd": 8.5,
+   "kind": "new",
+   "night": 2
+  },
+  {
+   "shape": "box",
+   "x": -9,
+   "y": -13.5,
+   "z": -10,
+   "hw": 11,
+   "hd": 10,
+   "kind": "new",
+   "night": 2,
+   "called": "Robing Room"
+  },
+  {
+   "shape": "box",
+   "x": 15,
+   "y": -13.5,
+   "z": -8.5,
+   "hw": 13,
+   "hd": 2.5,
+   "kind": "new",
+   "is": "listening gallery",
+   "night": 2
+  },
+  {
+   "shape": "box",
+   "x": 31,
+   "y": -13.5,
+   "z": -3.5,
+   "hw": 3,
+   "hd": 7.5,
+   "kind": "new",
+   "is": "listening gallery",
+   "night": 2
+  },
+  {
+   "shape": "box",
+   "x": -33,
+   "y": -13.5,
+   "z": 35.5,
+   "hw": 3,
+   "hd": 9.5,
+   "kind": "new",
+   "night": 2,
+   "called": "Vestibule, again"
+  },
+  {
+   "shape": "box",
+   "x": -35.5,
+   "y": -13.5,
+   "z": 51,
+   "hw": 10.5,
+   "hd": 6,
+   "kind": "new",
+   "is": "cross-hall, again",
+   "night": 2
+  },
+  {
+   "shape": "box",
+   "x": -5.5,
+   "y": -13.5,
+   "z": 55.5,
+   "hw": 19.5,
+   "hd": 3,
+   "kind": "new",
+   "night": 2,
+   "called": "North Gallery"
+  },
+  {
+   "shape": "box",
+   "x": 0,
+   "y": -13.5,
+   "z": 61.8,
+   "hw": 2.5,
+   "hd": 3.3,
+   "kind": "new",
+   "is": "theatre stair",
+   "along": "z",
+   "rise": -2.5,
+   "night": 2
+  },
+  {
+   "name": "Operating Theatre",
+   "shape": "ring",
+   "x": 0,
+   "y": -16,
+   "z": 73.5,
+   "r": 11.5,
+   "inner": 0,
+   "kind": "new",
+   "night": 2
+  },
+  {
+   "shape": "box",
+   "x": 15,
+   "y": -16,
+   "z": 73.5,
+   "hw": 4,
+   "hd": 2.5,
+   "kind": "new",
+   "is": "theatre stair",
+   "along": "x",
+   "rise": 2.5,
+   "night": 2
+  },
+  {
+   "shape": "box",
+   "x": 30.5,
+   "y": -13.5,
+   "z": 73,
+   "hw": 11.5,
+   "hd": 11,
+   "kind": "new",
+   "night": 2,
+   "called": "Cabinet of Jars"
+  },
+  {
+   "shape": "box",
+   "x": 33.5,
+   "y": -13.5,
+   "z": 85,
+   "hw": 3.5,
+   "hd": 1,
+   "kind": "new",
+   "night": 2
+  },
+  {
+   "name": "Hall of Tubs",
+   "shape": "box",
+   "x": 25.5,
+   "y": -13.5,
+   "z": 95,
+   "hw": 16.5,
+   "hd": 9,
+   "kind": "new",
+   "night": 2
+  },
+  {
+   "shape": "box",
+   "x": 6.5,
+   "y": -15,
+   "z": 95,
+   "hw": 2.5,
+   "hd": 7,
+   "kind": "new",
+   "is": "pool steps",
+   "along": "x",
+   "rise": 1.5,
+   "night": 2
+  },
+  {
+   "shape": "box",
+   "x": -8,
+   "y": -15,
+   "z": 95,
+   "hw": 12,
+   "hd": 9,
+   "kind": "new",
+   "goes": true,
+   "night": 2,
+   "called": "Cold Plunge"
+  },
+  {
+   "shape": "box",
+   "x": -22.5,
+   "y": -13.5,
+   "z": 95,
+   "hw": 2.5,
+   "hd": 4,
+   "kind": "new",
+   "is": "pool steps",
+   "along": "x",
+   "rise": -1.5,
+   "night": 2
+  },
+  {
+   "name": "Needle Bath",
+   "shape": "box",
+   "x": -35.5,
+   "y": -13.5,
+   "z": 95,
+   "hw": 10.5,
+   "hd": 5,
+   "kind": "new",
+   "night": 2
+  },
+  {
+   "name": "Great Drain",
+   "shape": "box",
+   "x": -58,
+   "y": -13.5,
+   "z": 93.5,
+   "hw": 12,
+   "hd": 10.5,
+   "kind": "new",
+   "night": 2
+  },
+  {
+   "shape": "box",
+   "x": -59,
+   "y": -13.5,
+   "z": 64,
+   "hw": 9,
+   "hd": 19,
+   "kind": "new",
+   "night": 2,
+   "called": "The Ward, wrong way round"
+  },
+  {
+   "shape": "box",
+   "x": -58,
+   "y": -13.5,
+   "z": 34,
+   "hw": 8,
+   "hd": 11,
+   "kind": "new",
+   "night": 2,
+   "called": "Night Nurse's Office"
+  },
+  {
+   "name": "Vapour Dome",
+   "shape": "ring",
+   "x": -60,
+   "y": -13.5,
+   "z": 9,
+   "r": 13,
+   "inner": 0,
+   "kind": "new",
+   "night": 2
+  },
+  {
+   "shape": "box",
+   "x": -60,
+   "y": -13.5,
+   "z": 22,
+   "hw": 3,
+   "hd": 1,
+   "kind": "new",
+   "night": 2
+  },
+  {
+   "shape": "box",
+   "x": -59,
+   "y": -13.5,
+   "z": -13.5,
+   "hw": 9,
+   "hd": 9.5,
+   "kind": "new",
+   "night": 2,
+   "called": "Boot Room"
+  },
+  {
+   "shape": "box",
+   "x": -40.5,
+   "y": -13.5,
+   "z": -14,
+   "hw": 9.5,
+   "hd": 3,
+   "kind": "new",
+   "is": "boot passage",
+   "night": 2
+  },
+  {
+   "shape": "box",
+   "x": -34,
+   "y": -13.5,
+   "z": -4.5,
+   "hw": 3,
+   "hd": 6.5,
+   "kind": "new",
+   "is": "boot passage",
+   "night": 2
+  },
+  {
+   "shape": "box",
+   "x": 36,
+   "y": -28.5,
+   "z": 3.3,
+   "hw": 3,
+   "hd": 12.3,
+   "kind": "new",
+   "name": "The Throat",
+   "night": 3
+  },
+  {
+   "shape": "box",
+   "x": 36,
+   "y": -28.5,
+   "z": 15.8,
+   "hw": 2,
+   "hd": 0.3,
+   "kind": "new",
+   "night": 3
+  },
+  {
+   "shape": "box",
+   "x": 40,
+   "y": -28.5,
+   "z": -19,
+   "hw": 11,
+   "hd": 10,
+   "kind": "new",
+   "name": "Drifting Room",
+   "night": 3
+  },
+  {
+   "shape": "box",
+   "x": 56,
+   "y": -28.5,
+   "z": -20,
+   "hw": 5,
+   "hd": 3,
+   "kind": "new",
+   "night": 3
+  },
+  {
+   "shape": "box",
+   "x": 67.2,
+   "y": -28.5,
+   "z": -20,
+   "hw": 2,
+   "hd": 2.4,
+   "kind": "new",
+   "goes": true,
+   "night": 3
+  },
+  {
+   "shape": "box",
+   "x": 75.4,
+   "y": -28.5,
+   "z": -20,
+   "hw": 2,
+   "hd": 2.4,
+   "kind": "new",
+   "goes": true,
+   "night": 3
+  },
+  {
+   "shape": "box",
+   "x": 75.4,
+   "y": -28.5,
+   "z": -11.8,
+   "hw": 2.4,
+   "hd": 2,
+   "kind": "new",
+   "goes": true,
+   "night": 3
+  },
+  {
+   "shape": "box",
+   "x": 78,
+   "y": -28.5,
+   "z": -1.3,
+   "hw": 8,
+   "hd": 4.3,
+   "kind": "new",
+   "name": "Hung Beds' far bank",
+   "night": 3
+  },
+  {
+   "shape": "box",
+   "x": 80,
+   "y": -28.5,
+   "z": 7.4,
+   "hw": 3,
+   "hd": 4.4,
+   "kind": "new",
+   "night": 3
+  },
+  {
+   "name": "The Iron Lung",
+   "shape": "ring",
+   "x": 80,
+   "y": -30.5,
+   "z": 24,
+   "r": 12.5,
+   "inner": 0,
+   "kind": "new",
+   "night": 3
+  },
+  {
+   "shape": "box",
+   "x": 80,
+   "y": -28.5,
+   "z": 40.6,
+   "hw": 3,
+   "hd": 4.4,
+   "kind": "new",
+   "night": 3
+  },
+  {
+   "shape": "box",
+   "x": 80,
+   "y": -28.5,
+   "z": 58,
+   "hw": 5,
+   "hd": 13,
+   "kind": "new",
+   "name": "Where Nothing Breathes",
+   "night": 3
+  },
+  {
+   "shape": "box",
+   "x": 70.5,
+   "y": -28.5,
+   "z": 66,
+   "hw": 4.5,
+   "hd": 4,
+   "kind": "new",
+   "night": 3
+  },
+  {
+   "shape": "box",
+   "x": 56,
+   "y": -28.5,
+   "z": 61.5,
+   "hw": 10,
+   "hd": 13.5,
+   "kind": "new",
+   "name": "Cinder Yard",
+   "night": 3
+  },
+  {
+   "shape": "box",
+   "x": 44,
+   "y": -28.5,
+   "z": 52,
+   "hw": 2,
+   "hd": 2,
+   "kind": "new",
+   "is": "coal door",
+   "night": 3
+  },
+  {
+   "shape": "box",
+   "x": -18,
+   "y": -34,
+   "z": -12.2,
+   "hw": 2,
+   "hd": 0.3,
+   "kind": "new",
+   "night": 3
+  },
+  {
+   "shape": "box",
+   "x": -18,
+   "y": -34,
+   "z": -21.7,
+   "hw": 4,
+   "hd": 9.3,
+   "kind": "new",
+   "night": 3
+  },
+  {
+   "shape": "box",
+   "x": -37.5,
+   "y": -34,
+   "z": -24,
+   "hw": 15.5,
+   "hd": 7,
+   "kind": "new",
+   "name": "Alley of Frames",
+   "night": 3
+  },
+  {
+   "shape": "box",
+   "x": -63,
+   "y": -34,
+   "z": -23.5,
+   "hw": 10,
+   "hd": 10.5,
+   "kind": "new",
+   "name": "First Night Bell",
+   "night": 3
+  },
+  {
+   "shape": "box",
+   "x": -63,
+   "y": -34,
+   "z": -12.7,
+   "hw": 2,
+   "hd": 0.3,
+   "kind": "new",
+   "night": 3
+  },
+  {
+   "shape": "box",
+   "x": -62,
+   "y": -34,
+   "z": 3.8,
+   "hw": 11,
+   "hd": 16.3,
+   "kind": "new",
+   "name": "Forty Sleepers",
+   "night": 3
+  },
+  {
+   "shape": "box",
+   "x": -63,
+   "y": -34,
+   "z": 31,
+   "hw": 11,
+   "hd": 11,
+   "kind": "new",
+   "name": "Nursery of Doors",
+   "night": 3
+  },
+  {
+   "shape": "box",
+   "x": -63,
+   "y": -34,
+   "z": 53.3,
+   "hw": 3,
+   "hd": 11.3,
+   "kind": "new",
+   "name": "Vestibule, made up",
+   "night": 3
+  },
+  {
+   "shape": "box",
+   "x": -60,
+   "y": -34,
+   "z": 83.8,
+   "hw": 14,
+   "hd": 19.3,
+   "kind": "new",
+   "name": "Ossuary of Beds",
+   "night": 3
+  },
+  {
+   "shape": "box",
+   "x": -41,
+   "y": -31.4,
+   "z": 94,
+   "hw": 3,
+   "hd": 5,
+   "kind": "new",
+   "is": "over the heap",
+   "night": 3
+  },
+  {
+   "shape": "box",
+   "x": -31,
+   "y": -31.4,
+   "z": 94,
+   "hw": 3,
+   "hd": 5,
+   "kind": "new",
+   "is": "heap",
+   "night": 3
+  },
+  {
+   "shape": "box",
+   "x": -8.5,
+   "y": -34,
+   "z": 81.5,
+   "hw": 17.5,
+   "hd": 17.5,
+   "kind": "new",
+   "name": "Third Night Bell",
+   "night": 3
+  },
+  {
+   "shape": "box",
+   "x": -4,
+   "y": -34,
+   "z": 62,
+   "hw": 3,
+   "hd": 2,
+   "kind": "new",
+   "night": 3
+  },
+  {
+   "shape": "box",
+   "x": -5.7,
+   "y": -34,
+   "z": 56.3,
+   "hw": 18.8,
+   "hd": 3.8,
+   "kind": "new",
+   "name": "Bars above the Bed",
+   "night": 3
+  },
+  {
+   "shape": "box",
+   "x": -21,
+   "y": -34,
+   "z": 36.3,
+   "hw": 3.5,
+   "hd": 16.3,
+   "kind": "new",
+   "is": "bearers' passage",
+   "night": 3
+  }
+ ],
+ "beats": [
+  {
+   "id": "first-breath",
+   "name": "The first breath",
+   "at": 0,
+   "kind": "quiet",
+   "heat": 1,
+   "is": "kept",
+   "idea": "Dust and cloth are drawn towards the shaft and let go again. The street door behind him is bricked up from the inside."
+  },
+  {
+   "id": "parlour-chairs",
+   "name": "They face the door",
+   "at": 40,
+   "kind": "quiet",
+   "heat": 1,
+   "is": "new",
+   "idea": "The first look from the door shows every chair of the East Parlour turned to the cold fire. When he is inside they face the door. Nothing else happens."
+  },
+  {
+   "id": "upside-down",
+   "name": "Upside down",
+   "at": 65,
+   "kind": "fight",
+   "heat": 3,
+   "is": "kept",
+   "idea": "THE LANDMARK. From the railing he sees the red lamp over a bed, 42 m below. Then two nurses and a portrait that hangs too low.",
+   "who": [
+    "warder ×3",
+    "eyewall ×1",
+    "clacker ×1"
+   ]
+  },
+  {
+   "id": "knock-inside",
+   "name": "What knocks inside",
+   "at": 85.2,
+   "kind": "fight",
+   "heat": 4,
+   "is": "kept",
+   "idea": "Knocking doors and rattling jaws ambush the way out of the Rotunda.",
+   "who": [
+    "latchjaw ×2",
+    "clacker ×2",
+    "warder ×1"
+   ]
+  },
+  {
+   "id": "cloak-gallery",
+   "name": "Behind the coats",
+   "at": 123.6,
+   "kind": "fight",
+   "heat": 5,
+   "is": "changed",
+   "idea": "A brass chain ticks behind a long row of coats. The gate to the stairs stays shut this time.",
+   "who": [
+    "locket ×1",
+    "warder ×2",
+    "latchjaw ×2",
+    "clacker ×1"
+   ]
+  },
+  {
+   "id": "rope-through-ceiling",
+   "name": "The rope",
+   "at": 162.4,
+   "kind": "puzzle",
+   "heat": 1,
+   "is": "new",
+   "idea": "THE WAY IS BROKEN. Gate 1 hangs on a rope that goes up through a hole in the ceiling. What holds it is in the attic. The west door, shut till now, stands open."
+  },
+  {
+   "id": "seven-doors",
+   "name": "Seven doors",
+   "at": 197.4,
+   "kind": "travel",
+   "heat": 2,
+   "is": "new",
+   "idea": "A corridor with seven doors, six pictures and a lamp at its end, a little uphill. He turns right, and it is the same corridor. Whoever counts will need the number."
+  },
+  {
+   "id": "eighth-door",
+   "name": "The eighth door",
+   "at": 229.6,
+   "kind": "fight",
+   "heat": 4,
+   "is": "new",
+   "idea": "The third time there are eight doors, and one of them stands on feet. The Doorway, alone: while it is open small ones come through; a shot at its lock shuts it.",
+   "who": [
+    "doorway ×1"
+   ]
+  },
+  {
+   "id": "telephone",
+   "name": "Somebody for you",
+   "at": 251.8,
+   "kind": "fight",
+   "heat": 5,
+   "is": "new",
+   "idea": "The fourth time all doors stand open by a hand, and behind the last a telephone rings. It rings louder the longer he waits, and the pictures turn to listen.",
+   "who": [
+    "phone ×1",
+    "eyewall ×2",
+    "clacker ×2",
+    "warder ×1"
+   ]
+  },
+  {
+   "id": "no-doors",
+   "name": "No doors",
+   "at": 267.8,
+   "kind": "travel",
+   "heat": 3,
+   "is": "new",
+   "idea": "The fifth time there is no door at all and one picture: a man in a blue coat, painted from behind, in this corridor. In it something stands behind him. Behind him there is nothing."
+  },
+  {
+   "id": "dry-patches",
+   "name": "Where no rain rings",
+   "at": 303,
+   "kind": "fight",
+   "heat": 5,
+   "is": "new",
+   "idea": "Rain falls through the attic roof into tin tubs and buckets. It runs down whatever stands there: two chimney pots are dry under a dripping hole, and two bundles swing against the draught.",
+   "who": [
+    "sootling ×3",
+    "swaddler ×2",
+    "clacker ×1",
+    "warder ×1",
+    "latchjaw ×1"
+   ]
+  },
+  {
+   "id": "swinging-bale",
+   "name": "The bale",
+   "at": 351,
+   "kind": "travel",
+   "heat": 3,
+   "is": "new",
+   "idea": "THE RULE, TAUGHT: the breath moves things. The attic floor over the Rotunda is gone. Two leaps along the beams, and a bale of bedding on a rope swings across with each breath: over on the inhale, back on the exhale."
+  },
+  {
+   "id": "counterweight",
+   "name": "The counterweight",
+   "at": 383,
+   "kind": "set",
+   "heat": 7,
+   "is": "new",
+   "idea": "Three ropes hold the great weight of gate 1. A rope hangs still only in the held second, and only then does a shot cut it. With each cut the weight drops a storey, and the noise calls more.",
+   "who": [
+    "rocker ×1",
+    "clacker ×2",
+    "warder ×2",
+    "latchjaw ×2"
+   ]
+  },
+  {
+   "id": "dolls-house",
+   "name": "The doll's house",
+   "at": 416.2,
+   "kind": "quiet",
+   "heat": 1,
+   "is": "new",
+   "idea": "Quiet. In the nanny's attic stands a doll's house of this house, cut open. A gold light burns in its attic, a red one at the bottom. The doll in the bed is gone, and a tiny stair behind him has wet marks on it. A heart."
+  },
+  {
+   "id": "lamps-behind",
+   "name": "The lamps behind him",
+   "at": 454.7,
+   "kind": "travel",
+   "heat": 4,
+   "is": "new",
+   "idea": "The back stair: behind him the lamps go out one after another at a walking pace, and what comes with the dark comes no faster than it does. Run, or turn round and fight at the edge of the light.",
+   "who": [
+    "intruder ×3",
+    "clacker ×1"
+   ]
+  },
+  {
+   "id": "coats-gone",
+   "name": "The coats are gone",
+   "at": 501.6,
+   "kind": "fight",
+   "heat": 6,
+   "is": "new",
+   "idea": "THE CLOISTER, CHANGED. The hooks are empty. Where the coats hung people stand in a row and wear them. They stand as long as he looks. Gate 1 is open.",
+   "who": [
+    "queuer ×4",
+    "latchjaw ×1",
+    "clacker ×1",
+    "warder ×1"
+   ]
+  },
+  {
+   "id": "peeling-parlour",
+   "name": "The Optician",
+   "at": 554.2,
+   "kind": "fight",
+   "heat": 5,
+   "is": "kept",
+   "idea": "Angled brick piers bend Mirror shots into lenses and wallpaper eyes.",
+   "who": [
+    "phoropter ×3",
+    "eyewall ×2",
+    "warder ×1",
+    "clacker ×1"
+   ]
+  },
+  {
+   "id": "wet-portraits",
+   "name": "The paint is wet",
+   "at": 594.2,
+   "kind": "quiet",
+   "heat": 2,
+   "is": "new",
+   "idea": "Pictures of this very room, one from each minute of the fight, all still wet. In each there is one figure less. The last one shows him, and the bed."
+  },
+  {
+   "id": "sliding-screens",
+   "name": "The sliding screens",
+   "at": 630.4,
+   "kind": "puzzle",
+   "heat": 6,
+   "is": "changed",
+   "idea": "THE RULE, USED: three iron screens cross with the draught in front of three weights.",
+   "who": [
+    "stitcher ×2",
+    "eyewall ×2",
+    "warder ×1",
+    "clacker ×1"
+   ]
+  },
+  {
+   "id": "velvet-hem",
+   "name": "The hem",
+   "at": 660.4,
+   "kind": "fight",
+   "heat": 6,
+   "is": "kept",
+   "idea": "Hems and threads sweep between the tables; a locket hides who is hurt.",
+   "who": [
+    "crone ×3",
+    "stitcher ×3",
+    "locket ×1",
+    "warder ×1"
+   ]
+  },
+  {
+   "id": "his-size",
+   "name": "In his size",
+   "at": 696.4,
+   "kind": "quiet",
+   "heat": 1,
+   "is": "new",
+   "idea": "THE HOUSE MAKES READY, 1. On the last table lies a coat, blue, half done, in his size. Both sleeves are sewn shut at the ends. A star in the pin box."
+  },
+  {
+   "id": "cold-banquet",
+   "name": "The cold banquet",
+   "at": 718.4,
+   "kind": "fight",
+   "heat": 7,
+   "is": "changed",
+   "idea": "Silver covers that must not ring. The fire gate behind it is not locked: it glows.",
+   "who": [
+    "cloche ×3",
+    "earhorn ×2",
+    "clacker ×1",
+    "warder ×1"
+   ]
+  },
+  {
+   "id": "red-hot-gate",
+   "name": "Too hot to touch",
+   "at": 744.3,
+   "kind": "puzzle",
+   "heat": 2,
+   "is": "new",
+   "idea": "THE WAY IS BROKEN AGAIN. A flue under the ceiling heats the gate, and its glow leads him the other way, down a passage into which linen falls from a chute at each exhale: thud, thud, and one bundle that is heavier."
+  },
+  {
+   "id": "moving-sheets",
+   "name": "Moving sheets",
+   "at": 772.3,
+   "kind": "fight",
+   "heat": 6,
+   "is": "new",
+   "idea": "THE RULE, TURNED: five rows of sheets run on lines to and fro with the breath. They hide him and the others; a shadow on a sheet has no feet if it is only washing. The empty lines are roads for what flies.",
+   "who": [
+    "washing ×3",
+    "wellwalker ×2",
+    "clacker ×1",
+    "latchjaw ×1"
+   ]
+  },
+  {
+   "id": "the-mangle",
+   "name": "The mangle",
+   "at": 823.9,
+   "kind": "puzzle",
+   "heat": 5,
+   "is": "new",
+   "idea": "Two rollers as high as a man take in a carpet that is the floor, on every inhale, and give it back flat. Cross on the exhale, and lead them onto it on the inhale. Through a gap in the wall the red lamp, two storeys nearer.",
+   "who": [
+    "latchjaw ×2",
+    "tucked ×3",
+    "warder ×2",
+    "clacker ×1"
+   ]
+  },
+  {
+   "id": "boiler-cocks",
+   "name": "The wash-boiler",
+   "at": 862.9,
+   "kind": "set",
+   "heat": 7,
+   "is": "new",
+   "idea": "Four steam cocks round a copper as big as a room. Each one opened blows a white wall across the floor for one breath, and it scalds whoever stands in it. The last one puts out the fire behind the gate.",
+   "who": [
+    "wheezer ×1",
+    "sootling ×1",
+    "washing ×2"
+   ]
+  },
+  {
+   "id": "hats",
+   "name": "Whoever stayed",
+   "at": 906,
+   "kind": "quiet",
+   "heat": 1,
+   "is": "new",
+   "idea": "Quiet. Shelves of folded linen up to the ceiling, and on each pile a hat of somebody who came to stay. One pile has none yet. A heart."
+  },
+  {
+   "id": "bell-board",
+   "name": "The bell board",
+   "at": 933,
+   "kind": "travel",
+   "heat": 3,
+   "is": "new",
+   "idea": "Rooms to let: a board of brass bells, one for every door. They ring one after another, always for the door that he is about to pass."
+  },
+  {
+   "id": "let-in",
+   "name": "Letting in",
+   "at": 979,
+   "kind": "set",
+   "heat": 8,
+   "is": "new",
+   "idea": "THE RULE, TESTED, END OF THE FIRST NIGHT. Eight doors round a landing. On each inhale they are pulled open, and one of them is no door. Shut what lets in; the others slam on the exhale and hit whoever stands in them.",
+   "who": [
+    "doorway ×1",
+    "warder ×3",
+    "latchjaw ×2",
+    "clacker ×1"
+   ]
+  },
+  {
+   "id": "door-handles",
+   "name": "Good night",
+   "at": 1000.3,
+   "kind": "quiet",
+   "heat": 2,
+   "is": "new",
+   "idea": "Quiet. As he goes down the corridor the handles turn beside him, politely, one after another, and click shut. No door opens."
+  },
+  {
+   "id": "table-for-one",
+   "name": "The table is laid",
+   "at": 1027.3,
+   "kind": "quiet",
+   "heat": 1,
+   "is": "new",
+   "idea": "THE PANTRY, CHANGED. THE HOUSE MAKES READY, 2. The banquet is cleared away and laid for one, with a blue napkin. The fire gate turns from ember to black in 10 s; there is time to look, and a heart on the plate."
+  },
+  {
+   "id": "glass-preserves",
+   "name": "Preserves",
+   "at": 1075,
+   "kind": "fight",
+   "heat": 5,
+   "is": "kept",
+   "idea": "THE SECOND NIGHT. Jars spill over the conservatory floor. The way to the ward is locked, and the keyhole is not in the door but in a wooden board: key 40.",
+   "who": [
+    "formalin ×2",
+    "warder ×2",
+    "phoropter ×2",
+    "clacker ×1"
+   ]
+  },
+  {
+   "id": "glass-rain",
+   "name": "Glass rain",
+   "at": 1114.5,
+   "kind": "fight",
+   "heat": 5,
+   "is": "new",
+   "idea": "A dead palm house. Its roof rings with every shot, and the pane that rang longest falls on the next exhale. Shoot little, or shoot where they stand.",
+   "who": [
+    "earhorn ×2",
+    "crone ×3",
+    "sootling ×2",
+    "warder ×1"
+   ]
+  },
+  {
+   "id": "plates",
+   "name": "The dark room",
+   "at": 1159.9,
+   "kind": "puzzle",
+   "heat": 6,
+   "is": "new",
+   "idea": "Photograph plates hang to dry. Whenever the lamps go out, a picture comes up on one: this room, as it will be when they come back, with somebody in it. He has one breath to go elsewhere.",
+   "who": [
+    "warder ×2",
+    "clacker ×2",
+    "tucked ×2"
+   ]
+  },
+  {
+   "id": "light-on-a-rail",
+   "name": "The lamp that walks",
+   "at": 1192.2,
+   "kind": "travel",
+   "heat": 4,
+   "is": "new",
+   "idea": "THE RULE, TAUGHT: the breath takes the light. One glass lamp hangs from a rail and glides ahead on the inhale and back on the exhale, down the stair. Out of its ring something keeps step.",
+   "who": [
+    "tucked ×2"
+   ]
+  },
+  {
+   "id": "still-key",
+   "name": "The key that hangs still",
+   "at": 1217.4,
+   "kind": "puzzle",
+   "heat": 5,
+   "is": "new",
+   "idea": "A chapel with a thousand keys on threads from the vault. They all sway with the breath. One does not. Shoot its thread, while a choir of two walks round the four racks.",
+   "who": [
+    "mourner ×2",
+    "stitcher ×2",
+    "warder ×1"
+   ]
+  },
+  {
+   "id": "hall-of-locks",
+   "name": "The hall of locks",
+   "at": 1267.3,
+   "kind": "fight",
+   "heat": 7,
+   "is": "new",
+   "idea": "Key 40 fits five doors. Four of them have feet, or teeth, or somebody behind them. Two Doorways at once: shut one with a shot and stand so that it looks away.",
+   "who": [
+    "doorway ×2",
+    "latchjaw ×2"
+   ]
+  },
+  {
+   "id": "confession-row",
+   "name": "Waiting to confess",
+   "at": 1296.5,
+   "kind": "fight",
+   "heat": 6,
+   "is": "new",
+   "idea": "Twelve confession boxes and a queue before them. The curtain of an empty box is blown out with the exhale; where somebody sits it is sucked in. Kneel nowhere, and keep an eye on the queue.",
+   "who": [
+    "confessor ×2",
+    "queuer ×4"
+   ]
+  },
+  {
+   "id": "robing-room",
+   "name": "Not in the mirror",
+   "at": 1324.5,
+   "kind": "quiet",
+   "heat": 2,
+   "is": "new",
+   "idea": "Quiet. Vestments, a basin, a tall mirror. The mirror shows the room, the open door and the candles, and not him. When the lamps go out it shows a bed. A heart."
+  },
+  {
+   "id": "own-steps",
+   "name": "Ears in the wall",
+   "at": 1352,
+   "kind": "travel",
+   "heat": 2,
+   "is": "new",
+   "idea": "Brass ear trumpets stick out of the wall. In them he hears his own steps, then other steps that stop a little too late. A slit shows the Curtain Ward from outside: a nurse goes from cot to cot and counts, and one is left over."
+  },
+  {
+   "id": "empty-chair",
+   "name": "An empty chair",
+   "at": 1382.5,
+   "kind": "quiet",
+   "heat": 2,
+   "is": "new",
+   "idea": "A wheelchair rolls out of the ward towards him, with nobody in it and nobody behind it. It stops beside the way, and turns after him as he goes past."
+  },
+  {
+   "id": "lamp-out",
+   "name": "The dark exhale",
+   "at": 1411.5,
+   "kind": "puzzle",
+   "heat": 6,
+   "is": "kept",
+   "idea": "THE RULE, USED: the lamps go out over four strips of soot, and only glass bells keep their light.",
+   "who": [
+    "tucked ×2",
+    "warder ×2"
+   ]
+  },
+  {
+   "id": "unlatched-ward",
+   "name": "Unlatched",
+   "at": 1426.1,
+   "kind": "fight",
+   "heat": 7,
+   "is": "changed",
+   "idea": "Count the steps before the light comes back: whoever stood by the cots stands elsewhere.",
+   "who": [
+    "warder ×2",
+    "tucked ×2",
+    "clacker ×2",
+    "phoropter ×1"
+   ]
+  },
+  {
+   "id": "hush-nursery",
+   "name": "Hush",
+   "at": 1454.1,
+   "kind": "fight",
+   "heat": 6,
+   "is": "kept",
+   "idea": "Cradles that must not finish their swing.",
+   "who": [
+    "rocker ×2",
+    "swaddler ×2",
+    "crone ×2",
+    "tucked ×1"
+   ]
+  },
+  {
+   "id": "drowned-stair",
+   "name": "The drowned stair",
+   "at": 1493.1,
+   "kind": "puzzle",
+   "heat": 2,
+   "is": "new",
+   "idea": "THE WAY IS BROKEN. Gate 3 is open, and black water stands in the stair up to the top step, with a sheet spread on it. It sinks a hand on the inhale and comes back. It must be let out from the bath house."
+  },
+  {
+   "id": "come-in-again",
+   "name": "Come in again",
+   "at": 1505.9,
+   "kind": "travel",
+   "heat": 3,
+   "is": "new",
+   "idea": "He opens a door and stands in the Vestibule, at his first step into this house. The door behind him is the bricked one. Wet footprints lead in, his size, and they are older than he is here. All is the other way round, and nothing breathes."
+  },
+  {
+   "id": "empty-bed",
+   "name": "Nobody is in it",
+   "at": 1537.6,
+   "kind": "quiet",
+   "heat": 3,
+   "is": "new",
+   "idea": "THE LANDMARK. A gallery he has not seen, two storeys further down. The red lamp burns. The sheets are turned back, the straps hang open, and nobody is in the bed."
+  },
+  {
+   "id": "full-house",
+   "name": "The full house",
+   "at": 1571.6,
+   "kind": "set",
+   "heat": 8,
+   "is": "new",
+   "idea": "THE RULE, TURNED: raked seats round an operating table, every seat taken. One big lamp swings over the pit. Whoever sits in its light sits still; in the dark of the exhale they come down one row.",
+   "who": [
+    "queuer ×7",
+    "warder ×2",
+    "phoropter ×1"
+   ]
+  },
+  {
+   "id": "jars",
+   "name": "Still empty",
+   "at": 1617.3,
+   "kind": "quiet",
+   "heat": 2,
+   "is": "new",
+   "idea": "Quiet. THE HOUSE MAKES READY, 3. A cabinet of jars in rows: a hat, a left hand, a voice (it hums). The last three are clean, and stand beside a tape measure. A star behind the skeleton."
+  },
+  {
+   "id": "canvas-tubs",
+   "name": "Canvas tubs",
+   "at": 1656.5,
+   "kind": "fight",
+   "heat": 6,
+   "is": "new",
+   "idea": "Two rows of bath tubs under laced canvas with a head out of each, all breathing with the house. The ones who breathe against it are awake.",
+   "who": [
+    "tucked ×3",
+    "wellwalker ×1",
+    "swaddler ×3",
+    "warder ×2"
+   ]
+  },
+  {
+   "id": "cold-plunge",
+   "name": "The tide",
+   "at": 1714,
+   "kind": "puzzle",
+   "heat": 5,
+   "is": "new",
+   "idea": "THE BREATH MOVES THE WATER: on the inhale the pool runs out to the knee and shows a path of white tiles; on the exhale it comes back and slows him. A lamp under water is no lamp.",
+   "who": [
+    "lampeel ×2",
+    "wellwalker ×3"
+   ]
+  },
+  {
+   "id": "needle-bath",
+   "name": "The needle bath",
+   "at": 1754.4,
+   "kind": "travel",
+   "heat": 4,
+   "is": "new",
+   "idea": "Iron rings of pipes, one behind another, that shoot thin jets inwards from three rows in turn: low, middle, high. In the held second none does. No nightmare, only a voice that counts to three."
+  },
+  {
+   "id": "great-drain",
+   "name": "The great drain",
+   "at": 1775.4,
+   "kind": "set",
+   "heat": 7,
+   "is": "new",
+   "idea": "Three wheels and a hole in the floor. While a wheel turns, the water drags everything towards the drain: him, tubs, nightmares. The last wheel empties the stair. What leaves with the water has been in it a long time.",
+   "who": [
+    "lampeel ×1",
+    "wheezer ×1",
+    "swaddler ×2",
+    "tucked ×1",
+    "warder ×1"
+   ]
+  },
+  {
+   "id": "wrong-ward",
+   "name": "The other way round",
+   "at": 1819.7,
+   "kind": "fight",
+   "heat": 6,
+   "is": "new",
+   "idea": "THE CURTAIN WARD, WRONG: mirrored, the cots along the other wall, somebody in every one. Here the lamps go out on the inhale, and the glass bells are the ones that go dark. A bell strikes before the first time.",
+   "who": [
+    "warder ×2",
+    "tucked ×2",
+    "formalin ×1",
+    "clacker ×2"
+   ]
+  },
+  {
+   "id": "night-chart",
+   "name": "His chart",
+   "at": 1862.7,
+   "kind": "quiet",
+   "heat": 1,
+   "is": "new",
+   "idea": "Quiet. THE HOUSE MAKES READY, 4. The night nurse's desk, a lamp under green glass, a chart with a curve that rises since he came in: his own heart. The last entry is for tomorrow. Two hearts."
+  },
+  {
+   "id": "little-lung",
+   "name": "The little lung",
+   "at": 1893.7,
+   "kind": "set",
+   "heat": 9,
+   "is": "new",
+   "idea": "THE CHAMPION, THE RULE TESTED. A round steam room like the court below in small: four stone tubs, two dampers, no light on the exhale. It draws him in for a whole inhale: stand behind stone, open a damper, hit the valve. The nurse only comes in the dark.",
+   "who": [
+    "wheezer ×1",
+    "warder ×3",
+    "swaddler ×2",
+    "tucked ×1"
+   ]
+  },
+  {
+   "id": "rubber-boots",
+   "name": "Forty pairs",
+   "at": 1926.7,
+   "kind": "quiet",
+   "heat": 1,
+   "is": "new",
+   "idea": "Quiet. The champion's room steams out behind him. Forty pairs of rubber boots stand with their toes to the wall. At the far door he may look back: they stand with their toes to him. A heart."
+  },
+  {
+   "id": "cradles-still",
+   "name": "One still rocks",
+   "at": 1971.7,
+   "kind": "quiet",
+   "heat": 2,
+   "is": "new",
+   "idea": "THE NURSERY, CHANGED. All the cradles hang from the ceiling, still. One rocks in time with the breath, empty and warm. The water in the stair is gone, and the sheet lies on the lowest step."
+  },
+  {
+   "id": "standing-sheet",
+   "name": "The sheet on the stair",
+   "at": 2009.9,
+   "kind": "quiet",
+   "heat": 3,
+   "is": "new",
+   "idea": "The sheet that lay on the black water stands in the middle of the wet stair, as tall as somebody, and breathes. As he comes up to it, it falls flat: nobody was in it."
+  },
+  {
+   "id": "ash-ledge",
+   "name": "The ash rim",
+   "at": 2037.1,
+   "kind": "puzzle",
+   "heat": 5,
+   "is": "kept",
+   "idea": "Three broken gaps across the North Ash Rim: disguised sootlings hide beside the ledges while eyewalls cross the shaft.",
+   "who": [
+    "sootling ×3",
+    "eyewall ×2",
+    "clacker ×1",
+    "warder ×1"
+   ]
+  },
+  {
+   "id": "melted-nave",
+   "name": "The melted nave",
+   "at": 2092.1,
+   "kind": "fight",
+   "heat": 6,
+   "is": "changed",
+   "idea": "The Sunken Wax Chapel: tallow figures and confessors circle the four brick piers beneath a hovering mourner.",
+   "who": [
+    "tallow ×4",
+    "confessor ×2",
+    "mourner ×1"
+   ]
+  },
+  {
+   "id": "candles-back",
+   "name": "They light again",
+   "at": 2146.1,
+   "kind": "travel",
+   "heat": 2,
+   "is": "new",
+   "idea": "Along the north aisle the candles go out one by one as he comes, and light again behind him, as if somebody followed with a match."
+  },
+  {
+   "id": "six-doors-below",
+   "name": "Somebody is stoking",
+   "at": 2185.2,
+   "kind": "quiet",
+   "heat": 3,
+   "is": "new",
+   "idea": "Down in the foundry six iron doors are thrown open one after another. With each of them red light jumps up the passage to him, and stays a little longer."
+  },
+  {
+   "id": "great-flues",
+   "name": "The great flues",
+   "at": 2221.2,
+   "kind": "puzzle",
+   "heat": 6,
+   "is": "kept",
+   "idea": "Six roaring brick flues: wheezers, sootlings, a latchjaw, and warders are pulled into the grates as wheels are shot open.",
+   "who": [
+    "wheezer ×2",
+    "sootling ×3",
+    "latchjaw ×2",
+    "warder ×3"
+   ]
+  },
+  {
+   "id": "foundry-gauntlet",
+   "name": "Before the chains slip",
+   "at": 2258.9,
+   "kind": "fight",
+   "heat": 7,
+   "is": "changed",
+   "idea": "Last stand before the Linen Vault: a mixed foundry gauntlet guards the gate down.",
+   "who": [
+    "wheezer ×2",
+    "sootling ×3",
+    "formalin ×1",
+    "earhorn ×2",
+    "swaddler ×1",
+    "warder ×1"
+   ]
+  },
+  {
+   "id": "the-throat",
+   "name": "The throat",
+   "at": 2281.8,
+   "kind": "travel",
+   "heat": 4,
+   "is": "new",
+   "idea": "The third night: the breath is looking for him. In a brick duct with ribs it drags him back on the inhale, and on the exhale he runs with it."
+  },
+  {
+   "id": "drifting-room",
+   "name": "The drifting room",
+   "at": 2309.8,
+   "kind": "fight",
+   "heat": 6,
+   "is": "new",
+   "idea": "A bedroom that drifts: wardrobes and beds slide across it with each breath and back, cover that travels, and one goes against the draught.",
+   "who": [
+    "latchjaw ×2",
+    "tucked ×3",
+    "stitcher ×2",
+    "warder ×3"
+   ]
+  },
+  {
+   "id": "leap-on-breath",
+   "name": "Leap on the breath",
+   "at": 2346.6,
+   "kind": "puzzle",
+   "heat": 5,
+   "is": "new",
+   "idea": "Beds hang on chains over a black hall, too far apart for him. On the exhale the air at his back carries him from one to the next; on the inhale it holds him off the edge.",
+   "who": [
+    "eyewall ×2"
+   ]
+  },
+  {
+   "id": "iron-lung",
+   "name": "The iron lung",
+   "at": 2401,
+   "kind": "set",
+   "heat": 8,
+   "is": "new",
+   "idea": "An engine of leather and brass as high as a house pumps the draught. As it draws, everything slides towards its slats; as it blows, one of four amber bolts lies bare. The last one stops it.",
+   "who": [
+    "wheezer ×2",
+    "doorway ×1",
+    "swaddler ×2",
+    "warder ×2",
+    "latchjaw ×2"
+   ]
+  },
+  {
+   "id": "no-breath",
+   "name": "Nothing breathes",
+   "at": 2436.7,
+   "kind": "quiet",
+   "heat": 3,
+   "is": "new",
+   "idea": "The breath stops. For the first time since the door there is no draught and no sound but his own steps. Then it goes on, close by, and it was never the machine."
+  },
+  {
+   "id": "behind-you",
+   "name": "It comes from behind",
+   "at": 2475.7,
+   "kind": "fight",
+   "heat": 5,
+   "is": "new",
+   "idea": "A yard of cinders in which every step leaves a print. Prints appear that are not his, and lead to where somebody will stand.",
+   "who": [
+    "clacker ×3",
+    "crone ×3",
+    "intruder ×3",
+    "rocker ×1"
+   ]
+  },
+  {
+   "id": "cold-flues",
+   "name": "What the flues ate",
+   "at": 2511.7,
+   "kind": "fight",
+   "heat": 7,
+   "is": "new",
+   "idea": "The foundry, changed: the fires are out, it snows ash, and what was fed to the six flues climbs out of them again, burnt, small and quick.",
+   "who": [
+    "sootling ×4",
+    "tallow ×3",
+    "warder ×3",
+    "wheezer ×1"
+   ]
+  },
+  {
+   "id": "oculus-quiet",
+   "name": "Keep your voice down",
+   "at": 2569.7,
+   "kind": "quiet",
+   "heat": 1,
+   "is": "kept",
+   "idea": "Quiet folded linen and a 3.6 m glass oculus looking down onto the Kept Bed."
+  },
+  {
+   "id": "dry-well-court",
+   "name": "The dry well",
+   "at": 2621.2,
+   "kind": "fight",
+   "heat": 6,
+   "is": "changed",
+   "idea": "The Sunken Dry Well Courtyard: wellwalkers rise beside rockers, cloches, a tallow figure, and a locket.",
+   "who": [
+    "wellwalker ×2",
+    "rocker ×1",
+    "cloche ×2",
+    "tallow ×1",
+    "locket ×1",
+    "warder ×1"
+   ]
+  },
+  {
+   "id": "no-lift",
+   "name": "There is no lift",
+   "at": 2644.7,
+   "kind": "puzzle",
+   "heat": 2,
+   "is": "new",
+   "idea": "The way is broken: the landing is barred, and no platform comes. A plate says to ring three times at night, and a bell rope runs out by the south door."
+  },
+  {
+   "id": "alley-of-frames",
+   "name": "The alley of frames",
+   "at": 2671.2,
+   "kind": "travel",
+   "heat": 4,
+   "is": "new",
+   "idea": "Bedsteads stand on end like railings: one sees through them and does not get through. What waits behind them walks along with him, and is on his side at the next corner.",
+   "who": [
+    "queuer ×2",
+    "warder ×2",
+    "eyewall ×1",
+    "clacker ×2",
+    "latchjaw ×1",
+    "crone ×1"
+   ]
+  },
+  {
+   "id": "first-night-bell",
+   "name": "One",
+   "at": 2708.8,
+   "kind": "fight",
+   "heat": 6,
+   "is": "new",
+   "idea": "The first night bell hangs high in a chimney of bed frames, and rings only when it is hit three times within one breath. Its shroud answers.",
+   "who": [
+    "mourner ×1",
+    "confessor ×1",
+    "latchjaw ×1"
+   ]
+  },
+  {
+   "id": "forty-sleepers",
+   "name": "Forty sleepers",
+   "at": 2728.9,
+   "kind": "puzzle",
+   "heat": 4,
+   "is": "new",
+   "idea": "Forty beds, and somebody in each. Their snoring hides his steps, but in the held second everything hears: whoever moves then wakes the nearest one."
+  },
+  {
+   "id": "nursery-of-doors",
+   "name": "Two",
+   "at": 2764.6,
+   "kind": "fight",
+   "heat": 7,
+   "is": "new",
+   "idea": "The second night bell hangs in a ring of three Doorways that open by turns. A shut one is a wall to hide behind, and the bell is there between them.",
+   "who": [
+    "doorway ×3",
+    "queuer ×2",
+    "tucked ×2",
+    "rocker ×1",
+    "warder ×1"
+   ]
+  },
+  {
+   "id": "made-up-bed",
+   "name": "Made up for him",
+   "at": 2789.6,
+   "kind": "quiet",
+   "heat": 2,
+   "is": "new",
+   "idea": "The vestibule, the last time. In the middle stands a bed, warm, turned back, with a hollow in the pillow in the shape of his hat. On the hook hangs the blue coat, finished."
+  },
+  {
+   "id": "bone-stacks",
+   "name": "The ossuary",
+   "at": 2815.3,
+   "kind": "fight",
+   "heat": 6,
+   "is": "new",
+   "idea": "The ossuary: beds heaped to the vault like bones, each heap held by one wire. A shot at its amber knot brings it down on whoever stands there.",
+   "who": [
+    "tucked ×2",
+    "crone ×3",
+    "rocker ×2",
+    "stitcher ×2",
+    "warder ×1",
+    "latchjaw ×1"
+   ]
+  },
+  {
+   "id": "over-the-heap",
+   "name": "Over the heap",
+   "at": 2864.6,
+   "kind": "travel",
+   "heat": 3,
+   "is": "new",
+   "idea": "Up over a slope of mattresses. The name plates on the bed ends are those of people from his street."
+  },
+  {
+   "id": "third-night-bell",
+   "name": "Three",
+   "at": 2890.3,
+   "kind": "set",
+   "heat": 8,
+   "is": "new",
+   "idea": "The third night bell is as large as he is and hangs so low that it sweeps the floor. It rings itself, with the breath: get out of its way, and lead them into it.",
+   "who": [
+    "warder ×3",
+    "mourner ×1",
+    "queuer ×2",
+    "doorway ×1",
+    "crone ×1",
+    "stitcher ×1"
+   ]
+  },
+  {
+   "id": "bars-above",
+   "name": "Bars above the bed",
+   "at": 2944.1,
+   "kind": "quiet",
+   "heat": 2,
+   "is": "new",
+   "idea": "The landmark, eight metres below him behind bars: the red lamp, and the bed under it, with somebody in it again."
+  },
+  {
+   "id": "carried-out",
+   "name": "Carried out",
+   "at": 2994.6,
+   "kind": "travel",
+   "heat": 4,
+   "is": "new",
+   "idea": "A passage for bearers. With each exhale two stretchers roll down it, straight and fast, with something under the blanket; the third lane stays free."
+  },
+  {
+   "id": "twenty-doors-choir",
+   "name": "Twenty doors",
+   "at": 3032.7,
+   "kind": "fight",
+   "heat": 7,
+   "is": "changed",
+   "idea": "The waiting choir: mourner, confessor, phoropter, and stitcher gather south of the lift chains.",
+   "who": [
+    "mourner ×1",
+    "confessor ×1",
+    "phoropter ×1",
+    "stitcher ×1"
+   ]
+  },
+  {
+   "id": "shaft-descent",
+   "name": "Down the shaft",
+   "at": 3053.7,
+   "kind": "set",
+   "heat": 8,
+   "is": "changed",
+   "idea": "The 12 × 12 m lift: twenty-eight seconds down the octagonal shaft against three staggered waves.",
+   "who": [
+    "warder ×1",
+    "eyewall ×1",
+    "tucked ×1",
+    "clacker ×1",
+    "stitcher ×1",
+    "wheezer ×1",
+    "mourner ×1",
+    "crone ×1"
+   ]
+  },
+  {
+   "id": "mourning-threshold",
+   "name": "The mourning seal",
+   "at": 3074.5,
+   "kind": "quiet",
+   "heat": 3,
+   "is": "changed",
+   "idea": "The mourning seal: six layers of nailed cloth and the iron bar behind them seal the Great Courtyard.",
+   "who": [
+    "latchjaw ×1",
+    "wellwalker ×1",
+    "warder ×1",
+    "eyewall ×1"
+   ]
+  },
+  {
+   "id": "kept-bed",
+   "name": "The Kept Bed",
+   "at": 3077.1,
+   "kind": "boss",
+   "heat": 9,
+   "is": "kept",
+   "idea": "The Kept Bed: six stone curbs hold him against the draw, and six wall dampers turn the house's breath against it.",
+   "who": [
+    "sleeper ×1"
+   ]
+  },
+  {
+   "id": "grate-collapse",
+   "name": "Under the bed",
+   "at": 3083.1,
+   "kind": "travel",
+   "heat": 4,
+   "is": "kept",
+   "idea": "Down after it: the grate gives way and the spillway chute drops into the Flooded Sub-Cistern."
+  },
+  {
+   "id": "what-slept-under",
+   "name": "What slept under",
+   "at": 3106.5,
+   "kind": "boss",
+   "heat": 10,
+   "is": "kept",
+   "idea": "What slept under: quick on four splints across six angled brick piers in a dark it makes itself."
+  }
+ ],
+ "gifts": [
+  {
+   "what": "star",
+   "x": -12.4,
+   "y": -11,
+   "z": 3.3,
+   "at": 1442,
+   "is": "changed"
+  },
+  {
+   "what": "heart",
+   "x": -41.5,
+   "y": -6.5,
+   "z": 73.5,
+   "at": 590,
+   "is": "changed"
+  },
+  {
+   "what": "star",
+   "x": 40.5,
+   "y": -6.5,
+   "z": 73.5,
+   "at": 690,
+   "is": "changed"
+  },
+  {
+   "what": "star",
+   "x": -42.5,
+   "y": -13.5,
+   "z": 5.5,
+   "at": 1472,
+   "is": "changed"
+  },
+  {
+   "what": "heart",
+   "x": -14.5,
+   "y": -25.5,
+   "z": 71,
+   "at": 2133,
+   "is": "changed"
+  },
+  {
+   "what": "star",
+   "x": 39,
+   "y": -28.5,
+   "z": 53,
+   "at": 2513,
+   "is": "new"
+  },
+  {
+   "what": "heart",
+   "x": 0,
+   "y": -34,
+   "z": 18,
+   "at": 3052,
+   "is": "new"
+  },
+  {
+   "what": "heart",
+   "x": -4.5,
+   "y": -42,
+   "z": 32.8,
+   "at": 3074,
+   "is": "new"
+  },
+  {
+   "what": "star",
+   "x": 10.5,
+   "y": -32,
+   "z": 23.2,
+   "at": 3057,
+   "is": "new"
+  },
+  {
+   "what": "heart",
+   "x": -2,
+   "y": -48,
+   "z": 61.5,
+   "at": 3104,
+   "is": "new"
+  },
+  {
+   "what": "star",
+   "x": 2,
+   "y": -48,
+   "z": 61.5,
+   "at": 3104,
+   "is": "new"
+  },
+  {
+   "what": "heart",
+   "x": 30,
+   "y": -25.5,
+   "z": 91,
+   "at": 2186,
+   "is": "changed"
+  },
+  {
+   "what": "star",
+   "x": -57,
+   "y": 4,
+   "z": 30,
+   "at": 226,
+   "is": "changed"
+  },
+  {
+   "what": "heart",
+   "x": 15.5,
+   "y": 8,
+   "z": -16.6,
+   "at": 432,
+   "is": "changed"
+  },
+  {
+   "what": "star",
+   "x": 25.6,
+   "y": 8,
+   "z": 11,
+   "at": 394,
+   "is": "changed"
+  },
+  {
+   "what": "heart",
+   "x": 23,
+   "y": -6.5,
+   "z": -23.4,
+   "at": 913,
+   "is": "changed"
+  },
+  {
+   "what": "heart",
+   "x": 35.6,
+   "y": -6.5,
+   "z": 48.6,
+   "at": 1030,
+   "is": "changed"
+  },
+  {
+   "what": "heart",
+   "x": -16.8,
+   "y": -13.5,
+   "z": -3,
+   "at": 1336,
+   "is": "changed"
+  },
+  {
+   "what": "star",
+   "x": 44.4,
+   "y": -15.5,
+   "z": -35,
+   "at": 1254,
+   "is": "changed"
+  },
+  {
+   "what": "heart",
+   "x": 83.6,
+   "y": -13.5,
+   "z": -10.6,
+   "at": 1182,
+   "is": "changed"
+  },
+  {
+   "what": "star",
+   "x": 21,
+   "y": -13.5,
+   "z": 82.4,
+   "at": 1690,
+   "is": "changed"
+  },
+  {
+   "what": "heart",
+   "x": -52.4,
+   "y": -13.5,
+   "z": 38.5,
+   "at": 1871,
+   "is": "changed"
+  },
+  {
+   "what": "heart",
+   "x": -59.6,
+   "y": -13.5,
+   "z": 26,
+   "at": 1886,
+   "is": "changed"
+  },
+  {
+   "what": "heart",
+   "x": 31,
+   "y": -28.5,
+   "z": -26.6,
+   "at": 2320,
+   "is": "new"
+  },
+  {
+   "what": "heart",
+   "x": 83.4,
+   "y": -28.5,
+   "z": 48,
+   "at": 2440,
+   "is": "new"
+  },
+  {
+   "what": "star",
+   "x": 77,
+   "y": -28.5,
+   "z": 69.4,
+   "at": 2461,
+   "is": "new"
+  },
+  {
+   "what": "heart",
+   "x": 48,
+   "y": -28.5,
+   "z": 73,
+   "at": 2489,
+   "is": "new"
+  },
+  {
+   "what": "heart",
+   "x": -71,
+   "y": -34,
+   "z": -32,
+   "at": 2712,
+   "is": "new"
+  },
+  {
+   "what": "star",
+   "x": -14.8,
+   "y": -34,
+   "z": -29.8,
+   "at": 2660,
+   "is": "new"
+  },
+  {
+   "what": "heart",
+   "x": -65,
+   "y": -34,
+   "z": 57,
+   "at": 2803,
+   "is": "new"
+  },
+  {
+   "what": "heart",
+   "x": -61,
+   "y": -34,
+   "z": 57,
+   "at": 2803,
+   "is": "new"
+  },
+  {
+   "what": "star",
+   "x": -48,
+   "y": -34,
+   "z": 67,
+   "at": 2813,
+   "is": "new"
+  },
+  {
+   "what": "heart",
+   "x": 11,
+   "y": -34,
+   "z": 58,
+   "at": 2959,
+   "is": "new"
+  },
+  {
+   "what": "heart",
+   "x": -18.4,
+   "y": -34,
+   "z": 23,
+   "at": 3023,
+   "is": "new"
+  },
+  {
+   "what": "heart",
+   "x": -54.4,
+   "y": -34,
+   "z": -33,
+   "at": 2711,
+   "is": "new"
+  }
+ ],
+ "sights": [
+  {
+   "from": {
+    "x": 0,
+    "z": 19
+   },
+   "to": {
+    "x": 0,
+    "z": 40.5
+   },
+   "label": "The red lamp, 42 m below, from the railing"
+  },
+  {
+   "from": {
+    "x": 6,
+    "z": 18
+   },
+   "to": {
+    "x": 0,
+    "z": 40.5
+   },
+   "label": "The red lamp from the mangle room"
+  },
+  {
+   "from": {
+    "x": -4,
+    "z": 53
+   },
+   "to": {
+    "x": 0,
+    "z": 40.5
+   },
+   "label": "The red lamp over an empty bed"
+  },
+  {
+   "from": {
+    "x": -10,
+    "z": 53
+   },
+   "to": {
+    "x": 0,
+    "z": 40.5
+   },
+   "label": "The red lamp behind bars, and the bed faces him"
+  },
+  {
+   "from": {
+    "x": -20,
+    "z": 22
+   },
+   "to": {
+    "x": -20,
+    "z": 40
+   },
+   "label": "The stairs behind gate 1, long before he may use them"
+  }
+ ],
+ "loops": [
+  {
+   "from": {
+    "x": -28,
+    "z": -14
+   },
+   "to": {
+    "x": -28,
+    "z": 3
+   },
+   "label": "cloister"
+  },
+  {
+   "from": {
+    "x": 50,
+    "z": 46
+   },
+   "to": {
+    "x": 38,
+    "z": 46
+   },
+   "label": "pantry"
+  },
+  {
+   "from": {
+    "x": 31,
+    "z": -6
+   },
+   "to": {
+    "x": 31,
+    "z": 6
+   },
+   "label": "with key 40"
+  },
+  {
+   "from": {
+    "x": -34,
+    "z": 0
+   },
+   "to": {
+    "x": -40,
+    "z": 22
+   },
+   "label": "nursery"
+  },
+  {
+   "from": {
+    "x": 54,
+    "z": 53
+   },
+   "to": {
+    "x": 40,
+    "z": 53
+   },
+   "label": "foundry"
+  },
+  {
+   "from": {
+    "x": -18,
+    "z": -12
+   },
+   "to": {
+    "x": -21,
+    "z": 20
+   },
+   "label": "court"
+  }
+ ],
+ "moves": [
+  "Nothing old changes its coordinates. Only metres along the way shift: ramp 1 begins at 523.3, ramp 2 at 1048, ramp 3 at 2006.9, the linen stair at 2569.7, the lift at 3053.7, the bed at 3077.1. All marks come from S, so they move by themselves.",
+  "Night 3 goes through every old deep room in the old order, and leaves twice for a round of its own: from the foundry by its south door (throat, drifting room, hung beds, iron lung, the hush, cinder yard) and back by the east door into the same foundry with its fires out; from the dry well by its south door (three night bells) and back through the bearers' passage to the lift.",
+  "Doors of night 3, each opened by a beat: throat-door (foundry-gauntlet), hung-door (drifting-room), engine-door (the last bolt), coal-door (behind-you), gate-4 (cold-flues), court-south (no-lift), sleepers-door (first bell), ring-door (second bell), heap-door (bone-stacks), bell-south, landing-bars and bearers-door (third bell). ramp-gate falls behind him in the foundry; linen-bars keep him off the linen stair during the bells.",
+  "7 parts offer a gift: The Attic in the Rain, The Dressmaker's Bill, The Conservatory, The Operating Theatre, The Flue Foundry, The Shaft Lift, The Kept Bed. All others are plain.",
+  "The boss, his room, the cistern and the campaign's last part are as they were."
+ ],
+ "pictures": [
+  {
+   "file": "eighth-door (not painted; its text is in shuttered-concepts.json)",
+   "takes": "The corridor uphill with its doors, the lamp at the end, and one door that stands on feet.",
+   "wrong": "Held against the text early in the night, before the doors and walls got their new colours; not once more after that."
+  },
+  {
+   "file": "full-house (not painted)",
+   "takes": "The round pit, benches full of stone people with amber tickets, the table, the great swinging lamp with its cold cone, those who stood up outside the light, the passage of jars beyond.",
+   "wrong": "No tall nurse behind the table: she would look like somebody to shoot at. The benches are less steep."
+  },
+  {
+   "file": "ossuary (not painted; its text is in shuttered-concepts.json)",
+   "takes": "Beds heaped to the vault on both sides of a lane, each heap on one wire with an amber knot, the way out under one of them.",
+   "wrong": "The heaps are lower and stand apart, so that he can walk round them."
+  }
+ ]
+}

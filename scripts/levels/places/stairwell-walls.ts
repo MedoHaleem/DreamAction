@@ -1,10 +1,10 @@
-import { BAY, DEG, TOWER, TURN, Y } from "../../../src/levels/places/stairwell-plan";
+import { BAY, DEEP, DEG, DOORWAYS, TOWER, TURN, Y } from "../../../src/levels/places/stairwell-plan";
 import { FINE_STROKES, type Look, random, type Rgb, scale, Skin, type Vec3 } from "../../../src/ui/campaign/town/mesh";
 import { chain, face, type Four, frameAt, hoop, mix3, mixTone, on, P, planeOf, type Site, solid, stone, stoneTone, stroke, throwLight, TONE, wallPlane, wedge } from "./stairwell-kit";
 
 /** The shell of the tower: masonry in courses, pointed windows on to the night, the bay with its louvres, and the broken top with the beam that carries the pendulum. */
 
-interface Hole {
+export interface Hole {
   deg: number;
   /** Height of its sill, half its width, how high it is up to its arch, and the arch. */
   y: number;
@@ -12,24 +12,29 @@ interface Hole {
   high: number;
   arch: number;
   r: number;
-  kind: "window" | "bay" | "niche" | "door";
+  /** A `way` is open: he walks through it. */
+  kind: "window" | "bay" | "niche" | "door" | "way";
 }
 const hole = (deg: number, y: number, hw = 0.92, high = 2.3, arch = 1.5, kind: Hole["kind"] = "window", r: number = y < TOWER.ledge ? TOWER.foot : TOWER.r): Hole => ({ deg: ((deg % 360) - 360) % 360, y, hw, high, arch, r, kind });
 export const BAYS = [-348, -360, -372, -384] as const;
-const HOLES: readonly Hole[] = [
+export const HOLES: readonly Hole[] = [
   // Around the attic, and across from it.
   hole(-29.8, 1.15, 0.85, 2.1, 1.4), hole(-106, -0.4), hole(-127, -1.6, 0.8, 2, 1.3), hole(-182, -2, 1, 2.6, 1.6), hole(-206, -2, 1, 2.6, 1.6),
   hole(-172, 4, 0.7, 1.6, 1.1), hole(-232, 2.2, 0.8, 2, 1.3), hole(-268, 1.6, 1, 2.6, 1.6), hole(-304, 2, 0.8, 2, 1.3), hole(-250, -1.7, 0.85, 1.9, 1.3),
   // Beside the third stair and around the works.
   hole(-401, -7.9, 0.9, 2.2, 1.5), hole(-424, -9.6, 0.8, 2, 1.3),
   hole(-103, -10.7, 1, 2.6, 1.7), hole(-140, -10.7, 1, 2.6, 1.7), hole(-186, -10.7, 1, 2.6, 1.7), hole(-222, -10.7, 1.1, 2.2, 1.6), hole(-258, -10.9, 1, 1.7, 1.4),
-  // High in the room of the dial.
-  ...[-149, -192, -234, -296, -328].map((deg) => hole(deg, -17.4, 0.7, 1.7, 1.2)),
+  // High in the room of the dial; the first two well above the ledge that runs past outside, or one could step in through them.
+  ...[-149, -192].map((deg) => hole(deg, -14.9, 0.7, 1.7, 1.2)), ...[-234, -296, -328].map((deg) => hole(deg, -17.4, 0.7, 1.7, 1.2)),
   // The bay.
   ...BAYS.map((deg) => hole(deg, -13.7, 1.34, 2.45, 1.15, "bay", TOWER.foot)),
   // Niches with candles, and doors that nobody opens any more.
-  hole(-20, 1.35, 0.42, 0.8, 0.45, "niche"), hole(-165, -2.3, 0.45, 0.8, 0.5, "niche"), hole(-196, -2.1, 0.4, 0.7, 0.45, "niche"), hole(-302, -10.6, 0.42, 0.8, 0.45, "niche"),
+  hole(-20, 1.35, 0.42, 0.8, 0.45, "niche"), hole(-165, -2.3, 0.45, 0.8, 0.5, "niche"), hole(-196, -2.1, 0.4, 0.7, 0.45, "niche"), hole(-312.5, -10.4, 0.42, 0.8, 0.45, "niche"),
   hole(-171, -22, 0.95, 2, 1, "door"), hole(-213, -22, 0.95, 2, 1, "door"), hole(-276, -22, 0.95, 2, 1, "door"), hole(-312, -22, 0.95, 2, 1, "door"),
+  // Where one goes through: to the works and back, out to the ledge, and in from the long hand; to the last lift, and from it.
+  ...Object.values(DOORWAYS).map(({ deg, y, high }) => hole(deg, y, 1.5, high - 0.85, 0.85, "way")),
+  // Under the dial there is one row of slits, and nothing else that looks out.
+  ...[-20, -70, -150, -215, -262, -318].map((deg) => hole(deg, -27.4, 0.42, 2, 0.8)),
 ];
 /** Its outline from the left foot over the arch to the right foot, as one looks at it from inside. */
 function outline({ hw, high, arch }: Hole, grow = 0): [number, number][] {
@@ -43,7 +48,7 @@ function outline({ hw, high, arch }: Hole, grow = 0): [number, number][] {
   return [[-(hw + grow), -grow * 0], ...left, right[n]!, ...right.slice(0, -1).reverse(), [hw + grow, 0]];
 }
 /** Half its width at a height above its sill. */
-function widthAt(one: Hole, up: number): number {
+export function widthAt(one: Pick<Hole, "hw" | "high" | "arch">, up: number): number {
   if (up < 0 || up > one.high + one.arch) return -1;
   if (up <= one.high) return one.hw;
   const t = (up - one.high) / one.arch;
@@ -122,13 +127,12 @@ function block(mesh: Site["mesh"], a: number, b: number, y0: number, y1: number,
 }
 
 /** The arch of cut stones around an opening, the way through the wall, and what closes it. */
-function opening(site: Site, one: Hole): void {
+export function opening(site: Site, one: Hole, plane = wallPlane(one.r, one.deg, one.y), through = 1): void {
   const { mesh, next } = site;
-  const plane = wallPlane(one.r, one.deg, one.y);
   const line = outline(one);
   const pale = one.kind === "window" || one.kind === "bay";
-  const deep = one.kind === "niche" ? 0.42 : one.kind === "door" ? 0.8 : 1;
-  const splay = one.kind === "niche" ? 1 : 0.8;
+  const deep = one.kind === "niche" ? 0.42 : one.kind === "door" ? 0.8 : one.kind === "way" ? through : 1;
+  const splay = one.kind === "niche" || one.kind === "way" ? 1 : 0.8;
   const [wide, wider] = [outline(one, one.kind === "niche" ? 0.16 : 0.34), outline(one, 0.95)];
   const inwards = plane.n;
   const last = line.length - 1;
@@ -181,7 +185,7 @@ function opening(site: Site, one: Hole): void {
       }
     }
   }
-  if (one.kind !== "door") {
+  if (one.kind !== "door" && one.kind !== "way") {
     const sill: Look = { color: pale ? TONE.moon : TONE.step, skin: Skin.stone, glow: pale ? 0.3 : 0, id: mesh.freshId() };
     face(mesh, [inside(line[0]!), inside(line[last]!), outside(line[last]!), outside(line[0]!)], [0, 1, 0], sill);
     const w = one.hw + 0.3;
@@ -237,6 +241,7 @@ export function walls(site: Site): void {
   courses(site, bayFrom, bayTo + 360, TOWER.r, TOWER.ledge, BAY.high);
   courses(site, bayTo, bayFrom, TOWER.foot, TOWER.ledge, BAY.high);
   courses(site, 0, 360, TOWER.foot, Y.dial, TOWER.ledge);
+  courses(site, 0, 360, TOWER.foot, DEEP.low, Y.dial);
   for (const one of HOLES) opening(site, one);
 
   // Where the tower grows wider: a cornice, and the ceiling of the bay with its two cheeks.

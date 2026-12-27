@@ -1,32 +1,30 @@
-import { BENCHES, CARS, DECOYS, FIXED, HATCHES, LID, SLIDES, TORN, VAN_DOOR } from "../../../src/levels/places/train-plan";
+import { FIRST } from "../../../src/levels/places/train-line";
+import { BENCHES, CARS, DECOYS, FIXED, SLIDES, TORN, VAN_DOOR } from "../../../src/levels/places/train-plan";
 import { bicycle } from "./train-hung";
-import { type Glim, glim, type Shade } from "../mood";
 import type { Place } from "../things";
 import { Brush, deco, INK, look } from "./train-brush";
 import {
   bellows, CAR, carpet, ceiling, endWall, gangway, inner, inside, type Opening, outside, painted, parquet, plankFloor, ridge, roofDeck, SALOON, SIDES, spread, stairs, underframe, windowAt,
 } from "./train-cars";
+import { frontHalf } from "./train-ablaze";
+import { rearHalf } from "./train-dark";
 import { engine, tender } from "./train-engine";
+import { crewCar, firstClass, hatchHole, tanks } from "./train-first";
+import { KEEPS } from "./train-keeps";
+import { BOUNDS, LAMPS, lampsAt, shadesAt, STOREYS } from "./train-light";
 import { plank, tornRoof } from "./train-open";
 import { bench, hatbox, pendant, rack, sconce, suitcase, trunk, windowTable } from "./train-furniture";
-import { createMoving, LAMPS, LIKE_IT } from "./train-moving";
+import { createMoving, LIKE_IT } from "./train-moving";
 import { MOOD } from "./train-night";
+import { openWagon } from "./train-wagon";
 
 /**
  * How the night train looks: plum lacquer and old gilt outside, warm wood within, on a viaduct over a sea of clouds.
  * Here is all that stands still; `train-moving.ts` has the rest, `train-night.ts` the sky and the clouds.
  */
 
-const WARM = "#ffc491";
-const { mail, van, passengers, stairsUp, sleeperBack, sleeperFront, brake, diningRoof, stairsDown, dining, goods, tender: coal } = CARS;
+const { mail, van, passengers, stairsUp, sleeperBack, sleeperFront, diningRoof, stairsDown, dining, goods, tender: coal } = CARS;
 const lit = (salt: number) => (i: number) => ((i * 5 + salt) % 7 < 3 ? INK.window : (i * 5 + salt) % 7 < 4 ? INK.windowDim : INK.pane);
-
-/** What the light of a carriage does not pass: its walls, but for the doorways at its ends. */
-function shades(z0: number, z1: number, high: number, gap?: Opening): Shade[] {
-  const box = (x: number, a: number, b: number): Shade => ({ x, z: (a + b) / 2, hw: 0.1, hd: (b - a) / 2, low: -1, high });
-  const across = (z: number): Shade[] => SIDES.map((s) => ({ x: s * 2.8, z, hw: 1.4, hd: 0.1, low: -1, high }));
-  return [box(CAR.in + 0.1, z0, z1), ...(gap ? [box(-CAR.in - 0.1, z0, gap.z - gap.half), box(-CAR.in - 0.1, gap.z + gap.half, z1)] : [box(-CAR.in - 0.1, z0, z1)]), ...across(z0), ...across(z1)];
-}
 
 function luggageVan(b: Brush): void {
   const door: Opening = { z: VAN_DOOR.z, half: VAN_DOOR.half, low: -1, high: 2.7 };
@@ -134,34 +132,25 @@ function openDeck(b: Brush, z0: number, z1: number): void {
   underframe(b, z0, z1);
 }
 
-function sleepers(b: Brush): Glim[] {
-  const lamps: Glim[] = [];
-  const holes = HATCHES.map(({ x, z }) => ({ x, z0: z + LID.ahead - LID.high + 0.02, z1: z + LID.ahead - 0.06, half: LID.half - 0.06 }));
-  for (const [[z0, z1], back, front, n] of [[sleeperBack, false, true, 9], [sleeperFront, true, true, 9]] as const) {
-    for (const side of SIDES) outside(b, { side, z0, z1, openings: spread(z0 + 0.6, z1 - 0.6, n).map((z) => windowAt(z, 0.62)) }, lit(z0 > 70 ? 3 : 6));
+function sleepers(b: Brush): void {
+  const { ramp } = FIRST;
+  for (const [[z0, z1], back, front] of [[sleeperBack, false, true], [sleeperFront, true, true]] as const) {
+    for (const side of SIDES) outside(b, { side, z0, z1, openings: spread(z0 + 0.6, z1 - 0.6, 9).map((z) => windowAt(z, 0.62)) }, lit(z0 > 70 ? 3 : 6));
+    const holes = [...hatchHole, { x: 0, z0: ramp.z[0], z1: ramp.z[1], half: ramp.half }];
     roofDeck(b, z0, z1, { holes: holes.filter((hole) => hole.z0 > z0 && hole.z1 < z1), back, front });
-    endWall(b, z0, -1, false, false);
-    endWall(b, z1, 1, false, false);
+    endWall(b, z0, -1, false);
+    endWall(b, z1, 1, false, z1 === sleeperBack[1]);
     underframe(b, z0, z1);
   }
   // Where the stairs arrive there is no slope, only an edge.
   b.box(0, CAR.slope - 0.2, sleeperBack[0] + 0.03, CAR.eaves * 2, CAR.roof - CAR.slope + 0.2, 0.08, INK.edge, "nt");
   gangway(b, sleeperBack[1], sleeperFront[0], 1.7, CAR.roof + 0.004);
-  // Under each hatch a shaft with light in it, a ladder, and the pattern of a carpet far down.
-  for (const { x, z0, z1, half } of holes) {
-    const [y0, y1, zc] = [CAR.roof - 1.5, CAR.roof, (z0 + z1) / 2];
-    const glow = look("#d98f52", 0, { glow: 0.85 });
-    const deep = look("#9c5a3a", 0, { glow: 0.7 });
-    b.quad([x - half, y0, z1], [x + half, y0, z1], [x + half, y0, z0], [x - half, y0, z0], INK.lamp);
-    b.quad([x - half, y0, z0], [x - half, y1, z0], [x - half, y1, z1], [x - half, y0, z1], glow);
-    b.quad([x + half, y0, z1], [x + half, y1, z1], [x + half, y1, z0], [x + half, y0, z0], glow);
-    b.quad([x + half, y0, z1], [x - half, y0, z1], [x - half, y1, z1], [x + half, y1, z1], deep);
-    b.quad([x - half, y0, z0], [x + half, y0, z0], [x + half, y1, z0], [x - half, y1, z0], deep);
-    for (const s of SIDES) b.bar([x + s * 0.22, y0, z1 - 0.1], [x + s * 0.22, y1 - 0.04, z1 - 0.1], 0.025, INK.woodDeep, 5);
-    for (let i = 0; i < 5; i++) b.bar([x - 0.22, y0 + 0.2 + i * 0.28, z1 - 0.1], [x + 0.22, y0 + 0.2 + i * 0.28, z1 - 0.1], 0.02, INK.woodDeep, 5);
-    for (const s of SIDES) b.box(x + s * (half + 0.05), y1 - 0.02, zc, 0.1, 0.04, z1 - z0 + 0.2, INK.gilt, "b");
-    for (const z of [z0 - 0.05, z1 + 0.05]) b.box(x, y1 - 0.02, z, half * 2 + 0.2, 0.04, 0.1, INK.gilt, "b");
-    lamps.push(glim(x, CAR.roof + 0.9, zc, WARM, 0.4, 4));
+  bellows(b, sleeperBack[1] + 0.1, sleeperFront[0] - 0.1, 1.42, 2.56);
+  // Around each hatch a gilt rim; light stands in it from the room below (`train-beside.ts` shuts it from there).
+  for (const { x, z0, z1, half } of hatchHole) {
+    const zc = (z0 + z1) / 2;
+    for (const s of SIDES) b.box(x + s * (half + 0.05), CAR.roof - 0.02, zc, 0.1, 0.04, z1 - z0 + 0.2, INK.gilt, "b");
+    for (const z of [z0 - 0.05, z1 + 0.05]) b.box(x, CAR.roof - 0.02, z, half * 2 + 0.2, 0.04, 0.1, INK.gilt, "b");
   }
   // Small skylights along the edges, lit from below: they show how wide the roof is.
   for (const [z0, z1] of [sleeperBack, sleeperFront]) for (const z of spread(z0 + 0.5, z1 - 0.5, 4)) for (const s of SIDES) {
@@ -169,9 +158,7 @@ function sleepers(b: Brush): Glim[] {
     f.quad([-0.17, -0.55, 0.012], [0.17, -0.55, 0.012], [0.17, 0.55, 0.012], [-0.17, 0.55, 0.012], (Math.round(z) + s) % 3 ? INK.window : INK.windowDim);
     f.band([[-0.2, -0.58], [0.2, -0.58], [0.2, 0.58], [-0.2, 0.58]], 0.07, INK.gilt, 0.018, true);
     for (const y of [-0.18, 0.18]) f.band([[-0.18, y], [0.18, y]], 0.04, INK.giltDark, 0.018);
-    lamps.push(glim(s * 3.7, CAR.roof + 0.7, z, WARM, 0.32, 3.2));
   }
-  return lamps;
 }
 
 function diningCar(b: Brush): void {
@@ -228,39 +215,27 @@ function diningCar(b: Brush): void {
 
 export const place: Place = {
   mood: MOOD,
+  keeps: KEEPS,
   build() {
     LAMPS.sconces.length = 0;
     const b = new Brush();
     mailCar(b);
     luggageVan(b);
     passengerCar(b);
-    openDeck(b, stairsUp[0] + 0.1, stairsUp[1]);
-    stairs(b, stairsUp[0] + 0.1, stairsUp[1], 0, CAR.roof, 1.5);
-    const roofs = sleepers(b);
+    // They end a hand before the roof: this whole piece vanishes once it is burnt (`train-loosen.ts`), and may not hang on to the next.
+    openDeck(b, stairsUp[0] + 0.1, stairsUp[1] - 0.12);
+    stairs(b, stairsUp[0] + 0.1, stairsUp[1] - 0.12, 0, CAR.roof, 1.5);
+    sleepers(b);
+    firstClass(b, sleeperBack, sleeperFront);
     diningCar(b);
+    openWagon(b);
+    tanks(b);
+    crewCar(b, lit(3));
     tender(b, ...coal);
     engine(b, coal[1]);
-    const row = (z0: number, z1: number, n: number, x: number, y: number, power: number, radius: number, color = WARM): Glim[] => spread(z0, z1, n).map((z) => glim(x, y, z, color, power, radius));
-    const fire = "#ff8046";
-    const lamps: Glim[] = [
-      // Along the platform; it slides away under them, and by then nobody looks.
-      ...row(-10, 56, 11, -8, 3, 0.95, 8.5, "#ffc78a"),
-      ...row(...van, 2, 0, 2.8, 0.78, 7.5), glim(0, 2, 11, WARM, 0.35, 4.5), glim(-4.9, 2.3, VAN_DOOR.z, WARM, 0.6, 4),
-      ...LAMPS.passengers.map((z) => glim(0, 2.7, z, WARM, 0.52, 5.5)), ...row(...passengers, 6, 3.4, 2, 0.3, 3.4), ...row(...passengers, 6, -3.4, 2, 0.3, 3.4),
-      glim(0, 2.6, 56, WARM, 0.5, 5), ...roofs, glim(0, CAR.roof + 1.6, brake[0], WARM, 0.25, 5),
-      glim(0, 2.6, 121.4, WARM, 0.7, 5.5), ...LAMPS.dining.map((z) => glim(0, 2.6, z, WARM, 0.58, 6)), ...FIXED.at.flatMap((z) => [glim(3.3, 1.5, z, "#ffd09a", 0.34, 2.9), glim(-3.3, 1.5, z, "#ffd09a", 0.34, 2.9)]), glim(-2.8, 1.8, 142.6, WARM, 0.35, 3),
-      glim(0, 2.5, 153.6, WARM, 1.25, 8.5), glim(0, 2.5, 164, WARM, 1.45, 9), glim(3.2, 1.5, 157.8, WARM, 0.5, 4), glim(-2, 1.8, 166.6, WARM, 0.55, 4), glim(-3, 1.6, 159.6, WARM, 0.35, 4),
-      ...[...row(...passengers, 6, 6, 0.6, 0.35, 4.5), ...row(...passengers, 6, -6, 0.6, 0.35, 4.5), ...row(...sleeperBack, 4, 6, 0.6, 0.3, 4.5), ...row(...sleeperBack, 4, -6, 0.6, 0.3, 4.5), ...row(...sleeperFront, 4, 6, 0.6, 0.3, 4.5), ...row(...sleeperFront, 4, -6, 0.6, 0.3, 4.5)],
-      glim(0, 2.2, 188.5, fire, 1.6, 14), glim(0, 1.8, 180, fire, 0.55, 12), glim(0, 2.4, 171.5, "#c9a0c8", 0.35, 9), glim(0, 4.6, 187.5, fire, 1.7, 15), glim(0, 5.4, 199, fire, 0.8, 12), glim(0, 6, 212, fire, 1.2, 12),
-    ];
-    return {
-      mesh: b.mesh, lamps,
-      shades: [
-        ...shades(...van, 3.2, { z: VAN_DOOR.z, half: VAN_DOOR.half, low: 0, high: 2.7 }), ...shades(...passengers, 3.2), ...shades(stairsDown[0], dining[0], 3.2), ...shades(...dining, 3.2), ...shades(...goods, 3.2),
-        { x: 0, z: (mail[0] + mail[1]) / 2, hw: 4.2, hd: (mail[1] - mail[0]) / 2, high: 3.2 }, { x: 0, z: (sleeperBack[0] + sleeperBack[1]) / 2, hw: 4.2, hd: 11, high: 3.2 }, { x: 0, z: (sleeperFront[0] + sleeperFront[1]) / 2, hw: 4.2, hd: (sleeperFront[1] - sleeperFront[0]) / 2, high: 3.2 },
-      ],
-      bounds: [-14, 14, -24, 222], storeys: { from: -0.35, each: 3.55, count: 2 },
-    };
+    rearHalf(b);
+    frontHalf(b);
+    return { mesh: b.mesh, lamps: lampsAt("night"), shades: shadesAt("night"), bounds: BOUNDS, storeys: STOREYS };
   },
   create: createMoving,
 };

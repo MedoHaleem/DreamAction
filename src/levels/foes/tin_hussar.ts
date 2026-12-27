@@ -1,6 +1,6 @@
 import { castRay, facing } from "../ground";
 import { deal } from "../blows";
-import { gapTo, go, mayAttack, nearerThan, wayTo } from "../minds";
+import { gapTo, go, isMoving, mayAttack, nearerThan, wayTo } from "../minds";
 import {
   ahead, aimAt, blow, chance, clamp, type Foe, type FoeKind, flatGap, headingTo, hurt, leadOn, moodOf, PLAIN, roomTo, sees, smooth, tell, throwBolt, turnTo, type World,
 } from "../world";
@@ -272,7 +272,7 @@ export const tin_hussar: FoeKind = {
         const near = waits ? tune.ring : own.next === "cork" ? cork(gap) : 2;
         if (gap < near && foe.lost === 0 && Math.abs(turnTo(way, to)) < 0.3) break;
         // From the first step on, his feet are on the beat of all the others.
-        if (Math.hypot(foe.pace.ahead, foe.pace.left) < 0.25) foe.way = (dream / HUSSAR.beat) * HUSSAR.step;
+        if (!isMoving(foe)) foe.way = (dream / HUSSAR.beat) * HUSSAR.step;
         if (Math.abs(turnTo(foe.heading, way)) < 0.9) go(foe, foe.heading, 1, 0, tune.speed * jerk(dream));
         break;
       }
@@ -331,10 +331,10 @@ export const tin_hussar: FoeKind = {
     }
   },
   doing(foe: Hussar) {
-    const { mood, t, pace, own } = foe;
+    const { mood, t, own } = foe;
     switch (mood) {
       case "held": return { act: "idle", t: null };
-      case "chase": return { act: Math.hypot(pace.ahead, pace.left) > 0.25 ? "walk" : "marks", t: null };
+      case "chase": return { act: isMoving(foe) ? "walk" : "marks", t: null };
       case "windup": return { act: own.next === "cork" ? "aim" : "windup", t };
       case "lunge": return own.next === "cork" ? { act: "shoot", t } : { act: "charge", t: null };
       case "rest": return own.phase === "frozen" ? { act: "frozen", t: null } : { act: own.phase, t };

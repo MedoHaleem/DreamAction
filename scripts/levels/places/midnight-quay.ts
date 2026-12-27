@@ -87,16 +87,16 @@ export function buildNight(site: Site): void {
   const { mesh: m } = site;
   const paper = { ...fine(T.paper), glow: 0.4 };
   for (const [x, y, z, turn, k, look] of [
-    [-34, 12, -112, 0.5, 4.2, T.paperBlue], [52, 11, -92, -0.9, 5, tint(T.sugar, 0.8)], [-60, 8, -58, 1.3, 4.6, T.paperBlue], [48, 15, -36, -1.8, 5.4, tint(T.berry, 1.3)], [-30, 16, -22, 2.3, 4.4, T.paperBlue], [6, -7, -92, 0.1, 4, T.paperNight], [30, -5, -30, -0.4, 4.4, T.paperNight],
+    [-34, 12, -112, 0.5, 4.2, T.paperBlue], [66, 17, -84, -0.9, 5, tint(T.sugar, 0.8)], [-60, 8, -58, 1.3, 4.6, T.paperBlue], [48, 15, -36, -1.8, 5.4, tint(T.berry, 1.3)], [-30, 16, -22, 2.3, 4.4, T.paperBlue], [-26, -10, -70, 0.1, 4, T.paperNight], [30, -5, -30, -0.4, 4.4, T.paperNight],
   ] as const) cutout(m, x, y, z, turn, "cloud", k, look);
-  for (const [x, y, z, k] of [[-28, 15, -108, 1.2], [44, 19, -80, 1.6], [-52, 17, -70, 1.4], [38, 20, -46, 1.2], [-22, 21, -34, 1.1], [6, 17, -84, 0.9], [-44, 13, -36, 1.3]] as const) cutout(m, x, y, z, 0.3, "star", k, paper);
-  for (const [x, y, z, r, turn] of [[-56, 0, -92, 6.4, 1.2], [50, 2, -62, 5.6, -1.2], [-48, -2, -30, 5, 0.7], [34, 0, -20, 5.8, -0.6]] as const) {
+  for (const [x, y, z, k] of [[-28, 15, -108, 1.2], [44, 19, -80, 1.6], [-52, 17, -70, 1.4], [38, 20, -46, 1.2], [-22, 21, -34, 1.1], [22, 24, -100, 0.9], [-44, 13, -36, 1.3]] as const) cutout(m, x, y, z, 0.3, "star", k, paper);
+  for (const [x, y, z, r, turn] of [[-56, 0, -92, 6.4, 1.2], [66, -9, -62, 5.6, -1.2], [-48, -2, -30, 5, 0.7], [34, 0, -20, 5.8, -0.6]] as const) {
     const [s, c] = [sin(turn), cos(turn)];
     for (const w of [1, -1]) cog(m, { o: [x + s * 0.4 * w, y, z + c * 0.4 * w], u: [c * w, 0, -s * w], v: [0, 1, 0], n: [s * w, 0, c * w] }, { teeth: 24, r, tall: 0.8, rim: r * 0.7, thick: w > 0 ? 0.8 : 0.02, spokes: 6, hub: r * 0.22, tone: tint(L.bronze, 0.85).color });
     m.bar([x, y + r, z], [x, y + 40, z], 0.06, T.string, 4);
   }
   // The crosses: two sticks and seven strings each, high above the bench, the carousel and the walk.
-  for (const [x, y, z, turn, k] of [[-36, 27, -80, 0.4, 1], [24, 29, -66, 1.1, 1], [2, 26, -100, 0.8, 0.9]] as const) placed(m, at(x, y, z, turn, k), (p) => {
+  for (const [x, y, z, turn, k] of [[-36, 27, -80, 0.4, 1], [24, 29, -66, 1.1, 1]] as const) placed(m, at(x, y, z, turn, k), (p) => {
     p.box(0, 0, 0, 18, 0.7, 1.3, T.umber, "");
     p.box(0, 0.7, 0, 1.3, 0.7, 13, T.umber, "");
     for (const s of [-1, 1]) {

@@ -1,5 +1,5 @@
 import { castRay, footing } from "../ground";
-import { face, gapTo, go, mayAttack, wayTo } from "../minds";
+import { face, gapTo, go, isMoving, mayAttack, wayTo } from "../minds";
 import {
   ahead, blow, chance, clamp, type Foe, type FoeKind, flatGap, headingTo, hurt, leadOn, lob, moodOf, near, passes, PLAIN, sees, smooth, type Spot, tell, throwBolt, turnTo, type Volume, type World,
 } from "../world";
@@ -544,7 +544,7 @@ export const blister: FoeKind = {
     ];
   },
   doing({ mood, t, own, pace }: Blister) {
-    const moves = Math.hypot(pace.ahead, pace.left) > 0.25;
+    const moves = isMoving({ pace });
     switch (mood) {
       case "chase": return { act: !moves ? "idle" : own.flees > 0 || own.runs ? "run" : "crawl", t: null };
       case "held": return { act: "idle", t: null };

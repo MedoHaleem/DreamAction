@@ -12,7 +12,7 @@ const [R, UP, LOW] = [1.38, 1.35, 0.3];
 /** The middle of a leaf: about this it turns over in the air. */
 const MIDDLE = { x: 0.68, y: 1.35 } as const;
 /** Their front, a hand behind the wall that they slide in. */
-export const FRONT = 191.56;
+export const FRONT = 279.56;
 const SLITS = [0.95, 1.35, 1.75] as const;
 
 /** Half the gap between the doors, in metres: they run together, and stay so until something forces them. */

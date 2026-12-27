@@ -1,0 +1,5 @@
+# Requests: rooftops
+
+**Request 1 is decided** (27 December, 05:00): the night grows bolder with every upgrade, and `PLAY=all` judges the average. Nothing is open here.
+
+1. **`src/levels/levels.test.ts`, line 105 (`retries >= least`, fair: 1) or the shared balance (`src/levels/minds.ts`, `src/levels/pilot.ts`).** The fair pilot wins the rooftops without beginning a part anew (seeds 1 and 2; seed 4 needs one more try, in part 5). Measured at 03:05 today, the fair pilot also had 0 tries more in bridge, midnight, stairwell, street, opera and pharmacy (the last three may not be joined yet), although it lost 270 to 440 health there. In the rooftops it loses 60 to 100 health at the peaks, with up to five nightmares at once, `guard` 0.62 to 0.85 from part 3 on, and stronger wind. More of the same makes the level longer, not harder. Wanted: a decision for all levels, for instance blows that cost more from the second third on, a third attacker earlier (`BOLDER.near`), or another threshold. Until then this one check fails for the rooftops, on purpose and in the open; nothing was changed in the shared test.

@@ -341,6 +341,7 @@
     <!-- The levels, see docs/arena/levels/BLUEPRINT.md. `npm run build` makes a site of this page and the arena. -->
     <main data-part="menu">
       <h1>Nine nights</h1>
+      <p><a href="campaign.html"><b>The Ninth Bed: play the campaign</b></a><br />Walk the town at night, meet who cannot sleep, and enter their dreams one by one. Or pick any night below.</p>
       <ol></ol>
       <p>They take three to five minutes each; the Hushed Opera is longer. A fall begins the part again, not the level. <a href="levels-workshop.html">Look at the nightmares one by one</a></p>
     </main>
@@ -399,11 +400,28 @@
         <p><a href="levels.html">All nine nights</a></p>
       </div>
     </div>
+    <script>
+      // By itself, so that somebody gets a word and a way out also when the page's own code never arrives.
+      if (new URLSearchParams(location.search).get("campaign") === "1") {
+        const back = document.querySelector('[data-part="veil"] > :last-child a');
+        [back.href, back.textContent] = ["campaign.html", "Back to the town"];
+      }
+      function staysShut(why) {
+        const root = document.getElementById("level");
+        root.dataset.failed = "";
+        root.querySelector("h1").textContent = "This night does not open";
+        root.querySelector('[data-part="about"]').textContent = why;
+      }
+      addEventListener("error", ({ target }) => target instanceof HTMLScriptElement && staysShut("A part of the page did not load. Load the page again to try once more."), true);
+    </script>
     <script type="module">
       const asked = new URLSearchParams(location.search);
       const name = asked.get("level");
       const trial = asked.get("trial");
-      const { LEVELS } = await import("../src/levels/index.ts");
+      const { LEVELS } = await import("../src/levels/index.ts").catch((error) => {
+        staysShut(error.message);
+        throw error;
+      });
       if (trial || (name && Object.hasOwn(LEVELS, name))) {
         const last = trial ? 0 : LEVELS[name].parts.length - 1;
         const part = Math.max(0, Math.min(last, Math.floor(Number(asked.get("part") ?? 0)) || 0));
@@ -413,9 +431,7 @@
           await openLevel(root, { level: trial ? { who: trial, count: Number(asked.get("count") ?? 1), only: asked.get("only") } : name, part, grey: asked.has("grey") });
           if (!matchMedia("(any-pointer: fine)").matches) root.querySelector('[data-part="about"]').textContent += " It is played with a keyboard and a mouse.";
         } catch (error) {
-          root.dataset.failed = "";
-          root.querySelector("h1").textContent = "This night does not open";
-          root.querySelector('[data-part="about"]').textContent = error instanceof Error ? error.message : String(error);
+          staysShut(error instanceof Error ? error.message : String(error));
           throw error;
         }
       } else {

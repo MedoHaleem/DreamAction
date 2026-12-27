@@ -1,5 +1,5 @@
 import { castRay, footing } from "../ground";
-import { gapTo, go, mayAttack, wayTo } from "../minds";
+import { gapTo, go, isMoving, mayAttack, wayTo } from "../minds";
 import { ahead, chance, clamp, type Foe, type FoeKind, headingTo, hurt, moodOf, passes, PLAIN, sees, smooth, type Spot, tell, turnTo, type Volume, type World } from "../world";
 import { shapes } from "./crab-shapes";
 
@@ -491,7 +491,7 @@ export const crab: FoeKind = {
       case "held": return { act: "idle", t: null };
       default:
         if (own.winced < 0.3) return { act: "flinch", t: own.winced };
-        return { act: Math.hypot(pace.ahead, pace.left) > 0.25 ? "sidle" : "idle", t: null };
+        return { act: isMoving({ pace }) ? "sidle" : "idle", t: null };
     }
   },
   volumes(foe: Crab, w) {

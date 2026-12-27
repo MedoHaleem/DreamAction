@@ -104,9 +104,9 @@ export function site(yard: Yard, rawSlab: Slab, column: (x: number, z: number, l
   craneMast(yard);
   // A piece of the floor above has stayed up on the left, over his head.
   rawSlab(yard, 31, 6.95, 147.4, 3.5, 3);
-  for (const [x, z] of [[34.1, 144.9], [34.1, 149.9], [28.4, 149.9]] as const) column(x, z, -9, 6.65);
+  for (const [x, z] of [[31.6, 150.1], [28.4, 149.9]] as const) column(x, z, -9, 6.65);
   timber(yard, 31.6, 6.95, 148, 3.2, 3, 0.25);
-  canvas(yard, 34.3, 6.6, 147.4, Math.PI / 2, [scale(TINT.slate, 0.8), scale(TINT.ochre, 0.75)]);
+  canvas(yard, 31.2, 6.6, 150.4, 0, [scale(TINT.slate, 0.8), scale(TINT.ochre, 0.75)]);
   ladder(yard, [33.6, 3.2, 150.6], [33.2, 7.7, 149.7], [0.24, 0, 0]);
   mixer(yard, 32.7, 3.2, 148.7, 0.6);
   // Canvas on the beam at his right.

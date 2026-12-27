@@ -20,7 +20,7 @@ const steps = (w: Roofs, seconds: number, each?: () => void): void => {
 const playing = (w: Roofs, beat: string): void => void Object.assign(w.beats[beat]!, { begun: w.time, done: null, queue: [{ who: "teeth", x: 0, z: 0, after: 9999 }] });
 /** The last roof with the giant on it, hurt so far that every edge goes; it only stands there. */
 function crumbling(at: { x: number; z: number }): { w: Roofs; boss: Foe; still: () => void } {
-  const w = opened(5);
+  const w = opened(13);
   playing(w, "cistern");
   const boss = bring(w, { who: "cistern", x: 13.7, z: 172, heading: Math.PI }, "cistern");
   Object.assign(w.hero, { ...at, y: TOWER.y });
@@ -127,7 +127,7 @@ test("he can leap to the pocket and back", () => {
 });
 
 test("on the tipping slab Stand Tall sends off whoever is near its edge, and nobody from its middle", () => {
-  const w = opened(4);
+  const w = opened(12);
   playing(w, "stand");
   Object.assign(w.hero, { x: TIPPING.x, y: TIPPING.y, z: TIPPING.z, lucidity: 4 });
   const edge = bring(w, { who: "teeth", x: TIPPING.x + 3, z: TIPPING.z, y: TIPPING.y }, "stand");
@@ -142,11 +142,11 @@ test("on the tipping slab Stand Tall sends off whoever is near its edge, and nob
   expect(near.on).not.toBeNull();
 });
 
-test("after a quarter of a minute the slab is rid of whoever is left", () => {
-  const w = opened(4);
+test("after twenty seconds the slab is rid of whoever is left", () => {
+  const w = opened(12);
   Object.assign(w.beats.stand!, { begun: w.time });
   Object.assign(w.hero, { x: TIPPING.x, y: TIPPING.y, z: TIPPING.z });
-  steps(w, 14.5, () => void (w.hero.health = 100));
+  steps(w, 19.5, () => void (w.hero.health = 100));
   expect(w.foes.length).toBeGreaterThan(0);
   steps(w, 1);
   expect(w.beats.stand!.done).not.toBeNull();

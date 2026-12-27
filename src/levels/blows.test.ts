@@ -3,9 +3,13 @@ import { WEAPON_NAMES } from "../arena/weapons";
 import { barOf, isBetween, tuneOf } from "./bars";
 import { type BlowName, BLOWS, deal } from "./blows";
 import { FOES } from "./foes";
-import { bring, createWorld } from "./play";
+import { type Blank } from "./foes/blank";
+import { type Conductor } from "./foes/conductor";
+import { QUEUER, type Queuer } from "./foes/queuer";
+import { type Luggage } from "./foes/trunk";
+import { advance, bring, createWorld } from "./play";
 import { trialOf } from "./trial";
-import { type Foe, type FoeName, type Level, moodOf, type World } from "./world";
+import { type AiDiagnostics, type Foe, type FoeName, type Level, moodOf, STAND, type World } from "./world";
 
 /** Every kind of blow against every kind of nightmare. What a blow does is one table, and here it is read back from the outside. */
 
@@ -111,5 +115,155 @@ describe("a blow", () => {
       expect([w.foes.length, foe.health]).toEqual([1, 1]);
       expect(barOf(foe).health).toBe(tuneOf(foe).health);
     }
+  });
+});
+
+function withAi(w: World): AiDiagnostics {
+  return (w.ai = {
+    trace: [], maxTrace: 64, oscillations: 0, teleports: 0, deflections: 0, barks: 0,
+    attacks: {}, toggles: {}, barkHistory: {}, nearCadence: 0, farCadence: 0, grants: {}, slots: {}, lastStep: 0,
+  });
+}
+
+describe("canReel and deflect events", () => {
+  test("blank holds stance on firm/sure attacks, emits firm deflect without mood rollback", () => {
+    const { w, foe } = meet("blank");
+    const ai = withAi(w);
+    const blankFoe = foe as Foe<Blank>;
+    Object.assign(blankFoe, { mood: "windup", t: 0.35, health: 200 });
+    blankFoe.own.sure = true;
+    w.events.length = 0;
+
+    deal(w, foe, "shot", { points: 10, weak: true, breaks: true, way: [0, 0, 1], push: 1 });
+    expect(foe.mood).toBe("windup");
+    expect(foe.t).toBeCloseTo(0.35);
+    expect(ai.deflections).toBe(1);
+    expect(w.events).toContainEqual({
+      kind: "deflect", who: "blank", id: foe.id, reason: "firm",
+      x: foe.x, y: foe.y + FOES.blank.tune.tall * 0.6, z: foe.z,
+    });
+
+    advance(w, STAND);
+    expect(foe.mood).toBe("windup");
+    expect(foe.t).toBeGreaterThan(0.35);
+
+    // Firm after stagger also deflects while chasing, without flipping mood to stagger.
+    Object.assign(blankFoe, { mood: "chase", t: 0.2 });
+    blankFoe.own.sure = false;
+    blankFoe.own.firm = 1;
+    w.events.length = 0;
+    deal(w, foe, "stand", { points: 10, weak: false, way: [0, 0, 1], push: 1 });
+    expect(foe.mood).toBe("chase");
+    expect(ai.deflections).toBe(2);
+    expect(w.events).toContainEqual(expect.objectContaining({ kind: "deflect", who: "blank", reason: "firm" }));
+  });
+
+  test("queuer emits stone deflect with zeroed knockback, firm deflect when roused/staggered, and yields to angel", () => {
+    const { w, foe } = meet("queuer");
+    const ai = withAi(w);
+    const qFoe = foe as Foe<Queuer>;
+    Object.assign(qFoe, { mood: "chase", t: 0.4, health: 500 });
+    qFoe.own.still = true;
+    w.events.length = 0;
+
+    // Non-weak shot against stone queuer: mood stays chase, kx/kz zeroed, deflect reason "stone".
+    deal(w, foe, "shot", { points: 10, weak: false, breaks: false, way: [0, 0, 1], push: 1 });
+    expect(foe.mood).toBe("chase");
+    expect([foe.kx, foe.kz]).toEqual([0, 0]);
+    expect(ai.deflections).toBe(1);
+    expect(w.events).toContainEqual(expect.objectContaining({ kind: "deflect", who: "queuer", reason: "stone" }));
+    advance(w, STAND);
+    expect(foe.mood).toBe("chase");
+
+    // Weak shot while still rouses queuer and deflects as "firm" with zeroed knockback and without flipping mood.
+    qFoe.own.still = true;
+    qFoe.own.roused = 0;
+    w.events.length = 0;
+    deal(w, foe, "shot", { points: 10, weak: true, breaks: true, way: [0, 0, 1], push: 1 });
+    expect(foe.mood).toBe("chase");
+    expect([foe.kx, foe.kz]).toEqual([0, 0]);
+    expect(qFoe.own.roused).toBe(QUEUER.roused);
+    expect(ai.deflections).toBe(2);
+    expect(w.events).toContainEqual(expect.objectContaining({ kind: "deflect", who: "queuer", reason: "firm" }));
+
+    // Early rise (< QUEUER.wakes) with weak breaking hit still deflects as "stone" with zero knockback.
+    Object.assign(qFoe, { mood: "rise", t: 0.2 });
+    w.events.length = 0;
+    deal(w, foe, "shot", { points: 10, weak: true, breaks: true, way: [0, 0, 1], push: 1 });
+    expect(foe.mood).toBe("rise");
+    expect([foe.kx, foe.kz]).toEqual([0, 0]);
+    expect(w.events).toContainEqual(expect.objectContaining({ kind: "deflect", who: "queuer", reason: "stone" }));
+
+    // Already staggered queuer deflects as "firm" without resetting stagger timer.
+    Object.assign(qFoe, { mood: "stagger", t: 0.5 });
+    w.events.length = 0;
+    deal(w, foe, "shot", { points: 10, weak: true, breaks: true, way: [0, 0, 1], push: 1 });
+    expect(foe.mood).toBe("stagger");
+    expect(foe.t).toBeCloseTo(0.5);
+    expect(w.events).toContainEqual(expect.objectContaining({ kind: "deflect", who: "queuer", reason: "firm" }));
+
+    // Angel slam bypasses queuer defenses and staggers.
+    Object.assign(qFoe, { mood: "chase", t: 0.1 });
+    qFoe.own.still = true;
+    qFoe.own.roused = 0;
+    w.events.length = 0;
+    deal(w, foe, "slam", { points: 10, weak: false, way: [0, 0, 1], push: 1 });
+    expect(foe.mood).toBe("stagger");
+
+    // Mass blow (as: undefined, reels: "always") keeps full authority and staggers stone queuer.
+    Object.assign(qFoe, { mood: "chase", t: 0.1 });
+    qFoe.own.still = true;
+    qFoe.own.roused = 0;
+    deal(w, foe, "mass", { points: 10, weak: false, way: [0, 0, 1], push: 4 });
+    expect(foe.mood).toBe("stagger");
+  });
+
+  test("conductor deflects while firm without next-tick mood rollback", () => {
+    const { w, foe } = meet("conductor");
+    const ai = withAi(w);
+    const cFoe = foe as Foe<Conductor>;
+    Object.assign(cFoe, { mood: "windup", t: 0.3, health: 400 });
+    cFoe.own.firm = 0.8;
+    w.events.length = 0;
+
+    deal(w, foe, "shot", { points: 10, weak: true, breaks: true, way: [0, 0, 1], push: 1 });
+    expect(foe.mood).toBe("windup");
+    expect(foe.t).toBeCloseTo(0.3);
+    expect(ai.deflections).toBe(1);
+    expect(w.events).toContainEqual(expect.objectContaining({ kind: "deflect", who: "conductor", id: foe.id, reason: "firm" }));
+
+    advance(w, STAND);
+    expect(foe.mood).toBe("windup");
+    expect(foe.t).toBeGreaterThan(0.3);
+  });
+
+  test("trunk deflects as armor while waking or stubborn in windup without mood rollback", () => {
+    const { w, foe } = meet("trunk");
+    const ai = withAi(w);
+    const tFoe = foe as Foe<Luggage>;
+    Object.assign(tFoe, { mood: "rest", t: 0.25, health: 200 });
+    tFoe.own.why = "wake";
+    tFoe.own.awake = true;
+    w.events.length = 0;
+
+    deal(w, foe, "shot", { points: 10, weak: true, breaks: true, way: [0, 0, 1], push: 1 });
+    expect(foe.mood).toBe("rest");
+    expect(foe.t).toBeCloseTo(0.25);
+    expect(ai.deflections).toBe(1);
+    expect(w.events).toContainEqual(expect.objectContaining({ kind: "deflect", who: "trunk", id: foe.id, reason: "armor" }));
+    advance(w, STAND);
+    expect(foe.mood).toBe("rest");
+
+    Object.assign(tFoe, { mood: "windup", t: 0.2 });
+    tFoe.own.stubborn = true;
+    tFoe.own.holds = false;
+    w.events.length = 0;
+    deal(w, foe, "stand", { points: 10, weak: false, way: [0, 0, 1], push: 1 });
+    expect(foe.mood).toBe("windup");
+    expect(foe.t).toBeCloseTo(0.2);
+    expect(ai.deflections).toBe(2);
+    expect(w.events).toContainEqual(expect.objectContaining({ kind: "deflect", who: "trunk", id: foe.id, reason: "armor" }));
+    advance(w, STAND);
+    expect(foe.mood).toBe("windup");
   });
 });

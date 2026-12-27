@@ -1,0 +1,166 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>The Night Watch — Stage 3 Boss Intro Cutscene</title>
+    <style>
+      :root {
+        --bg: #050812;
+        --panel: #0c1224;
+        --border: rgba(214, 174, 108, 0.24);
+        --text: #f3ead5;
+        --muted: #9aa7bf;
+        --accent: #ffb02e;
+        --ember: #ff4a22;
+      }
+      * { box-sizing: border-box; }
+      html, body {
+        margin: 0; min-height: 100%; background: radial-gradient(circle at 50% 0%, #101b38 0%, var(--bg) 62%);
+        color: var(--text); font: 500 14px/1.45 system-ui, -apple-system, sans-serif;
+      }
+      .wrap { max-width: 1180px; margin: 0 auto; padding: 20px 22px 32px; }
+      header {
+        display: flex; flex-wrap: wrap; align-items: baseline; justify-content: space-between;
+        gap: 12px; margin-bottom: 14px;
+      }
+      h1 {
+        margin: 0; font: 700 22px/1.15 Georgia, "Times New Roman", serif;
+        letter-spacing: 0.1em; text-transform: uppercase; color: #fbf2dc;
+        text-shadow: 0 0 18px rgba(180, 56, 20, 0.65);
+      }
+      .sub { color: var(--muted); font-size: 13px; }
+      .nav-link {
+        color: var(--accent); text-decoration: none; font-weight: 600;
+        padding: 6px 12px; border: 1px solid var(--border); border-radius: 8px; background: rgba(255, 176, 46, 0.08);
+      }
+      .nav-link:hover { border-color: var(--accent); background: rgba(255, 176, 46, 0.16); }
+      .stage {
+        position: relative; border-radius: 12px; overflow: hidden;
+        border: 1px solid var(--border); background: #000;
+        box-shadow: 0 24px 70px rgba(0, 0, 0, 0.72), 0 0 40px rgba(255, 74, 34, 0.12);
+      }
+      video { display: block; width: 100%; aspect-ratio: 16 / 9; background: #000; }
+      .bar {
+        display: flex; flex-wrap: wrap; align-items: center; gap: 10px;
+        margin-top: 14px; padding: 12px 14px; border-radius: 10px;
+        background: var(--panel); border: 1px solid var(--border);
+      }
+      button {
+        padding: 7px 14px; border-radius: 7px; border: 1px solid rgba(255, 176, 46, 0.35);
+        background: #141d38; color: var(--text); font: 600 13px/1.2 system-ui, sans-serif; cursor: pointer;
+      }
+      button:hover { border-color: var(--accent); background: #1c284c; }
+      button.primary { background: linear-gradient(135deg, #b83a14, #d9781e); border-color: #ffcf7a; color: #fffaf0; }
+      button.primary:hover { filter: brightness(1.1); }
+      .chapters {
+        display: grid; grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
+        gap: 8px; margin-top: 12px;
+      }
+      .chap {
+        text-align: left; padding: 8px 10px; border-radius: 8px;
+        background: rgba(14, 21, 42, 0.9); border: 1px solid rgba(154, 167, 191, 0.18);
+      }
+      .chap strong { display: block; font-size: 12px; color: #ffe7b4; }
+      .chap span { display: block; font-size: 11px; color: var(--muted); margin-top: 2px; }
+      .chap.active { border-color: var(--accent); background: rgba(255, 176, 46, 0.14); }
+      .meta { margin-left: auto; color: var(--muted); font-size: 12px; font-variant-numeric: tabular-nums; }
+    </style>
+  </head>
+  <body>
+    <div class="wrap">
+      <header>
+        <div>
+          <h1>The Night Watch — Stage 3 Intro Cutscene</h1>
+          <div class="sub">Flooded Shaft-Well Arena (57,762 tris) · 36-Bone Boss Rig · three.quarks VFX (3 batches) · Synced Score</div>
+        </div>
+        <a class="nav-link" href="compare.html?v=aaa">← Back to Attack Animation Comparison</a>
+      </header>
+
+      <div class="stage">
+        <video id="vid" src="cutscene-intro.mp4?v=5" controls autoplay playsinline></video>
+      </div>
+
+      <div class="bar">
+        <button id="playBtn" class="primary" type="button">Pause</button>
+        <button id="restartBtn" type="button">Replay with Sound</button>
+        <button id="muteBtn" type="button">Mute / Unmute</button>
+        <button id="loopBtn" type="button">Loop: On</button>
+        <span class="meta" id="timeInfo">0.00 / 15.60 s</span>
+      </div>
+
+      <div class="chapters" id="chapters"></div>
+    </div>
+
+    <script>
+      const SHOTS = [
+        { t: 0.00, label: "1. Follow Entry", desc: "Shutters groan overhead" },
+        { t: 1.40, label: "2. Skywell Iris", desc: "3 waves blast open to moon" },
+        { t: 3.95, label: "3. Flooded Sanctum", desc: "Banisher & crimson rings" },
+        { t: 5.45, label: "4. The Stir", desc: "Fingers twitch, chest heaves" },
+        { t: 7.15, label: "5. Ignition & Snap", desc: "Watch-Lantern & 62° snap" },
+        { t: 9.15, label: "6. Puppet Hoist", desc: "3 hitches to 5.8 m tower" },
+        { t: 11.45, label: "7. Bellows Roar", desc: "4-arm shriek & spark gale" },
+        { t: 12.80, label: "8. Title Reveal", desc: "THE NIGHT WATCH & handoff" },
+      ];
+
+      const vid = document.getElementById("vid");
+      const playBtn = document.getElementById("playBtn");
+      const restartBtn = document.getElementById("restartBtn");
+      const muteBtn = document.getElementById("muteBtn");
+      const loopBtn = document.getElementById("loopBtn");
+      const timeInfo = document.getElementById("timeInfo");
+      const chaptersEl = document.getElementById("chapters");
+
+      vid.loop = true;
+      const buttons = SHOTS.map((s) => {
+        const b = document.createElement("button");
+        b.type = "button";
+        b.className = "chap";
+        b.innerHTML = `<strong>${s.label} · ${s.t.toFixed(2)}s</strong><span>${s.desc}</span>`;
+        b.addEventListener("click", () => {
+          vid.currentTime = s.t;
+          vid.play().catch(() => {});
+        });
+        chaptersEl.appendChild(b);
+        return b;
+      });
+
+      const syncUi = () => {
+        playBtn.textContent = vid.paused ? "Play" : "Pause";
+        muteBtn.textContent = vid.muted ? "Sound: Muted" : "Sound: On";
+        loopBtn.textContent = vid.loop ? "Loop: On" : "Loop: Off";
+        const cur = vid.currentTime || 0;
+        const dur = Number.isFinite(vid.duration) ? vid.duration : 15.6;
+        timeInfo.textContent = `${cur.toFixed(2)} / ${dur.toFixed(2)} s`;
+        let activeIdx = 0;
+        for (let i = 0; i < SHOTS.length; i++) if (cur >= SHOTS[i].t - 0.02) activeIdx = i;
+        buttons.forEach((b, i) => b.classList.toggle("active", i === activeIdx));
+      };
+
+      playBtn.addEventListener("click", () => (vid.paused ? vid.play() : vid.pause()));
+      restartBtn.addEventListener("click", () => {
+        vid.muted = false;
+        vid.currentTime = 0;
+        vid.play().catch(() => {});
+      });
+      muteBtn.addEventListener("click", () => {
+        vid.muted = !vid.muted;
+        syncUi();
+      });
+      loopBtn.addEventListener("click", () => {
+        vid.loop = !vid.loop;
+        syncUi();
+      });
+
+      ["play", "pause", "timeupdate", "volumechange", "loadedmetadata"].forEach((ev) => vid.addEventListener(ev, syncUi));
+      // Fallback muted autoplay if browser blocks unmuted autoplay on initial load
+      vid.play().catch(() => {
+        vid.muted = true;
+        vid.play().catch(() => {});
+        syncUi();
+      });
+      syncUi();
+    </script>
+  </body>
+</html>

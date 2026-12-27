@@ -69,7 +69,7 @@ export const meet: Meet = {
         else kit.mood?.(SHUT, shut);
         shutters.show(t);
         const beam = smooth(KEPT.slams[4], KEPT.room + 0.4, t) * (1 - soft(KEPT.kindles, KEPT.stands, t)) * (t > KEPT.sheet && t < KEPT.floor ? 0.3 : 0.8);
-        fog.show({ at: [0, Y.court, 24.5], r: 6.8, high: 1.7, color: blend("#5d646d", "#6a4030", burns), much: shut, beam, bed: [BED.x, Y.court, BED.z] }, t);
+        fog.show({ at: [0, Y.court, BED.z - 3.7], r: 6.8, high: 1.7, color: blend("#5d646d", "#6a4030", burns), much: shut, beam, bed: [BED.x, Y.court, BED.z] }, t);
         film.show(t, smooth(0, 1.4, t) * (1 - soft(KEPT.ends - 1.4, KEPT.ends, t)));
         ash(kit, t, eye, smooth(0.6, 3, t) * (1 - soft(KEPT.ends - 1.2, KEPT.ends, t)));
         // Its breath goes over him.
@@ -121,7 +121,7 @@ export const second: Meet = {
         const out = t > SLEPT.out && t < SLEPT.kindles ? 1 : 0;
         kit.mood?.(out ? NOTHING : DROWNED, deep);
         wreck.show(t);
-        fog.show({ at: [0, Y.cistern, 45], r: 6, high: 1.25, color: "#3f4d49", much: out ? 0 : deep }, t);
+        fog.show({ at: [0, Y.cistern, UNDER.z - 5.5], r: 6, high: 1.25, color: "#3f4d49", much: out ? 0 : deep }, t);
         film.show(t, deep);
         drips(kit, t);
         if (t > SLEPT.shrieks && t < SLEPT.falls + 0.2) rush(kit, t, byIt(0.8, 0, 2.6), [rules.hero.x, rules.hero.y + 1.3, rules.hero.z - 3], 1 - smooth(SLEPT.falls - 0.2, SLEPT.falls + 0.2, t));

@@ -127,6 +127,10 @@ export interface Footing {
 export function footing(g: Ground, at: Spot, up = 0.6): Footing | null {
   let best: Footing | null = null;
   for (const floor of g.floors) {
+    if (floor.mover === undefined) {
+      const wide = floor.shape === "box" ? floor.hw + floor.hd : floor.r1;
+      if (Math.abs(at.x - floor.x) > wide || Math.abs(at.z - floor.z) > wide) continue;
+    }
     if (!isThere(g, floor)) continue;
     const pose = poseOf(g, floor.mover);
     const own = floor.mover === undefined ? at : into(pose, at);
@@ -143,6 +147,10 @@ export function pushOut(g: Ground, at: Spot, r: number, tall: number, over = 0.3
   let met = false;
   for (let pass = 0; pass < 2; pass++) {
     for (const wall of g.walls) {
+      if (wall.mover === undefined) {
+        const wide = r + (wall.shape === "box" ? wall.hw + wall.hd : wall.r);
+        if (Math.abs(at.x - wall.x) >= wide || Math.abs(at.z - wall.z) >= wide) continue;
+      }
       if (!isThere(g, wall)) continue;
       const pose = poseOf(g, wall.mover);
       if (at.y + over >= wall.high + pose.y || at.y + tall <= wall.low + pose.y) continue;
@@ -268,7 +276,14 @@ export function castRay(g: Ground, from: V3, way: V3, range: number, { solid = f
     const pose = poseOf(g, mover);
     return [into(pose, o), wayInto(pose.turn, way)];
   };
+  // Most walls lie nowhere near the ray: a glance at how far it reaches spares the sum.
+  const [ex, ey, ez] = [o.x + way[0] * range, o.y + way[1] * range, o.z + way[2] * range];
+  const [x0, x1, y0, y1, z0, z1] = [Math.min(o.x, ex), Math.max(o.x, ex), Math.min(o.y, ey), Math.max(o.y, ey), Math.min(o.z, ez), Math.max(o.z, ez)];
   for (const wall of g.walls) {
+    if (wall.mover === undefined) {
+      const wide = wall.shape === "box" ? wall.hw + wall.hd : wall.r;
+      if (wall.high < y0 || wall.low > y1 || wall.x + wide < x0 || wall.x - wide > x1 || wall.z + wide < z0 || wall.z - wide > z1) continue;
+    }
     if ((wall.see && !solid) || !isThere(g, wall)) continue;
     const far = toWall(wall, ...local(wall.mover));
     if (far < best.far) Object.assign(best, { far, what: wall });

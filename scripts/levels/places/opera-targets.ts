@@ -59,7 +59,7 @@ export function bellows(m: PaintMesh, whole: boolean): void {
 export interface TargetThings { glass: readonly [Thing, Thing]; bellows: readonly [Thing, Thing] }
 export function showTargets({ w, dream }: Scene, own: Goals, things: TargetThings, quick: Quick): void {
   for (const beat of ["mask", "pipes"] as const) {
-    if (Math.abs(w.part - (beat === "mask" ? 3 : 4)) > 1) continue;
+    if (Math.abs(w.part - (beat === "mask" ? 6 : 11)) > 1) continue;
     const { at, r } = TARGETS[beat];
     const over = w.beats[beat]!.done !== null;
     at.forEach((spot, i) => {
@@ -81,7 +81,7 @@ export function showTargets({ w, dream }: Scene, own: Goals, things: TargetThing
     quick.hoop([0, 0.05, 405], 9.7, 0.14, GOLD, 1.1, max(1, Math.round(k * 48)), 0, k * PI * 2);
   }
   // The call light over the gap to the stage: blue while he waits, gold once he is called.
-  if (w.part === 5 && w.beats["silent-scream"]!.begun === null) {
+  if (w.part === 15 && w.beats["silent-scream"]!.begun === null) {
     const called = w.flags.has("wings");
     const k = called ? 1 : min(1, own.stood / WINGS.waits);
     if (!called) quick.hoop([WINGS.x, 0.05, WINGS.z], WINGS.r, 0.07, GOLD, 0.7 + 0.25 * sin(dream * 3), 28);

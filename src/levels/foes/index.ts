@@ -48,6 +48,15 @@ import { locket } from "./locket";
 import { phoropter } from "./phoropter";
 import { sootling } from "./sootling";
 import { swaddler } from "./swaddler";
+import { diver } from "./diver";
+import { doorway } from "./doorway";
+import { kite } from "./kite";
+import { lustre } from "./lustre";
+import { nestdoll } from "./nestdoll";
+import { pestle } from "./pestle";
+import { porter } from "./porter";
+import { sandglass } from "./sandglass";
+import { weathercock } from "./weathercock";
 
 /** Every nightmare a level can bring, by name. */
 export const FOES: Readonly<Record<FoeName, FoeKind>> = {
@@ -56,6 +65,7 @@ export const FOES: Readonly<Record<FoeName, FoeKind>> = {
   stoker, chair, wrongname, cistern, bell, leviathan, marionette,
   metronome, horn, harp, drum, masque, organ, scream,
   sleeper,
+  porter, kite, pestle, weathercock, sandglass, diver, nestdoll, lustre, doorway,
   tucked, warder, tallow, eyewall, latchjaw, rocker, wheezer, stitcher, wellwalker, mourner,
   phoropter, sootling, earhorn, locket, clacker, swaddler, cloche, formalin, confessor, crone,
 };
