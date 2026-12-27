@@ -1,6 +1,7 @@
 import { readFileSync } from "node:fs";
-import { describe, expect, it } from "vitest";
+import { afterEach, describe, expect, it, vi } from "vitest";
 import { MIDNIGHT } from "../../src/arena/waves";
+import { createSounds } from "./sound";
 
 describe("the music of midnight", () => {
   it("is built on the seconds of the scene", () => {
@@ -11,5 +12,28 @@ describe("the music of midnight", () => {
     const [, , , , opened, , rose, landed, ended] = row("RUSHES, SLAMS");
     expect([opened, rose, landed, ended]).toEqual([opens, rises, lands, ends]);
     expect(opened).toBe(strikes[11]);
+  });
+});
+
+describe("silence", () => {
+  afterEach(() => void vi.unstubAllGlobals());
+
+  it("opens no way to the loudspeakers until it ends", () => {
+    let made = 0;
+    vi.stubGlobal("AudioContext", class {
+      constructor() {
+        made++;
+        throw new Error("no sound card here");
+      }
+    });
+    const sounds = createSounds();
+    sounds.mute(true);
+    sounds.wake();
+    sounds.play("shot");
+    sounds.sting("victory");
+    expect(made).toBe(0);
+    sounds.mute(false);
+    expect(() => sounds.wake()).toThrow("no sound card");
+    expect(made).toBe(1);
   });
 });

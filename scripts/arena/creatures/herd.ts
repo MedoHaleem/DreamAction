@@ -1,7 +1,7 @@
 import * as THREE from "three";
 import { LIGHT, NOISE, TALK, TILE } from "../../../src/ui/campaign/town/shaders";
 import type { TownView } from "../../../src/ui/campaign/town/view";
-import { type Creature, type Moment, type Part, Rig, type Skin, strike } from "./rig";
+import { cornerKey, type Creature, type Moment, type Part, Rig, type Skin, strike } from "./rig";
 
 /** Draws all creatures of one kind in two calls: the paint and the dark line around it. The strokes stay on the body. */
 
@@ -14,7 +14,8 @@ const FLAT = `  vec2 q=a.y>max(a.x,a.z)?vQ.xz:a.x>a.z?vQ.zy:vQ.xy;
 `;
 const NONE: More = { strokes: FLAT, thin: "", grow: "", paint: "", threads: "", cracks: "", edge: "", line: "" };
 
-const vertex = (bones: number, { thin, grow }: More, skinned: boolean): string => /* glsl */ `
+/** One text for every creature, whatever the number of its bones: then the graphics card compiles it once and not once for each. */
+const vertex = ({ thin, grow }: More, skinned: boolean): string => /* glsl */ `
 precision highp float;precision highp int;precision highp sampler2D;
 in vec3 position,normal,soft;in vec4 color,joint;in vec4 state,burn;${skinned ? "in vec2 spot;out vec2 vT;" : ""}
 uniform mat4 uVP;uniform vec3 uEye;uniform float uContour;uniform sampler2D tBones;
@@ -24,7 +25,6 @@ void main(){mat4 m=bone(joint.x);if(joint.z>0.)m=m*(1.-joint.z)+bone(joint.y)*jo
   vec3 p=(m*vec4(position,1.)).xyz;mat3 r=transpose(inverse(mat3(m)));
 ${skinned ? "  vT=spot;\n" : ""}${thin}  vN=normalize(r*normal);vR=normal;if(uContour>0.)p+=normalize(r*soft)*uContour*length(p-uEye)${grow};
   vQ=position;vP=p;vC=color.rgb;vLit=vec2(color.a,joint.w);vState=state;vBurn=burn;gl_Position=uVP*vec4(p,1.);}
-// ${bones} bones
 `;
 
 /** Burning away: what is left of the body, with a bright edge where it goes. */
@@ -129,7 +129,7 @@ export function createHerd(view: TownView, creature: Creature, most = 16): Herd 
   const more = creature.rim === undefined ? NONE : MORE;
   const made = [0, CONTOUR].map((contour) => {
     const material = new THREE.RawShaderMaterial({
-      glslVersion: THREE.GLSL3, vertexShader: vertex(creature.bones.length, more, Boolean(skin)), fragmentShader: contour ? line(more) : paint(more, Boolean(skin)), blending: THREE.NoBlending,
+      glslVersion: THREE.GLSL3, vertexShader: vertex(more, Boolean(skin)), fragmentShader: contour ? line(more) : paint(more, Boolean(skin)), blending: THREE.NoBlending,
       side: contour ? THREE.BackSide : skin ? THREE.DoubleSide : THREE.FrontSide, uniforms: { ...view.shared, tBones: { value: bones }, uContour: { value: contour }, ...(skin && { tSkin: { value: picture }, uGain: { value: skin.gain } }), ...(creature.rim !== undefined && { uRim: { value: creature.rim } }) },
     });
     const mesh = new THREE.Mesh(geometry, material);
@@ -192,8 +192,8 @@ function pack(creature: Creature, rig: Rig, parts: readonly Part[]): { corners: 
   let n = 0;
   for (const { bone, lit = "plain", mesh, bend, thick } of parts) {
     const { data } = mesh;
-    const round = new Map<string, [number, number, number]>();
-    const key = (i: number): string => [0, 1, 2].map((k) => Math.round(data[i + k]! * 2000)).join();
+    const round = new Map<number | string, [number, number, number]>();
+    const key = (i: number): number | string => cornerKey(data[i]!, data[i + 1]!, data[i + 2]!, 2000);
     for (let i = 0; i < data.length; i += 14) {
       const sum = round.get(key(i)) ?? [0, 0, 0];
       for (let k = 0; k < 3; k++) sum[k]! += data[i + 3 + k]!;

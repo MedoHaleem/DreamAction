@@ -1,1 +1,1 @@
-{ "extends": "../../tsconfig.json", "include": ["*.ts", "../../src/vite-env.d.ts"] }
+{ "extends": "../../tsconfig.json", "include": ["*.ts", "vfx/**/*.ts", "../../src/vite-env.d.ts"] }

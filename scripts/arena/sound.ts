@@ -27,6 +27,8 @@ export interface Sounds {
   /** How fast time goes, 0..1: the music drags and goes dull with it. */
   drag(pace: number): void;
   setVolumes(volumes: { effects: number; music: number }): void;
+  /** Silence for as long as the player wants it; until the first `wake` without it nothing is even loaded. */
+  mute(on: boolean): void;
 }
 
 const STAND_IN: Record<string, Sound> = {
@@ -58,6 +60,7 @@ export function createSounds(tunes?: Partial<Record<Song, Tune>>): Sounds {
   let music: GainNode;
   let dull: BiquadFilterNode;
   let pace = 1;
+  let muted = false;
   /** The short piece that is playing over the music. */
   let over: { source: AudioBufferSourceNode; gain: GainNode } | null = null;
   const NOTHING = (): void => {};
@@ -185,6 +188,48 @@ export function createSounds(tunes?: Partial<Record<Song, Tune>>): Sounds {
         burstNoise(4400, 2.6, 0.12, 0.09, 0.01);
         return true;
       }
+      case "armor-deflect": {
+        tone("triangle", 1560, 920, 0.11, 0.18, 0, 0.003);
+        tone("sine", 2480, 1820, 0.08, 0.09, 0.004, 0.002);
+        burstNoise(3600, 3.2, 0.075, 0.16, 0);
+        return true;
+      }
+      case "boss-tell-sweep": {
+        tone("sawtooth", 145, 340, 0.34, 0.11, 0, 0.025);
+        tone("triangle", 290, 580, 0.28, 0.12, 0.02, 0.02);
+        burstNoise(1350, 2.4, 0.28, 0.14, 0.01);
+        return true;
+      }
+      case "boss-tell-leap": {
+        tone("triangle", 320, 155, 0.16, 0.14, 0, 0.012);
+        tone("sine", 240, 720, 0.26, 0.13, 0.12, 0.018);
+        burstNoise(2200, 2.8, 0.22, 0.11, 0.11);
+        return true;
+      }
+      case "boss-tell-cast": {
+        tone("sine", 220, 216, 0.48, 0.14, 0, 0.03);
+        tone("sine", 554.37, 560, 0.44, 0.09, 0.02, 0.025);
+        tone("triangle", 830.61, 822, 0.38, 0.06, 0.04, 0.02);
+        return true;
+      }
+      case "foe-bark-alert": {
+        tone("sawtooth", 210, 130, 0.12, 0.11, 0, 0.008);
+        tone("triangle", 315, 240, 0.1, 0.09, 0.015, 0.006);
+        burstNoise(1600, 2.6, 0.09, 0.1, 0);
+        return true;
+      }
+      case "foe-bark-answer": {
+        tone("triangle", 260, 195, 0.11, 0.1, 0, 0.008);
+        tone("sine", 390, 310, 0.09, 0.07, 0.02, 0.005);
+        burstNoise(1950, 2.4, 0.07, 0.08, 0.01);
+        return true;
+      }
+      case "foe-bark-flank": {
+        burstNoise(2600, 1.9, 0.08, 0.14, 0);
+        burstNoise(1800, 2.2, 0.07, 0.1, 0.045);
+        tone("triangle", 190, 110, 0.06, 0.08, 0.01, 0.004);
+        return true;
+      }
       default:
         return false;
     }
@@ -272,6 +317,7 @@ export function createSounds(tunes?: Partial<Record<Song, Tune>>): Sounds {
 
   return {
     wake() {
+      if (muted) return;
       stand.wake();
       if (!context) {
         context = new AudioContext({ latencyHint: "interactive" });
@@ -358,7 +404,7 @@ export function createSounds(tunes?: Partial<Record<Song, Tune>>): Sounds {
     },
     sting(name) {
       const sound = songs.get(name);
-      if (!context || !sound) return;
+      if (context?.state !== "running" || !sound) return;
       const now = context.currentTime;
       const source = context.createBufferSource();
       source.buffer = sound;
@@ -388,6 +434,10 @@ export function createSounds(tunes?: Partial<Record<Song, Tune>>): Sounds {
       heavy.gain.value = own.effects;
       scene.gain.value = own.effects;
       music.gain.value = own.music;
+    },
+    mute(on) {
+      muted = on;
+      if (on) void context?.suspend();
     },
   };
 }

@@ -129,6 +129,13 @@ export interface Creature {
 
 export const BLEND = 0.12;
 
+/** One name for all corners that lie together, `per` steps to the metre: a number, which is found much faster than text, for all but the far off. */
+export function cornerKey(x: number, y: number, z: number, per: number): number | string {
+  const [i, j, k] = [Math.round(x * per), Math.round(y * per), Math.round(z * per)];
+  const far = 65536;
+  return Math.abs(i) < far && Math.abs(j) < far && Math.abs(k) < far ? ((i + far) * 131072 + j + far) * 131072 + k + far : `${i},${j},${k}`;
+}
+
 /** The bones of one creature at one moment. Turns are relative to the parent and to the modelled pose. */
 export class Rig {
   readonly turns: Quaternion[];

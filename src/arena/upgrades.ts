@@ -1,5 +1,5 @@
-import { type Spell, SPELL_NAMES, UPGRADED_SPELLS } from "./cards";
-import { UPGRADED_WEAPONS, WEAPON_NAMES, type WeaponName, weaponStats } from "./weapons";
+import { type Spell, SPELL_NAMES } from "./cards";
+import { UPGRADED_WEAPONS, WEAPON_NAMES, type WeaponName } from "./weapons";
 
 /**
  * Single source of truth for the 12 level section-transition upgrades:
@@ -31,7 +31,6 @@ export const WEAPON_UPGRADE_TUNE = {
   },
   crescent: {
     ...UPGRADED_WEAPONS.crescent,
-    pierceRange: 7,
   },
   telescope: {
     ...UPGRADED_WEAPONS.telescope,
@@ -57,21 +56,9 @@ export const WEAPON_UPGRADE_TUNE = {
   },
   mirror: {
     ...UPGRADED_WEAPONS.mirror,
-    bounceRange: 8.5,
-    bounceDecay: 0.82,
     forkOnFirst: true,
   },
 } as const;
-
-/** Special-mechanic tuning constants for all 6 upgraded abilities. */
-export const SPELL_UPGRADE_TUNE = UPGRADED_SPELLS;
-
-export const UPGRADE_TUNE = {
-  weapons: WEAPON_UPGRADE_TUNE,
-  spells: SPELL_UPGRADE_TUNE,
-} as const;
-
-export { UPGRADED_SPELLS, UPGRADED_WEAPONS, weaponStats };
 
 export const UPGRADES: Readonly<Record<UpgradeId, UpgradeDef>> = {
   lamplighter: {

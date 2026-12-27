@@ -94,54 +94,65 @@ export function cast(f: Fight, spell: Spell, orders: Orders): boolean {
   return true;
 }
 
-function standBurst(f: Fight, { x, z, heading }: Cast): void {
-  const { radius, damage, push } = SPELLS.stand;
+interface BlastSpec {
+  x: number;
+  z: number;
+  radius: number;
+  damage: number;
+  core?: number;
+  edge?: number;
+  push: number;
+  by: "stand" | "angel" | "collapse";
+  bossScale: number;
+  bossSlack: number;
+  /** When set, knockback at zero distance falls back to this direction instead of zero. */
+  heading?: number;
+}
+
+/** Clears rings and damages, slumps, pushes, or fells grounded nightmares within a radial blast; returns kills. */
+function blast(f: Fight, { x, z, radius, damage, core, edge, push, by, bossScale, bossSlack, heading }: BlastSpec): number {
+  let kills = 0;
   f.rings = f.rings.filter((ring) => Math.hypot(ring.x - x, ring.z - z) > radius);
   for (const block of [...f.blocks]) {
     const [dx, dz] = [block.x - x, block.z - z];
     const far = Math.hypot(dx, dz);
     if (block.mood === "rise" || block.mood === "held" || isAloft(block) || far > radius + KINDS[block.kind].radius) continue;
     const boss = block.kind === "marionette";
-    block.health -= damage * (boss ? BOSS.stand : 1);
+    const base = core !== undefined && edge !== undefined ? damage + (edge - damage) * smooth(core, radius, far) : damage;
+    block.health -= base * (boss ? bossScale : 1);
     if (block.health <= 0) {
-      fell(f, block, false, "stand");
+      fell(f, block, false, by);
+      kills++;
       continue;
     }
     if (boss) {
-      slump(f, block, BOSS.slack.stand);
+      slump(f, block, bossSlack);
       continue;
     }
-    const nx = far > 1e-6 ? dx / far : Math.sin(heading);
-    const nz = far > 1e-6 ? dz / far : Math.cos(heading);
     const k = push * (block.kind === "pursuer" ? 0.35 : 1);
-    [block.kx, block.kz] = [nx * k, nz * k];
+    if (heading !== undefined) {
+      const nx = far > 1e-6 ? dx / far : Math.sin(heading);
+      const nz = far > 1e-6 ? dz / far : Math.cos(heading);
+      [block.kx, block.kz] = [nx * k, nz * k];
+    } else {
+      const unit = k / (far || 1);
+      [block.kx, block.kz] = [dx * unit, dz * unit];
+    }
+    // Nothing stands up to that, not even the Pursuer in his charge.
     mood(block, "stagger");
   }
+  return kills;
+}
+
+function standBurst(f: Fight, { x, z, heading }: Cast): void {
+  const { radius, damage, push } = SPELLS.stand;
+  blast(f, { x, z, radius, damage, push, by: "stand", bossScale: BOSS.stand, bossSlack: BOSS.slack.stand, heading });
 }
 
 function land(f: Fight, { x, z }: Cast): void {
   const { radius, core, damage, edge, push } = SPELLS.angel;
   f.events.push({ kind: "land", x, z });
-  f.rings = f.rings.filter((ring) => Math.hypot(ring.x - x, ring.z - z) > radius);
-  for (const block of [...f.blocks]) {
-    const [dx, dz] = [block.x - x, block.z - z];
-    const far = Math.hypot(dx, dz);
-    if (block.mood === "rise" || block.mood === "held" || isAloft(block) || far > radius + KINDS[block.kind].radius) continue;
-    const boss = block.kind === "marionette";
-    block.health -= (damage + (edge - damage) * smooth(core, radius, far)) * (boss ? BOSS.angel : 1);
-    if (block.health <= 0) {
-      fell(f, block, false, "angel");
-      continue;
-    }
-    if (boss) {
-      slump(f, block, BOSS.slack.angel);
-      continue;
-    }
-    const k = (push * (block.kind === "pursuer" ? 0.35 : 1)) / (far || 1);
-    [block.kx, block.kz] = [dx * k, dz * k];
-    // Nothing stands up to that, not even the Pursuer in his charge.
-    mood(block, "stagger");
-  }
+  blast(f, { x, z, radius, core, damage, edge, push, by: "angel", bossScale: BOSS.angel, bossSlack: BOSS.slack.angel });
 }
 
 function pullCollapse(f: Fight, collapse: Collapse): void {
@@ -182,28 +193,7 @@ function burstCollapse(f: Fight, collapse: Collapse): void {
   const { radius, core, damage, edge, push, refundOnMultiKill } = SPELLS.collapse;
   const { x, z, heading } = collapse;
   f.events.push({ kind: "collapse-burst", x, z });
-  f.rings = f.rings.filter((ring) => Math.hypot(ring.x - x, ring.z - z) > radius);
-  for (const block of [...f.blocks]) {
-    const [dx, dz] = [block.x - x, block.z - z];
-    const far = Math.hypot(dx, dz);
-    if (block.mood === "rise" || block.mood === "held" || isAloft(block) || far > radius + KINDS[block.kind].radius) continue;
-    const boss = block.kind === "marionette";
-    block.health -= (damage + (edge - damage) * smooth(core, radius, far)) * (boss ? BOSS.collapse : 1);
-    if (block.health <= 0) {
-      fell(f, block, false, "collapse");
-      collapse.kills++;
-      continue;
-    }
-    if (boss) {
-      slump(f, block, BOSS.slack.collapse);
-      continue;
-    }
-    const nx = far > 1e-6 ? dx / far : Math.sin(heading);
-    const nz = far > 1e-6 ? dz / far : Math.cos(heading);
-    const k = push * (block.kind === "pursuer" ? 0.35 : 1);
-    [block.kx, block.kz] = [nx * k, nz * k];
-    mood(block, "stagger");
-  }
+  collapse.kills += blast(f, { x, z, radius, core, damage, edge, push, by: "collapse", bossScale: BOSS.collapse, bossSlack: BOSS.slack.collapse, heading });
   if (collapse.kills >= 2) {
     hero.lucidity = Math.min(SPELLS.stars, hero.lucidity + refundOnMultiKill);
   }

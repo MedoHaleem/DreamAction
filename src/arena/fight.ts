@@ -64,6 +64,8 @@ export interface Block {
   /** The Marionette's attack, and the seconds it is in it. */
   attack?: Attack | null;
   at?: number;
+  /** Previous-step Context Steering scores for heading hysteresis. */
+  steerMap?: number[];
 }
 
 /** A ring of sound on its way. */
@@ -126,6 +128,10 @@ export interface Fight {
   won: number | null;
   /** The waves that lead to midnight; null where they do not come in waves. */
   run: Run | null;
+  /** Coordinator cadence buffers (seconds) and 8-slot angular flanking map (blockId -> 0..7). */
+  nearCadence?: number;
+  farCadence?: number;
+  slots?: Record<number, number>;
 }
 
 export function createFight(seed = 1, dream = false): Fight {
@@ -139,6 +145,7 @@ export function createFight(seed = 1, dream = false): Fight {
     },
     blocks: [], time: 0, felled: 0, fired: 0, landed: 0, nextRise: 1, over: false, events: [], luck: seed >>> 0, ids: 0,
     sight: null, embrace: null, angel: null, stand: null, blanket: null, collapse: null, boss: null, won: null, run: null,
+    nearCadence: 0, farCadence: 0, slots: {},
   };
 }
 
@@ -260,6 +267,8 @@ function shoot(f: Fight, eye: V3): void {
   const bounceList: Bounce[] = [];
   const bounceHits: { block: Block; points: number; way: V3 }[] = [];
   if (own.bounces) {
+    const bounceRange = own.bounceRange ?? 6.5;
+    const bounceDecay = own.bounceDecay ?? 0.7;
     const primary = hits.find(({ hit }) => hit.block !== null);
     if (primary?.hit.block) {
       const seen = new Set<Block>(blows.keys());
@@ -268,17 +277,17 @@ function shoot(f: Fight, eye: V3): void {
       let prevPoints = blows.get(curBlock)!.points;
       for (let b = 0; b < own.bounces; b++) {
         let nearest: Block | null = null;
-        let least = 6.5;
+        let least = bounceRange;
         for (const cand of f.blocks) {
           if (seen.has(cand) || cand.mood === "rise" || cand.mood === "held" || isAloft(cand)) continue;
           const far = Math.hypot(cand.x - curBlock.x, cand.z - curBlock.z);
-          if (far > 6.5 || (nearest !== null && far >= least) || !inSight(curBlock, cand)) continue;
+          if (far > bounceRange || (nearest !== null && far >= least) || !inSight(curBlock, cand)) continue;
           nearest = cand;
           least = far;
         }
         if (!nearest) break;
         seen.add(nearest);
-        prevPoints *= 0.7;
+        prevPoints *= bounceDecay;
         const [, , low, high] = shapeOf(nearest);
         const to: V3 = [nearest.x, (low + high) / 2, nearest.z];
         const way: V3 = [to[0] - curFrom[0], to[1] - curFrom[1], to[2] - curFrom[2]];
@@ -539,6 +548,170 @@ function moveRing(f: Fight, ring: Ring, dt: number): boolean {
   return ring.t < RING.lasts && !POSTS.some(({ x, z, r: wide, h }) => h > RING.up && Math.hypot(ring.x - x, ring.z - z) < wide);
 }
 
+const SLOT_COUNT = 8;
+const SLOT_STEP = (Math.PI * 2) / SLOT_COUNT;
+const STEER_DIRS = 12;
+const STEER_STEP = (Math.PI * 2) / STEER_DIRS;
+const STEER_COS = Array.from({ length: STEER_DIRS }, (_, i) => Math.cos(i * STEER_STEP));
+const STEER_SIN = Array.from({ length: STEER_DIRS }, (_, i) => Math.sin(i * STEER_STEP));
+
+/** Assigns chasing/waiting non-marionette blocks to distinct 45° angular slots around the banisher. */
+function assignSlots(f: Fight): void {
+  const prev = f.slots ?? {};
+  const next: Record<number, number> = {};
+  const { hero } = f;
+  const active = f.blocks
+    .filter((b) => b.kind !== "marionette" && b.mood === "chase")
+    .sort((a, b) => {
+      const ha = prev[a.id] !== undefined ? 0 : 1;
+      const hb = prev[b.id] !== undefined ? 0 : 1;
+      if (ha !== hb) return ha - hb;
+      return Math.hypot(a.x - hero.x, a.z - hero.z) - Math.hypot(b.x - hero.x, b.z - hero.z) || a.id - b.id;
+    });
+  const counts = new Array<number>(SLOT_COUNT).fill(0);
+  for (const block of active) {
+    const own = KINDS[block.kind];
+    const curAng = Math.atan2(block.x - hero.x, block.z - hero.z);
+    const held = prev[block.id];
+    let bestSlot = 0;
+    let bestCost = Infinity;
+    for (let s = 0; s < SLOT_COUNT; s++) {
+      const slotAng = s * SLOT_STEP;
+      const sx = hero.x + Math.sin(slotAng) * own.ring;
+      const sz = hero.z + Math.cos(slotAng) * own.ring;
+      let penalty = counts[s]! * 100;
+      if (Math.hypot(sx, sz) > TUNE.floor - own.radius - 0.5) penalty += 12;
+      if (POSTS.some((p) => Math.hypot(sx - p.x, sz - p.z) < p.r + own.radius + 0.6)) penalty += 10;
+      const hysteresis = held === s ? -0.45 : 0;
+      const cost = penalty + Math.abs(turnTo(curAng, slotAng)) + hysteresis;
+      if (cost < bestCost) {
+        bestCost = cost;
+        bestSlot = s;
+      }
+    }
+    counts[bestSlot]!++;
+    next[block.id] = bestSlot;
+  }
+  f.slots = next;
+}
+
+function circleDanger(blockX: number, blockZ: number, centerX: number, centerZ: number, safeRadius: number, look: number, dirX: number, dirZ: number): number {
+  const offsetX = centerX - blockX;
+  const offsetZ = centerZ - blockZ;
+  const distance = Math.hypot(offsetX, offsetZ);
+  if (distance > safeRadius + look) return 0;
+  const along = offsetX * dirX + offsetZ * dirZ;
+  const align = distance > 1e-4 ? along / distance : 1;
+  if (align <= 0) return 0;
+  const clamped = Math.min(look, Math.max(0, along));
+  const closest = Math.hypot(offsetX - dirX * clamped, offsetZ - dirZ * clamped);
+  if (closest >= safeRadius) return 0;
+  return Math.min(1, (safeRadius - closest) / safeRadius + (distance < safeRadius ? 0.35 * align : 0));
+}
+
+function pointToSegmentDistance(pointX: number, pointZ: number, startX: number, startZ: number, endX: number, endZ: number): number {
+  const deltaX = endX - startX;
+  const deltaZ = endZ - startZ;
+  const lengthSq = deltaX * deltaX + deltaZ * deltaZ;
+  if (lengthSq < 1e-6) return Math.hypot(pointX - startX, pointZ - startZ);
+  const fraction = Math.max(0, Math.min(1, ((pointX - startX) * deltaX + (pointZ - startZ) * deltaZ) / lengthSq));
+  return Math.hypot(pointX - (startX + deltaX * fraction), pointZ - (startZ + deltaZ * fraction));
+}
+
+/** 12-direction Context Steering around posts, arena rim, active spell areas, peers, and phone line-of-fire blockers. */
+function arenaSteer(f: Fight, block: Block, goalHeading: number, isWait: boolean): [number, number] {
+  const own = KINDS[block.kind];
+  const { hero } = f;
+  const far = block.kind === "phone";
+  const rimRadius = TUNE.floor - own.radius - 0.5;
+  const blockOut = Math.hypot(block.x, block.z);
+  const interest = new Array<number>(STEER_DIRS);
+  const danger = new Array<number>(STEER_DIRS);
+  for (let i = 0; i < STEER_DIRS; i++) {
+    const dir = i * STEER_STEP;
+    const ux = STEER_SIN[i]!;
+    const uz = STEER_COS[i]!;
+    const diff = dir - goalHeading;
+    interest[i] = Math.max(0, (Math.cos(diff) + 0.35) / 1.35) + 0.14 * Math.max(0, Math.sin(diff) * block.side);
+    let slotDanger = 0;
+    for (const post of POSTS) {
+      slotDanger = Math.max(slotDanger, circleDanger(block.x, block.z, post.x, post.z, post.r + own.radius + 0.9, 2.2, ux, uz));
+    }
+    const probeOut = Math.hypot(block.x + ux * 1.4, block.z + uz * 1.4);
+    if (probeOut > rimRadius && blockOut > 1e-4) {
+      const outward = (block.x * ux + block.z * uz) / blockOut;
+      if (outward > 0) slotDanger = Math.max(slotDanger, Math.min(1, ((probeOut - rimRadius) / 1.4) * outward));
+    }
+    if (f.collapse) {
+      slotDanger = Math.max(slotDanger, circleDanger(block.x, block.z, f.collapse.x, f.collapse.z, SPELLS.collapse.radius + 0.5, 2.0, ux, uz));
+    }
+    if (f.angel) {
+      slotDanger = Math.max(slotDanger, circleDanger(block.x, block.z, f.angel.x, f.angel.z, SPELLS.angel.radius + 0.5, 2.0, ux, uz));
+    }
+    for (const other of f.blocks) {
+      if (other === block || other.mood === "rise" || isAloft(other)) continue;
+      const peerSafe = own.radius + KINDS[other.kind].radius + (isWait ? 0.6 : 0.45);
+      slotDanger = Math.max(slotDanger, 0.85 * circleDanger(block.x, block.z, other.x, other.z, peerSafe, 1.4, ux, uz));
+    }
+    if (far) {
+      const probeX = block.x + ux * 1.3;
+      const probeZ = block.z + uz * 1.3;
+      for (const other of f.blocks) {
+        if (other === block || other.mood === "rise" || other.kind === "phone") continue;
+        if (pointToSegmentDistance(other.x, other.z, probeX, probeZ, hero.x, hero.z) < KINDS[other.kind].radius + 0.45) {
+          slotDanger = Math.max(slotDanger, 0.68);
+        }
+      }
+    }
+    danger[i] = slotDanger;
+  }
+
+  let minDanger = Infinity;
+  for (let i = 0; i < STEER_DIRS; i++) {
+    if (danger[i]! < minDanger) minDanger = danger[i]!;
+  }
+  const maskLimit = minDanger + 0.35;
+  const prevMap = block.steerMap;
+  const hasPrev = Array.isArray(prevMap) && prevMap.length === STEER_DIRS;
+  const score = new Array<number>(STEER_DIRS);
+  let bestSlot = -1;
+  let bestScore = -1;
+  for (let i = 0; i < STEER_DIRS; i++) {
+    const raw = danger[i]! >= maskLimit ? 0 : Math.max(0, interest[i]! * (1 - danger[i]!));
+    score[i] = hasPrev ? raw * 0.65 + prevMap[i]! * 0.35 : raw;
+    if (danger[i]! < maskLimit && score[i]! > bestScore) {
+      bestScore = score[i]!;
+      bestSlot = i;
+    }
+  }
+  block.steerMap = score;
+
+  if (bestSlot >= 0 && bestScore > 1e-4) {
+    const leftIndex = (bestSlot - 1 + STEER_DIRS) % STEER_DIRS;
+    const rightIndex = (bestSlot + 1) % STEER_DIRS;
+    const left = danger[leftIndex]! >= maskLimit ? 0 : score[leftIndex]!;
+    const mid = score[bestSlot]!;
+    const right = danger[rightIndex]! >= maskLimit ? 0 : score[rightIndex]!;
+    const denominator = 2 * (left - 2 * mid + right);
+    let offset = Math.abs(denominator) > 1e-6 ? Math.max(-0.5, Math.min(0.5, (left - right) / denominator)) : 0;
+    if (offset < 0 && danger[leftIndex]! >= maskLimit) offset = 0;
+    if (offset > 0 && danger[rightIndex]! >= maskLimit) offset = 0;
+    const heading = (bestSlot + offset) * STEER_STEP;
+    return [Math.sin(heading), Math.cos(heading)];
+  }
+
+  let pick = 0;
+  let fallbackBest = -Infinity;
+  for (let i = 0; i < STEER_DIRS; i++) {
+    const fallbackScore = (1 - danger[i]!) * 2 + Math.cos(i * STEER_STEP - goalHeading) * 0.4 + Math.sin(i * STEER_STEP - goalHeading) * block.side * 0.1;
+    if (fallbackScore > fallbackBest) {
+      fallbackBest = fallbackScore;
+      pick = i;
+    }
+  }
+  return [STEER_SIN[pick]!, STEER_COS[pick]!];
+}
+
 function moveBlock(f: Fight, block: Block, dt: number): void {
   if (block.kind === "marionette") return moveMarionette(f, block, dt, () => chance(f));
   const { hero } = f;
@@ -561,22 +734,83 @@ function moveBlock(f: Fight, block: Block, dt: number): void {
       break;
     case "chase": {
       block.heading += turnTo(block.heading, toHero) * (1 - 0.8 ** (dt / STEP));
-      // One from afar and two up close, never more.
+      // One from afar and two up close, never more; stagger attacks via cadence buffer and foreground priority.
       const attacking = f.blocks.filter(({ mood: m, kind }) => (m === "windup" || m === "lunge") && (kind === "phone") === far).length;
-      const free = attacking < (far ? 1 : TUNE.attackers);
-      if (free && gap < own.near && (!(far || heavy) || block.t > 0.8)) {
+      const cap = far ? 1 : TUNE.attackers;
+      const cadence = far ? (f.farCadence ?? 0) : (f.nearCadence ?? 0);
+      const hasSlot = attacking < cap;
+      const free = hasSlot && cadence <= 0;
+      let canAttack = free && gap < own.near && (!(far || heavy) || block.t > 0.8);
+      if (canAttack && !far) {
+        const isDeferredRear = (candidate: Block): boolean => {
+          const candidateGap = Math.hypot(hero.x - candidate.x, hero.z - candidate.z);
+          const candidateAngle = Math.abs(turnTo(hero.yaw, Math.atan2(candidate.x - hero.x, candidate.z - hero.z)));
+          if (candidateAngle <= 1.5 || candidateGap <= 2.5 || candidate.t > 0.35) return false;
+          return f.blocks.some((other) => {
+            if (other === candidate || other.kind === "phone" || other.kind === "marionette" || other.mood === "rise") return false;
+            const otherGap = Math.hypot(hero.x - other.x, hero.z - other.z);
+            const otherAngle = Math.atan2(other.x - hero.x, other.z - hero.z);
+            return otherGap < candidateGap || Math.abs(turnTo(hero.yaw, otherAngle)) <= 1.5;
+          });
+        };
+        const foregroundScore = (candidate: Block): number => {
+          const candidateGap = Math.hypot(hero.x - candidate.x, hero.z - candidate.z) || 1;
+          const candidateAngle = Math.atan2(candidate.x - hero.x, candidate.z - hero.z);
+          return Math.cos(hero.yaw - candidateAngle) * 2.0 - candidateGap * 0.6;
+        };
+        if (isDeferredRear(block)) {
+          canAttack = false;
+        } else {
+          const myScore = foregroundScore(block);
+          const hasBetterPeer = f.blocks.some((other) => {
+            if (other === block || other.kind === "phone" || other.kind === "marionette" || other.mood !== "chase") return false;
+            const otherGap = Math.hypot(hero.x - other.x, hero.z - other.z);
+            if (otherGap >= KINDS[other.kind].near || (other.kind === "pursuer" && other.t <= 0.8)) return false;
+            if (isDeferredRear(other)) return false;
+            return foregroundScore(other) > myScore + 0.05;
+          });
+          if (hasBetterPeer) canAttack = false;
+        }
+      }
+      if (canAttack) {
         mood(block, "windup");
+        if (far) f.farCadence = 0.38;
+        else f.nearCadence = 0.26;
         block.slams = heavy && gap < PURSUER.close && inSight(block, hero);
         f.events.push({ kind: "windup", x: block.x, z: block.z, heading: block.heading, who: block.kind, id: block.id, slams: block.slams });
         break;
       }
-      // The two nearest come on; the rest keep a ring around him and circle.
+      // The nearest engage; waiting blocks spread into their assigned angular slots around hero.
       const closer = f.blocks.filter((other) => other !== block && other.mood !== "rise" && other.kind !== "phone" && Math.hypot(hero.x - other.x, hero.z - other.z) < gap).length;
-      const wait = far || (!heavy && (!free || closer >= TUNE.attackers));
-      const inward = wait ? Math.max(-1, Math.min(1, (gap - own.ring) * 1.5)) : 1;
-      const around = wait ? 0.55 * block.side * (1 - Math.abs(inward) * 0.6) : 0;
-      vx = ((dx / gap) * inward + (dz / gap) * around) * own.speed;
-      vz = ((dz / gap) * inward - (dx / gap) * around) * own.speed;
+      const wait = far || (!heavy && (!hasSlot || closer >= TUNE.attackers));
+      if (wait) {
+        const lateralCrowded = (dirSign: number): boolean => {
+          const px = block.x + (dz / gap) * dirSign * 1.1;
+          const pz = block.z - (dx / gap) * dirSign * 1.1;
+          if (Math.hypot(px, pz) > TUNE.floor - own.radius - 0.5) return true;
+          if (POSTS.some((p) => Math.hypot(px - p.x, pz - p.z) < p.r + own.radius + 0.5)) return true;
+          return f.blocks.some((o) => o !== block && o.mood !== "rise" && Math.hypot(px - o.x, pz - o.z) < own.radius + KINDS[o.kind].radius + 0.65);
+        };
+        if (lateralCrowded(block.side) && !lateralCrowded(-block.side)) {
+          block.side = block.side === 1 ? -1 : 1;
+        }
+        const slot = f.slots?.[block.id] ?? (block.id % SLOT_COUNT);
+        const slotAng = slot * SLOT_STEP;
+        const slotX = hero.x + Math.sin(slotAng) * own.ring;
+        const slotZ = hero.z + Math.cos(slotAng) * own.ring;
+        const toSlotX = slotX - block.x;
+        const toSlotZ = slotZ - block.z;
+        const slotDist = Math.hypot(toSlotX, toSlotZ);
+        const goalHeading = slotDist > 0.45 ? Math.atan2(toSlotX, toSlotZ) : Math.atan2(dz * block.side, -dx * block.side);
+        const [sx, sz] = arenaSteer(f, block, goalHeading, true);
+        const speed = slotDist > 0.45 ? own.speed * Math.min(1, slotDist / 0.85) : own.speed * (far ? 0.5 : 0.35);
+        vx = sx * speed;
+        vz = sz * speed;
+      } else {
+        const [sx, sz] = arenaSteer(f, block, toHero, false);
+        vx = sx * own.speed;
+        vz = sz * own.speed;
+      }
       break;
     }
     case "windup":
@@ -605,6 +839,8 @@ function moveBlock(f: Fight, block: Block, dt: number): void {
       const stopped = heavy && !slams && block.t > 0.15 && (block.struck || blocked(block, own.radius));
       if (block.t < (slams ? PURSUER.slam : own.lunge) && !stopped) break;
       block.rests = heavy && !slams && !block.struck ? PURSUER.kneel : own.rest;
+      if (far) f.farCadence = 0.38;
+      else f.nearCadence = 0.26;
       mood(block, "rest");
       break;
     }
@@ -767,6 +1003,9 @@ export function advance(f: Fight, orders: Orders): void {
   moveHero(f, stares ? { ahead: 0, right: 0, yaw: f.hero.yaw, pitch: 0, eye: orders.eye, aim: false, fire: false, dodge: false, reload: false } : orders);
   moveSpells(f);
   const dt = STEP * (paceOf(f) / divePaceOf(f.hero.diving));
+  f.nearCadence = Math.max(0, (f.nearCadence ?? 0) - dt);
+  f.farCadence = Math.max(0, (f.farCadence ?? 0) - dt);
+  if (!stares) assignSlots(f);
   for (const block of [...f.blocks]) {
     // It has come down, and hangs there until the scene is over.
     if (stares && block.mood === "chase") Object.assign(block, { t: 0, was: { x: block.x, z: block.z }, pace: { ahead: 0, left: 0 } });

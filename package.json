@@ -11,7 +11,8 @@
     "preview": "vite preview --config scripts/site/vite.config.ts",
     "test": "vitest run",
     "test:watch": "vitest",
-    "typecheck": "tsc --noEmit && tsc -p scripts/arena --noEmit && tsc -p scripts/levels --noEmit"
+    "smoke": "node scripts/campaign-smoke.mjs",
+    "typecheck": "tsc --noEmit && tsc -p scripts/arena --noEmit && tsc -p scripts/levels --noEmit && tsc -p scripts/campaign --noEmit"
   },
   "devDependencies": {
     "@types/three": "0.188.0",
@@ -21,5 +22,8 @@
     "vite": "^8.4.4",
     "vite-plugin-singlefile": "^2.3.4",
     "vitest": "^4.1.12"
+  },
+  "dependencies": {
+    "three.quarks": "^0.18.0"
   }
 }

@@ -10,9 +10,8 @@ import { type Moment } from "./creatures/rig";
 import { DIVE_BAR, divePaceOf, divePostureHeight, HERO, lookOf, type Orders, STEP, type V3 } from "../../src/arena/banisher";
 import { paceOf, type Spell, SPELLS } from "../../src/arena/cards";
 import { KINDS, PURSUER, RING } from "../../src/arena/kinds";
-import { ATTACKS, BOSS } from "../../src/arena/marionette-acts";
-import { FLOOR } from "../../src/arena/place";
-import { advance, type Block, createBossFight, createFight, createRun, type Event, type Fight, isMoving, skipMidnight, TUNE } from "../../src/arena/fight";
+import { ATTACKS, BOSS, handAt, type Lane } from "../../src/arena/marionette-acts";
+import { advance, type Block, createBossFight, createFight, createRun, type Event, type Fight, isMoving, type Ring, skipMidnight, TUNE } from "../../src/arena/fight";
 import { doingOf } from "../../src/arena/shape";
 import { arenaFloor, POST_SOLIDS } from "./floor";
 import { WEAPON_NAMES, type WeaponName, WEAPONS } from "../../src/arena/weapons";
@@ -20,6 +19,7 @@ import { createGunman, type WeaponAct } from "./gunman";
 import { isAloft } from "../../src/arena/marionette";
 import { leftPalm } from "./creatures/marionette";
 import { createBossEffects } from "./marionette/effects";
+import { acrossFloor } from "./marionette/needles";
 import { FIRST_HOUR, hourOf, MIDNIGHT, WAVES } from "../../src/arena/waves";
 import { createGreatClock } from "./midnight/clock";
 import { createMidnight, shotAt } from "./midnight/scene";
@@ -27,6 +27,8 @@ import { createAmmo } from "./hud/ammo";
 import { createCandles } from "./hud/candles";
 import { openGallery } from "./hud/glass";
 import { createShotEffects } from "./shots";
+import { createCombatVfx, type ImpactBurstKind, type RingSyncItem } from "./vfx/combat";
+import { createQuarksStage } from "./vfx/pool";
 import { createSounds } from "./sound";
 import { createAngel } from "./spells/angel";
 import { createBlanket } from "./spells/blanket";
@@ -52,23 +54,23 @@ const GOLD = hex("#ffd75e");
 const WHITE = hex("#fff6dc");
 const mix = (a: number, b: number, k: number): number => a + (b - a) * k;
 const tint = (a: Rgb, b: Rgb, k: number): Rgb => [mix(a[0], b[0], k), mix(a[1], b[1], k), mix(a[2], b[2], k)];
-
-/** A piece of something that flies about for a moment. */
-interface Bit {
-  at: [number, number, number];
-  v: [number, number, number];
-  size: number;
-  spin: number;
-  t: number;
-  lasts: number;
-  color: Rgb;
-  weight: number;
-}
+const backDir = (from: V3, to: V3): V3 => [from[0] - to[0], from[1] - to[1], from[2] - to[2]];
 
 export async function openArena(root: HTMLElement): Promise<void> {
   const view = await createView();
   if (!view) throw new Error("This browser has no WebGL 2");
   const boxes = createBoxes(view);
+  const vfxStage = createQuarksStage(view.vfx);
+  const shotEffects = createShotEffects(undefined, view, vfxStage);
+  const combatVfx = createCombatVfx(vfxStage);
+  const onPageHide = (event: PageTransitionEvent): void => {
+    if (event.persisted) return;
+    window.removeEventListener("pagehide", onPageHide);
+    shotEffects.dispose?.();
+    combatVfx.clear();
+    vfxStage.dispose();
+  };
+  window.addEventListener("pagehide", onPageHide);
   const him = await createGunman(view);
   view.elsewhere(arenaFloor())(true);
   const herds: Record<string, Herd> = Object.fromEntries(["intruder", "teeth", "phone", "pursuer", "marionette"].map((name) => [name, createHerd(view, CREATURES[name]!, name === "marionette" ? 2 : 20)]));
@@ -171,8 +173,11 @@ export async function openArena(root: HTMLElement): Promise<void> {
       hidden.clear();
       ringing.clear();
       struck.clear();
-      bits = [];
+      slammedLanes = new WeakSet();
+      bossTrailTimer = 0;
       shotEffects.clear();
+      combatVfx.clear();
+      vfxStage.clear();
     }
     sounds.wake();
     if (fight.run?.phase !== "midnight") sounds.song(fight.boss ? "puppet" : "fight");
@@ -285,22 +290,30 @@ export async function openArena(root: HTMLElement): Promise<void> {
 
   // ---------- What flies about ----------
 
-  let bits: Bit[] = [];
-  const shotEffects = createShotEffects();
   /** Seconds since a block was last hit, to make it flash. */
   let struck = new Map<number, number>();
   /** What follows a moment after something happened, in the nightmares' own seconds, and only if that one is still there. */
   let later: { t: number; id: number; run: (block: Block) => void }[] = [];
   /** The Phones that ring before they send, and how to silence them. */
   const ringing = new Map<number, () => void>();
+  /** Stable per-ring IDs so Phone sonic rings keep continuous trails across frames. */
+  const ringIds = new WeakMap<Ring, number>();
+  let nextRingId = 1;
+  const ringIdOf = (ring: Ring): number => {
+    let id = ringIds.get(ring);
+    if (id === undefined) {
+      id = nextRingId++;
+      ringIds.set(ring, id);
+    }
+    return id;
+  };
+  /** Tracks which Marionette needle lanes have already triggered their floor-slam eruption. */
+  let slammedLanes = new WeakSet<Lane>();
+  let bossTrailTimer = 0;
   /** Seconds for which the picture holds still after a good hit. */
   let stop = 0;
-  const burst = (at: V3, count: number, color: Rgb, fast: number, size: number, weight = 9): void => {
-    for (let i = 0; i < count; i++) {
-      const [a, u] = [Math.random() * Math.PI * 2, Math.random() * 1.6 - 0.5];
-      const v = fast * (0.4 + Math.random() * 0.8);
-      bits.push({ at: [...at], v: [Math.cos(a) * v, u * v + fast * 0.4, Math.sin(a) * v], size: size * (0.6 + Math.random() * 0.8), spin: Math.random() * 14 - 7, t: 0, lasts: 0.35 + Math.random() * 0.4, color, weight });
-    }
+  const burst = (at: V3, kind: ImpactBurstKind, opts?: { dir?: V3; color?: Rgb; scale?: number; count?: number }): void => {
+    combatVfx.burst(at, kind, opts);
   };
   const showMark = (kind: string): void => {
     mark.dataset.kind = kind;
@@ -316,15 +329,19 @@ export async function openArena(root: HTMLElement): Promise<void> {
     switch (what) {
       case "drop":
         sounds.thump("boss-land", 1.05, -Math.sin(Math.atan2(x - fight.hero.x, z - fight.hero.z) - yaw) * 0.35);
+        burst([x, 0.12, z], "boss-snap", { scale: 1.35 });
+        burst([x, 0.08, z], "slam", { scale: 1.25 });
         shake = Math.max(shake, 2);
         stop = 0.05;
         break;
       case "snap":
         sounds.play("boss-snap", 1.2);
+        burst([x, 1.4, z], "boss-snap", { scale: 1.25 });
         shake = Math.max(shake, 1);
         break;
       case "tangled":
         from("boss-tangled", x, z, 2);
+        burst([x, 1.0, z], "boss-snap", { scale: 0.95 });
         shake = Math.max(shake, 0.8);
         break;
       case "lane":
@@ -357,27 +374,32 @@ export async function openArena(root: HTMLElement): Promise<void> {
         sounds.play(event.weapon === "lamplighter" ? "shot" : `${event.weapon}-shot`);
         shotEffects.fire(event);
         for (const { to, hit, id } of event.more) {
-          if (hit === "stone") burst(to, 2, hex("#aab2cc"), 2, 0.045);
+          const dir = backDir(event.from, to);
+          if (hit === "stone") burst(to, "stone", { dir, scale: 0.72, count: 6 });
           else if (hit !== "air") {
-            burst(to, hit === "weak" ? 5 : 3, hit === "weak" ? GOLD : AMBER, 3.4, 0.055);
+            burst(to, hit === "weak" ? "weak" : "hit", { dir, color: hit === "weak" ? GOLD : AMBER, scale: hit === "weak" ? 0.92 : 0.78 });
             if (id !== null) struck.set(id, 0);
           }
         }
         if (event.bounces?.length) {
+          let prev = event.to;
           for (const bounce of event.bounces) {
             const weak = bounce.hit === "weak";
-            burst(bounce.to, weak ? 8 : 5, weak ? hex("#f4fbff") : hex("#7ce8ff"), weak ? 4.4 : 3.2, weak ? 0.065 : 0.055);
+            burst(bounce.to, "mirror", { dir: backDir(prev, bounce.to), color: weak ? hex("#f4fbff") : hex("#7ce8ff"), scale: weak ? 1.15 : 0.9 });
             from("mirror-bounce", bounce.to[0], bounce.to[2], 1.15);
             struck.set(bounce.id, 0);
+            prev = bounce.to;
           }
         }
+        const hitDir = backDir(event.from, event.to);
         if (event.hit === "stone") {
-          burst(event.to, 5, hex("#aab2cc"), 2.4, 0.05);
+          burst(event.to, "stone", { dir: hitDir, scale: 0.9 });
           from("stone", event.to[0], event.to[2]);
         } else if (event.hit !== "air") {
           const weak = event.hit === "weak";
           const sparkColor = event.weapon === "mirror" ? (weak ? hex("#f4fbff") : hex("#7ce8ff")) : (weak ? GOLD : AMBER);
-          burst(event.to, weak ? 14 : 7, sparkColor, weak ? 5 : 3, weak ? 0.075 : 0.055);
+          const kind: ImpactBurstKind = event.weapon === "mirror" ? "mirror" : weak ? "weak" : "hit";
+          burst(event.to, kind, { dir: hitDir, color: sparkColor, scale: weak ? 1.15 : 0.95 });
           from(weak ? "weak" : "hit", event.to[0], event.to[2], 1.2);
           showMark(event.hit);
           if (weak) stop = 0.03;
@@ -388,13 +410,13 @@ export async function openArena(root: HTMLElement): Promise<void> {
       case "splash":
         from("toy-burst", event.x, event.z, 1.35);
         shotEffects.splash(event);
-        burst([event.x, Math.max(0.25, event.y), event.z], 10, GOLD, 4.2, 0.085, 5);
+        burst([event.x, Math.max(0.25, event.y), event.z], "hit", { color: GOLD, scale: 1.15, count: 14 });
         shake = Math.max(shake, 0.45);
         break;
       case "fall":
         ringing.get(event.id)?.();
-        if (event.by === "shot" && event.who !== "marionette") burst([event.x, 0.8, event.z], event.who === "teeth" ? 12 : 26, GOLD, 4.2, 0.15, 1.5);
-        if (event.who === "block") burst([event.x, 0.7, event.z], 9, GREY, 3.4, 0.22);
+        if (event.by === "shot" && event.who !== "marionette") burst([event.x, 0.8, event.z], "fall", { color: GOLD, scale: event.who === "teeth" ? 0.85 : 1.15 });
+        if (event.who === "block") burst([event.x, 0.7, event.z], "stone", { color: GREY, scale: 1.1 });
         // A shape of gold takes the place of a nightmare that is embraced; the Marionette dies its own death.
         else if (event.by !== "embrace" || event.who === "marionette") gone.push({ who: event.who, id: event.id, x: event.x, z: event.z, heading: event.heading, way: event.way, t: 0, before: acting.get(event.id), speed: acting.get(event.id)?.speed ?? { ahead: 0, left: 0 }, up: event.by === "embrace" ? lifted() : 0 });
         acting.delete(event.id);
@@ -474,7 +496,7 @@ export async function openArena(root: HTMLElement): Promise<void> {
           later.push({
             t: 0.12, id: event.id, run: ({ x, z, heading: facing }) => {
               from("pursuer-slam", x, z, 1.2);
-              burst([x + Math.sin(facing) * PURSUER.slamAhead, 0.1, z + Math.cos(facing) * PURSUER.slamAhead], 22, hex("#aab2cc"), 5, 0.12);
+              burst([x + Math.sin(facing) * PURSUER.slamAhead, 0.1, z + Math.cos(facing) * PURSUER.slamAhead], "slam", { scale: 1.2 });
               shake = Math.max(shake, 0.8);
             },
           });
@@ -539,7 +561,7 @@ export async function openArena(root: HTMLElement): Promise<void> {
         break;
       case "diveLand":
         sounds.play("step", 1.1, 0, event.slowMo ? 0.65 : 1);
-        burst([event.x, 0.08, event.z], 14, hex("#aab2cc"), 3.2, 0.08);
+        burst([event.x, 0.08, event.z], "dust", { scale: 0.95 });
         shake = Math.max(shake, 0.35);
         break;
       default:
@@ -669,16 +691,15 @@ export async function openArena(root: HTMLElement): Promise<void> {
     }
     gone = gone.filter(({ who, t }) => t < (CREATURES[who]!.acts.death?.seconds ?? 0));
     for (const herd of Object.values(herds)) herd.show();
-    // A ring of sound: a hoop of ember beads that widens as it comes.
-    for (const { x, z, was, heading, t } of fight.rings) {
-      const wide = Math.min(RING.radius, 0.2 + t * 1.6);
-      for (let i = 0; i < 14; i++) {
-        const angle = (i / 14) * Math.PI * 2;
-        place.makeRotationFromEuler(turn.set(0, heading, 0)).setPosition(mix(was.x, x, k), RING.up, mix(was.z, z, k));
-        place.multiply(tilt.makeRotationZ(angle));
-        piece(boxes, place, [0, wide, 0], [wide * 0.46, 0.07, 0.07], i % 2 ? EMBER : AMBER, 2);
-      }
-    }
+    // Phone sonic rings: pulsing 3D HDR acoustic hoops & spark wakes via three.quarks.
+    const ringItems: RingSyncItem[] = fight.rings.map((ring) => ({
+      id: ringIdOf(ring),
+      pos: [mix(ring.was.x, ring.x, k), RING.up, mix(ring.was.z, ring.z, k)],
+      heading: ring.heading,
+      radius: Math.min(RING.radius, 0.2 + ring.t * 1.6),
+      age: ring.t,
+    }));
+    combatVfx.syncRings(ringItems);
   };
 
   let bossMoment: Moment | null = null;
@@ -697,21 +718,44 @@ export async function openArena(root: HTMLElement): Promise<void> {
       palm = [at.x + x * cos + z * sin, y, at.z - x * sin + z * cos];
     }
     bossEffects.show({ boss, block, at, palm, k, eye, clock: dreamClock, dt, hero: { ...own, tangled: hero.tangled, bound: hero.bound } });
+    // Trigger HDR metallic-crimson spark & dust eruptions the exact moment needle lanes stab the floor.
+    for (const lane of boss.lanes) {
+      if (lane.t >= ATTACKS.strings.falls && !slammedLanes.has(lane)) {
+        slammedLanes.add(lane);
+        const [fromDist, untilDist] = acrossFloor(lane);
+        const span = untilDist - fromDist;
+        const [sin, cos] = [Math.sin(lane.heading), Math.cos(lane.heading)];
+        for (let i = 0; i < 4; i++) {
+          const d = fromDist + ((i + 0.5) / 4) * span;
+          combatVfx.burst([lane.x + sin * d, 0.06, lane.z + cos * d], "needle-slam", { scale: 1.0 });
+        }
+      }
+    }
+    if (dt > 0) {
+      bossTrailTimer += dt;
+      if (bossTrailTimer >= 0.035) {
+        bossTrailTimer = 0;
+        if (boss.snare && !boss.snare.caught) {
+          const { snare } = boss;
+          combatVfx.bossTrail(
+            [mix(snare.was.x, snare.x, k), ATTACKS.snare.up, mix(snare.was.z, snare.z, k)],
+            [Math.sin(snare.heading) * ATTACKS.snare.speed, 0, Math.cos(snare.heading) * ATTACKS.snare.speed],
+            1.0,
+          );
+        }
+        if (block && block.attack === "hand") {
+          const far = handAt(block.at ?? 0, boss.reach);
+          if (far !== null) {
+            const sign = (block.at ?? 0) < ATTACKS.hand.back[0] ? 1 : -1;
+            const [sin, cos] = [Math.sin(block.heading), Math.cos(block.heading)];
+            combatVfx.bossTrail([at.x + sin * far, 1.2, at.z + cos * far], [sin * 12 * sign, 0, cos * 12 * sign], 1.15);
+          }
+        }
+      }
+    }
   };
 
   const showFlying = (dt: number, eye: V3): void => {
-    for (const bit of bits) {
-      bit.t += dt;
-      bit.v[1] -= bit.weight * dt;
-      for (let i = 0; i < 3; i++) bit.at[i]! += bit.v[i]! * dt;
-      if (bit.at[1] < 0.03 && Math.hypot(bit.at[0], bit.at[2]) < FLOOR) [bit.at[1], bit.v[1]] = [0.03, Math.abs(bit.v[1]) * 0.35];
-      const left = Math.max(0, 1 - bit.t / bit.lasts);
-      // What flies past the lens would cover the picture.
-      const wide = bit.size * Math.sqrt(left) * Math.min(1, Math.max(0, Math.hypot(bit.at[0] - eye[0], bit.at[1] - eye[1], bit.at[2] - eye[2]) - 0.7));
-      place.makeRotationFromEuler(turn.set(bit.t * bit.spin, bit.t * bit.spin * 0.7, 0)).setPosition(...bit.at);
-      boxes.add(all.multiplyMatrices(place, size.makeScale(wide * 1.7, wide * 0.6, wide * 0.6)), bit.color, bit.color === GREY ? 0 : 1.5);
-    }
-    bits = bits.filter(({ t, lasts }) => t < lasts);
     shotEffects.show(boxes, dt, him.muzzle(), eye, pitch, yaw, 0);
   };
 
@@ -884,6 +928,8 @@ export async function openArena(root: HTMLElement): Promise<void> {
     showNightmares(k, slowly, eye);
     showBoss(k, slowly, eye, at);
     showFlying(live, eye);
+    combatVfx.update(live);
+    vfxStage.update(live);
     const victim = fight.embrace && fight.blocks.find(({ id }) => id === fight.embrace!.id);
     const scene = {
       hero: { ...at, yaw }, palm: him.palm(), chest: him.chest(), eye, clock, dt: live, pace: paceOf(fight),

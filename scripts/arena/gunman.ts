@@ -14,6 +14,8 @@ export interface Gunman extends Omit<Bearing, "show"> {
   /** Poses and draws him; see `Bearing`. */
   show(...how: Parameters<Bearing["show"]>): void;
   setVisible(visible: boolean): void;
+  /** How much of his colour is gone, 0..1. */
+  pale(k: number): void;
   dispose(): void;
 }
 
@@ -42,6 +44,7 @@ export async function createGunman(view: TownView): Promise<Gunman> {
     get landed() {
       return bearing.landed;
     },
+    pale: (k) => void (uniforms.uPale!.value = k),
     show(...how) {
       const { weapon, upgraded, held, coat } = bearing.show(...how);
       (uniforms.uCoatRide!.value as THREE.Vector2).set(...coat);

@@ -2,7 +2,11 @@ import * as THREE from "three";
 import type { Bounce, Mark, V3 } from "../../src/arena/banisher";
 import type { WeaponName } from "../../src/arena/weapons";
 import { hex, type Rgb } from "../../src/ui/campaign/town/mesh";
+import type { TownView } from "../../src/ui/campaign/town/view";
 import type { Boxes } from "./boxes";
+import { createQuarksStage, type QuarksStage } from "./vfx/pool";
+import { createPrismWeaponVfx } from "./vfx/weapons-prism";
+import { createSolarWeaponVfx } from "./vfx/weapons-solar";
 
 /**
  * Weapon-specific 3D projectile, beam, reflection shard, and impact visuals drawn through `Boxes`.
@@ -110,6 +114,7 @@ export interface ShotVisuals {
   splash(impact: SplashInput): void;
   show(boxes: Boxes, dt: number, muzzle: V3, eye: V3, pitch: number, yaw: number, floorY?: number, muzzleLeft?: V3): void;
   clear(): void;
+  dispose?(): void;
   readonly active: {
     readonly shots: number;
     readonly splashes: number;
@@ -339,7 +344,57 @@ function makeRng(seed = 1337): () => number {
   };
 }
 
-export function createShotEffects(seed = 4201): ShotVisuals {
+export function createShotEffects(seed = 4201, view?: TownView, sharedStage?: QuarksStage): ShotVisuals {
+  if (view !== undefined || sharedStage !== undefined) {
+    const stage = sharedStage ?? createQuarksStage(view!.vfx);
+    const ownsStage = sharedStage === undefined;
+    const solar = createSolarWeaponVfx(stage);
+    const prism = createPrismWeaponVfx(stage);
+    let disposed = false;
+
+    const clear = (): void => {
+      solar.clear();
+      prism.clear();
+      if (ownsStage) stage.clear();
+    };
+
+    return {
+      fire(shot) {
+        if (disposed) return;
+        solar.fire(shot);
+        prism.fire(shot);
+      },
+      splash(impact) {
+        if (disposed) return;
+        prism.splash(impact);
+      },
+      show(_boxes, dt, muzzle, eye, pitch, yaw, floorY = 0, muzzleLeft) {
+        if (disposed) return;
+        solar.update(dt, { muzzle, muzzleLeft, eye, pitch, yaw, floorY });
+        prism.update(dt, { muzzle, eye, pitch, yaw, floorY });
+        if (ownsStage) stage.update(dt);
+      },
+      clear,
+      dispose() {
+        if (disposed) return;
+        clear();
+        disposed = true;
+        if (ownsStage) stage.dispose();
+      },
+      get active() {
+        const sa = solar.active;
+        const pa = prism.active;
+        return {
+          shots: sa.shots + pa.shots,
+          splashes: pa.splashes,
+          shards: pa.shards,
+          flares: sa.flares + pa.flares,
+          motes: sa.motes + pa.motes,
+        };
+      },
+    };
+  }
+
   const rand = makeRng(seed);
   let beams: Beam[] = [];
   let splashes: SplashRing[] = [];
@@ -1748,6 +1803,7 @@ export function createShotEffects(seed = 4201): ShotVisuals {
     splash,
     show,
     clear,
+    dispose: clear,
     get active() {
       return {
         shots: beams.length,

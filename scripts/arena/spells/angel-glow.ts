@@ -57,12 +57,13 @@ export function createLights({ shared }: TownView): Lights {
   const { width, height } = ownLamp.image;
   const { x: x0, y: z0, z: perX, w: perZ } = shared.uField!.value as THREE.Vector4;
   const [cellX, cellZ] = [1 / perX / width, 1 / perZ / height];
-  const copy = (from: THREE.DataTexture): [THREE.DataTexture, Uint16Array, Float32Array] => {
-    const packed = (from.image.data as unknown as Uint16Array).slice();
+  const copy = (from: THREE.DataTexture): [THREE.DataTexture, Uint16Array, Uint16Array] => {
+    const own = from.image.data as unknown as Uint16Array;
+    const packed = own.slice();
     const texture = new THREE.DataTexture(packed, width, height, THREE.RGBAFormat, THREE.HalfFloatType);
     texture.minFilter = texture.magFilter = THREE.LinearFilter;
     texture.needsUpdate = true;
-    return [texture, packed, Float32Array.from(packed, fromHalfFloat)];
+    return [texture, packed, own];
   };
   const [light, lit, plain] = copy(ownLamp);
   const [ways, led, straight] = copy(ownToward);
@@ -108,7 +109,7 @@ export function createLights({ shared }: TownView): Lights {
     // What she painted is wiped, so that the next time begins with the arena's own light.
     for (let j = j0; j <= j1; j++) {
       const [from, to] = [(j * width + i0) * 4, (j * width + i1 + 1) * 4];
-      for (let at = from; at < to; at++) [lit[at], led[at]] = [toHalfFloat(plain[at]!), toHalfFloat(straight[at]!)];
+      for (let at = from; at < to; at++) [lit[at], led[at]] = [plain[at]!, straight[at]!];
     }
     whole.add(light).add(ways);
   };
@@ -138,16 +139,16 @@ export function createLights({ shared }: TownView): Lights {
         // The crest shines down on the floor before it and behind it.
         if (crest > 0 && d < RADIUS + 3) mine += crest * Math.exp(-(((d - far) / 0.75) ** 2)) * (0.55 + 0.45 * open[n]!);
         if (flies > 0) mine += (flies * edge) / (1 + ((dx - sx) ** 2 + (dz - sz) ** 2) * 0.12);
-        const base = (plain[at]! + plain[at + 1]! + plain[at + 2]!) * 1.6;
+        const base = (fromHalfFloat(plain[at]!) + fromHalfFloat(plain[at + 1]!) + fromHalfFloat(plain[at + 2]!)) * 1.6;
         const share = mine / (mine + base + 1e-4);
         const add = mine * 0.25;
-        lit[at] = toHalfFloat(plain[at]! + add);
-        lit[at + 1] = toHalfFloat(plain[at + 1]! + add * green);
+        lit[at] = toHalfFloat(fromHalfFloat(plain[at]!) + add);
+        lit[at + 1] = toHalfFloat(fromHalfFloat(plain[at + 1]!) + add * green);
         // Gold on these stones only reads as gold when the blue of the lamps gives way.
-        lit[at + 2] = toHalfFloat(plain[at + 2]! * (1 - 0.8 * share) + add * blue);
-        lit[at + 3] = toHalfFloat(mix(plain[at + 3]!, high / 8, share));
-        led[at] = toHalfFloat(mix(straight[at]!, held(-dx / 24 + 0.5), share));
-        led[at + 1] = toHalfFloat(mix(straight[at + 1]!, held(-dz / 24 + 0.5), share));
+        lit[at + 2] = toHalfFloat(fromHalfFloat(plain[at + 2]!) * (1 - 0.8 * share) + add * blue);
+        lit[at + 3] = toHalfFloat(mix(fromHalfFloat(plain[at + 3]!), high / 8, share));
+        led[at] = toHalfFloat(mix(fromHalfFloat(straight[at]!), held(-dx / 24 + 0.5), share));
+        led[at + 1] = toHalfFloat(mix(fromHalfFloat(straight[at + 1]!), held(-dz / 24 + 0.5), share));
       }
       send(light);
       send(ways);

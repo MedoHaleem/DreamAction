@@ -585,3 +585,93 @@ describe("the nightmares", () => {
     expect([...seen].sort()).toEqual(["intruder", "phone", "pursuer", "teeth"]);
   });
 });
+
+describe("arena AI coordination and steering", () => {
+  it("steers chasing blocks around a blocking post instead of stalling against it", () => {
+    const f = quiet();
+    const post = POSTS.find(({ h }) => h > 2)!;
+    const out = Math.hypot(post.x, post.z);
+    const [ux, uz] = [post.x / out, post.z / out];
+    f.hero.x = post.x - ux * 2.5;
+    f.hero.z = post.z - uz * 2.5;
+    const block = place(f, post.x + ux * 2.6, post.z + uz * 2.6, { kind: "intruder", mood: "chase", t: 0 });
+    for (let i = 0; i < 60 * 3; i++) {
+      f.hero.health = 100;
+      run(f, STEP);
+      if (Math.hypot(block.x - f.hero.x, block.z - f.hero.z) < KINDS.intruder.near) break;
+    }
+    expect(Math.hypot(block.x - f.hero.x, block.z - f.hero.z)).toBeLessThan(KINDS.intruder.near + 0.5);
+  });
+
+  it("spreads waiting blocks across multiple angular sectors around the hero instead of clumping", () => {
+    const f = quiet();
+    // Place 6 blocks near the same side (+z); 2 may engage, the waiting blocks should spread around the 8 slots.
+    for (let i = 0; i < 6; i++) place(f, (i - 2.5) * 0.8, 5.5, { kind: "intruder", mood: "chase", t: 0 });
+    for (let i = 0; i < 60 * 4; i++) {
+      f.hero.health = 100;
+      run(f, STEP);
+    }
+    const sectors = new Set(
+      f.blocks.map((b) => {
+        const ang = Math.atan2(b.x - f.hero.x, b.z - f.hero.z);
+        return Math.round(((ang + Math.PI * 2) % (Math.PI * 2)) / (Math.PI / 4)) % 8;
+      }),
+    );
+    expect(sectors.size).toBeGreaterThanOrEqual(4);
+    expect(Object.keys(f.slots ?? {}).length).toBeGreaterThan(0);
+  });
+
+  it("staggers melee attacks with the cadence buffer without exceeding ATTACKERS", () => {
+    const f = quiet();
+    for (let i = 0; i < 4; i++) place(f, Math.sin(i * 1.2) * 1.8, Math.cos(i * 1.2) * 1.8, { kind: "intruder", mood: "chase", t: 0 });
+    const windupTimes: number[] = [];
+    let maxAttacking = 0;
+    for (let i = 0; i < 60 * 3; i++) {
+      f.hero.health = 100;
+      const before = f.events.length;
+      run(f, STEP);
+      for (const ev of f.events.slice(before)) {
+        if (ev.kind === "windup") windupTimes.push(f.time);
+      }
+      const attacking = f.blocks.filter(({ mood }) => mood === "windup" || mood === "lunge").length;
+      maxAttacking = Math.max(maxAttacking, attacking);
+    }
+    expect(maxAttacking).toBe(ATTACKERS);
+    expect(windupTimes.length).toBeGreaterThanOrEqual(2);
+    expect(windupTimes[1]! - windupTimes[0]!).toBeGreaterThanOrEqual(0.2);
+  });
+
+  it("prioritizes foreground melee attackers over off-screen peers behind the banisher", () => {
+    const f = quiet();
+    f.hero.yaw = 0; // looking toward +z
+    const behind = place(f, 0, -2.8, { kind: "intruder", mood: "chase", t: 0 });
+    const front = place(f, 0, 2.0, { kind: "intruder", mood: "chase", t: 0 });
+    run(f, STEP);
+    expect(front.mood).toBe("windup");
+    expect(behind.mood).toBe("chase");
+  });
+
+  it("flips waiting block.side when lateral orbit is crowded by the arena rim", () => {
+    const f = quiet();
+    f.hero.x = FLOOR - 4.2;
+    f.hero.z = 0;
+    // Place 2 closer attackers so this block waits, positioned near the +x rim with side pointing outward.
+    place(f, f.hero.x - 1.5, 0, { kind: "intruder", mood: "windup", t: 0 });
+    place(f, f.hero.x - 1.5, 1.2, { kind: "intruder", mood: "windup", t: 0 });
+    const waiter = place(f, f.hero.x, -4.4, { kind: "intruder", mood: "chase", t: 0, side: -1 });
+    run(f, STEP);
+    expect(waiter.side).toBe(1);
+  });
+
+  it("enforces post-lunge cadence buffer even when no other attacker is active", () => {
+    const f = quiet();
+    const attacker = place(f, 0, 1.8, { kind: "intruder", mood: "lunge", t: KINDS.intruder.lunge - STEP * 0.5 });
+    const waiter = place(f, 0.5, 1.8, { kind: "intruder", mood: "chase", t: 0.5 });
+    run(f, STEP);
+    expect(attacker.mood).toBe("rest");
+    expect(f.nearCadence).toBeGreaterThan(0.2);
+    expect(waiter.mood).toBe("chase");
+    run(f, 0.3);
+    expect(waiter.mood).toBe("windup");
+  });
+});
