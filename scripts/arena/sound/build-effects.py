@@ -298,52 +298,10 @@ def effect(name, loud, count=1, rate=128, top=-1.6):
     return add
 
 
-@effect("shot", -12.5, 4, 192)
-def shot(i, rng):
-    dur = 0.4
-    pitch = (1.0, 0.955, 1.04, 0.98)[i]
-    # Crack: 2 to 6 kHz, gone within 15 ms.
-    rim = hit("crack", (3.14, 19.34, 7.94, 17.54)[i], 0.05, pitch)
-    crack = 0.65 * unit(bp(noise(rng, 0.05), 2000, 6000, 2)) + 0.7 * unit(bp(rim, 1800, 6500, 2))
-    crack = crack * decay(0.05, (0.0040, 0.0036, 0.0044, 0.0038)[i], 0.0002)
-    # It has the first 4 ms almost to itself, or the low layers would swallow it.
-    # Punch: a drum hit held to 150 to 400 Hz and a short falling tone.
-    slap = hit("punch", (3.77, 11.77, 65.52, 26.27)[i], 0.2, pitch)
-    punch = drop(0.2, 390 * pitch, 165 * pitch, 0.06) * decay(0.2, 0.045, 0.006)
-    slap = along(unit(bp(slap, 150, 420, 2)) * decay(0.2, 0.05, 0.005), punch)
-    # Body: the thump, 120 to 45 Hz, with the skin of a big drum on top.
-    body = drop(0.3, 122 * pitch, 45 * pitch, 0.15) * curve(0.3, (0, 0), (0.007, 1), (0.05, 0.95), (0.13, 0.55), (0.2, 0.14), (0.3, 0))
-    skin = hit("drums", (27.39, 10.14, 47.96, 29.96)[i], 0.25, 1.1 * pitch)
-    skin = along(unit(lp(skin, 190, 2)) * decay(0.25, 0.06, 0.006), body)
-    dry = mix(dur, (1.5, crack), (0.95, punch), (0.7, slap), (0.62, body), (0.25, skin), (0.55, small(body) * decay(0.3, 0.07)))
-    # One overload for all of it glues the layers; the square adds even harmonics.
-    dry = sat(dry + 0.16 * dry * abs(dry) + 0.08 * dry**2, 1.9)
-    # The overload flattens the attack: lift the first moments again.
-    dry *= 1 + 0.75 * np.exp(-T(dur) / 0.014)
-    # Tail: dark air and a trace of starlight.
-    dark = unit(bp(noise(rng, dur), 140, 850)) * decay(dur, 0.075, 0.02)
-    star = sparkle(rng, dur, 7, 0.015, 0.11, 3000, 6800, 0.07)
-    return mix(dur, (1, dry), (1.0, crack), (0.075, dark), (0.022, star)) * out_fade(int(dur * SR), 0.16)
-
-
-@effect("hit", -20, 3)
-def hit_cloth(i, rng):
-    dur = 0.2
-    p = (1, 0.92, 1.09)[i]
-    thud = lp(hit("punch", (8.01, 24.01, 13.27)[i], dur, 1.25 * p), 700, 2)
-    slap = lp(hit("punch", (26.27, 57.52, 81.52)[i], 0.12, 0.85 * p), 1300)
-    cloth = bp(noise(rng, 0.09), 450, 1900) * decay(0.09, 0.014, 0.001)
-    return sat(mix(dur, (0.9, unit(thud) * decay(dur, 0.05)), (0.5, slap), (0.7, unit(cloth))), 1.4)
-
-
-@effect("weak", -16.5, 2)
-def weak(i, rng):
-    dur = 0.75
-    f = (1975, 2217)[i]
-    glint = hit("glass", 59.36, dur, (2.5, 2.8)[i])
-    bright = 0.8 * ring(dur, f, 0.2) + 0.4 * ring(dur, f * 1.498, 0.16) + 0.25 * unit(hp(glint, 1200)) * decay(dur, 0.2)
-    snap = bp(noise(rng, 0.02), 2500, 8000) * decay(0.02, 0.003, 0.0002)
-    return mix(dur, (0.8, sat(hit_cloth(i, rng), 1.8)), (0.5, bright), (0.35, unit(snap)), (0.12, sparkle(rng, dur, 9, 0.04, 0.3)))
+# Gun & bullet-impact effects (shot, crescent-shot, telescope-shot, nightlight-shot,
+# toy-shot, toy-burst, cluster-pop, mirror-shot, mirror-bounce, constellation-arc,
+# hit, weak, stone, armor-deflect, empty, weapon-switch, and all weapon reloads)
+# live in guns_ballistic.py, guns_arcane.py, and impacts.py and are registered below.
 
 
 @effect("fall", -15.5, 2)
@@ -361,51 +319,10 @@ def fall(i, rng):
     return mix(dur, (0.7, low), (0.3, small(low, 4) * decay(dur, 0.12)), (0.55, unit(breath)), (0.4, unit(burst)), (0.45, gold), (0.2, unit(chord), 0.03))
 
 
-@effect("stone", -21, 2)
-def stone(i, rng):
-    dur = 0.42
-    p = (1, 1.18)[i]
-    knock = sum(tone(np.full(int(0.06 * SR), f * p)) * decay(0.06, 0.006) for f in (870, 1640, 2710, 4100))
-    chip = bp(noise(rng, 0.05), 1500, 8000) * decay(0.05, 0.007, 0.0002)
-    wood = hit("growl", (57.99, 53.99)[i], 0.08, 1.5 * p)
-    t = T(dur)
-    way = curve(dur, (0, 3900 * p), (0.1, 3000 * p), (dur, 1450 * p)) * (1 + 0.012 * np.sin(2 * np.pi * 38 * t))
-    whine = (tone(way) + 0.4 * tone(way * 1.51) + 1.1 * unit(sweep(noise(rng, dur), way, 14))) * curve(dur, (0, 0), (0.012, 1), (0.1, 0.55), (0.3, 0.1), (dur, 0))
-    return mix(dur, (0.7, unit(knock)), (0.6, unit(chip)), (0.4, wood), (0.2, unit(whine)), (0.25, rubble(rng, dur, 9, 0.03, 0.22, 900, 3800)))
-
-
 def click(rng, f, dur=0.06, tau=0.004):
     """A small piece of metal snapping shut."""
     y = sum(g * tone(np.full(int(dur * SR), f * r)) * decay(dur, tau * l, 0.0002) for r, g, l in ((1, 1, 1.6), (1.73, 0.8, 1), (2.9, 0.6, 0.7)))
     return unit(y + 0.8 * bp(noise(rng, dur), f, f * 4) * decay(dur, tau * 0.5, 0.0002))
-
-
-@effect("empty", -26)
-def empty(i, rng):
-    wood = hit("growl", 57.99, 0.06, 1.7)
-    return mix(0.13, (0.8, click(rng, 2100)), (0.35, wood), (0.35, click(rng, 1350), 0.038), (0.2, lp(click(rng, 420, 0.06, 0.008), 900), 0.038))
-
-
-@effect("reload", -23)
-def reload(i, rng):
-    dur = 1.12
-    y = np.zeros(int(dur * SR))
-    # A hand on leather from the very start, so that the file does not begin in silence.
-    grip = bp(noise(rng, 0.14), 500, 2600) * curve(0.14, (0, 0), (0.003, 0.6), (0.03, 0.35), (0.09, 0.8), (0.14, 0))
-    spin = np.zeros(int(0.16 * SR))
-    for at in (0, 0.03, 0.056, 0.08, 0.102, 0.122):
-        c = click(rng, 3300, 0.03, 0.0018)
-        a = int(at * SR)
-        spin[a : a + len(c)] += c[: len(spin) - a]
-    thunk = lp(hit("ringer", 7.39, 0.12, 1.5), 900)
-    y += mix(dur, (0.16, unit(grip)), (0.8, click(rng, 1250, 0.08, 0.008), 0.12), (0.35, thunk, 0.12), (0.12, spin, 0.79))
-    for n in range(6):
-        note = 2637 * 2 ** ((0, 2, 4, 7, 9, 12)[n] / 12)
-        at = 0.27 + n * 0.088
-        y += mix(dur, (0.22 + 0.02 * n, ring(0.2, note, 0.045), at), (0.16, click(rng, 2600, 0.03, 0.0015), at))
-    shut = hit("crack", 5.26, 0.1, 1.15)
-    y += mix(dur, (1.0, click(rng, 1050, 0.1, 0.01), 0.95), (0.6, shut, 0.95), (0.6, thunk, 0.952), (0.4, click(rng, 1900), 0.968))
-    return y * out_fade(len(y), 0.05)
 
 
 @effect("dodge", -21)
@@ -633,52 +550,7 @@ def over(i, rng):
     return sat(mix(dur, (0.9, big), (0.6, along(toll, big)), (0.7, along(sub, big)), (0.12, unit(dying)), (0.2, unit(air))), 2.0) * out_fade(int(dur * SR), 1.6)
 
 
-# The two other weapons.
-
-
-@effect("crescent-shot", -10.8, 2, 192, -3)
-def crescent_shot(i, rng):
-    dur = 0.6
-    pitch = (1.0, 0.9)[i]
-    # Two barrels, the second a few milliseconds behind: a wide, ragged crack.
-    snap = unit(bp(noise(rng, 0.08), 1300, 6000)) * decay(0.08, 0.008, 0.0002)
-    crack = mix(0.1, (0.9, snap), (0.7, snap, 0.009))
-    # The blast: a burst of air as broad as the cone of light.
-    blast = sweep(noise(rng, 0.35), curve(0.35, (0, 1900 * pitch), (0.06, 800), (0.35, 260)), 0.6) * decay(0.35, 0.045, 0.002)
-    punch = drop(0.3, 330 * pitch, 120 * pitch, 0.08) * decay(0.3, 0.065, 0.003)
-    body = drop(0.5, 112 * pitch, 38 * pitch, 0.2) * curve(0.5, (0, 0), (0.005, 1), (0.1, 0.9), (0.2, 0.5), (0.33, 0.13), (0.5, 0))
-    skin = hit("drums", (10.14, 29.96)[i], 0.45, 0.95 * pitch)
-    skin = along(unit(lp(skin, 260, 2)) * decay(0.45, 0.1, 0.003), body)
-    crate = hit("punch", (11.77, 26.27)[i], 0.25, 0.8 * pitch) * decay(0.25, 0.06)
-    dry = mix(dur, (1.1, crack), (0.75, unit(blast)), (0.75, punch), (0.85, body), (0.4, skin), (0.45, along(crate, punch)), (0.7, small(body, 6, 170, 900) * decay(0.5, 0.1)))
-    dry = lift(sat(dry + 0.16 * dry * abs(dry), 2.3), 240, 1.1)
-    dry *= 1 + 0.6 * np.exp(-T(dur) / 0.016)
-    dark = unit(bp(noise(rng, dur), 120, 700)) * decay(dur, 0.15, 0.03)
-    star = sparkle(rng, dur, 18, 0.02, 0.3, 2400, 6400, 0.09)
-    return mix(dur, (1, dry), (0.6, crack), (0.3, dark), (0.08, star)) * out_fade(int(dur * SR), 0.28)
-
-
-@effect("telescope-shot", -10.2, 2, 192, -3)
-def telescope_shot(i, rng):
-    dur = 1.15
-    pitch = (1.0, 0.93)[i]
-    # The hardest crack of the three: a steel strike under white noise, and the air splitting after it.
-    white = unit(bp(noise(rng, 0.06), 1800, 6500, 2)) * decay(0.06, 0.0055, 0.0001)
-    steel = unit(hp(hit("bolt", (24.88, 31.67)[i], 0.08, 1.2 * pitch), 900)) * decay(0.08, 0.012, 0.0002)
-    crack = mix(0.09, (1, white), (0.6, steel), (0.55, white, 0.014))
-    punch = drop(0.3, 420 * pitch, 140 * pitch, 0.07) * decay(0.3, 0.055, 0.004)
-    body = drop(0.7, 108 * pitch, 34 * pitch, 0.26) * curve(0.7, (0, 0), (0.006, 1), (0.12, 0.95), (0.25, 0.5), (0.45, 0.13), (0.7, 0))
-    skin = hit("drums", (27.39, 47.96)[i], 0.6, 0.85 * pitch)
-    skin = along(unit(lp(skin, 220, 2)) * decay(0.6, 0.13, 0.004), body)
-    dry = mix(dur, (1.4, crack), (0.95, punch), (0.95, body), (0.4, skin), (0.8, small(body, 6, 170, 1000) * decay(0.7, 0.1)))
-    dry = lift(sat(dry + 0.16 * dry * abs(dry), 2.3), 240, 1.7)
-    dry *= 1 + 0.7 * np.exp(-T(dur) / 0.015)
-    # The echo: a real boom that dies slowly, and the crack thrown back from far walls, darker each time.
-    boom = unit(bp(hit("bolt", (49.39, 3.07)[i], dur, pitch), 110, 1500)) * curve(dur, (0, 0), (0.05, 0.6), (0.2, 1), (dur, 0.45))
-    slap = unit(bp(noise(rng, 0.3), 500, 2600)) * decay(0.3, 0.05, 0.006)
-    walls = sum(mix(dur, (g, lp(slap, f), at)) for g, f, at in ((0.8, 3200, 0.17), (0.6, 2000, 0.31), (0.42, 1300, 0.5), (0.28, 900, 0.72)))
-    star = sparkle(rng, dur, 16, 0.05, 0.7, 2800, 6800, 0.14)
-    return mix(dur, (1, dry), (0.9, crack), (0.8, boom), (0.5, unit(walls)), (0.06, star)) * out_fade(int(dur * SR), 0.5)
+# Mechanical foley helpers shared with guns_ballistic.py and guns_arcane.py.
 
 
 def slide(rng, dur, low, high):
@@ -696,59 +568,6 @@ def leather(rng, dur=0.14):
 def knock(low, dur=0.12):
     """The weight of a heavy part coming to rest."""
     return drop(dur, low * 1.6, low, 0.03) * decay(dur, 0.022, 0.0008)
-
-
-@effect("crescent-reload", -22)
-def crescent_reload(i, rng):
-    dur = 1.3
-    latch = hit("bolt", 12.06, 0.16, 1.25)
-    hinge = lp(hit("bolt", 24.88, 0.25, 0.8), 3500)
-    shut = hit("bolt", 31.67, 0.18, 0.85)
-    y = mix(dur, (0.16, leather(rng)), (0.35, latch, 0.07), (0.6, hinge, 0.17), (0.5, knock(150), 0.17), (0.1, slide(rng, 0.1, 900, 1700), 0.24))
-    # Two shells: each slips in and stops with a hollow brass note, the second a tone higher.
-    for at, f in ((0.52, 1174.7), (0.77, 1318.5)):
-        stop = mix(0.2, (0.6, click(rng, 1500, 0.08, 0.007)), (0.35, ring(0.2, f, 0.05)), (0.5, knock(260)))
-        y += mix(dur, (0.13, slide(rng, 0.09, 1100, 2300), at - 0.08), (0.6, stop, at))
-    y += mix(dur, (0.12, slide(rng, 0.09, 1500, 800), 1.03), (1.0, shut, 1.12), (0.8, knock(135, 0.16), 1.12), (0.4, click(rng, 1900), 1.137))
-    return sat(y, 1.3) * out_fade(int(dur * SR), 0.05)
-
-
-@effect("telescope-reload", -22)
-def telescope_reload(i, rng):
-    dur = 1.25
-    up = hit("bolt", 12.06, 0.16, 1.1)
-    back = hit("bolt", 24.88, 0.22, 0.95)
-    home = hit("bolt", 40.95, 0.22, 0.85)
-    lock = hit("bolt", 31.67, 0.15, 1.15)
-    seat = mix(0.25, (0.5, click(rng, 1300, 0.08, 0.008)), (0.4, ring(0.25, 880, 0.07)), (0.5, knock(230)))
-    return sat(
-        mix(
-            dur,
-            (0.14, leather(rng)),
-            (0.5, up, 0.07),
-            (0.2, slide(rng, 0.13, 900, 2300), 0.18),
-            (0.75, back, 0.31),
-            (0.45, knock(170), 0.31),
-            (0.12, slide(rng, 0.13, 1700, 2900), 0.49),
-            (0.65, seat, 0.62),
-            (0.22, slide(rng, 0.14, 2300, 1000), 0.79),
-            (0.9, home, 0.93),
-            (0.7, knock(140, 0.16), 0.93),
-            (0.75, lock, 1.09),
-            (0.4, click(rng, 1700), 1.105),
-        ),
-        1.3,
-    ) * out_fade(int(dur * SR), 0.05)
-
-
-@effect("weapon-switch", -24)
-def weapon_switch(i, rng):
-    dur = 0.36
-    # One slides into the leather, the other comes up and is gripped.
-    swing = sweep(noise(rng, 0.2), curve(0.2, (0, 500), (0.1, 1500), (0.2, 700)), 1.0) * curve(0.2, (0, 0), (0.1, 1), (0.2, 0))
-    clasp = hit("bolt", 12.06, 0.12, 1.4)
-    grip = hit("bolt", 24.88, 0.12, 1.1)
-    return mix(dur, (0.5, leather(rng, 0.13)), (0.3, clasp, 0.05), (0.4, knock(190), 0.052), (0.35, unit(swing), 0.1), (0.4, leather(rng, 0.1), 0.2), (0.55, grip, 0.25), (0.45, knock(230), 0.25))
 
 
 # The three cards. All of them, and the held chords they are cut from, are in D major.
@@ -1503,8 +1322,8 @@ def midnight(i, rng):
     ) * out_fade(n, 0.6)
 
 
-# The three new weapons (Nightlight, Toy Cannon, Mirror) and three new spells
-# (Stand, Blanket, Collapse). Pure synthesis in the arena's D-centered palette.
+# Three spell helpers (Stand, Blanket, Collapse). Gun and bullet-impact effects live in
+# guns_ballistic.py, guns_arcane.py, and impacts.py.
 
 BULB = ((1, 1.0, 1.0), (2.02, 0.48, 0.65), (3.41, 0.22, 0.42), (5.12, 0.08, 0.24))
 
@@ -1512,17 +1331,6 @@ BULB = ((1, 1.0, 1.0), (2.02, 0.48, 0.65), (3.41, 0.22, 0.42), (5.12, 0.08, 0.24
 def bulb_chime(dur, f, tau=0.14):
     """Warm blown-glass chime: glowing partials without harsh high-end bite."""
     return ring(dur, f, tau, BULB)
-
-
-def spring_twang(dur, f_start, f_end, tau=0.075):
-    """Coiled brass toy spring: elastic pitch bend with tactile metallic wobble."""
-    t = T(dur)
-    f = f_end + (f_start - f_end) * np.exp(-t / 0.022)
-    f = f * (1 + 0.065 * np.sin(2 * np.pi * 38 * t) * np.exp(-t / 0.055))
-    y = np.zeros(len(t))
-    for ratio, gain, life in ((1.0, 1.0, 1.0), (2.15, 0.52, 0.68), (3.62, 0.24, 0.45)):
-        y += gain * tone(f * ratio) * np.exp(-t / (tau * life))
-    return unit(bp(y, 160, 3400)) * np.minimum(1, t / 0.0008)
 
 
 def brass_tone(dur, f, bright=7, attack=0.045):
@@ -1558,176 +1366,6 @@ def pad_chord(dur, freqs, cutoff=2100):
             ph = 0.7 * k + 1.1 * side
             y += (np.sin(2 * np.pi * f * det * t + ph) + 0.32 * np.sin(4 * np.pi * f * det * t + ph) + 0.1 * np.sin(6 * np.pi * f * det * t))
     return unit(lp(y, cutoff, 2))
-
-
-@effect("nightlight-shot", -14.0, 2, 192, -2.4)
-def nightlight_shot(i, rng):
-    dur = 0.24
-    pitch = (1.0, 1.045)[i]
-    # Crisp glass-shutter transient, gentle above 5.5 kHz so 24-shot bursts stay non-fatiguing.
-    snap = unit(bp(noise(rng, 0.03), 1800, 5200, 2)) * decay(0.03, 0.0032, 0.00015)
-    tick = click(rng, 2250 * pitch, 0.028, 0.0022)
-    punch = drop(0.11, 430 * pitch, 145 * pitch, 0.03) * decay(0.11, 0.025, 0.0012)
-    body = drop(0.15, 162 * pitch, 70 * pitch, 0.065) * decay(0.15, 0.032, 0.002)
-    chime_f = (1174.7, 1318.5)[i]
-    chime = lp(0.8 * bulb_chime(0.21, chime_f, 0.052) + 0.42 * bulb_chime(0.21, chime_f * 1.498, 0.038), 6000)
-    star = sparkle(rng, dur, 5, 0.012, 0.095, 2500, 5400, 0.038)
-    dry = mix(dur, (1.15, snap), (0.65, tick), (0.95, punch), (0.68, body), (0.55, small(body, 5, 180, 1100) * decay(0.15, 0.035)))
-    dry = sat(dry + 0.12 * dry * abs(dry), 1.6)
-    dry *= 1 + 0.55 * np.exp(-T(dur) / 0.011)
-    return mix(dur, (1.0, dry), (0.68, chime), (0.16, star)) * out_fade(int(dur * SR), 0.09)
-
-
-@effect("nightlight-reload", -22.0)
-def nightlight_reload(i, rng):
-    dur = 1.35
-    # Cap unlatches, spent bulb slips clear, warm new bulb drops in and glows, brass cap clicks shut.
-    open_cap = mix(0.18, (0.85, click(rng, 1480, 0.08, 0.007)), (0.45, ring(0.16, 660, 0.045, GONG[:3])), (0.45, knock(185, 0.11)))
-    old_bulb = mix(0.16, (0.4, slide(rng, 0.11, 1850, 1050)), (0.45, bulb_chime(0.14, 987.8, 0.034), 0.03))
-    glow_notes = ((0.0, 587.3, 0.8), (0.018, 740.0, 0.72), (0.036, 880.0, 0.7), (0.056, 1174.7, 0.65))
-    drop_in = np.zeros(int(0.45 * SR))
-    for at, f, g in glow_notes:
-        drop_in += mix(0.45, (g, bulb_chime(0.45 - at, f, 0.12), at))
-    hum = (tone(np.full(int(0.38 * SR), 293.7)) + 0.45 * tone(np.full(int(0.38 * SR), 587.3))) * curve(0.38, (0, 0), (0.08, 0.7), (0.24, 1.0), (0.38, 0))
-    snug = mix(
-        0.22,
-        (0.95, click(rng, 1180, 0.09, 0.008)),
-        (0.75, knock(135, 0.15)),
-        (0.5, click(rng, 2180, 0.045, 0.003), 0.022),
-        (0.32, bulb_chime(0.19, 1760.0, 0.045), 0.012),
-    )
-    y = mix(
-        dur,
-        (0.18, leather(rng, 0.14)),
-        (0.16, slide(rng, 0.13, 950, 2150), 0.08),
-        (0.78, open_cap, 0.21),
-        (0.42, old_bulb, 0.42),
-        (0.55, click(rng, 2550, 0.05, 0.003), 0.66),
-        (0.58, unit(drop_in), 0.665),
-        (0.12, unit(hum), 0.68),
-        (0.12, sparkle(rng, 0.45, 6, 0.04, 0.32, 2400, 5600, 0.07), 0.67),
-        (0.16, slide(rng, 0.1, 1550, 860), 1.05),
-        (0.92, snug, 1.14),
-    )
-    return sat(y, 1.25) * out_fade(int(dur * SR), 0.06)
-
-
-@effect("toy-shot", -11.5, 2, 192, -2.6)
-def toy_shot(i, rng):
-    dur = 0.48
-    pitch = (1.0, 0.94)[i]
-    # Hollow brass pop: fast air-cork transient, cylindrical brass cavity, punchy low thump.
-    pop_air = unit(bp(noise(rng, 0.06), 850, 4400, 2)) * decay(0.06, 0.007, 0.00018)
-    tube = drop(0.16, 375 * pitch, 118 * pitch, 0.036) * decay(0.16, 0.044, 0.0008)
-    brass = ring(0.22, 275 * pitch, 0.04, ((1, 1.0, 1.0), (1.82, 0.55, 0.65), (2.94, 0.3, 0.4)))
-    body = drop(0.28, 136 * pitch, 48 * pitch, 0.11) * decay(0.28, 0.06, 0.0025)
-    # Recoil spring-twang and bright glass star-marble launch.
-    twang = spring_twang(0.27, 195 * pitch, 285 * pitch, 0.078)
-    zip_ = unit(sweep(noise(rng, 0.24), curve(0.24, (0, 1100), (0.075, 3900 * pitch), (0.24, 1300)), 2.2)) * decay(0.24, 0.055, 0.005)
-    marble = ring(0.28, (1480.0, 1318.5)[i], 0.068, GLASS[:3])
-    star = sparkle(rng, dur, 9, 0.02, 0.22, 2700, 6600, 0.065)
-    dry = mix(dur, (1.2, pop_air), (1.0, tube), (0.55, brass), (0.85, body), (0.65, small(body, 6, 170, 1000) * decay(0.28, 0.065)))
-    dry = lift(sat(dry + 0.14 * dry * abs(dry), 2.0), 240, 0.9)
-    dry *= 1 + 0.6 * np.exp(-T(dur) / 0.014)
-    return mix(dur, (1.0, dry), (0.5, pop_air), (0.52, twang, 0.008), (0.3, zip_, 0.01), (0.42, marble, 0.008), (0.16, star)) * out_fade(int(dur * SR), 0.16)
-
-
-@effect("toy-burst", -10.5, 1, 192, -2.6)
-def toy_burst(i, rng):
-    dur = 0.85
-    # Concussive warm low thump with star-marble shatter and twinkling sparkle.
-    crack = unit(bp(noise(rng, 0.07), 1200, 5800, 2)) * decay(0.07, 0.009, 0.00018)
-    chest = drop(0.26, 320, 102, 0.07) * decay(0.26, 0.058, 0.001)
-    sub = drop(0.5, 134, 37, 0.19) * decay(0.5, 0.12, 0.001)
-    splash = unit(sweep(noise(rng, 0.44), curve(0.44, (0, 2700), (0.09, 960), (0.44, 240)), 0.85)) * decay(0.44, 0.075, 0.002)
-    low = sat(mix(dur, (0.95, sub), (0.8, chest)), 2.3)
-    blow = lift(sat(mix(dur, (1.0, low), (0.75, small(low, 5, 170, 1100) * decay(dur, 0.13)), (0.95, crack), (0.65, splash)), 1.9), 240, 1.2)
-    chord = unit(sum(ring(0.65, f, 0.2) for f in (880.0, 1174.7, 1480.0, 1760.0)))
-    twinkle = sparkle(rng, dur, 32, 0.015, 0.62, 2200, 7400, 0.13)
-    pops = rubble(rng, dur, 15, 0.01, 0.3, 1500, 4800)
-    return mix(dur, (1.0, blow), (0.45, crack), (0.28, chord, 0.012), (0.36, twinkle), (0.18, pops)) * out_fade(int(dur * SR), 0.3)
-
-
-@effect("toy-reload", -22.0)
-def toy_reload(i, rng):
-    dur = 1.45
-    hatch_open = mix(0.16, (0.85, click(rng, 1350, 0.08, 0.007)), (0.5, knock(210, 0.1)), (0.25, spring_twang(0.12, 310, 420, 0.025), 0.012))
-    hatch_shut = mix(0.16, (0.95, click(rng, 1100, 0.08, 0.008)), (0.7, knock(165, 0.12)))
-    y = mix(dur, (0.18, leather(rng, 0.12)), (0.78, hatch_open, 0.07), (0.85, hatch_shut, 0.66))
-    # Three star-marbles drop into the brass hopper.
-    for at, f in ((0.26, 1174.7), (0.40, 1480.0), (0.53, 1760.0)):
-        clink = mix(0.18, (0.65, ring(0.18, f, 0.042, GLASS[:3])), (0.55, click(rng, 2900, 0.032, 0.002)), (0.38, knock(320, 0.07)))
-        y += mix(dur, (0.62, clink, at))
-    # Three rhythmic clockwork ratchet wind-up turns, each tighter and brighter than the last.
-    for turn, start in enumerate((0.78, 0.96, 1.14)):
-        for k in range(6):
-            at = start + k * 0.022
-            y += mix(
-                dur,
-                (0.48 + 0.05 * turn, click(rng, 2050 + 170 * k + 140 * turn, 0.026, 0.0018), at),
-                (0.28, limb(rng, 720 + 85 * turn, 0.036), at),
-            )
-    pawl = mix(0.15, (0.9, click(rng, 1580, 0.07, 0.006)), (0.55, knock(180, 0.09)), (0.35, spring_twang(0.13, 330, 460, 0.032), 0.008))
-    y += mix(dur, (0.88, pawl, 1.3))
-    return sat(y, 1.3) * out_fade(int(dur * SR), 0.05)
-
-
-@effect("mirror-shot", -13.5, 2, 192, -2.6)
-def mirror_shot(i, rng):
-    dur = 0.52
-    pitch = (1.0, 1.059)[i]
-    # Crystalline silver-glass ignition snap + focused prism beam ping + grounding punch.
-    glint = unit(bp(noise(rng, 0.035), 2400, 7600, 2)) * decay(0.035, 0.004, 0.00012)
-    beam = drop(0.18, 1760 * pitch, 587.3 * pitch, 0.03) * decay(0.18, 0.04, 0.0005)
-    body = drop(0.28, 178 * pitch, 62 * pitch, 0.09) * decay(0.28, 0.056, 0.002)
-    ping = lp(ring(0.26, 2349.3 * pitch, 0.06, GLASS), 7600)
-    shimmer = lp(unit(sum(g * ring(dur, f * pitch, 0.16, GLASS[:3]) for f, g in ((587.3, 0.8), (1174.7, 1.0), (1760.0, 0.72), (2349.3, 0.5), (2960.0, 0.25)))), 7800)
-    air = unit(sweep(noise(rng, dur), curve(dur, (0, 5000), (0.09, 3200), (dur, 1600)), 2.8)) * decay(dur, 0.11, 0.004)
-    star = sparkle(rng, dur, 14, 0.015, 0.3, 3000, 7200, 0.085)
-    dry = mix(dur, (1.05, glint), (0.8, beam), (1.1, body), (0.75, small(body, 5, 170, 1100) * decay(0.28, 0.06)), (0.7, ping))
-    dry = lift(sat(dry + 0.1 * dry * abs(dry), 1.6), 300, 0.75)
-    return mix(dur, (1.0, dry), (0.45, glint), (0.42, shimmer, 0.005), (0.18, air, 0.006), (0.14, star)) * out_fade(int(dur * SR), 0.2)
-
-
-@effect("mirror-bounce", -17.5, 1, 128, -2.4)
-def mirror_bounce(i, rng):
-    dur = 0.34
-    # Crisp high-pitched musical glass ricochet ping.
-    tick = unit(bp(noise(rng, 0.02), 3000, 8800, 2)) * decay(0.02, 0.0024, 0.0001)
-    glint_f = curve(0.28, (0, 1760.0), (0.016, 2349.3), (0.14, 2349.3), (0.28, 2295.0))
-    ricochet = tone(glint_f) * decay(0.28, 0.075, 0.0004)
-    crystal = 0.35 * ring(dur, 1174.7, 0.1, GLASS[:3]) + 0.9 * ring(dur, 2349.3, 0.095, GLASS) + 0.42 * ring(dur, 3520.0, 0.065, GLASS[:2])
-    star = sparkle(rng, dur, 6, 0.01, 0.15, 3400, 7800, 0.055)
-    return mix(dur, (0.75, tick), (0.55, click(rng, 3400, 0.025, 0.002)), (0.65, ricochet), (0.85, unit(crystal)), (0.18, star)) * out_fade(int(dur * SR), 0.12)
-
-
-@effect("mirror-reload", -22.0)
-def mirror_reload(i, rng):
-    dur = 1.20
-    y = mix(dur, (0.18, leather(rng, 0.11)))
-    # Brass mirror-vanes fold in three crisp mechanical-iris steps.
-    for k, at in enumerate((0.04, 0.14, 0.24)):
-        vane = mix(
-            0.14,
-            (0.4, slide(rng, 0.1, 1400 + 300 * k, 2500 + 300 * k)),
-            (0.75, click(rng, 1700 + 240 * k, 0.045, 0.004), 0.055),
-            (0.32, ring(0.12, 1174.7 * (1 + 0.12 * k), 0.032, GLASS[:2]), 0.055),
-        )
-        y += mix(dur, (0.62, vane, at))
-    # Crystalline prism seats cleanly into the brass cradle with a D-major shimmer.
-    seat = mix(
-        0.46,
-        (0.65, click(rng, 2800, 0.04, 0.0025)),
-        (0.45, knock(235, 0.09)),
-        (0.75, ring(0.46, 1174.7, 0.15, GLASS)),
-        (0.6, ring(0.44, 1480.0, 0.13, GLASS), 0.02),
-        (0.55, ring(0.42, 1760.0, 0.12, GLASS), 0.04),
-    )
-    # Vanes unfold back into alignment and snap into a clean optical focus lock.
-    align = unit(sweep(noise(rng, 0.18), curve(0.18, (0, 1800), (0.16, 4800), (0.18, 4200)), 3.0)) * curve(0.18, (0, 0), (0.12, 1), (0.18, 0))
-    lock = mix(0.2, (0.95, click(rng, 2250, 0.06, 0.005)), (0.75, knock(170, 0.11)), (0.52, ring(0.19, 2349.3, 0.06, GLASS[:2]), 0.008))
-    y += mix(dur, (0.78, seat, 0.48), (0.24, slide(rng, 0.16, 2600, 1250), 0.85), (0.14, align, 0.85), (0.95, lock, 1.0))
-    return sat(y, 1.25) * out_fade(int(dur * SR), 0.05)
 
 
 @effect("stand-cast", -11.0, 1, 192, -2.6)
@@ -1968,6 +1606,31 @@ def table(names):
         if m["peak"] > -1 or m["onset"] > 5 or m["dc"] > 0.002 or m["end"] > -50 or (name.startswith("shot") and m["e90"] > 240):
             bad.append(name)
     return "\n".join(rows), bad
+
+
+def _register_plugins():
+    if HERE not in sys.path:
+        sys.path.insert(0, HERE)
+    api = sys.modules.get(__name__)
+    if api is None:
+        # When loaded via importlib.util.spec_from_file_location without sys.modules registration.
+        class _ModuleApi:
+            def __getattr__(self, key):
+                try:
+                    return globals()[key]
+                except KeyError as exc:
+                    raise AttributeError(key) from exc
+
+        api = _ModuleApi()
+    import guns_arcane
+    import guns_ballistic
+    import impacts
+
+    for mod in (guns_ballistic, guns_arcane, impacts):
+        mod.register(api)
+
+
+_register_plugins()
 
 
 if __name__ == "__main__":

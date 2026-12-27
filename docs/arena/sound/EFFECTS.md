@@ -1,53 +1,59 @@
 # Arena sound effects
 
-76 mono mp3 files at 44.1 kHz in `scripts/arena/sound/effects/`, built by `scripts/arena/sound/build-effects.py`.
-**Nobody has listened to them yet.** Everything below was judged by measurement only.
+106 mono mp3 files at 44.1 kHz in `scripts/arena/sound/effects/`, built by `scripts/arena/sound/build-effects.py` together with its three dark-fantasy gun & impact plug-in modules (`guns_ballistic.py`, `guns_arcane.py`, and `impacts.py`).
+The 45 redone/new weapon, reload, and bullet-impact files (all 6 weapons, gun mechanics, and flesh/weak/stone/armor impacts) were ear-auditioned solo, A/B against the previous versions, and in rapid-fire and gun+impact combat stacks alongside measurement. The older enemy, Marionette, spell, and midnight cues remain measurement-verified from the earlier pass.
 
 ## Rebuilding
 
 ```
-python scripts/arena/sound/build-effects.py              all of them
+python scripts/arena/sound/build-effects.py              all 106 effects
 python scripts/arena/sound/build-effects.py shot fall    only names that start so
 python scripts/arena/sound/build-effects.py --check      only measure
+python scripts/arena/sound/guns_ballistic.py             rebuild only the 15 ballistic gun & mechanic files
+python scripts/arena/sound/guns_arcane.py                rebuild only the 18 arcane/ordnance files
+python scripts/arena/sound/impacts.py                    rebuild only the 12 bullet-impact files
 ```
 
 It needs python with numpy, ffmpeg and, for missing raw material, a signed in `fmusic`.
 The raw performances are not in git. The script looks in `ARENA_SOUND_RAW` (or `dream-arena-sound-raw` in the temp folder) and downloads the clips by id; that costs no credits, but the clips must stay in the Flow Music library.
 The same raw files give the same bytes. Loudness is the first number in each `@effect(...)` line; every layer has its gain in the `mix` call.
 
-## The shot
+## The weapons and bullet impacts (dark-fantasy redesign)
+
+All 6 weapons, their reloads/mechanics, and all 4 bullet-impact families (`hit`, `weak`, `stone`, `armor-deflect`) were redesigned in `guns_ballistic.py`, `guns_arcane.py`, and `impacts.py` around 17 fresh Flow Music (Lyria 4) dry foley recordings (`gun_*`, `ord_*`, `imp_*`) with zero fairy sparkles, chimes, cork-pops, toy springs, or sine lasers.
+
+### Lamplighter (`shot-1..4`)
 
 | Layer | Aim | Measured on the four finished files |
 |---|---|---|
-| Crack, noise and a rimshot | 2 to 6 kHz, under 15 ms | highest at 2 to 4 ms, 20 dB down 8 to 10 ms in |
-| Punch, a tom or crate hit and a falling tone | 150 to 400 Hz | highest at 17 to 19 ms, 10 dB down after 51 to 64 ms |
-| Body, a falling sine and a taiko | about 120 to 45 Hz in 120 to 180 ms | 105 to 114 Hz at 16 ms, 45 to 48 Hz from about 140 to 170 ms |
-| Overload | low end audible on small speakers | above 250 Hz alone still -18 LUFS, 5 dB under the full sound |
-| Tail, dark air and glass grains | some 250 ms | file ends at 400 ms |
-| 90% of the energy | before 240 ms | 131 to 134 ms |
+| Muzzle crack, whip & iron hammer bite | 1.1 to 8.2 kHz dry explosive snap + steel breech bite | onset 0.0 ms; 10 to 15% energy in 400–2k Hz and 5 to 8% above 2 kHz |
+| Gritty black-powder barrel bark | 170 to 2800 Hz (`gun_revolver` + `gun_powder_bark` + swept gas burst) | above 250 Hz alone reaches -14.9 to -15.5 LUFS (3.1–3.8 dB under full band) |
+| Chest thump & sub anchor | 43 to 235 Hz (`gun_blast_layer` mortar thump + phase-locked sub) | 62 to 74% energy below 150 Hz; visceral kick without lingering mud |
+| Short dark stone-chamber tail | `gun_shotgun` filtered tail + dark powder air | 0.43 to 0.46 s total; 90% of energy by 132 to 155 ms (<= 200 ms target) |
 
-- Peak -1.6 to -1.7 dB, the peak 5 dB above the average of the first 150 ms: dense, with an attack left. The peaks are rounded by a soft limiter, not cut.
-- The four differ by 1.4 to 2 dB on average per third of an octave against shot-1, and by up to 4.5% in pitch.
-- Ten shots at 0.24 s in a row, simply added, peak at 0.88 of full scale.
-- Its loudest 400 ms are -12.8 LUFS. The other sounds of ordinary play lie lower: hurt -15.4, fall -16, weak -17, hit -20, stone -21, step -30. Louder are only the slam (-10), the defeat (-11.5), the two other weapons (-10.5 and -11.1), the landing angel (-8.8) and the Marionette (-9.3), and at midnight the strokes of the clock (-10.3 and, the loudest of all, -8.1).
+- Peak -1.7 to -2.2 dB (`top = -3.7 dB` before MP3 encoding so hard dry cracks never overshoot -1.0 dB).
+- Six shots at 0.24 s base cadence sum to 0.825 peak; six shots at 0.13 s upgraded rapid-fire stay crisp and un-muddied through `scripts/arena/sound.ts`'s soft limiter.
+- Loudness hierarchy across combat: Telescope / Toy-burst (-9.8 LUFS) > Crescent (-10.4) > Toy Cannon (-10.6) > Lamplighter Revolver / Mirror (-11.8) > Cluster-pop (-12.5) > Nightlight Carbine (-12.8) > Weak-spot shatter (-13.2) > Constellation Arc (-14.0) > Mirror Bounce / Armor Deflect (-14.5..-14.6) > Flesh Hit (-15.5) > Stone Ricochet (-16.5) > Gun Mechanics & Reloads (-21.9..-23.5).
 
-## The two other weapons, and the angel's blow
+### All six weapons, and the angel's blow
 
 Mean level in dB, of the finished files:
 
 | File | First 50 ms | 150 to 400 ms | First 50 ms, only above 250 Hz | Loudest 400 ms LUFS | The same above 250 Hz |
 |---|---|---|---|---|---|
-| shot-1 | -5.1 | -21.1 | -9.4 | -12.8 | -18.1 |
-| crescent-shot-1, -2 | -5.4, -5.2 | -11.5, -11.0 | -9.1, -8.9 | -11.1 | -15.5, -15.6 |
-| telescope-shot-1, -2 | -5.6, -5.3 | -8.8, -8.0 | -8.7, -9.3 | -10.5 | -16.1, -16.2 |
+| shot-1 | -4.7 | -16.7 | -8.1 | -11.8 | -15.3 |
+| crescent-shot-1, -2, -3 | -4.9, -5.5, -5.0 | -11.6, -11.8, -11.4 | -6.7, -7.1, -7.9 | -10.4 | -13.0, -12.5, -13.6 |
+| telescope-shot-1, -2, -3 | -5.8, -5.6, -5.4 | -8.4, -8.1, -8.4 | -8.8, -7.7, -7.8 | -9.8 | -13.9, -13.6, -13.6 |
+| nightlight-shot-1 | -3.8 | -46.2 | -9.0 | -12.8 | -16.7 |
+| toy-shot-1 | -5.3 | -8.5 | -8.7 | -10.6 | -15.4 |
+| toy-burst | -5.2 | -8.2 | -8.4 | -9.8 | -13.7 |
+| mirror-shot-1 | -5.5 | -16.5 | -8.6 | -11.8 | -15.5 |
 | pursuer-slam | -6.2 | -7.8 | -17.6 | -10.0 | -19.3 |
 | angel-land | -5.5 | -6.6 | -9.4 | -8.8 | -14.1 |
 
-- The first instant of all guns is about equally loud, because the shot already fills the scale. The big ones are bigger by how long the low end stays: 10 to 13 dB more between 150 and 400 ms.
-- The angel's blow is 1.2 dB louder than the slam, and 5 dB louder on a small speaker. Its gold opens from about 0.1 s and is full at 0.24 s, behind the thump.
-- `lift` in the script raises what lies above some 250 Hz in these three. Without it they were almost all below 150 Hz.
-- The guns are limited to -3 dB before the mp3 (`top`), since the mp3 adds up to 1.5 dB to a hard crack.
-- Simply added, `angel-call` and then `angel-land` peak at 0.85 of full scale, two crescent shots 0.38 s apart at 0.93, the rifle with its reload at 0.83. **A crescent shot 50 ms after the blow reaches 1.61: the sum needs the limiter that `scripts/arena/sound.ts` has.**
+- The first 50 ms of every weapon hits hard, while class weight separates cleanly in the 150 to 400 ms sustain window: Nightlight drops off immediately (-46.2 dB, `e90` 66–72 ms) so 0.075–0.09 s rapid bursts stay razor-clean; Revolver and Mirror decay sharply (-16.5..-16.7 dB); Crescent roars wider (-11.4..-11.8 dB); Telescope and Toy Cannon/Burst hold cannon-grade sustain (-8.1..-8.5 dB).
+- Heavy dry cracks gain 1.5–2.5 dB across LAME MP3 encoding, so the firearms use `top` ceilings of `-3.2` to `-4.3 dB` to keep decoded peaks cleanly below `-1.0 dB` with zero clipping.
+- Simply added, two crescent shots 0.38 s apart peak at 0.90 of full scale, `angel-call` + `angel-land` at 0.85, and gun + impact stacks at 25 ms offset stay clean under `scripts/arena/sound.ts`'s bus compression and soft limiter.
 
 ## The Marionette
 
@@ -125,18 +131,30 @@ Names in brackets are raw performances, see the next section. "Synth" is made in
 
 | Effect | Layers |
 |---|---|
-| shot-1..4 | (crack) rimshot, (punch) tom or crate, (drums) taiko; synth crack, falling tones, dark air, glass grains |
-| hit-1..3 | (punch) kick and crate, dulled; synth cloth |
-| weak-1..2 | a hit; synth glass ring, (glass) strike played faster |
+| shot-1..4 | (gun_powder_bark) dry muzzle snap & gritty bark, (gun_blast_layer) whip-crack & mortar thump, (gun_revolver) blast & iron breech bite, (gun_shotgun) dark chamber tail; phase-locked sub anchor, asymmetric grit saturation |
+| hit-1..4 | (imp_flesh) wet leather/clay heavy thwack & hide entry-snap, (imp_shatter) cartilage/hide micro-crunch; swept wet squelch & phase-locked body thump |
+| weak-1..3 | (imp_flesh) opening crack, (imp_stone) double-stage bone/mineral fracture, (imp_shatter) stoneware/obsidian rupture & shard spray, (imp_iron) dark dissonant core snap; deep visceral sub-rupture |
 | fall-1..2 | (drums) taiko, synth sub drop, breath out, glass grains and a soft chord |
-| stone-1..2 | (growl) wood clack; synth knock, chips, falling whine |
-| empty | (growl) wood clack; two synth clicks |
-| reload | cylinder out 0.12 s, six rising glass ticks from 0.27 to 0.71 s, spin 0.79 s, shut 0.95 s; (ringer) thunk, (crack) rimshot. A quiet hand on leather fills the start |
-| crescent-shot-1..2 | two cracks 9 ms apart, a wide falling burst of air; (drums) taiko, (punch) crate, slower; synth sub 112 to 38 Hz, dark air, glass grains. The second is a tenth lower |
-| telescope-shot-1..2 | (bolt) steel strike and white crack, twice; (drums) taiko; synth sub 108 to 34 Hz; (bolt) the long boom as echo, and four darker slaps at 0.17, 0.31, 0.5 and 0.72 s |
-| crescent-reload | (bolt) latch 0.07 s, barrels fall open 0.17 s, shells seated at 0.52 and 0.77 s with a hollow brass note, snapped shut 1.12 s |
-| telescope-reload | (bolt) handle up 0.07 s, back 0.31 s, cartridge seated 0.62 s, bolt home 0.93 s, locked 1.09 s; synth steel sliding between them |
-| weapon-switch | synth leather and swing; (bolt) clasp at 0.05 s, the other weapon in the hand at 0.25 s |
+| stone-1..3 | (imp_stone) heavy granite/concrete smash & tumbling rock chips, (imp_ricochet) glided steel-on-stone ricochet zip; rubble debris |
+| armor-deflect-1..2 | (imp_iron) cast-iron armor plate clang & ring-down, (imp_ricochet) glancing steel bite & pitch-glided metallic ricochet sting; hot spark burst |
+| empty | (bolt) steel trigger sear & pin, (gun_revolver) oiled steel hammer strike on empty cylinder; damped cast-iron frame knock |
+| reload | leather grip, (bolt) thumb-latch & lock, (gun_revolver) cylinder swing open & steel ratchet spin, six non-melodic damped brass-on-steel chamber drops (0.29–0.71 s), (gun_iron_mech) heavy cast-iron cylinder slam shut at 0.95 s |
+| crescent-shot-1..3 | staggered twin-barrel blasts 8–11 ms apart: (gun_shotgun) monstrous blunderbuss explosions, (gun_powder_bark) dual cracks & roaring bark, (gun_blast_layer) whip-cracks & mortar chest slam, (gun_iron_mech) breech shudder, (gun_cannon_tail) dark smoke tail |
+| telescope-shot-1..3 | (gun_blast_layer) supersonic whip-crack & mortar kick, (gun_powder_bark) high-velocity snap & stone-wall slaps (0.145–0.68 s), (gun_revolver) breech recoil snap, (gun_shotgun) piercing mid-bark, (gun_cannon_tail) artillery boom & natural dark gothic stone-hall echo |
+| crescent-reload | (bolt) steel top-lever latch 0.07 s, (gun_revolver) & (gun_iron_mech) heavy twin barrels break open 0.17 s, two damped brass-on-steel shells seated at 0.50 and 0.75 s with oiled-rail slide, heavy cast-iron breech slammed locked at 1.12 s |
+| telescope-reload | (bolt) & (gun_revolver) heavy steel bolt lifted 0.07 s and racked back 0.31 s along oiled rails, giant brass cartridge seated at 0.62 s, (gun_iron_mech) & (bolt) bolt rammed home 0.93 s and locked down 1.10 s |
+| weapon-switch | coarse leather draw and swing, (bolt) steel holster clasp 0.05 s, (gun_revolver) solid oiled-steel weapon grip & hammer-check at 0.24 s |
+| nightlight-shot-1..4 | (ord_blast) dry whip-crack & tight drum punch, (ord_anvil) oiled iron bolt-cycle strike, breech thwack & quick bolt-reset clack (43–47 ms); scorching ember vent, `e90` 66–72 ms |
+| nightlight-reload | leather grip, (ord_anvil) & (ord_gears) heavy lantern-cell breech unlatch, spent cell eject, fresh iron ember cell seated, bellows ignition surge, and heavy breech slam |
+| toy-shot-1..3 | (ord_cannon) black-powder siege mortar blast, (ord_blast) cast-bronze cauldron roar & dry crack, (ord_anvil) heavy breech snap; seismic sub punch |
+| toy-burst | (ord_cannon) heavy mortar detonation & gravel shrapnel, (ord_blast) thunder-drum slam & air wave, (ord_eldritch) seismic boom |
+| cluster-pop-1..2 | (ord_cannon) tight concussive shrapnel burst & gravel scatter, (ord_blast) sharp crack & cast-bronze pop |
+| toy-reload | (ord_gears) cast-iron hopper hatch open/shut, heavy iron mortar shells thudding in, coarse gear winch ratcheting & heavy iron pawl lock |
+| mirror-shot-1..3 | (ord_shatter) violent obsidian/plate-glass crack & razor blade-shear, (ord_blast) dry snap, (ord_eldritch) seismic punch & dark steel/minor prism resonance |
+| mirror-bounce | (ord_shatter) sharp brittle fracture & blade-ricochet whip off stone, (ord_anvil) cold steel ping |
+| mirror-reload | (ord_gears) heavy steel iris vanes folding/unfolding, (ord_shatter) dark obsidian prism seating, (ord_anvil) iron focus lock |
+| constellation-arc | (ord_eldritch) high-voltage electrical arc crack, snapped steel bridge cables & dark scrap-iron groan, (ord_anvil) cold steel snap |
+| stand-cast, blanket-cast, blanket-end, collapse-cast, collapse-burst | D-centered spell synthesis (warm brass horn swell, woven harp & sanctuary pad, gravity-rift vortex & starlit implosion) |
 | dodge | (whoosh) swing; synth air with a cloth flutter |
 | hurt-1..2 | (punch) and (crack) low hits; synth sub, faint tone in the ear |
 | windup | (growl) swell; two rough tones a tritone apart that rise and tremble faster, rising air, sudden end |
@@ -199,6 +217,8 @@ Wires, crash and ratchet came out partly as music; only their single strikes, cr
 For the great clock and midnight, the same day: nine with `--direct`, one take each, **45 credits** of the 80 allowed (30,219 before, 30,174 after, so nobody else was spending meanwhile).
 Most came out as whole pieces of music and in other keys than asked. Used are only the stretches that are in D minor, or single notes and hits. Wail, tutti and cables are not used: no chord of D minor that lasts, and no single string.
 
+For the dark-fantasy gun and bullet-impact redesign, 2026-12-27: 17 fresh `--direct --instrumental --format wav` Lyria 4 foley clips were kept across `guns_ballistic.py` (`gun_*`, 6 clips), `guns_arcane.py` (`ord_*`, 6 clips), and `impacts.py` (`imp_*`, 5 clips). Every clip was ear-auditioned before slicing; only isolated zero-music hits and clean foley windows are referenced.
+
 [C] stands for: *Instrumental, no vocals, no melody, no chords, no pad, no background ambience. Dry close-miked studio recording.*
 [F] stands for: *Foley sample library recording, not a song: no melody, no drums, no beat, no background ambience.*
 [N] stands for: *Foley sample library recording, not a song: no music, no melody, no chords, no pad, no drone, no reverb wash.*
@@ -239,6 +259,23 @@ Most came out as whole pieces of music and in other keys than asked. Used are on
 | (not used, wail) | `2e5f719d-c797-46a5-9236-db1f2da91930` | Isolated sample session, very sparse: a huge mixed choir and low brass, trombones, tubas and contrabassoon, burst out together at full force on one single terrifying D minor chord with an added E flat, wordless open 'aah', hard sudden attack, fortissimo, held for four seconds and cut off, followed by three seconds of total silence before the next one. No drums, no melody, no beat, no words. Cathedral air, apocalyptic. |
 | (not used, tutti) | `f9eaa4f1-715e-494d-9d40-0b196ce2e835` | Isolated orchestral hits, very sparse: the whole symphony orchestra strikes one single short monstrous D minor chord together, low brass, tremolo strings, piano clusters in the bass, giant bass drums, timpani and tam-tam, hardest possible attack, then rings out into two seconds of total silence before the next single hit. No groove, no melody, no choir, no build-up. Horror film finale. |
 | (not used, cables) | `d49a85b2-0820-4785-8747-c8747914e68a` | Foley sample library recording, not a song: no music, no melody, no chords, no pad, no drone, no beat. Steel cables and thick strings shot past the microphone at great speed: a short rising whizz and zip, then the string is pulled taut with a hard singing twang; first single ones, each alone with one second of silence, then whole volleys of dozens in quick succession. Dry, close, violent. |
+| gun_revolver | `95ccb64f-8e75-48a4-856c-fa81ca997549` | Foley sample library recording, not a song: no music, no melody, no chords, no pad, no drone, no beat, no reverb wash. Close-miked dry studio foley of isolated black-powder percussion blasts and heavy antique iron flintlock pistol blanks firing one shot at a time: razor-sharp explosive muzzle crack, hard iron hammer snap, dense gritty gunpowder bark, visceral low chest punch, short dry dark chamber decay. Two seconds of complete silence between every single isolated blast. |
+| gun_shotgun | `709b5007-b709-44c3-9685-9550cf4ff979` | Foley sample library recording, not a song: no music, no melody, no chords, no pad, no drone, no beat, no reverb wash. Close-miked dry foley of isolated double-barrel black-powder blunderbuss and heavy theatrical coach cannon blasts fired one at a time: monstrous wide tearing gunpowder explosion, roaring shockwave, massive sub-bass chest slam, gravelly powder roar and short dark decay. Three seconds of complete silence between every single isolated blast. |
+| gun_blast_layer | `8433945a-9cab-4932-9e86-76491ecc925a` | Foley sample library recording, not a song: no music, no melody, no chords, no pad, no drone, no beat, no reverb wash. Close-miked dry theatrical sound effects of isolated pyrotechnic mortar thumps, close dry thunderclaps, leather bullwhip cracks, heavy iron anvil slams, and enormous dampened bass drum cannon thumps: raw broadband explosive transients and deep sub-bass air-pressure slams, each single hit completely isolated with two seconds of total silence between hits. |
+| gun_powder_bark | `676e54f6-03c8-4568-8cdc-8f960fcbe5d4` | Foley sample library recording, not a song: no music, no melody, no chords, no pad, no drone, no beat, no reverb wash. Close-miked dry studio sound effects of isolated theatrical stage cannon squibs, dry close thunderclaps, thick hardwood planks snapping sharply in half, leather bullwhip cracks, and heavy dampened snare rimshots: razor-sharp dry transient crack, gritty mid-range acoustic bark, dense air burst, and short tight decay. Two seconds of complete silence between every single isolated hit. |
+| gun_cannon_tail | `d96b7c38-37fb-4c87-99a9-8c6aa952596e` | Foley sample library recording, not a song: no music, no melody, no chords, no pad, no drone, no beat, no drums, no orchestra, no horns. Isolated single theatrical black-powder field cannon and antique big-bore flintlock blanks recorded outdoors against a stone courtyard wall: sudden razor-sharp supersonic whip-crack transient followed immediately by a roaring explosive low pressure blast and a natural dry stone-wall slapback echo decaying into total silence. Four seconds of complete silence between every single isolated blast. |
+| gun_iron_mech | `e8503f16-f520-476f-ad6a-c99bf4b2b7da` | Foley sample library recording, not a song: no music, no melody, no chords, no pad, no drone, no beat, no reverb wash, no horns, no drums. Dry close-miked studio foley of heavy oiled iron and steel mechanical hardware: a heavy cast-iron door bolt lifted, slid back along steel rails, and rammed firmly shut; a heavy steel padlock shackle snapping closed; a thick iron hinge clacking open and slamming shut; small heavy steel cylinders dropping into hollow iron tubes with metallic clinks; a dry iron ratchet pawl clicking and hammer snapping shut. Each single dry mechanical clack isolated with two seconds of total silence between events. |
+| ord_cannon | `0d2a6400-f926-47ce-9c32-5b59fffbee1f` | Dry close-miked studio foley sound effects only, isolated single heavy theatrical black-powder mortar blasts, deep cast-bronze cannon boom impacts, tight concussive firework thumps, and cascading stone gravel debris hits, with two full seconds of complete silence between each single hit, no music, no melody, no chords, no rhythm, no beat, no singing, no reverb wash |
+| ord_blast | `4748ad71-7368-4bdd-988d-1de12096dc73` | Foley sample library recording, not a song: no music, no melody, no chords, no pad, no drone, no beat, no reverb wash. Single giant theatrical thunder-drum and cast-bronze cauldron impacts struck once with full force, paired with dry bullwhip cracks, wooden slapstick snaps, heavy blacksmith bellows air bursts and falling gravel stones; each single dry sound alone with two seconds of total silence between them. |
+| ord_shatter | `6de00f8b-33ae-4f11-a52b-d32d1a75eb3f` | Foley sample library recording, not a song: no music, no melody, no chords, no pad, no drone, no beat, no reverb wash. Heavy thick plate glass, black obsidian stone and ceramic tiles smashed violently on a steel anvil, sharp brittle shattering cracks, razor glass shards spraying and heavy blade ricochet whips off stone, each single impact alone with two seconds of total silence between impacts. Dry, close, violent. |
+| ord_gears | `455afd6f-7fc1-4498-87ee-abc67c5c7f4e` | Foley sample library recording, not a song: no music, no melody, no chords, no pad, no drone, no beat, no reverb wash. Heavy antique iron machinery close to the microphone: a thick cast-iron furnace door unlatching and slamming shut, heavy solid brass shells thudding into an iron chamber, a coarse iron gear winch ratcheting tightly and locking with a heavy iron pawl, heavy steel iris plates sliding shut, each single mechanical sound alone with two seconds of total silence between them. |
+| ord_eldritch | `ed1783ae-639f-4286-829d-4923db826453` | Dry close-miked studio foley sound effects only, isolated single sharp high-voltage electrical spark cracks, snapped thick steel bridge cables, dark low bowed scrap-iron groans, and ominous heavy dark bronze anvil resonances, with two full seconds of complete silence between each sound, no music, no melody, no chords, no rhythm, no beat, no singing, no reverb wash |
+| ord_anvil | `5f6583a3-4141-46a1-89ef-f8728b1ffb91` | Dry close-miked studio foley sound effects only, isolated single sharp high-voltage electrical spark cracks, snapped thick steel bridge cables, dark low bowed scrap-iron groans, and ominous heavy dark bronze anvil resonances, with two full seconds of complete silence between each sound, no music, no melody, no chords, no rhythm, no beat, no singing, no reverb wash |
+| imp_flesh | `6b7226c5-1f7a-458d-b7af-48cd1a1e61ae` | Foley sample library recording, not a song: no music, no melody, no chords, no pad, no drone, no beat, no reverb wash. Close-miked studio percussion and foley: single heavy impacts on a thick wet leather punching bag, dense wet clay slabs struck hard with a heavy wooden mallet, crisp wet leather slaps, and sharp dry hardwood stick snaps, each isolated hit alone with two seconds of total silence between hits. Deep heavy thump with sharp crisp snap attack. Dry close-miked studio recording. |
+| imp_stone | `601a7c07-3c37-44cc-bb8d-f96d1eccac69` | Dry close-miked studio foley sound effects: heavy iron hammer smashing hard granite boulder and concrete masonry block, explosive dry rock crack and heavy mineral crunch followed by sharp pebbles, gravel, and stone chips clattering and tumbling. Sparse isolated single stone impacts separated by two seconds of silence. Completely dry acoustics, zero reverb, atonal, no music, no rhythm, no beat, no melody, no vocals. |
+| imp_shatter | `e2d72187-0ac4-476b-9601-9130ddd1380f` | Foley sample library recording, not a song: no music, no melody, no chords, no pad, no drone, no beat, no drums, no reverb wash. Close-miked studio foley: one heavy iron hammer smashing a thick dark stoneware ceramic pot, dry hollow oak branches, and thick obsidian slate slab on a wooden table, single violent brittle crack and deep heavy crunch followed by dark sharp shards clattering, each single smash alone with two seconds of total silence between hits. Dry close-miked studio recording. |
+| imp_iron | `88f1240c-4e3e-4133-b0a5-0a93e129d0f0` | Foley sample library recording, not a song: no music, no melody, no chords, no pad, no drone, no beat, no drums, no reverb wash. Close-miked studio foley: one heavy steel bolt striking a thick cast-iron plate and blacksmith anvil at a sharp glancing angle, harsh iron-on-iron clang, stinging metallic ring, sharp steel scrape and metallic ricochet twang, each single strike alone with two seconds of total silence between strikes. Dry close-miked studio recording. |
+| imp_ricochet | `65ec613e-e94d-46f9-aa71-1e75d71b2866` | Foley sample library recording, not a song: no music, no melody, no chords, no pad, no drone, no beat, no drums, no percussion, no reverb wash. Close-miked studio foley: single glancing steel bolt and heavy iron chisel strikes against a thick cast-iron armor plate and blacksmith anvil, sharp harsh metallic clang, high stinging dissonant steel scrape, and fast taut steel ricochet zip twang. Six separate isolated single metallic strikes, each followed by three seconds of total silence. Dry close-miked studio recording. |
 
 ## Measurements
 
@@ -247,28 +284,8 @@ The files carry the LAME gapless header. ffmpeg and Chrome (headless, `decodeAud
 
 | File | Length s | Peak dB | Loudest 400 ms LUFS | The same above 250 Hz | Onset ms | 90% of energy by ms | DC | Last ms dB | Energy % <150 / 150-400 / 400-2k / 2-6k / >6k | kB |
 |---|---|---|---|---|---|---|---|---|---|---|
-| shot-1 | 0.40 | -1.6 | -12.8 | -18.1 | 0.1 | 131 | 0.0000 | -136 | 64 / 29 / 5 / 3 / 0 | 11 |
-| shot-2 | 0.40 | -1.7 | -12.8 | -18.6 | 0.0 | 131 | 0.0000 | -137 | 65 / 28 / 5 / 2 / 0 | 11 |
-| shot-3 | 0.40 | -1.7 | -12.8 | -18.2 | 0.0 | 131 | 0.0000 | -135 | 63 / 30 / 4 / 2 / 0 | 11 |
-| shot-4 | 0.40 | -1.6 | -12.8 | -18.4 | 0.1 | 134 | 0.0001 | -118 | 66 / 26 / 6 / 2 / 0 | 11 |
-| hit-1 | 0.20 | -2.7 | -20.4 | -24.9 | 0.1 | 44 | 0.0001 | -146 | 66 / 12 / 19 / 3 / 0 | 4 |
-| hit-2 | 0.20 | -3.2 | -20.4 | -25.8 | 0.1 | 59 | 0.0000 | -144 | 76 / 7 / 15 / 2 / 0 | 4 |
-| hit-3 | 0.20 | -2.8 | -20.5 | -26.4 | 0.0 | 43 | 0.0001 | -143 | 44 / 42 / 12 / 1 / 0 | 4 |
-| weak-1 | 0.75 | -2.0 | -16.9 | -19.8 | 0.0 | 65 | 0.0000 | -112 | 62 / 10 / 17 / 9 / 2 | 13 |
-| weak-2 | 0.75 | -2.0 | -16.9 | -20.0 | 0.0 | 73 | 0.0000 | -112 | 68 / 5 / 11 / 14 / 2 | 13 |
 | fall-1 | 1.40 | -2.7 | -16.0 | -19.2 | 0.1 | 533 | 0.0000 | -95 | 67 / 3 / 9 / 15 / 6 | 23 |
 | fall-2 | 1.40 | -3.0 | -15.9 | -18.6 | 0.0 | 488 | 0.0001 | -102 | 65 / 2 / 11 / 16 / 5 | 23 |
-| stone-1 | 0.42 | -2.0 | -21.4 | -21.4 | 0.0 | 107 | 0.0000 | -114 | 0 / 0 / 43 / 50 / 7 | 8 |
-| stone-2 | 0.42 | -2.5 | -21.4 | -21.4 | 0.0 | 142 | 0.0000 | -106 | 0 / 0 / 29 / 64 / 7 | 8 |
-| empty | 0.13 | -3.4 | -26.4 | -26.5 | 0.0 | 41 | 0.0000 | -143 | 0 / 1 / 42 / 50 / 6 | 3 |
-| reload | 1.12 | -3.3 | -23.5 | -25.1 | 0.8 | 971 | 0.0000 | -166 | 18 / 26 / 25 / 26 / 5 | 18 |
-| crescent-shot-1 | 0.60 | -1.9 | -11.1 | -15.5 | 0.0 | 237 | 0.0001 | -136 | 78 / 10 / 5 / 4 / 2 | 15 |
-| crescent-shot-2 | 0.60 | -1.4 | -11.1 | -15.6 | 0.0 | 238 | 0.0000 | -119 | 80 / 9 / 5 / 4 / 2 | 15 |
-| telescope-shot-1 | 1.15 | -2.0 | -10.5 | -16.1 | 0.0 | 348 | 0.0000 | -137 | 79 / 13 / 6 / 2 / 0 | 29 |
-| telescope-shot-2 | 1.15 | -1.3 | -10.5 | -16.2 | 0.0 | 356 | 0.0000 | -133 | 83 / 11 / 5 / 1 / 1 | 29 |
-| crescent-reload | 1.30 | -4.6 | -23.3 | -25.8 | 0.6 | 1140 | 0.0000 | -114 | 8 / 62 / 21 / 8 / 0 | 21 |
-| telescope-reload | 1.25 | -5.1 | -22.5 | -25.1 | 1.0 | 966 | 0.0000 | -129 | 5 / 53 / 27 / 13 / 1 | 20 |
-| weapon-switch | 0.36 | -7.7 | -24.4 | -25.0 | 0.3 | 266 | 0.0000 | -99 | 0 / 31 / 42 / 24 / 3 | 7 |
 | dodge | 0.28 | -4.3 | -21.4 | -21.6 | 0.7 | 156 | 0.0000 | -82 | 0 / 7 / 45 / 40 / 8 | 5 |
 | hurt-1 | 0.60 | -2.2 | -15.4 | -25.8 | 0.1 | 262 | 0.0000 | -132 | 88 / 8 / 4 / 0 / 0 | 10 |
 | hurt-2 | 0.60 | -2.2 | -15.4 | -27.1 | 0.2 | 271 | 0.0000 | -131 | 92 / 6 / 2 / 0 / 0 | 10 |
@@ -291,6 +308,7 @@ The files carry the LAME gapless header. ffmpeg and Chrome (headless, `decodeAud
 | clock-bell | 3.20 | -2.5 | -13.0 | -18.1 | 0.0 | 1714 | 0.0000 | -164 | 71 / 16 / 13 / 0 / 0 | 51 |
 | clock-scythe | 1.00 | -4.8 | -13.9 | -15.6 | 1.1 | 641 | 0.0000 | -105 | 47 / 8 / 24 / 19 / 3 | 17 |
 | clock-heart | 0.80 | -2.7 | -16.4 | -28.3 | 0.1 | 365 | 0.0000 | -166 | 90 / 9 / 1 / 0 / 0 | 13 |
+| over | 3.00 | -2.5 | -11.5 | -22.1 | 0.1 | 1513 | 0.0000 | -155 | 88 / 8 / 4 / 0 / 0 | 60 |
 | angel-call | 0.95 | -5.5 | -15.7 | -17.0 | 0.1 | 902 | 0.0000 | -53 | 42 / 6 / 33 / 16 / 3 | 16 |
 | angel-land | 1.80 | -1.5 | -8.8 | -14.1 | 0.0 | 568 | 0.0000 | -132 | 76 / 10 / 11 / 2 / 1 | 43 |
 | sight-in | 0.90 | -8.3 | -16.0 | -19.1 | 0.0 | 617 | 0.0000 | -117 | 56 / 19 / 13 / 10 / 2 | 15 |
@@ -299,7 +317,6 @@ The files carry the LAME gapless header. ffmpeg and Chrome (headless, `decodeAud
 | embrace-close | 0.60 | -2.8 | -16.9 | -25.9 | 0.3 | 299 | 0.0000 | -158 | 82 / 15 / 3 / 0 / 0 | 10 |
 | embrace-burst | 1.40 | -5.5 | -16.0 | -17.1 | 0.9 | 720 | 0.0000 | -136 | 22 / 23 / 33 / 17 / 5 | 23 |
 | fizzle | 0.18 | -6.6 | -27.5 | -28.3 | 0.0 | 42 | 0.0000 | -124 | 0 / 61 / 18 / 18 / 3 | 4 |
-| over | 3.00 | -2.5 | -11.5 | -22.1 | 0.1 | 1513 | 0.0000 | -155 | 88 / 8 / 4 / 0 / 0 | 60 |
 | boss-rise | 3.00 | -2.2 | -13.4 | -19.8 | 0.2 | 2698 | 0.0000 | -134 | 70 / 14 / 16 / 1 / 0 | 60 |
 | boss-creak-1 | 0.50 | -3.6 | -15.0 | -15.3 | 0.0 | 436 | 0.0000 | -70 | 0 / 11 / 77 / 11 / 1 | 9 |
 | boss-creak-2 | 0.50 | -4.3 | -14.9 | -15.3 | 0.1 | 430 | 0.0000 | -70 | 0 / 14 / 79 / 7 / 0 | 9 |
@@ -322,4 +339,54 @@ The files carry the LAME gapless header. ffmpeg and Chrome (headless, `decodeAud
 | wave | 1.60 | -5.7 | -17.5 | -20.4 | 2.1 | 1049 | 0.0000 | -162 | 57 / 11 / 27 / 5 / 1 | 26 |
 | strike | 2.60 | -2.2 | -10.3 | -16.2 | 0.0 | 166 | 0.0000 | -123 | 74 / 13 / 12 / 1 / 0 | 62 |
 | twelve | 5.00 | -2.3 | -8.1 | -12.2 | 0.0 | 1021 | 0.0000 | -137 | 70 / 14 / 15 / 1 / 0 | 119 |
-| midnight | 14.10 | -1.7 | -13.5 | -15.0 | 1.1 | 11308 | 0.0000 | -153 | 32 / 27 / 35 / 5 / 1 | 277 |
+| midnight | 14.10 | -1.7 | -13.5 | -15.0 | 1.1 | 11308 | 0.0000 | -149 | 32 / 27 / 35 / 5 / 1 | 277 |
+| stand-cast | 1.35 | -2.6 | -11.3 | -15.5 | 0.1 | 431 | 0.0000 | -141 | 71 / 9 / 16 / 3 / 1 | 33 |
+| blanket-cast | 1.65 | -4.5 | -15.9 | -19.1 | 0.1 | 1050 | 0.0000 | -148 | 59 / 16 / 24 / 2 / 0 | 34 |
+| blanket-end | 1.05 | -6.0 | -19.0 | -19.2 | 0.3 | 495 | 0.0000 | -153 | 1 / 3 / 91 / 4 / 1 | 18 |
+| collapse-cast | 2.20 | -3.1 | -14.6 | -17.8 | 0.1 | 2018 | 0.0000 | -90 | 74 / 12 / 10 / 4 / 0 | 44 |
+| collapse-burst | 1.65 | -2.4 | -9.8 | -14.5 | 0.2 | 696 | 0.0000 | -129 | 80 / 7 / 7 / 4 / 1 | 40 |
+| shot-1 | 0.44 | -1.7 | -11.8 | -15.3 | 0.0 | 155 | 0.0005 | -105 | 72 / 10 / 10 / 5 / 2 | 12 |
+| shot-2 | 0.46 | -2.2 | -11.7 | -15.5 | 0.0 | 139 | 0.0004 | -104 | 74 / 10 / 12 / 4 / 1 | 12 |
+| shot-3 | 0.43 | -1.9 | -11.8 | -14.9 | 0.0 | 132 | 0.0004 | -104 | 62 / 15 / 15 / 6 / 2 | 12 |
+| shot-4 | 0.45 | -2.2 | -11.8 | -15.4 | 0.0 | 151 | 0.0000 | -106 | 73 / 8 / 13 / 4 / 1 | 12 |
+| crescent-shot-1 | 0.66 | -1.7 | -10.4 | -13.0 | 0.0 | 225 | 0.0001 | -120 | 70 / 7 / 12 / 9 / 2 | 17 |
+| crescent-shot-2 | 0.69 | -2.1 | -10.4 | -12.5 | 0.0 | 268 | 0.0002 | -115 | 63 / 10 / 15 / 10 / 2 | 18 |
+| crescent-shot-3 | 0.65 | -1.6 | -10.4 | -13.6 | 0.0 | 227 | 0.0001 | -119 | 70 / 10 / 12 / 6 / 2 | 17 |
+| telescope-shot-1 | 1.22 | -2.0 | -9.8 | -13.9 | 0.0 | 519 | 0.0000 | -123 | 80 / 8 / 7 / 4 / 1 | 30 |
+| telescope-shot-2 | 1.26 | -2.1 | -9.8 | -13.6 | 0.0 | 527 | 0.0000 | -119 | 81 / 8 / 6 / 3 / 2 | 31 |
+| telescope-shot-3 | 1.21 | -1.1 | -9.8 | -13.6 | 0.0 | 391 | 0.0000 | -114 | 75 / 11 / 9 / 4 / 1 | 30 |
+| empty | 0.15 | -3.0 | -23.5 | -25.2 | 0.2 | 50 | 0.0001 | -151 | 0 / 61 / 5 / 29 / 4 | 3 |
+| weapon-switch | 0.38 | -8.8 | -23.2 | -24.4 | 0.3 | 263 | 0.0000 | -116 | 3 / 39 / 33 / 23 / 2 | 7 |
+| reload | 1.12 | -5.7 | -21.9 | -24.8 | 0.6 | 976 | 0.0001 | -156 | 17 / 56 / 9 / 15 / 3 | 18 |
+| crescent-reload | 1.30 | -4.4 | -22.0 | -25.3 | 0.3 | 1153 | 0.0000 | -141 | 38 / 37 / 14 / 10 / 1 | 21 |
+| telescope-reload | 1.28 | -5.5 | -22.0 | -25.3 | 0.6 | 974 | 0.0000 | -180 | 23 / 44 / 17 / 14 / 1 | 21 |
+| nightlight-shot-1 | 0.26 | -2.2 | -12.8 | -16.7 | 0.0 | 71 | 0.0007 | -106 | 61 / 20 / 14 / 5 / 1 | 7 |
+| nightlight-shot-2 | 0.26 | -1.8 | -12.8 | -16.1 | 0.0 | 72 | 0.0007 | -106 | 57 / 20 / 16 / 7 / 1 | 7 |
+| nightlight-shot-3 | 0.26 | -1.8 | -12.8 | -15.3 | 0.0 | 66 | 0.0004 | -110 | 51 / 20 / 15 / 12 / 2 | 7 |
+| nightlight-shot-4 | 0.26 | -2.3 | -12.8 | -16.5 | 0.0 | 71 | 0.0002 | -135 | 61 / 20 / 13 / 5 / 1 | 7 |
+| nightlight-reload | 1.32 | -9.3 | -22.0 | -25.2 | 0.4 | 1131 | 0.0000 | -158 | 52 / 18 / 22 / 8 / 1 | 22 |
+| toy-shot-1 | 0.66 | -1.8 | -10.6 | -15.4 | 0.0 | 308 | 0.0001 | -128 | 84 / 5 / 7 / 2 / 1 | 17 |
+| toy-shot-2 | 0.66 | -1.7 | -10.6 | -14.3 | 0.0 | 304 | 0.0001 | -124 | 81 / 6 / 7 / 4 / 2 | 17 |
+| toy-shot-3 | 0.66 | -1.8 | -10.6 | -15.0 | 0.0 | 310 | 0.0002 | -111 | 85 / 5 / 6 / 3 / 1 | 17 |
+| toy-burst | 0.98 | -1.6 | -9.8 | -13.7 | 0.0 | 391 | 0.0000 | -119 | 78 / 8 / 10 / 4 / 1 | 25 |
+| cluster-pop-1 | 0.46 | -2.0 | -12.5 | -15.6 | 0.0 | 110 | 0.0001 | -114 | 56 / 17 / 18 / 7 / 2 | 12 |
+| cluster-pop-2 | 0.46 | -1.7 | -12.5 | -15.3 | 0.0 | 108 | 0.0001 | -116 | 51 / 21 / 18 / 8 / 2 | 12 |
+| toy-reload | 1.46 | -10.0 | -22.1 | -22.9 | 0.5 | 1306 | 0.0000 | -167 | 30 / 36 / 24 / 10 / 0 | 24 |
+| mirror-shot-1 | 0.54 | -2.1 | -11.8 | -15.5 | 0.0 | 165 | 0.0001 | -125 | 75 / 8 / 10 / 6 / 1 | 14 |
+| mirror-shot-2 | 0.54 | -2.4 | -11.8 | -15.3 | 0.0 | 166 | 0.0001 | -116 | 73 / 9 / 11 / 6 / 1 | 14 |
+| mirror-shot-3 | 0.54 | -2.3 | -11.8 | -14.3 | 0.0 | 162 | 0.0000 | -137 | 63 / 9 / 17 / 10 / 1 | 14 |
+| mirror-bounce | 0.38 | -2.1 | -14.5 | -15.3 | 0.0 | 59 | 0.0000 | -135 | 21 / 12 / 34 / 30 / 3 | 7 |
+| mirror-reload | 1.24 | -11.5 | -22.3 | -23.2 | 0.4 | 1041 | 0.0000 | -165 | 6 / 34 / 43 / 16 / 1 | 20 |
+| constellation-arc | 0.46 | -1.9 | -14.0 | -14.8 | 0.0 | 74 | 0.0001 | -134 | 27 / 10 / 23 / 31 / 10 | 12 |
+| hit-1 | 0.24 | -2.4 | -15.5 | -19.8 | 0.0 | 62 | 0.0002 | -123 | 62 / 18 / 14 / 6 / 1 | 6 |
+| hit-2 | 0.26 | -2.3 | -15.5 | -18.9 | 0.0 | 54 | 0.0001 | -122 | 54 / 19 / 20 / 6 / 2 | 6 |
+| hit-3 | 0.25 | -2.3 | -15.5 | -18.9 | 0.0 | 66 | 0.0001 | -121 | 59 / 13 / 21 / 7 / 1 | 6 |
+| hit-4 | 0.27 | -2.2 | -15.5 | -19.5 | 0.0 | 66 | 0.0002 | -133 | 68 / 10 / 12 / 8 / 1 | 7 |
+| weak-1 | 0.58 | -2.8 | -13.2 | -16.5 | 0.0 | 164 | 0.0000 | -137 | 61 / 15 / 16 / 7 / 0 | 15 |
+| weak-2 | 0.62 | -2.5 | -13.2 | -15.4 | 0.0 | 173 | 0.0000 | -146 | 46 / 19 / 27 / 7 / 1 | 16 |
+| weak-3 | 0.60 | -2.7 | -13.2 | -15.3 | 0.0 | 163 | 0.0000 | -169 | 44 / 20 / 24 / 12 / 0 | 15 |
+| stone-1 | 0.43 | -2.9 | -16.5 | -17.3 | 0.0 | 89 | 0.0000 | -140 | 14 / 20 / 33 / 30 / 2 | 10 |
+| stone-2 | 0.46 | -2.4 | -16.5 | -17.4 | 0.1 | 88 | 0.0001 | -137 | 15 / 21 / 34 / 28 / 2 | 10 |
+| stone-3 | 0.42 | -2.0 | -16.5 | -17.4 | 0.0 | 115 | 0.0000 | -148 | 13 / 25 / 28 / 31 / 3 | 10 |
+| armor-deflect-1 | 0.45 | -3.1 | -14.5 | -15.1 | 0.0 | 122 | 0.0000 | -144 | 12 / 15 / 26 / 40 / 6 | 10 |
+| armor-deflect-2 | 0.44 | -2.3 | -14.6 | -15.2 | 0.1 | 125 | 0.0000 | -149 | 17 / 13 / 26 / 40 / 5 | 10 |
