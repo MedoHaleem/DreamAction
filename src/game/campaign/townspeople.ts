@@ -25,16 +25,16 @@ export const TOWNSPEOPLE: Record<TownspersonId, Townsperson> = {
       "Then we're the same, basha. I'll keep the water hot.",
     ],
     [
-      "Six glasses went out, five came back. Every night this street owes me a glass.",
+      "Six glasses went out and five came back. Every night this street owes me a glass.",
       "Try the window sills.",
-      "The window sills! Basha, you've worked in an ahwa.",
+      "The window sills! Basha, have you worked in a café?",
     ],
     [
       "Mint tea, three sugars, back table. Don't talk to me, I'm carrying numbers.",
       "Mint tea, three sugars, back table.",
-      "See? You'd last a whole week here.",
+      "See? You'd last a week here.",
     ],
-    ["Everybody tells me the town is asleep. And where do they come to tell me? Here, at midnight, with two sugars."],
+    ["Everybody tells me this town is asleep. And where do they come to tell me that? Here, at midnight, ordering tea."],
   ]),
   umm_karim: person("umm_karim", "Umm Karim", [
     [
@@ -43,7 +43,7 @@ export const TOWNSPEOPLE: Record<TownspersonId, Townsperson> = {
       "These? I raised four boys. This is a light evening.",
     ],
     [
-      "I only went down for lemons. Look at me. Nobody comes home with only lemons.",
+      "I went down for lemons and came back with two full bags. Nobody comes home with only lemons.",
       "Did you get the lemons?",
       "Oh, for heaven's sake. Walk on, son. I have to go back.",
     ],
@@ -56,7 +56,7 @@ export const TOWNSPEOPLE: Record<TownspersonId, Townsperson> = {
   ]),
   sayed: person("sayed", "Sayed", [
     [
-      "Careful, careful! Hot bread, and I can't see my own feet.",
+      "Careful, careful! Hot bread up here, and I can't see my own feet.",
       "You're clear on the left.",
       "Bless you. Every street needs a man like you on the corner.",
     ],
@@ -66,9 +66,9 @@ export const TOWNSPEOPLE: Record<TownspersonId, Townsperson> = {
       "The baker counts to forty. I count to thirty-nine.",
     ],
     [
-      "Ten years with this on my head. My wife says I even sleep standing straight.",
+      "Ten years carrying bread on my head. My wife says I even sleep standing straight.",
       "Do you sleep well?",
-      "Like a sack of flour. Why, do I look tired?",
+      "Like a sack of flour. Why? Do I look tired?",
     ],
     ["Night bread is the best bread. By morning it's only breakfast."],
   ]),
@@ -115,7 +115,7 @@ export const TOWNSPEOPLE: Record<TownspersonId, Townsperson> = {
     ["People keep giving me honey. I have nine jars.", "Do you like honey?", "That's what nobody asks."],
   ]),
   esmat: person("esmat", "Sitt Esmat", [
-    ["Oh, it's you. Good evening, son.", "Good evening, Sitt Esmat. Is the rent all right?", "The rent's always all right. That isn't what I came over for."],
+    ["Oh, it's you. Good evening, son.", "Good evening, Sitt Esmat. Is the rent all right?", "The rent is always all right. That isn't what I came over for."],
     ["It's a simple trade, a lodging house. People come in tired and go out less tired.", "All of them?", "I had one who didn't. I'm still working on him."],
     ["Cold, by the water. You wouldn't want a blanket?", "I'm not cold.", "No. You weren't cold yesterday either. I'll hold on to it."],
     ["I count my windows from this side. All dark tonight but one. I don't complain, son. I only count."],

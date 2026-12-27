@@ -6,6 +6,7 @@ import { barOf, isBetween, kindOf, tuneOf } from "../../src/levels/bars";
 import { FOES } from "../../src/levels/foes";
 import { isAloft, isMoving } from "../../src/levels/hits";
 import { LEVELS } from "../../src/levels/index";
+import { objectiveOf } from "../../src/levels/objective";
 import { createPilot, type Pilot, SKILLS, steer } from "../../src/levels/pilot";
 import { doingOf, type Meeting, sceneOf } from "../../src/levels/meet";
 import { advance, chooseUpgrade, createWorld, grantUpgrade, RULES } from "../../src/levels/play";
@@ -45,13 +46,16 @@ import { type Met, playMeet } from "./meets/meet";
 import { bakeField, mixMood, raise, type Raised, readyMood, setField, setMood, setSky, takeMood, wearMood } from "./mood";
 import { tunesOf } from "./music";
 import { PLACES } from "./places";
+import { createToast } from "./toasts";
 import { createThing, type Kit, lerpPose, quickOf, type Scene, type Shown, type Stage } from "./things";
+import { createWaypoint } from "./waypoint";
 
 /** One level as a page: `scripts/levels.html?level=train&part=0` opens it. It draws what `src/levels` decides. */
 
 const LOOK = 0.0023;
 /** Keys that count for as long as they are down. */
 const WALKS: ReadonlySet<string> = new Set(["KeyW", "KeyA", "KeyS", "KeyD", "ArrowUp", "ArrowDown", "ArrowLeft", "ArrowRight", "ShiftLeft", "ShiftRight"]);
+const POINTS: ReadonlySet<string> = new Set(["AltLeft", "AltRight"]);
 /** How fast the camera turns by itself to what he should not miss, and how long after the mouse was moved. */
 const GLANCE = { ease: 0.28, after: 0.6 } as const;
 const MAX_PIXELS = 2_600_000;
@@ -265,6 +269,11 @@ export async function openLevel(root: HTMLElement, { level: name, part: firstPar
   const gallery = await openGallery();
   const [candles, ammo] = [createCandles(find("candles"), cards, gallery), createAmmo(shots, gallery)];
   trail.innerHTML = level.parts.map(({ name: title }) => `<i title="${title}"></i>`).join("");
+  const [line, headline] = [createToast(says), createToast(banner)];
+  const waypoint = createWaypoint(find("way"), find("objective"), (at) => {
+    const { x, y, ahead } = view.project(at);
+    return { x: x / canvas.width, y: y / canvas.height, ahead };
+  });
   let playing = false;
   let auto: Pilot | null = null;
   let [clock, dreamClock] = [0, 0];
@@ -391,6 +400,8 @@ export async function openLevel(root: HTMLElement, { level: name, part: firstPar
       hidden.clear();
       [kick, kickLeft, blanketPulseClock] = [0, 0, -10];
       camera.jump(w.hero.y);
+      hush();
+      waypoint.hide();
       song = null;
       sounds.score("midnight", null);
     }
@@ -436,6 +447,11 @@ export async function openLevel(root: HTMLElement, { level: name, part: firstPar
     const on = find<HTMLAnchorElement>("next");
     on.hidden = !next;
     if (next) [on.href, on.textContent] = [`?level=${next.name}`, `Next night: ${next.title}`];
+    const objective = w.time > 0 ? objectiveOf(w) : null;
+    find("goal").hidden = !objective;
+    find("goal-part").textContent = `Part ${w.part + 1} of ${level.parts.length}: ${title}`;
+    find("goal-does").textContent = objective?.does ?? "";
+    find("goal-says").textContent = objective?.says ?? "";
     dream?.veil(w);
   };
   const grab = async (): Promise<void> => {
@@ -469,6 +485,8 @@ export async function openLevel(root: HTMLElement, { level: name, part: firstPar
       if (event.code === "Escape") event.preventDefault();
       return;
     }
+    // With Alt the browser has uses of its own for the keys he walks and casts with: its menu, its address, the page before.
+    if ((event.altKey || POINTS.has(event.code)) && event.code !== "F4") event.preventDefault();
     // Whoever holds a key while play goes on, or through a scene, walks at once.
     if (WALKS.has(event.code)) held.add(event.code);
     if (event.repeat) return;
@@ -482,6 +500,7 @@ export async function openLevel(root: HTMLElement, { level: name, part: firstPar
     const weapon = WEAPON_NAMES[["Digit1", "Digit2", "Digit3", "Digit4", "Digit5", "Digit6"].indexOf(event.code)];
     if (weapon) takes = weapon;
     held.add(event.code);
+    if (POINTS.has(event.code)) waypoint.call();
     if (event.code === "Space") leaps = 0.14;
     if (event.code === "KeyR") loads = true;
     const spell = ({ KeyQ: "sight", KeyE: "embrace", KeyF: "angel", KeyC: "stand", KeyG: "blanket", KeyV: "collapse" } as const)[event.code];
@@ -489,7 +508,10 @@ export async function openLevel(root: HTMLElement, { level: name, part: firstPar
     if (event.code === "Escape") pause();
     if (["Space", "KeyR", "ArrowUp", "ArrowDown"].includes(event.code) && !event.ctrlKey) event.preventDefault();
   });
-  window.addEventListener("keyup", (event) => held.delete(event.code));
+  window.addEventListener("keyup", (event) => {
+    if (playing && POINTS.has(event.code)) event.preventDefault();
+    held.delete(event.code);
+  });
   canvas.addEventListener("mousedown", (event) => {
     if (!playing || upgradeOpen) return;
     held.add(`Mouse${event.button}`);
@@ -516,25 +538,51 @@ export async function openLevel(root: HTMLElement, { level: name, part: firstPar
     pitch = Math.max(CAMERA.least, Math.min(CAMERA.most, pitch + event.movementY * slow));
   });
   const key = (...codes: string[]): number => Number(codes.some((code) => held.has(code)));
-  const show = (at: HTMLElement, lasts: number): void => {
-    for (const one of at.getAnimations()) one.cancel();
-    at.animate([{ opacity: 0, translate: "0 12px" }, { opacity: 1, translate: "0 0", offset: 0.12 }, { opacity: 1, translate: "0 0", offset: 0.8 }, { opacity: 0, translate: "0 -8px" }], { duration: lasts, easing: "ease-out" });
-  };
 
-  /** Lines wait for one another: that of a beat comes at once, and what is said of a nightmare after it. */
-  const hints: string[] = [];
+  /** Lines wait for one another: that of a beat comes at once, and what is said of a nightmare after it. `who` is null for a beat's. */
+  interface Line {
+    who: FoeName | null;
+    text: string;
+  }
+  const waiting: Line[] = [];
   const told = new Set<string>();
-  let spoken = 0;
-  const tellNow = (line: string): void => {
-    says.textContent = line;
-    show(says, 5200);
-    spoken = clock + 4.7;
+  /** The one that is being read. */
+  let reading: Line | null = null;
+  const tellNow = (html: string, next: Line | null = null): void => {
+    // Cut off before he can have read it, it comes again afterwards.
+    if (reading && !line.isRead()) waiting.unshift(reading);
+    reading = next;
+    line.show(html);
+  };
+  const tellBeat = (text: string): void => {
+    tellNow(text, { who: null, text });
+    // What the beat before it said holds no longer.
+    for (let i = waiting.length; i-- > 0; ) if (waiting[i]!.who === null) waiting.splice(i, 1);
   };
   const tellOf = (who: FoeName): void => {
-    const line = FOES[who].says;
-    if (!line || told.has(who)) return;
+    const text = FOES[who].says;
+    if (!text || told.has(who)) return;
     told.add(who);
-    hints.push(line);
+    waiting.push({ who, text });
+  };
+  /** Forgets what still waits: he is told it when the next of its kind comes. */
+  const hush = (): void => {
+    for (const { who } of waiting.splice(0)) if (who) told.delete(who);
+    reading = null;
+    line.hide();
+    headline.hide();
+  };
+  /** Moves on what there is to read, only while he can read it: no pause, no choice of an upgrade, no scene and no name of a boss takes time from it. */
+  const readOn = (dt: number): void => {
+    while (!line.isOn() && waiting.length > 0) {
+      const next = waiting.shift()!;
+      if (next.who === null || w.foes.some(({ who }) => who === next.who)) {
+        reading = next;
+        line.show(next.text);
+      } else told.delete(next.who);
+    }
+    line.step(dt);
+    headline.step(dt);
   };
 
   // ---------- Camera ----------
@@ -782,16 +830,15 @@ export async function openLevel(root: HTMLElement, { level: name, part: firstPar
         pause();
         return;
       case "part": {
-        const { name: title, line } = level.parts[event.part]!;
-        banner.innerHTML = `<b>${title}</b><span>${line}</span>`;
-        show(banner, 3600);
+        const { name: title, line: under } = level.parts[event.part]!;
+        headline.show(`<b>${title}</b><span>${under}</span>`);
         if (w.time > 0.1) sounds.play("wave");
         return;
       }
       case "beat":
         // What still stands there from before would lie over the boss's name when his scene is over.
-        if (sceneOf(level, event.beat)) for (const old of [banner, says]) for (const one of old.getAnimations()) one.cancel();
-        if (event.says) tellNow(event.says);
+        if (sceneOf(level, event.beat)) hush();
+        if (event.says) tellBeat(event.says);
         return;
       case "done":
         return;
@@ -863,8 +910,7 @@ export async function openLevel(root: HTMLElement, { level: name, part: firstPar
         sounds.play("upgrade-pick", 1.25);
         burst([w.hero.x, w.hero.y + 1.25, w.hero.z], 22, GOLD, 3.6, 0.055, 1.8);
         shake = Math.max(shake, 0.45);
-        says.innerHTML = `<i class="awake"></i>Awakened: ${UPGRADES[event.id].name}<i class="awake"></i>`;
-        show(says, 2600);
+        tellNow(`<i class="awake"></i>Awakened: ${UPGRADES[event.id].name}<i class="awake"></i>`);
         return;
       case "collapse-burst":
         sounds.thump("collapse-burst", 1.15);
@@ -1179,7 +1225,6 @@ export async function openLevel(root: HTMLElement, { level: name, part: firstPar
     camera.ready(w, look(), dt);
     const glance = live > 0 && !auto && !held.has("Mouse2") && clock - turnedAt > GLANCE.after ? drawn?.looks?.(w) : null;
     if (glance) yaw = ease(yaw, yaw + turnTo(yaw, headingTo(w.hero, glance)), GLANCE.ease, dt);
-    if (playing && hints.length > 0 && clock > spoken) tellNow(hints.shift()!);
     leaps = Math.max(0, leaps - dt);
     pulled = Math.max(0, pulled - dt);
     // A card asked for in a leap is played when he lands.
@@ -1194,6 +1239,7 @@ export async function openLevel(root: HTMLElement, { level: name, part: firstPar
     const stage = stageOf();
     sounds.drag(playing ? paceOf(w) : 1);
     if (playing) music(stage?.song);
+    if (live > 0 && (stage?.staged ?? null) === null && !stage?.bossTitled) readOn(dt);
     for (const one of later) if ((one.t -= slowly) <= 0) one.run();
     later = later.filter(({ t }) => t > 0);
     for (const [id, silence] of silent) {
@@ -1335,6 +1381,8 @@ export async function openLevel(root: HTMLElement, { level: name, part: firstPar
     const [sx, sy] = [Math.sin(clock * 71) * shake * 0.05, Math.sin(clock * 93) * shake * 0.05];
     him.made.setVisible(Math.hypot(shot.eye[0] - at.x, shot.eye[2] - at.z, shot.eye[1] - at.y - 1.5) > 0.75);
     view.draw({ ...shot, eye: [shot.eye[0] + sx, shot.eye[1] + sy, shot.eye[2]], at: [shot.at[0] + sx, shot.at[1] + sy, shot.at[2]] }, clock, 0);
+    // Last: it stands where this picture has its place.
+    waypoint.show(() => objectiveOf(w), live, [...POINTS].some((code) => held.has(code)));
   };
   let still = false;
   let lens: CameraShot | null = null;

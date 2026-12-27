@@ -103,12 +103,29 @@
       [data-part="hand"][data-bound] .cards figure:not([data-card="blanket"]) img { opacity: 0.2; filter: grayscale(1); }
       [data-part="skip"] { display: none; position: fixed; right: 28px; bottom: 28px; opacity: 0.75; text-shadow: 0 1px 4px #000; z-index: 3; }
       #level[data-scene] [data-part="skip"] { display: block; }
-      #level[data-scene] :is([data-part="cross"], [data-part="health"], [data-part="dive-bar"], [data-part="arms"], [data-part="trail"], [data-part="hand"], [data-part="boss"], [data-part="threat"], [data-part="mark"], [data-part="banner"], [data-part="says"]) { visibility: hidden; }
+      #level[data-scene] :is([data-part="cross"], [data-part="health"], [data-part="dive-bar"], [data-part="arms"], [data-part="trail"], [data-part="hand"], [data-part="boss"], [data-part="threat"], [data-part="mark"], [data-part="banner"], [data-part="says"], [data-part="way"], [data-part="objective"]) { visibility: hidden; }
+      /* What he was reading waits under the pause screen and the choice of an upgrade, and goes on after them. */
+      #level:has(> :is([data-part="veil"], [data-part="upgrade"]):not([hidden])) :is([data-part="banner"], [data-part="says"], [data-part="way"], [data-part="objective"]) { visibility: hidden; }
       [data-part="banner"] { position: fixed; left: 0; right: 0; top: 7%; display: grid; justify-items: center; gap: 6px; opacity: 0; pointer-events: none; text-shadow: 0 2px 10px #0a1030, 0 1px 3px #000; }
       [data-part="banner"] b { font-size: clamp(28px, 3.4vw, 46px); }
       [data-part="banner"] span { font-size: 20px; }
       [data-part="veil"] { position: fixed; inset: 0; display: grid; place-content: safe center; justify-items: center; gap: 18px; padding: 16px; overflow: auto; background: #0a1030b8; text-align: center; z-index: 8; }
       [data-part="veil"][hidden] { display: none; }
+      [data-part="goal"] { display: grid; justify-items: center; gap: 4px; box-sizing: border-box; min-width: min(420px, 100%); max-width: 640px; padding: 14px 26px 16px; border: 1px solid #ffd75e80; border-radius: 8px; background: #0a1030a8; }
+      [data-part="goal"][hidden] { display: none; }
+      [data-part="goal-part"] { font-size: 13px; letter-spacing: 0.08em; color: #c9d2f2; }
+      [data-part="goal-does"] { font-size: 22px; line-height: 1.25; color: #ffd75e; }
+      [data-part="goal-says"] { font-weight: 400; font-style: italic; }
+      [data-part="goal-says"]:empty { display: none; }
+
+      /* Alt shows the way: `scripts/levels/waypoint.ts`. */
+      [data-part="way"] { position: fixed; width: 0; height: 0; opacity: 0; text-shadow: 0 1px 3px #000, 0 0 8px #0a1030; }
+      [data-part="way"] i { position: absolute; left: -9px; top: -9px; width: 18px; height: 18px; box-sizing: border-box; background: #ffd75e; border: 3px solid #0a1030; outline: 2px solid #ffd75e; rotate: 45deg; }
+      [data-part="way"] u { position: absolute; left: 0; top: 0; width: 0; height: 0; display: none; }
+      [data-part="way"] u::before { content: ""; position: absolute; left: 22px; top: -9px; border: 9px solid #0000; border-left: 14px solid #ffd75e; border-right: 0; filter: drop-shadow(0 0 2px #0a1030); }
+      [data-part="way"][data-edge] u { display: block; }
+      [data-part="way"] span { position: absolute; top: 18px; left: -60px; width: 120px; text-align: center; font-size: 15px; }
+      [data-part="objective"] { position: fixed; left: 28px; top: 56px; max-width: min(300px, 26vw); padding: 10px 16px; border-left: 3px solid #ffd75e; background: linear-gradient(to right, #0a1030d8, #0a103070); opacity: 0; font-size: 17px; line-height: 1.3; text-shadow: 0 1px 3px #000; }
 
       /* ---------- 3-Card Section-Transition Upgrade Picker ---------- */
       [data-part="upgrade"] {
@@ -365,6 +382,8 @@
       <div data-part="trail"></div>
       <div data-part="banner"></div>
       <div data-part="says"></div>
+      <div data-part="way"><i></i><u></u><span></span></div>
+      <div data-part="objective"></div>
       <div data-part="boss" hidden><b></b><i></i><s></s></div>
       <div data-part="skip"><kbd>Space</kbd> Skip</div>
       <div data-part="hand">
@@ -390,8 +409,9 @@
       <div data-part="veil">
         <h1>Loading</h1>
         <p data-part="about"></p>
+        <div data-part="goal" hidden><span data-part="goal-part"></span><b data-part="goal-does"></b><span data-part="goal-says"></span></div>
         <p><kbd>W</kbd> <kbd>A</kbd> <kbd>S</kbd> <kbd>D</kbd> move &nbsp; mouse looks &nbsp; left button shoots &nbsp; right button aims</p>
-        <p><kbd>Shift</kbd> sprint &nbsp; <kbd>Space</kbd> dive &nbsp; <kbd>R</kbd> reload &nbsp; <kbd>1</kbd>–<kbd>6</kbd> or the wheel change weapons &nbsp; <kbd>Esc</kbd> pause</p>
+        <p><kbd>Shift</kbd> sprint &nbsp; <kbd>Space</kbd> dive &nbsp; <kbd>R</kbd> reload &nbsp; <kbd>1</kbd>–<kbd>6</kbd> or the wheel change weapons &nbsp; <kbd>Alt</kbd> show the way &nbsp; <kbd>Esc</kbd> pause</p>
         <p><kbd>Q</kbd> Lucid Sight (1) &nbsp; <kbd>C</kbd> Stand Tall (1) &nbsp; <kbd>E</kbd> Embrace (2) &nbsp; <kbd>G</kbd> Weighted Blanket (2) &nbsp; <kbd>F</kbd> Guardian Angel (3) &nbsp; <kbd>V</kbd> Collapse (3). The number is how many candles a card blows out. Shots that hit light them again.</p>
         <p>Amber is where to shoot. Red hurts. Run at a gap that is marked in gold and he leaps it.</p>
         <div class="choices"><a data-part="next" hidden></a><button data-part="go-on" type="button" disabled>Begin</button></div>

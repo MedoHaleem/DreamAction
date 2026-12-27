@@ -13,6 +13,7 @@ Always build visual effects — projectiles, bullets, trails, beams, splashes, s
 4. **Pooling & lifecycle**:
    - Never pass `maxParticle` (`VFXBatch` auto-expands).
    - Always `autoDestroy: false` and `softParticles: false` (dynamic-res `viewport < backingSize` breaks `soft_fragment`).
+   - For something that burns wherever the rules say (along a flame that a wall cuts short, round a ring), use `createSpray` in `scripts/arena/vfx/spray.ts`: one system, each particle placed with `add(at, speed, lasts, size, roll, much)`. The boss of the train is made of it: `scripts/levels/creatures/stoker-fire.ts`. Over a violet floor, flames need `matAlpha`; added light turns pink there.
    - Use `stage.createPool` / `stage.createMoverPool` so `vfxScene.add(ps.emitter)` runs before `batchRenderer.addSystem(ps)`.
    - Use `looping: false` + `emissionOverTime` (or a single trail burst) on movers so `endEmit()` fades cleanly instead of looping forever.
 5. **No NaN streaks**: Keep `StretchedBillBoard` speeds `>= 0.05` (`safeConstantSpeed` / `safeIntervalSpeed`).

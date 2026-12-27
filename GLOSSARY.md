@@ -39,6 +39,10 @@ _Avoid_: Hit (what a shot meets), damage event
 One movement of a body with a beginning and a length, told by its name and the second it is in.
 _Avoid_: Animation, clip, state
 
+**Objective**:
+What he has to do now, in one line, and where. The pause screen says it, and Alt shows the way to it (`src/levels/objective.ts`).
+_Avoid_: Quest, mission
+
 **Cue**:
 A sound that belongs to one second of an act and is heard once each time the act comes there.
 _Avoid_: Trigger, keyframe event

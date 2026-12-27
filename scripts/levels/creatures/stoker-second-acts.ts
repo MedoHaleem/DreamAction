@@ -1,3 +1,4 @@
+import { Euler, Quaternion } from "three";
 import "../../../src/levels/foes"; // first, so foe kinds initialize before stoker-second helpers
 import { hookAngleAt, UNCOUPLED_TIMES } from "../../../src/levels/foes/stoker-second";
 import { UNCOUPLED as U } from "../../../src/levels/meets/train";
@@ -53,6 +54,22 @@ function crouchLegs(rig: Rig, drop: number, wheelSpinL: number, wheelSpinR: numb
 /** Rotation-only halberd grip — NEVER translates `u_halberd` off `u_handL` so the fist stays solidly locked on the shaft. */
 function aimHalberd(rig: Rig, pitch = 0, yaw = 0, roll = 0): void {
   rig.turn("u_halberd", pitch, yaw, roll);
+}
+
+/**
+ * Levels the halberd like a scythe: the fist goes `out` metres from its shoulder towards `aside`, at the height `up`, and the shaft
+ * points towards `yaw` with its hook `down` below the level. Fist and shaft turn as one. `much` leads there from the arm at rest.
+ */
+function levelHalberd(rig: Rig, { aside, out, up, yaw, down, much }: Record<"aside" | "out" | "up" | "yaw" | "down" | "much", number>): void {
+  const [x, , z] = rig.point("u_shoulderL", JOINTS.shoulderL);
+  rig.reach("u_shoulderL", "u_elbowL", JOINTS.handL, [x + Math.sin(aside) * out, up, z + Math.cos(aside) * out], rig.point("u_chest", [2.2, 1.2, -0.8]));
+  const grip = new Quaternion().setFromEuler(new Euler(Math.PI / 2 + down, yaw, 0, "ZYX"));
+  rig.turns[rig.at("u_handL")]!.setFromRotationMatrix(rig.world("u_wristL")).invert().multiply(grip);
+  // The shaft tilts before the arm comes down and stands up after it, so that its foot never strikes the floor: that would lift the whole body.
+  for (const [bone, share] of [["u_shoulderL", much], ["u_elbowL", much], ["u_handL", 1 - (1 - much) ** 3]] as const) {
+    const turn = rig.turns[rig.at(bone)]!;
+    turn.copy(new Quaternion().slerp(turn, share));
+  }
 }
 
 /** Prevents boots, wheels, halberd butt/tip, or flail head from ever clipping below y = 0 floor during any extreme act. */
@@ -311,22 +328,12 @@ function poseBody(rig: Rig, act: string, t: number, moment: Moment): void {
       rig.turn("u_wingL", -0.18 * gather + 0.14 * strike, -0.25 * gather, 0.24 * gather + 0.18 * strike);
       rig.turn("u_wingR", -0.18 * gather + 0.14 * strike, 0.25 * gather, -0.24 * gather - 0.18 * strike);
 
-      // Left arm abducts high/wide (+Z) on windup and drives straight across waist (-Y yaw) with halberd solidly locked in fist!
-      const sweepK = t >= sweep && t <= ends ? (hookAngleAt(t) - 1.85) / -3.7 : t < sweep ? 0 : 1;
-      const activeArc = env(t, 0.15, 0.65, ends + 0.45, seconds);
-      rig.turn(
-        "u_shoulderL",
-        lerp(-0.52, -1.18, sweepK) * activeArc,
-        lerp(0.45, -1.1, sweepK) * activeArc,
-        lerp(1.05, 0.45, sweepK) * activeArc,
-      );
-      rig.turn("u_elbowL", lerp(-0.55, -0.12, sweepK) * activeArc, 0, 0);
-      aimHalberd(
-        rig,
-        lerp(0.75, 1.32, smooth(0.42, sweep, t)) * activeArc,
-        lerp(-0.35, 0.42, sweepK) * activeArc,
-        lerp(-0.35, 0.3, sweepK) * activeArc,
-      );
+      // Left arm draws the levelled halberd back to its left, then mows it across at the height of the hero, with the arc that hits.
+      const sweepK = (hookAngleAt(t) - 1.85) / -3.7;
+      levelHalberd(rig, {
+        aside: lerp(1.05, -0.95, sweepK), out: 1.12, up: 2.05, yaw: lerp(0.82, -1.8, sweepK), down: 0.4,
+        much: env(t, 0, 0.7, ends + 0.4, seconds),
+      });
 
       // Right arm & chained flail counterbalance outward-back (-Z abducts outward)
       rig.turn("u_shoulderR", 0.28 * gather - 0.28 * strike, 0.25 * gather, -0.58 * gather - 0.42 * strike);

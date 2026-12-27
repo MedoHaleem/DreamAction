@@ -59,14 +59,16 @@ function lightFire(stage: QuarksStage, view: Kit["view"]): StokerFire {
       system: own.system,
       add(at, speed, lasts, size, roll = 0, much = 1) {
         const eye = view.shared.uEye!.value as THREE.Vector3;
-        const near = Math.min(1, Math.hypot(at[0] - eye.x, at[1] - eye.y, at[2] - eye.z) / NEAR);
+        // It counts how near it comes on its way, not where it starts: what is driven at him flies at the eye too.
+        const from = (after: number): number => Math.hypot(at[0] + speed[0] * after - eye.x, at[1] + speed[1] * after - eye.y, at[2] + speed[2] * after - eye.z);
+        const near = Math.min(1, from(0) / NEAR, from(lasts / 2) / NEAR, from(lasts) / NEAR);
         const seen = size * (0.3 + 0.7 * near);
-        const thin = Math.max(0.12, near * near);
+        const thin = Math.max(0.25, near * near);
         if (points) {
           // Where it was a moment ago, in the picture: there its tip points.
-          const from = view.project(at);
+          const here = view.project(at);
           const to = view.project([at[0] - speed[0] * 0.03, at[1] - speed[1] * 0.03, at[2] - speed[2] * 0.03]);
-          if (from.ahead && to.ahead) roll = Math.atan2(from.x - to.x, from.y - to.y) + spread(0.45);
+          if (here.ahead && to.ahead) roll = Math.atan2(here.x - to.x, here.y - to.y) + spread(0.45);
         }
         own.add(at, speed, lasts, seen, roll, much * thin);
       },
@@ -96,7 +98,7 @@ function lightFire(stage: QuarksStage, view: Kit["view"]): StokerFire {
         fades([[C.core, 0], [C.hot, 0.5], [C.ember, 1]], [[0, 0], [0.42, 0.2], [0.28, 0.6], [0, 1]]),
       ],
     })),
-    spark: createSpray(stage, (a) => ({
+    spark: spray((a) => ({
       ...tile(Tile.SPARK_STREAK), material: a.matAdd, renderMode: RenderMode.StretchedBillBoard, rendererEmitterSettings: { speedFactor: 0.2, lengthFactor: 1.8 }, startColor: white(),
       behaviors: [
         new ApplyForce(q3(0, -1, 0), new ConstantValue(7)),
