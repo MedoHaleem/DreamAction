@@ -3,5 +3,15 @@ dist/
 coverage/
 *.log
 .DS_Store
+__pycache__/
+*.pyc
+assets/music-raw/campaign/*/*.wav
 assets/music-raw/levels/*/*.wav
 assets/music-raw/sleeper/*/*.wav
+trailer/clips/
+trailer/out/
+trailer/cinematics/
+trailer/audio/
+tmp/quarks-vfx-shots/
+undefined/
+
