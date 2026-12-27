@@ -1,111 +1,124 @@
-# Animation
+# Animation & viewport reference videos
 
-All movement is code: joints worked out from a few numbers, every frame. The game plays no animation files. Three kinds of body, and each has its own place:
+All movement is code: joints worked out from **numbers** every frame. The game plays no animation files. Three kinds of body, each with its own home:
 
 | Who | Where | Then |
 | --- | --- | --- |
 | **The banisher** | `scripts/arena/bearing.ts` and what it calls | read [BANISHER.md](BANISHER.md) |
-| **A nightmare**, and a weapon in his hand | `scripts/arena/creatures/`, `scripts/levels/creatures/` | read "A creature" in `docs/arena/levels/BUILDING.md` |
-| **The townspeople**, and the filmed run under his sprint | `src/ui/campaign/town/` | go on here |
+| **A nightmare / boss**, or held weapon | `scripts/arena/creatures/`, `scripts/levels/creatures/` | step 1 Mode A below + "A creature" in `docs/arena/levels/BUILDING.md` |
+| **Townspeople**, and the filmed run under sprint | `src/ui/campaign/town/` | continue here (Mode B + steps 2–5) |
 
-New bones, a mesh from elsewhere, or a movement made by a program: [RIGGING.md](RIGGING.md).
-
-The townspeople and `motion.ts` came along from the card game. This game shows neither; only the scripts called `town-` do.
+New bones, an outside mesh, or HY-Motion: [RIGGING.md](RIGGING.md). Townspeople and `motion.ts` came from the card game; only `town-*` scripts draw them.
 
 ## What makes it good
 
-For all three, and what a critic looks at first:
-
-- **Weight.** The body leans into a start and is carried on by a stop. A heavy thing sinks before it rises and swings past where it comes to rest.
-- **One thing after another.** Hips lead, chest and head follow a moment later, hands, coat and gun come last. Everything at once looks like a puppet.
-- **Gather, blow, settle.** The opposite way first, then quick, then slowly out of it. Hold the pose that has to be read.
-- **Feet stay planted.** A foot moves through the air or not at all. Measure it; the eye forgives a slide that the player feels.
-- **Never quite still, never twice the same.** Breath, a shift of weight, a habit now and then. Uneven, so that no loop shows.
-- **The player comes first.** An answer to a key begins in the next picture, and nothing drawn moves the aim or the place where the rules have him.
+- **Weight:** lean into a start, overshoot a stop; heavy mass sinks before it rises.
+- **Follow-through:** hips lead, chest and head follow a beat later, hands/cloth/weapons last.
+- **Gather, hold, blow, settle:** opposite motion first, held readable silhouette, explosive strike (`0.08–0.2 s`), heavy recovery.
+- **Feet stay planted:** a foot moves through the air or not at all; measure slide.
+- **Alive & responsive:** subtle uneven idle breath/habits; player input answers on the next frame and never alters aim or rules position.
 
 ## Where a movement comes from
 
-- **By eye**, for whatever is short or never repeats: a reload, a blow, a fall. Write key poses with their seconds, build, look, and mark them "by eye".
-- **From a video**, for a cycle or a movement of the whole body: steps 1 and 2 below. A movement has two halves that fail separately: the **cycle** (a stride that repeats) and the **transitions** (setting off, stopping). A cycle that matches its video still looks bad when the transitions were left to easing.
-- **From HY-Motion**, only after the user said yes to its licence: [RIGGING.md](RIGGING.md).
+- **By eye** — short non-repeating moves (reloads, simple blows, falls): write timed key poses, inspect, and mark `"by eye"`.
+- **From `gflow` video (step 1)** — multi-attack boss/creature sets (Mode A: Front + Side renders of the finished 3D model) or locomotion cycles + start/stop transitions (Mode B: colour-coded side mannequin).
+- **From HY-Motion** — only after user licence approval ([RIGGING.md](RIGGING.md)).
 
-Two worked examples, with videos, readers, prompts and what was set by eye. The dive is here: `docs/arena/reference/dive/README.md`. The run stayed in the card game's repository, `docs/campaign/reference/run/README.md` there, on the user's machine in `D:\prog_src\Dream`. "The README" below is the run's; when that folder is missing, work from the dive's.
+Worked examples:
+- **Dual-viewport boss attacks:** `docs/arena/reference/nightwatch/README.md` (12 Front+Side clips, `run_videos.py`, `make_sheet.py`, `generation-log.json`, audited sheets).
+- **Dive:** `docs/arena/reference/dive/README.md`.
+- **Run cycle & transitions:** `D:\prog_src\Dream\docs\campaign\reference\run\README.md` (fall back to `dive/` if absent).
 
 ## 1. Video
 
-One clip for the cycle and one for each transition, side view, of a mannequin that has a colour for every limb.
+### Credit gate & sequential runner (both modes)
 
-- **Colours are how it is read.** Give all eight limb segments and both feet hues of their own, far apart. In the run, foot and shin shared one, so how the foot tips could not be read, and a teal forearm passed for a cyan shin.
-- **Settle the still first.** Its prompt is in the README; paint it with `gflow run --config`, as `reference-views.mjs` does. Count its arms and legs, for the first one had three legs and every clip inherits its still. Stand it as he stands in the game: the run's mannequin began with one foot 41 cm behind the other and he with 8, so the first swing could not be read off.
-- **Chain the clips**: take a clean frame of one clip as the start of the next, so that body, size and pace carry over. Reuse the prompts in the README and change only what the body does.
-- **Videos cost the user's credits**, 3 a second in December 2026. Ask first, with the number of clips and a limit for each; make one, read the balance, then go on. The command, from the folder with the still:
+- **Videos spend the user's Flow credits** (`3 cr/s` = `15 cr` per `5 s` `720p` clip on `omni-1.2-flash`). **Ask the user first** with clip count, model, duration, resolution, aspect ratio, `--max-credits` cap per clip, and estimated total cost.
+- **Pilot first, never parallel:** generate Clip 1, check remaining credit balance, then run the remaining clips **strictly one at a time**. For 3+ clips, run a resumable script in a background session (skips valid existing `.mp4`s, logs JSON + credits to `generation-log.json`, stops immediately on `gflow` exit codes `4`, `10`, `47` — see [REFERENCES.md](REFERENCES.md)).
+- Command (set `GFLOW_CLI_AGENT_CENTRIC_COMPOSER=1` only for this invocation after user approval; `<id>` is `project` in `docs/arena/reference/references.json` or `docs/arena/levels/references.json`):
 
 ```
-GFLOW_CLI_AGENT_CENTRIC_COMPOSER=1 gflow video i2v -i <still>.png "<prompt>" --project <id> --model omni-1.2-flash --duration 5 --resolution 720p --aspect 16:9 --max-credits 50 --out-file <clip>.mp4 --json
+GFLOW_CLI_AGENT_CENTRIC_COMPOSER=1 gflow video i2v -i <still>.png "<prompt>" --project <id> --model omni-1.2-flash --duration 5 --resolution 720p --aspect 16:9 --max-credits 30 --out-file <clip>.mp4 --json
 ```
 
-The variable accepts a price that gflow cannot promise. Set it for this one command, after the user's yes. `<id>` is the `project` in `docs/arena/reference/references.json`.
+### Mode A — Dual-viewport (Front + Side) orthographic model videos (attacks, creatures, bosses)
 
-Done when you have looked at every clip as a sheet of frames and written down where limbs swap colour, vanish or skip.
+Use whenever the 3D model is already assembled:
+
+1. **Render starting stills directly from the assembled 3D model** (`1280×720`, `16:9`, neutral studio grey `#cfd4d0`, generous margin `--pad=1.42` so wide swings never crop — e.g. `node scripts/nightwatch-views.mjs <out> <who> --views=front,side --flatOnly --flatWide=1280 --flatSize=720 --bg=#cfd4d0 --pad=1.42 --yShift=0.05`):
+   - `still-front.png` — dead-on square front orthographic view.
+   - `still-side.png` — strictly 90° side orthographic profile facing **left**.
+2. **Generate a Front + Side pair per attack/move** (`N` moves = `2N` clips).
+3. **Lock every prompt with three fixed blocks** (see `docs/arena/reference/nightwatch/run_videos.py`):
+   - **Locked camera header:** *"Locked orthographic front view [or 90-degree side profile facing strictly LEFT], completely static camera, no zoom, no pan, no rotation, no cuts, plain solid light-grey studio background throughout."*
+   - **Locked anatomy guard:** enumerate exact limb, weapon, and silhouette counts from the still and forbid duplicating or spawning extra limbs or props.
+   - **4-phase timing footer:** explicit windows for wind-up `gather` (`0.0–1.3s`), `held silhouette` (`1.3–1.7s`), explosive `strike` (`1.7–2.8s`), and heavy `overshoot + smooth recovery` to neutral planted feet (`2.8–5.0s`); real-time weight, no text, silent.
+
+### Mode B — Colour-coded side mannequin videos (locomotion cycles & transitions)
+
+- **Distinct colours per segment:** give all eight limb segments and both feet far-apart hues so `track.py` never confuses foot with shin or forearm with shin.
+- **Settle the still first:** paint with `gflow run --config` (as `reference-views.mjs` does), verify arm/leg count, and match the game's starting stance width.
+- **Chain clips:** take a clean frame from one clip as the next clip's start so body scale and pace carry over.
+
+### Contact sheet extraction & visual audit
+
+Extract a **4×3 (12-frame) timestamped contact sheet** (`f00 0.00s` … `f11 4.92s`) from every `.mp4` via `ffmpeg`/`ffprobe` (or `cv2`) + PIL (`docs/arena/reference/nightwatch/make_sheet.py`). Open and inspect **every** sheet (delegate batches of 4+ sheets to read-only auditor subagents returning text-only findings).
+
+**Done when** every `.mp4` has an audited 12-frame **contact sheet** with logged 4-phase timestamps (or limb-swap/skip faults) and honest per-clip I2V artifact notes (camera drift, duplicated props/trails, floor shadow bars, abrupt recovery snaps).
 
 ## 2. Numbers
 
-Copy `track.py` and, for a cycle, `cycle.py` from the run's folder; the dive's `track.py` also reads a body that lies down, and its `dive_keys.py` prints key poses. `track.py` prints in how many frames it saw each limb; set its hues (`SEG`) to your mannequin and look at its overlay sheet. `cycle.py` finds the period and averages the strides, but carries the run's own numbers: the range it looks for a period in (23 to 28 frames), the frame of a landing (`t0`), and the height of the mannequin in pixels (529, its head at 101). Set those to your clip, and `tall` in `track.py` too.
+- **Mode A (attacks / creature moves):** read 4-phase timestamps (`gather`, `hold`, `strike`, `recover` in seconds) and key silhouettes from both Front and Side **contact sheets**; note every I2V fault procedural `Rig` code must override.
+- **Mode B (locomotion cycles & transitions):** copy `track.py` and (for cycles) `cycle.py` from `run/` (or `dive/track.py` + `dive_keys.py` for prone/dive motion). Set `SEG` hues, `tall`, period search window, landing frame `t0`, and pixel height to your clip and inspect the overlay sheet. Print frame-by-frame landing/lift-off key poses (`a`, `up_end`, `low_end`, `top`, `low`) from `track.py`'s JSON.
 
-For each transition, list its **key poses**: the frame and second of every landing and lift-off, which foot, and at each one the lean, the height of the head, the knees and the elbows. Print it, frame by frame, from the JSON that `track.py` writes, as `start.py` does for the start. Each limb has `a` (degrees forward of straight down), `up_end` and `low_end`; `top` and `low` are the highest and lowest pixel.
+**Done when** cycles are tables, every attack or transition is a list of timed key poses with seconds, and anything unread from video is marked `"by eye"`.
 
-Done when the cycle is a table, every transition is a list of key poses with seconds, and whatever the video does not show is marked "by eye".
+## 3. Build (gait & transitions)
 
-## 3. Build
-
-Before the first edit, copy `src` and `scripts` to your scratch folder, both at the same moment. That copy is **the code before**; `HEAD` can be older than the uncommitted work you start from.
+Before the first edit, copy `src` and `scripts` to your scratch folder at the same moment (**the code before**; `HEAD` can lag uncommitted work).
 
 | File in `src/ui/campaign/town/` | Holds |
 | --- | --- |
-| `gait.ts` | the cycle's tables, as filmed |
-| `gait-sprint.ts` | the banisher's sprint, as differences from them |
-| `steps.ts` | where a foot is in a walking or running stride |
-| `launch.ts` | the start from a stand, as planned steps |
-| `halt.ts` | the stop, as planned steps |
-| `fist.ts` | the closed hand |
-| `motion.ts` | speed, stride and which transition is on, 60 times a second; for the banisher `scripts/arena/sprint.ts` does this |
-| `pose.ts` | all of it turned into joints |
+| `gait.ts` | filmed cycle tables |
+| `gait-sprint.ts` | banisher sprint deltas |
+| `steps.ts` | foot placement across walk/run strides |
+| `launch.ts` | start from stand, as planned steps |
+| `halt.ts` | stop, as planned steps |
+| `fist.ts` | closed hand shader target |
+| `motion.ts` | 60 Hz speed/stride/transition (`scripts/arena/sprint.ts` for banisher) |
+| `pose.ts` | joint solver |
 
-- **Feet stay planted.** A foot on the ground moves back under the body exactly as fast as the body moves forward. Take the swing of the leg from the video and the way of the standing foot from the game's speed. Hold a landing foot clear until its last 0.07 s: blended early into the pose it lands in, the braking heel skimmed the ground for 16 cm.
-- **A transition is planned steps.** The first stop eased the speed down and blended the feet into the standing pose: 0.6 s, with some 30 cm of sliding on flat soles alone, and the user sent it back. `halt.ts` decides every landing the moment the player lets go, then moves the feet to those places. It takes 1.0 to 1.2 s; the video's takes 1.4.
-- **Time is measured too.** Compare the seconds of each transition with the video's, and tell the user both. How far apart they may be is the user's call, because a short transition trades looks for quick controls, and a long stop carries him further after the key is let go. Until they say, keep the acceleration the game has.
-- **The left foot lands at stride 0 and the right at 0.5.** Footsteps are heard from that.
-- **Everybody shares `pose.ts`.** Make a new `PoseInput` field optional, and let its absence change nothing. The townspeople stay under 1.4 m/s, so whatever begins above walking speed (1.9) reaches the banisher alone.
-- **A new field is passed on in four places**: the call of `puppet.show` in `scripts/arena/bearing.ts` for the game, `gather` in `scripts/town-lab.ts` for photographs, `input` in `scripts/town-film.mjs` for films, and the test that poses him. Where it is missing, you see or test the old movement and nothing complains.
-- **What has no bone is moved in the shader.** Hands have one bone each. `fist.ts` works out where each corner goes, and `people-shaders.ts` blends towards it, normals included, for the paint and the contour alike.
+- **Feet stay planted:** ground foot moves back at exact body speed; hold landing foot clear until the final `0.07 s`.
+- **Transitions are planned steps** (not speed easing). Compare transition seconds with the video and let the user pick responsiveness vs realism; keep existing acceleration until told otherwise.
+- **Left foot lands at stride `0`, right at `0.5`.**
+- **Shared `pose.ts`:** keep new `PoseInput` fields optional with zero effect when omitted (`< 1.4 m/s` townspeople stay untouched by `> 1.9 m/s` sprint rules). Pass new fields through all four call sites (`puppet.show` in `scripts/arena/bearing.ts`, `gather` in `scripts/town-lab.ts`, `input` in `scripts/town-film.mjs`, and the pose test).
+- **Boneless parts deform in shaders** (`fist.ts` + `people-shaders.ts`, normals included).
 
-Done when every key pose from step 2 happens in the code, in its order.
+**Done when** every timed key pose from step 2 occurs in code, in order.
 
-## 4. Check
+## 4. Check (gait & transitions)
 
-**The banisher as the player sees him** is filmed and measured with `scripts/banisher-film.mjs`: [BANISHER.md](BANISHER.md). The script here shows the gait alone, steered by the card game's `motion.ts`, without a weapon and without his sprint. Use it when you change `gait.ts`, `steps.ts`, `launch.ts` or `halt.ts`, then film him in the game as well. Measure sixteen takes that differ in where the stride is. Each command takes about ten seconds:
+Film the banisher in game context with `scripts/banisher-film.mjs` ([BANISHER.md](BANISHER.md)). When editing `gait.ts`, `steps.ts`, `launch.ts`, or `halt.ts`, also run 16 gait takes (~10 s each):
 
 ```
 node scripts/town-film.mjs <folder> --play="0.2 stand, 1.8 run, 1.5 stand"
 node scripts/town-film.mjs --takes --play="0.2 stand, 1.8 run, 1.5 stand"
 ```
 
-`slide` counts heels and balls of the feet, so an even run adds a few centimetres a second: keep the part you judge short.
+Keep judged slices short (`slide` sums heel + ball drift). Photograph other people with `town-capture.mjs` ([PEOPLE.md](PEOPLE.md)).
 
-Photograph anybody else with `town-capture.mjs`, as in [PEOPLE.md](PEOPLE.md).
+1. **Inspect** `sheet.jpg` beside the video **contact sheet**, side and `--view=behind` (`--every=1 --from=<s>` for fast transitions; `town-capture.mjs` for close-ups).
+2. **Vary entry timing:** `--takes` covers 16 stride/release moments; mirror them in the test plus mid-transition reversal, mid-launch release, and `--wall`.
+3. **Regression diff against code before:** import old `pose` from your scratch copy by absolute path and verify `0` bone delta across all `rest` states for speeds `0..1.9` unless changed by request.
+4. **Live check:** `npm run dev`, open a level (`W` + `Shift`; page does not auto-reload; `servePages` in `scripts/lib/town-page.mjs` can dispatch keys; note explicitly if not felt by hand).
+5. Run town tests and `npm run typecheck`.
 
-1. **Look** at `sheet.jpg` beside a sheet of the video, key pose by key pose, from the side and with `--view=behind`. A transition fills three or four pictures of the usual sheet: add `--every=1 --from=<s>`. Take a close-up of a changed part with `town-capture.mjs`.
-2. **Change the moment.** One good moment hides bad ones. For a stop, vary when he lets go; for a start, vary the stride he stands in. `--takes` does both; put the same sixteen into the test. Also cover: off again halfway through, letting go halfway through, and a wall in the way (`--wall`).
-3. **Compare with the code before.** In a throwaway test, import `pose` from your copy by its absolute path (`C:/...`) and compare all `bones` with the new one, for every `rest` at speeds 0 to 1.9. The worst difference is 0, unless the user asked for a change there.
-4. **Play it**: `npm run dev`, then a level at the address it prints, W with Shift held. The page does not reload by itself. Films do not use the game's keys or its camera. A script can press the keys: `servePages` in `scripts/lib/town-page.mjs` opens the page, and its `send` takes `Input.dispatchKeyEvent`. Say that nobody has felt it by hand.
-5. Run the town tests and `npm run typecheck`.
+If a case fails, measure it on **the code before** across all 16 takes before touching assertions; if already failing there, exclude with a comment and report to the user.
 
-When a case fails, measure it on the code before, in all sixteen takes, before you touch the test. A change to one transition shifts the stride in which the next one begins, so a case that passed at one moment by luck can fail through no fault of yours. If the code before is as bad in any take, leave the case out of the test, say so in a comment, and tell the user.
-
-Done when all five have run, and in every take the transition slides less than 6 cm and no point jumps 20 cm in one step. Where a case misses that, it is no worse than before and the user has its numbers: running flat into a wall is one, and going from a walk into a run another.
+**Done when** all five checks have run, every transition take slides `< 6 cm`, and no point jumps `>= 20 cm` in one step (or known exceptions like flat wall impact / walk-to-run are no worse than before and reported numerically).
 
 ## 5. Record
 
-Put videos, readers and prompts into `docs/arena/reference/<movement>/`; a transition goes into the folder of the movement it belongs to. Its README is like the dive's: what came from which clip, what was set by eye, the faults of the clips, and the seconds in the game against the seconds in the video.
+Save videos, stills, runner/sheet scripts, `generation-log.json`, and `sheets/*.jpg` in `docs/arena/reference/<name>/` (transitions go inside their movement's folder). Write `README.md` (pattern: `docs/arena/reference/nightwatch/README.md` or `dive/README.md`) with clips, credit spend, 4-phase timestamps or tables, what was set by eye, honest per-clip I2V faults, and game-vs-video durations.
 
-Done when somebody could measure the tables again from that folder alone. A movement set by eye needs no folder: the comment at the top of its file says so.
+**Done when** another session can reproduce or re-measure the animation from that folder alone. A movement set purely by eye needs no folder (note `"by eye"` at the top of its source file).

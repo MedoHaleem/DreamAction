@@ -1,6 +1,6 @@
 # DreamAction
 
-An action game in eight levels: a banisher goes through a night of his own and fells the nightmares that come up in it. These words name its rules and its picture.
+An action game in nine levels: a banisher goes through a night of his own and fells the nightmares that come up in it. These words name its rules and its picture.
 
 ## Language
 

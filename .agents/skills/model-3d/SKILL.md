@@ -1,46 +1,49 @@
 ---
 name: model-3d
-description: Model, reshape, rig or animate anything in the game - the banisher and how he moves, shoots, loads and falls, nightmares, weapons, townspeople, furniture, vehicles, buildings. Also use for UniRig and HY-Motion, and when painting reference pictures with gflow - flat views, or paint-overs of the town.
+description: Model 3D props, people, creatures or multipart bosses, rig skeletons (UniRig/HY-Motion), animate characters or attacks, generate gflow orthographic viewports, paint-overs or front-and-side animation videos, or build three.quarks visual effects.
 ---
 
-# Modelling from a measured reference
+# Modelling from measured orthographic references
 
-Shape is settled by **numbers**: centimetres read off a flat picture. An eye, yours included, passes a model that is 10% off.
+Shape is settled by **numbers**: centimetres read off **orthographic** views. Every part and every assembly goes through **3 screenshot review passes**, fixing the **ugliest** defect first, before a **fresh critic** signs off.
 
-- **Only pictures wanted?** Follow [REFERENCES.md](REFERENCES.md) to its "Done when" and stop there.
-- **A movement?** Walking, a reload, a blow, a gesture: follow [ANIMATION.md](ANIMATION.md) in place of the steps below. The banisher has [BANISHER.md](BANISHER.md) as well.
-- **Bones?** A new skeleton, a mesh from elsewhere, UniRig or HY-Motion: read [RIGGING.md](RIGGING.md).
-- **A nightmare, or a weapon in the hand?** Read "A creature" in `docs/arena/levels/BUILDING.md`: it says how these steps apply, and which scripts photograph it.
-- **A person, or something worn or carried?** Read [PEOPLE.md](PEOPLE.md) as well: people are rendered, posed and checked differently.
-- **Anything else** is `PaintMesh` calls in `src/ui/campaign/town/*.ts`, placed by `layout.ts`. This draws it alone, flat, from every side, and checks how it is put together:
+- **Only reference pictures wanted?** Follow [REFERENCES.md](REFERENCES.md) to its completion criterion and stop.
+- **Animation or front-and-side attack/movement videos?** Follow [ANIMATION.md](ANIMATION.md) in place of the steps below. The banisher also uses [BANISHER.md](BANISHER.md).
+- **Visual effect?** Always use `three.quarks` and follow [EFFECTS.md](EFFECTS.md) in place of the steps below.
+- **Bones, UniRig, or HY-Motion?** Read [RIGGING.md](RIGGING.md).
+- **Multipart model (boss, creature, or complex assembly)?** Read [MULTIPART.md](MULTIPART.md) before step 1 for kit anchors, parallel workers, seam close-ups, and lockfile-serialized renders.
+- **A nightmare, boss, or held weapon?** Read "A creature" in `docs/arena/levels/BUILDING.md` as well: it covers creature rules, colour grammar, and capture scripts.
+- **A person (`.rhai`) or something worn/carried?** Read [PEOPLE.md](PEOPLE.md) as well: people are rendered, posed, and checked differently.
+
+Single town props are `PaintMesh` calls in `src/ui/campaign/town/*.ts` (placed by `layout.ts`), rendered flat with:
 
 ```
 node scripts/prop-views.mjs <folder> --at=<x>,<z> --radius=<m> --heading=<rad> --high=<m>
 ```
 
-Read a script's opening comment before its first run. Renders, sheets and check photographs go to your scratch folder.
+Read a script's opening comment before its first run. Check `git status` before editing a tracked file; if uncommitted work exists, agree with the user who goes first and keep a backup in your scratch folder. Renders, sheets, and check JSON go to your scratch folder. Commit only when asked.
 
-Before you change a file, check it with `git status`. Uncommitted work in it may be another session's: agree with the user who goes first, and copy the file to your scratch folder. Commit only when the user asks.
+**Editing an existing model:** render it first and record size, triangles, `paint id`, and warnings. Step 2 lists only changed parts and what they touch. Preserve `paint id` (give added parts a look with an explicit `id`; call `mesh.freshId()` for each removed part) so downstream brush strokes stay unchanged. Report unrelated differences and leave them untouched.
 
 ## Steps
 
-**When the thing already exists, keep it.** Render it first and note its size, triangles, paint id and warnings. Step 2 then lists only the parts you will change and the ones they touch, step 3 moves those to their numbers and blocks out what is missing, and the size changes only where you meant it. Report the other differences you find and leave them as they are.
+### 1. Decompose & Reference
 
-### 1. Reference
+Decide single-piece vs **multipart**. For any complex subject (boss, creature, intricate multi-section prop), break it into named parts first ([MULTIPART.md](MULTIPART.md)).
 
-Use the flat views that exist: `docs/campaign/reference/views/<name>/`, or for the banisher `docs/campaign/reference/banisher-front.png`, `-side` and `-back`. Otherwise paint them with [REFERENCES.md](REFERENCES.md).
+Reuse existing **orthographic** views in `docs/campaign/reference/views/<name>/` (or `docs/campaign/reference/banisher-front.png`, `-side`, `-back`). Otherwise paint them with [REFERENCES.md](REFERENCES.md): for a **multipart** build, paint the whole-body viewport set **and** one isolated orthographic set per part.
 
-Done when the flat views meet the "Done when" there. When they cannot be painted, ask the user: wait, or go on from sizes they agree to? If you go on, say so under `settled`; `pair` then has nothing to compare with, and steps 1 and 4 are reported as not done.
+**Done when** every whole-body and per-part view meets [REFERENCES.md](REFERENCES.md)'s completion criterion (every view opened and audited; every fault or view disagreement logged with which view wins). If views cannot be painted, ask the user whether to wait or proceed from agreed sizes; if proceeding, log them under `settled` and report step 1 and `pair` checks as not done.
 
-### 2. Numbers
+### 2. Numbers & Shared Anchors
 
-Read sizes off the views:
+Measure centimetres off orthographic views:
 
 ```
 python scripts/compare-views.py read <view> --height <m> --up 8,45 --across=-20,0
 ```
 
-Write them to `parts.json` beside the views, in centimetres on the thing's own axes:
+Write them to `parts.json` beside the views, in centimetres on the subject's axes:
 
 ```json
 {
@@ -56,57 +59,55 @@ Write them to `parts.json` beside the views, in centimetres on the thing's own a
 }
 ```
 
-- `side` runs to the thing's own left, which is right in the front view. `front` runs forward: when the side view faces **left**, as those under `views/` do, flip the sign you read there; when it faces right, as `banisher-side.png` does, keep it and give `pair` `--mirror`.
-- Zero is the point on the ground that the thing is placed by: `--at`, or x = z = 0 in a person's `.rhai`. `read` counts from the middle of the outline instead, which is another point where one side sticks out. To find the difference, `read` your own render at a part whose place you know from the code.
-- Take side and up from the front view, front from the side view. A part that leans, tapers or bends gets `rows`, and a round one `rows [up, radius]`. A mirrored pair is written once.
-- Colours stay the town's own (`C` in `kit.ts`; for a person, the top of the `.rhai`). Report one that differs from the views, and change it when the user asks.
-- A size that no picture shows comes from the user.
+- `+side` runs to the subject's left (right in front view). `+front` runs forward: flip the sign read from left-facing side views (`views/`); keep the sign and pass `--mirror` to `pair` for right-facing side views (`banisher-side.png`).
+- Zero is the ground placement anchor (`--at` or `.rhai` origin). `read` measures from the outline midpoint instead; calibrate the offset on an asymmetric render against a known code coordinate.
+- Read `side` and `up` from front, `front` from side. Tapered/leaning parts use `rows`; round parts use `rows [up, radius]`; mirrored pairs are written once.
+- Keep colours within the project's palette (`C` in `kit.ts`, `.rhai` header, or creature colour grammar). Report view-vs-palette mismatches and change only when asked. Any dimension absent from views comes from the user.
+- For **multipart** builds, lock shared joint anchors (`JOINTS`), shared palette/finish tokens, and per-part + total triangle budgets in `<name>-kit.ts` before modeling any part ([MULTIPART.md](MULTIPART.md)).
 
-Done when every part visible in any view is listed (for an existing thing, those you change and those they touch), every fault noted in step 1 is a line under `settled`, and the user has said yes to the list. A wrong number costs one line here and a rebuild later.
+**Done when** every visible part (for an existing model, changed parts and what they touch) is listed in `parts.json`, every step 1 fault is in `settled`, shared kit anchors/budget are locked (if multipart), and the user approves the list.
 
-### 3. Blockout
+### 3. Model Each Part — 3 Ugliest-First Review Passes
 
-First look up what leans on the thing: hips and hands that rest on it (`SEAT` and `handGoal` in `pose.ts`), what stands on it, its solid in `layout.ts`, the limits in `town.test.ts`.
+- **Single-piece prop:** check callers first (`SEAT`/`handGoal` in `pose.ts`, `layout.ts` solid, `town.test.ts` limits), block out every part at its numbers (so total height scales `compare-views.py` accurately) to within 1 cm of `parts.json`, then refine one part at a time.
+- **Multipart model:** build each part independently in its own module against its per-part orthographic views and shared kit anchors (parallel scoped workers allowed when the workshop renderer serializes Chrome via lockfile; see [MULTIPART.md](MULTIPART.md)).
 
-Keep the `paint id` that `prop-views.mjs` prints as it was, because another one changes the brush strokes of everything built after the thing. Every `box`, `turnedBox`, `lathe`, `bar` or `wire` whose look has no `id` takes one: give added parts a look that has one, and call `mesh.freshId()` for each one you remove.
+Run **3 distinct visual review passes (`pass1`, `pass2`, `pass3`)** on every part:
 
-Then build every part at once as its plainest shape, at its numbers. The measuring tool scales by total height, so a half-built thing measures wrong.
+1. Render orthographic views (`front`, `side`, `back`, `three-quarter`), a **6-angle painted turnaround sheet** (`painted-sheet.png`), and metrics (`check.json`: cm bounds, triangle count, bones, lowest Y). For outline checks against reference views, run:
+   ```
+   python scripts/compare-views.py pair <reference> <render> --height <m> --tolerance 1.5 --sheet <sheet>.png
+   ```
+   Use `--between <lo>,<hi>` to isolate one part's height band; default 3% tolerance is loose for single parts.
+2. Open and inspect every rendered screenshot (compare silhouette panels for interior details `pair` cannot see).
+3. Name the **ugliest** defect visible (broken silhouette, boxy primitive, floating/clipping mount, wrong shading/colour, >1–2 cm drift) and fix it — plus measured `pair` deltas — then re-render into the next pass folder.
 
-Done when the bounding size matches `parts.json` to 1 cm.
+**Done when** every part has completed all 3 passes (`pass1`, `pass2`, `pass3` saved in scratch), matches `parts.json` bounds, fits its triangle budget, and typechecks cleanly (`tsc` exit `0`). If visible faults remain after pass 3, show the user the pass-3 sheet and what is still off.
 
-### 4. One part at a time
+### 4. Assemble & 3-Pass Fresh Critic Review
 
-Refine one part, render, and measure front, side and back against the reference:
+Assemble all parts on the shared anchors/skeleton. Render full orthographic views, 6-angle `painted-sheet.png`, a **6-panel seam close-up sheet** (`seams-sheet.png` covering every inter-part junction; see [MULTIPART.md](MULTIPART.md)), and `check.json`.
 
-```
-python scripts/compare-views.py pair <reference> <render> --height <m> --tolerance <cm> --sheet <sheet>.png
-```
+Run **3 assembly review passes** with a **fresh critic** — a read-only subagent given only the reference views, assembled renders, turnaround + seam sheets, and `check.json`, with nothing about how you built it:
 
-Each place it prints is missing or extra, with both shapes in centimetres at that height. Fix those numbers and measure again. Without `--tolerance` it allows 3% of the height, which suits a whole figure and is loose for one part: 1 to 2 cm finds more. `--between 60,95` judges only that band of heights, so that the rest does not bury the part you are on.
+1. Ask the **fresh critic** for `ACCEPT` or `REJECT` and up to 5 problems, **ugliest/worst first**, each naming the view/seam and the concrete fix (cm offset, clearance, curve spacing, material, or tri cut).
+2. Fix every blocking/ugliest defect, re-render, re-typecheck, and submit the next pass until all 3 passes complete.
 
-It sees filled outlines only. For a belt or a button, compare the first two pictures on the sheet. The top and three-quarter views are for looking.
+**Done when** all of these hold:
 
-Done when no place is left on that part and the first two pictures of the sheet show the same shape there, or after three rounds. After the third, show the user the sheet and what is still off.
+- All 3 assembly review passes have completed and the final **fresh critic** verdict is `ACCEPT` (or remaining trade-offs are shown to the user with reasons).
+- Bounding size matches `parts.json` to 1 cm; before/after triangle counts are reported and within cap.
+- Zero unaddressed `CUT OFF?`, `LOOSE`, `FLOATS`, `SUNK`, or `lowest < 0` warnings.
+- `compare-views.py pair` is within tolerance in front, side, and back, or every residual difference is justified in `settled` / user-approved.
+- In-place check and tests pass:
+  - Town props: `node scripts/town-capture.mjs <folder> close '{"shot":{"eye":[-16.4,1.5,4.2],"at":[-14.55,0.5,2.05],"fov":40}}' player '{"hero":[-15.2,0.4,0.45]}'` and `node node_modules/vitest/vitest.mjs run src/ui/campaign/town`.
+  - Nightmares/bosses: `node node_modules/typescript/bin/tsc -p scripts/levels/tsconfig.json --noEmit` exits `0` (plus `levels-views.mjs`, shape, and motion tests from `BUILDING.md` once wired).
+  - Report any check that could not run as not done.
 
-### 5. Assembly
+### 5. Reference Videos & Handoff (when animating)
 
-Render every view once more. Done when all of these hold:
-
-- The size still matches `parts.json` to 1 cm. `pair` cannot see this. Note the triangle count before and after for the user.
-- `prop-views.mjs` prints no `CUT OFF?`, `LOOSE`, `FLOATS` or `SUNK` line, or you looked and can say why it is meant or that it was there before.
-- `pair` is within tolerance in front, side and back, or each place left is explained by a line under `settled` or a choice the user made.
-- Photographed in place, from close by and with the player's own camera (`hero`: x, z, heading), it faces the right way, meets the ground and cuts into nothing beside it. This opens a hidden Chrome or Edge:
-  `node scripts/town-capture.mjs <folder> close '{"shot":{"eye":[-16.4,1.5,4.2],"at":[-14.55,0.5,2.05],"fov":40}}' player '{"hero":[-15.2,0.4,0.45]}'`
-- `node node_modules/vitest/vitest.mjs run src/ui/campaign/town` passes.
-
-A check that could not run is reported as not done.
-
-### 6. Critic
-
-Give a fresh subagent the reference views, your renders and the sheets, and nothing about how you built it. Ask for at most five problems, worst first, each naming the view and the fix as a number.
-
-Done when each problem is fixed, or shown to the user with the reason it stays.
+When the finished assembly needs attack or movement animations, render clean `16:9` neutral-studio orthographic **front** and **side** starting stills from the assembled model and continue in [ANIMATION.md](ANIMATION.md).
 
 ## Corrections
 
-When the user corrects a model, change its `parts.json`: the number, or a line under `settled`. Add a line here only when the correction holds for other models too, and merge it into one that already says something close.
+When the user corrects a model, update its `parts.json` (the number, or a line under `settled`). Add a rule here or in [MULTIPART.md](MULTIPART.md) only when it holds for future models too, merging it into an existing rule rather than duplicating.
