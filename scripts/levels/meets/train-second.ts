@@ -104,8 +104,8 @@ export const secondMeet: Meet = {
             break;
         }
       },
-      show({ t, clock }) {
-        vfx.show(t, clock);
+      show({ t, dt }) {
+        vfx.show(t, dt);
       },
       hide() {
         vfx.hide();

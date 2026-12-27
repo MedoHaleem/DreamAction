@@ -2,21 +2,25 @@ import * as THREE from "three";
 import type { V3 } from "../../../src/arena/banisher";
 import { hasPiece } from "../../../src/levels/boss";
 import { doorAt, draftOf, flameOf, REACH, rushedBy, type StokerOwn, sweepAt, TIMES, twistAt, type Valve, VALVES } from "../../../src/levels/foes/stoker";
-import { hookAngleAt, UNCOUPLED_REACH, UNCOUPLED_TIMES } from "../../../src/levels/foes/stoker-second";
+import { UNCOUPLED_REACH, UNCOUPLED_TIMES } from "../../../src/levels/foes/stoker-second";
 import { footing } from "../../../src/levels/ground";
 import { doingOf } from "../../../src/levels/meet";
 import { ahead, type Foe, type World, type Zone } from "../../../src/levels/world";
-import { blend, hex, PaintMesh, type Rgb, scale, type Vec3 } from "../../../src/ui/campaign/town/mesh";
-import { createHerd } from "../../arena/creatures/herd";
-import { lerp, loft, type Moment, Rig, smooth } from "../../arena/creatures/rig";
-import type { Effects, Kit, Thing } from "../things";
+import { hex, PaintMesh, type Rgb, type Vec3 } from "../../../src/ui/campaign/town/mesh";
+import { lerp, Rig, smooth } from "../../arena/creatures/rig";
+import type { Effects } from "../things";
 import { ACTS, BLOWS, knocksAt, LIT, pose, STAMPS, WALK, wornAt } from "./stoker-acts";
 import { BONES, COALS, J } from "./stoker-body";
+import { bursts, burns, fireOf, lot, spread } from "./stoker-fire";
 import { iron, lump, plain } from "./stoker-forge";
+import { createEngine, DIES } from "./stoker-second-effects";
 
-/** The Stoker's fire, coals, steam and smoke, its marks on the floor and its sounds. Ember where it hurts; steam is pale, so its outline stays red. */
+/**
+ * The Stoker's fire, coals, steam and smoke, its marks on the floor and its sounds. Ember where it hurts; steam is pale, so its outline stays red.
+ * Whatever burns or blows is `three.quarks` (`stoker-fire.ts`); boxes only draw the edges of a danger and what stays on the floor.
+ */
 
-const [EMBER, HOT, CORE, SMOKE, SOOT, STEAM, DUST, CRACK, FURROW] = ["#ff4a22", "#ff6a30", "#ffd08a", "#4a5273", "#20223a", "#c9d6e4", "#aab2cc", "#1b1a2c", "#34345e"].map(hex) as [Rgb, Rgb, Rgb, Rgb, Rgb, Rgb, Rgb, Rgb, Rgb];
+const [EMBER, HOT, SOOT, DUST, CRACK, FURROW] = ["#ff4a22", "#ff6a30", "#20223a", "#aab2cc", "#1b1a2c", "#34345e"].map(hex) as [Rgb, Rgb, Rgb, Rgb, Rgb, Rgb];
 const dice = (a: number, b = 0): number => {
   const v = Math.sin(a * 127.1 + b * 311.7) * 43758.5453;
   return v - Math.floor(v);
@@ -35,105 +39,30 @@ function cracks(w: World, at: { x: number; y: number; z: number }, r: number): P
   return { r, seed, holds };
 }
 const i5 = (): number => Math.floor(Math.random() * 5);
-const spread = (much: number): number => (Math.random() - 0.5) * 2 * much;
 
-/** Rounds off a mesh: normals run on over its edges, and every corner has a colour of its own, so that no facet shows. */
-function softened(mesh: PaintMesh, paint: (at: Vec3, up: number) => Rgb): PaintMesh {
-  const { data } = mesh;
-  const key = (i: number): string => [0, 1, 2].map((k) => Math.round(data[i + k]! * 2000)).join();
-  const sums = new Map<string, [number, number, number]>();
-  for (let i = 0; i < data.length; i += 14) {
-    const sum = sums.get(key(i)) ?? [0, 0, 0];
-    for (const k of [0, 1, 2] as const) sum[k] += data[i + 3 + k]!;
-    sums.set(key(i), sum);
-  }
-  for (let i = 0; i < data.length; i += 14) {
-    const sum = sums.get(key(i))!;
-    const long = Math.hypot(...sum) || 1;
-    const color = paint([data[i]!, data[i + 1]!, data[i + 2]!], sum[1] / long);
-    for (const k of [0, 1, 2] as const) [data[i + 3 + k], data[i + 6 + k]] = [sum[k] / long, color[k]];
-  }
-  return mesh;
-}
-/** Like a thing of the page, but without the dark line round it: fire and steam have no edge. */
-function edgeless(kit: Kit, mesh: PaintMesh, most: number): Pick<Thing, "clear" | "put" | "show"> {
-  const still: Moment = { act: "idle", t: 0, time: 0, seed: 0, way: 0, speed: { ahead: 0, left: 0 } };
-  const herd = createHerd(kit.view, {
-    name: "stoker-air", height: 1, shadow: 0, bones: [{ name: "all", at: [0, 0, 0] }], parts: () => [{ bone: "all", mesh, thick: 0 }], acts: { idle: { seconds: 1, loops: true } },
-    pose: () => {}, glow: () => ({ weak: 1, threat: 1, gone: 0 }),
-  }, most);
-  return { clear: herd.clear, put: (at, flash) => herd.put(at, still, flash), show: herd.show };
-}
-/** A tongue of fire on its way along +y, 1 m long: a lick with a bend in it, drawn out to a point. The one inside is pale, the ones round it are ember. */
-function tongueMesh(own: number, inside: boolean): PaintMesh {
-  const mesh = new PaintMesh();
-  const rows = [[-0.5, 0.02], [-0.36, 0.42], [-0.16, 0.74], [0.06, 0.78], [0.28, 0.58], [0.5, 0.34], [0.72, 0.15], [0.95, 0.01]] as const;
-  loft(mesh, rows.map(([up, r]) => Array.from({ length: 7 }, (_, i): Vec3 => {
-    const a = (i / 7) * Math.PI * 2;
-    // Flat like a stroke of a brush, and bent to one side.
-    const bow = Math.sin((up + 0.5) * 4.2 + own) * 0.55;
-    return [Math.sin(a) * r + bow, up, Math.cos(a) * r * 0.5 + bow * 0.3];
-  })), { color: HOT, glow: inside ? 1.3 : 1 });
-  const [root, belly, tip] = inside ? [CORE, CORE, HOT] : [HOT, scale(EMBER, 0.85), scale(EMBER, 0.42)];
-  return softened(mesh, ([x, y]) => blend(blend(root, belly, smooth(-0.4, -0.05, y)), tip, smooth(0.05, 0.75, y + 0.25 * Math.sin(x * 4 + own))));
-}
-/** A flame that stands on the floor, 1 m high. */
-function flameMesh(own: number): PaintMesh {
-  const mesh = new PaintMesh();
-  const rows = [[0, 0.2], [0.18, 0.3], [0.42, 0.2], [0.7, 0.1], [1, 0.01]] as const;
-  loft(mesh, rows.map(([up, r], row) => Array.from({ length: 6 }, (_, i): Vec3 => {
-    const a = ((i + row * 0.4) / 6) * Math.PI * 2;
-    const bow = Math.sin(up * 4 + own) * 0.09;
-    return [Math.sin(a) * r + bow, up, Math.cos(a) * r * 0.8 + bow * 0.5];
-  })), { color: HOT, glow: 1.2 });
-  return softened(mesh, ([, y]) => blend(blend(CORE, HOT, smooth(0.05, 0.35, y)), EMBER, smooth(0.3, 0.75, y)));
-}
-/** A cloud, 1 m to its rim: a few round heads grown together, pale above and cool below. */
-function puffMesh(color: Rgb, own: number): PaintMesh {
-  const mesh = new PaintMesh();
-  const [ROWS, SIDES] = [6, 9];
-  const heads = Array.from({ length: 6 }, (_, i): Vec3 => {
-    const [up, a] = [1 - (2 * (i + 0.5)) / 6, i * 2.4 + own];
-    return [Math.sin(a) * Math.sqrt(1 - up * up), up, Math.cos(a) * Math.sqrt(1 - up * up)];
-  });
-  loft(mesh, Array.from({ length: ROWS + 1 }, (_, r) => Array.from({ length: SIDES }, (_, i): Vec3 => {
-    const [tip, a] = [Math.PI * (1 - (r + 0.12) / (ROWS + 0.24)), ((i + r * 0.5) / SIDES) * Math.PI * 2];
-    const way: Vec3 = [Math.sin(tip) * Math.sin(a), Math.cos(tip), Math.sin(tip) * Math.cos(a)];
-    const near = Math.max(...heads.map((h) => h[0] * way[0] + h[1] * way[1] + h[2] * way[2]));
-    const far = 0.62 + 0.38 * smooth(0.62, 0.98, near);
-    return [way[0] * far, way[1] * far * 0.9, way[2] * far];
-  })), { color });
-  return softened(mesh, (at, up) => {
-    const deep = smooth(0.95, 0.6, Math.hypot(...at));
-    return scale(blend(color, SMOKE, 0.12 + 0.4 * smooth(0.3, -0.9, up) + 0.3 * deep), 0.92 + 0.22 * up);
-  });
-}
 function coalMesh(): PaintMesh {
   const mesh = new PaintMesh();
   lump(mesh, [0, 0, 0], 0.24, 80, iron({ light: -0.36, rust: 0 }), { mesh, coat: (at, facing) => ({ ...plain("#ff4a22")(at, facing), glow: 1.6 }), share: 0.6 });
   return mesh;
 }
 
-/** Clouds and marks know the second of the dream they began in, so that they are the same however often pictures come. */
-interface Puff { x: number; y: number; z: number; vx: number; vy: number; vz: number; born: number; lasts: number; size: number; grows: number; smoke: boolean; seed: number }
+/** Marks know the second of the dream they began in, so that they are the same however often pictures come. */
 interface Scar { x: number; y: number; z: number; born: number; r: number; seed: number; holds: readonly number[] }
 /** Where the plough went, from one place to another; and where the fire touched the floor. */
 interface Furrow { foe: number; from: V3; to: V3; heading: number; born: number; seed: number; }
 interface Scorch { at: V3; turn: number; born: number }
-interface Dying { id: number; phase: number; x: number; y: number; z: number; heading: number; born: number; t: number }
+interface Dying { id: number; form: number; phase: number; x: number; y: number; z: number; heading: number; born: number; t: number }
 /** What it was at in the last picture, so that a sound comes once. */
-interface Last { act: string; t: number; phase: number; steps: number; idle: number }
+interface Last { act: string; t: number; form: number; phase: number; steps: number; idle: number }
 
 export const effects: Effects = (kit) => {
   const { quick } = kit;
-  const [licks, hearts, flamesA, flamesB, coals, steam, smoke] = [
-    edgeless(kit, tongueMesh(1, false), 200), edgeless(kit, tongueMesh(4, true), 90), edgeless(kit, flameMesh(1), 80), edgeless(kit, flameMesh(3), 80), kit.thing(coalMesh(), 16), edgeless(kit, puffMesh(STEAM, 1), 240), edgeless(kit, puffMesh(SMOKE, 2), 50),
-  ];
-  const all = [licks, hearts, flamesA, flamesB, coals, steam, smoke];
+  const coals = kit.thing(coalMesh(), 16);
+  const fire = fireOf(kit);
+  const { flame, jet, core, spark, steam, smoke } = fire;
+  const engine = createEngine(kit, fire);
   const rig = new Rig(BONES);
   const [place, turn, spin, size, pos] = [new THREE.Matrix4(), new THREE.Euler(0, 0, 0, "YXZ"), new THREE.Quaternion(), new THREE.Vector3(), new THREE.Vector3()];
-  const [upward, way, roll] = [new THREE.Vector3(0, 1, 0), new THREE.Vector3(), new THREE.Quaternion()];
-  let puffs: Puff[] = [];
   let scars: Scar[] = [];
   let furrows: Furrow[] = [];
   let scorched: Scorch[] = [];
@@ -144,15 +73,12 @@ export const effects: Effects = (kit) => {
   let vents: { foe: number; side: 1 | -1; born: number }[] = [];
   const before = new Map<number, Last>();
   let second = 0;
+  /** Seconds since the last picture, and where the stream of fire ended in it. */
+  let since = 0;
+  let ended: V3 | null = null;
 
-  const puff = (at: V3, speed: V3, own: Pick<Puff, "lasts" | "size" | "grows" | "smoke">): void => {
-    if (puffs.length < 140) puffs.push({ x: at[0], y: at[1], z: at[2], vx: speed[0], vy: speed[1], vz: speed[2], born: second, seed: Math.random() * 9, ...own });
-  };
-  const fire = (x: number, y: number, z: number, high: number, wide: number, clock: number, seed: number): void => {
-    const lick = 1 + 0.28 * Math.sin(clock * 13 + seed * 5) + 0.14 * Math.sin(clock * 23 + seed * 9);
-    place.compose(pos.set(x, y, z), spin.setFromEuler(turn.set(0.14 * Math.sin(clock * 7 + seed), seed * 2.3 + clock, 0.14 * Math.cos(clock * 8 + seed * 2))), size.set(wide, high * lick, wide));
-    (Math.floor(seed) % 2 ? flamesA : flamesB).put(place);
-  };
+  const puff = (at: V3, speed: V3, own: { lasts: number; size: number; grows: number; smoke: boolean }): void =>
+    (own.smoke ? smoke : steam).add(at, speed, own.lasts, (own.size + own.grows) * 2.1, Math.random() * 6);
 
   // ---------- Marks on the floor ----------
 
@@ -214,21 +140,33 @@ export const effects: Effects = (kit) => {
     const on = zone.t - zone.warn;
     const left = smooth(0, 0.15, on) * (1 - smooth(zone.lasts - 0.7, zone.lasts, on));
     hoop([zone.x, zone.y + 0.02, zone.z], zone.r!, 0.09, EMBER, 0.9 * left, 12);
+    if (left < 0.03) return;
+    core.add([zone.x, zone.y + 0.15, zone.z], [0, 0.2, 0], 0.2, zone.r! * 1.7 * left, 0, 0.3);
     for (let i = 0; i < 7; i++) {
       const [a, far] = [dice(i, zone.id) * 6.28, i === 0 ? 0 : zone.r! * (0.25 + 0.55 * dice(zone.id, i))];
-      fire(zone.x + Math.sin(a) * far, zone.y, zone.z + Math.cos(a) * far, (0.95 - 0.5 * (far / zone.r!)) * left + 0.01, 0.9 * left + 0.01, clock, zone.id + i);
+      burns(fire, [zone.x + Math.sin(a) * far, zone.y, zone.z + Math.cos(a) * far], (1.05 - 0.5 * (far / zone.r!)) * left, 0.5, since);
     }
   };
   /** The blow runs outwards through the ground: a wall of short flames, low enough to leap over. */
-  const wave = (zone: Zone, clock: number): void => {
+  const wave = (zone: Zone): void => {
     const r = (zone.r! + zone.inner!) / 2;
     const left = 1 - smooth(zone.lasts - 0.3, zone.lasts, zone.t - zone.warn);
     hoop([zone.x, zone.y + 0.04, zone.z], zone.r!, 0.12, EMBER, 1.7 * left, 34);
     hoop([zone.x, zone.y + 0.03, zone.z], zone.inner!, 0.07, HOT, 1.1 * left, 26);
-    const count = Math.min(54, Math.round(10 + r * 6));
-    for (let i = 0; i < count; i++) {
-      const a = (i / count) * Math.PI * 2 + zone.id;
-      if (holds(zone.x + Math.sin(a) * r, zone.y, zone.z + Math.cos(a) * r)) fire(zone.x + Math.sin(a) * r, zone.y, zone.z + Math.cos(a) * r, (0.55 + 0.25 * dice(i, zone.id)) * left + 0.01, 0.9, clock, i);
+    if (left < 0.03) return;
+    // The flames run with it. None goes on for longer than it hurts, and none runs out over an edge.
+    const fast = zone.grows ?? 0;
+    const more = zone.warn + zone.lasts - zone.t;
+    for (let i = lot(90 + r * 95, since); i > 0; i--) {
+      const [a, out, size] = [Math.random() * Math.PI * 2, lerp(zone.inner!, zone.r!, Math.random()), (0.75 + 0.5 * Math.random()) * (0.4 + 0.6 * left)];
+      const lasts = Math.min(more + 0.05, 0.16 + Math.random() * 0.14);
+      const [s, c] = [Math.sin(a), Math.cos(a)];
+      const at: V3 = [zone.x + s * out, zone.y + size * 0.36, zone.z + c * out];
+      if (!holds(at[0], zone.y, at[2])) continue;
+      const runs = holds(at[0] + s * fast * lasts, zone.y, at[2] + c * fast * lasts) ? fast : 0;
+      flame.add(at, [s * runs, 0.8 + Math.random() * 0.8, c * runs], lasts, size, spread(0.3));
+      if (i % 4 === 0) spark.add(at, [s * (runs * 0.7 + 1), 2 + Math.random() * 2.4, c * (runs * 0.7 + 1)], 0.3 + Math.random() * 0.25, 0.08);
+      if (i % 6 === 0) core.add(at, [s * runs, 0, c * runs], lasts, 0.9, 0, 0.45);
     }
   };
 
@@ -249,6 +187,27 @@ export const effects: Effects = (kit) => {
       box: ([[-0.36, 3.02, -0.4], [0.02, 3.06, -0.34], [0.38, 3.02, -0.46], [-0.2, 3.04, -0.86], [0.24, 3.04, -0.9]] as const).map((at) => world("box", at)),
     };
   };
+  /** The second form tears open, comes down, and goes out. */
+  const engineDies = (one: Dying, was: number, dream: number, dt: number): void => {
+    const now = (sec: number): boolean => was < sec && one.t >= sec;
+    engine.dies(one, one.id, one.t, now, dream, dt);
+    if (now(DIES.tears)) {
+      sound("phone-blast", one, 2, 0.7);
+      sound("boss-land", one, 1.6, 0.6);
+      sound("boss-snap", one, 1.8, 0.6);
+      kit.shake(2);
+    }
+    if (now(1.95)) sound("boss-creak", one, 1.2, 0.5);
+    if (now(DIES.falls)) {
+      sound("pursuer-slam", one, 1.6, 0.6);
+      kit.burst([one.x, one.y + 0.1, one.z], 14, DUST, 4, 0.1);
+      kit.shake(0.9);
+    }
+    if (now(DIES.out)) {
+      sound("fizzle", one, 1.6, 0.6);
+      sound("boss-slump", one, 1.4, 0.8);
+    }
+  };
   const sound = (name: string, foe: { x: number; y?: number; z: number }, loud: number, pace: number): void => kit.sound(name, { x: foe.x, y: foe.y ?? 0, z: foe.z }, loud, pace);
   const spout = (at: V3, heading: number, side: number, much: number): void => {
     // Out to the side in a cone, and up at its end.
@@ -265,71 +224,16 @@ export const effects: Effects = (kit) => {
     const from = old?.act === act && old.t <= t ? old.t : 0;
     const now = (sec: number): boolean => at !== undefined && from < sec && t >= sec;
     if (foe.own.form === 1) {
-      // Form 2 ("The Uncoupled Engine"): ambient smokestack/wing steam, driving-wheel footsteps, and attack trails/SFX.
-      const floor = foe.y + 0.03;
-      const stackL = ahead(foe, -0.25, 0.34, 3.92);
-      const stackR = ahead(foe, -0.25, -0.34, 3.92);
-      const coreAt = ahead(foe, 0.25, 0, 2.74);
-      const busy = act === "meltdownVent" || act === "railCharge" || act === "cinderBarrage" || act === "uncoupled-stagger" ? 2.4 : 1.1;
-      if (Math.random() < dt * 7 * busy) {
-        const s = Math.random() < 0.5 ? stackL : stackR;
-        puff([s.x, s.y, s.z], [spread(0.35), 1.45 + Math.random() * 0.65 * busy, spread(0.35)], { lasts: 1.25, size: 0.12, grows: 0.38, smoke: Math.random() < 0.65 });
-      }
-      if (Math.random() < dt * 4 * busy) {
-        const s = Math.random() < 0.5 ? stackL : stackR;
-        kit.burst([s.x, s.y, s.z], 1, HOT, 2.1, 0.055, 1);
-      }
       const rolling = act === "uncoupled-walk" || (act === "railCharge" && t > UNCOUPLED_TIMES.railCharge.goes && t < UNCOUPLED_TIMES.railCharge.sticks);
       const steps = rolling ? Math.floor(foe.way / 1.1) : (old?.steps ?? 0);
       if (old && old.act === act && steps !== old.steps && rolling) {
         const fast = act === "railCharge";
         sound("pursuer-step", foe, fast ? 1.85 : 1.2, fast ? 0.92 : 0.72);
-        kit.burst([foe.x + spread(0.55), floor + 0.08, foe.z + spread(0.55)], fast ? 6 : 3, fast ? HOT : DUST, fast ? 4.2 : 2.1, 0.07);
+        kit.burst([foe.x + spread(0.55), foe.y + 0.11, foe.z + spread(0.55)], fast ? 6 : 3, fast ? HOT : DUST, fast ? 4.2 : 2.1, 0.07);
         kit.shake(fast ? 0.42 : 0.16);
       }
-      if (act === "hookSweep") {
-        const { sweep, ends } = UNCOUPLED_TIMES.hookSweep;
-        if (t >= sweep && t < ends + 0.12) {
-          const head = hookAngleAt(t);
-          const tail = hookAngleAt(Math.max(sweep, t - 0.08));
-          const thin = 1 - smooth(ends, ends + 0.12, t);
-          for (let i = 0; i < 4; i++) {
-            quick.hoop([foe.x, foe.y + 1.45 + i * 0.16, foe.z], UNCOUPLED_REACH.hook.far - 0.2 - i * 0.28, (0.18 - i * 0.03) * thin, i % 2 ? CORE : HOT, 1.5 * thin, 10, foe.heading + Math.min(head, tail), foe.heading + Math.max(head, tail));
-          }
-          const tip = ahead(foe, Math.cos(head) * UNCOUPLED_REACH.hook.far, Math.sin(head) * UNCOUPLED_REACH.hook.far, 1.6);
-          if (Math.random() < 0.85) kit.burst([tip.x, tip.y, tip.z], 2, HOT, 3.8, 0.07);
-        }
-      } else if (act === "railCharge") {
-        const { goes, sticks } = UNCOUPLED_TIMES.railCharge;
-        if (now(goes)) sound("pursuer-charge", foe, 1.9, 0.85);
-        if (t > goes && t < sticks) {
-          const spark = ahead(foe, 0.2, spread(0.65), 0.12);
-          kit.burst([spark.x, spark.y, spark.z], 2, HOT, 4.8, 0.07);
-        }
-        if (now(sticks)) {
-          sound("stone", foe, 1.6, 0.65);
-          kit.burst([foe.x, floor + 0.1, foe.z], 16, HOT, 5.2, 0.09);
-        }
-      } else if (act === "pistonVault") {
-        const { jumps, lands } = UNCOUPLED_TIMES.pistonVault;
-        if (now(jumps)) {
-          sound("boss-rise", foe, 1.6, 1.05);
-          kit.burst([foe.x, floor + 0.12, foe.z], 18, STEAM, 5.4, 0.12);
-          kit.shake(0.55);
-        }
-        if (t > jumps && t < lands && Math.random() < dt * 35) kit.burst([coreAt.x, coreAt.y, coreAt.z], 2, HOT, 3.6, 0.07);
-      } else if (act === "meltdownVent") {
-        const { bursts } = UNCOUPLED_TIMES.meltdownVent;
-        if (now(0.25)) sound("windup", foe, 1.6, 0.55);
-        if (t < bursts && Math.random() < dt * 36) kit.burst([coreAt.x + spread(0.6), coreAt.y + spread(0.6), coreAt.z + spread(0.6)], 2, CORE, 3.2, 0.06);
-      } else if (act === "uncoupled-stagger") {
-        if (now(0.08)) {
-          sound("boss-land", foe, 1.6, 0.75);
-          kit.burst([coreAt.x, coreAt.y, coreAt.z], 18, CORE, 5.4, 0.09);
-        }
-        if (t < 2.2 && Math.random() < dt * 14) puff([coreAt.x, coreAt.y, coreAt.z], [spread(0.6), 1.4, spread(0.6)], { lasts: 0.9, size: 0.14, grows: 0.42, smoke: false });
-      }
-      before.set(foe.id, { act, t, phase: foe.own.phase, steps, idle: 0 });
+      engine.show(foe, act, t, now, dream, dt);
+      before.set(foe.id, { act, t, form: 1, phase: foe.own.phase, steps, idle: 0 });
       return;
     }
     const p = placesOf(foe, act, t, dream, foe.id, foe.own.phase, foe);
@@ -347,8 +251,8 @@ export const effects: Effects = (kit) => {
     if (worn > 0.5 && Math.random() < dt * 3 * worn) puff(p.crack, [Math.sin(foe.heading + 0.95) * 3 + spread(0.4), 0.3, Math.cos(foe.heading + 0.95) * 3 + spread(0.4)], { lasts: 0.5, size: 0.05, grows: 0.22, smoke: false });
     if (worn > 1) {
       const high = smooth(1, 2, worn);
-      p.box.forEach((at, i) => fire(at[0], at[1], at[2], (0.5 + 0.35 * dice(i, 4)) * high, 0.75 * high, clock, i + 0.4));
-      fire(p.chimney[0], p.chimney[1] - 0.06, p.chimney[2], 0.55 * high, 0.55 * high, clock, 7);
+      p.box.forEach((at, i) => burns(fire, at, (0.6 + 0.35 * dice(i, 4)) * high, 0.4, dt));
+      burns(fire, p.chimney, 0.7 * high, 0.25, dt);
       if (Math.random() < dt * 5) kit.burst(p.box[i5()]!, 1, HOT, 1.8, 0.06, 1);
     }
     const drags = worn > 1.5 && (act === "walk" || act === "idle") && foe.pace.ahead > 0.4;
@@ -479,9 +383,16 @@ export const effects: Effects = (kit) => {
           quick.beam(onFloor(a + (b - a) * near, 0.9), onFloor(a + (b - a) * near, REACH.shovel), 0.06, HOT, glow * 0.8);
         } else if (t < ends + 0.1) {
           // What the blade leaves in the air.
-          const [head, tail] = [sweepAt(t), sweepAt(t - 0.075)];
-          const thin = 1 - smooth(ends, ends + 0.1, t);
-          for (let i = 0; i < 4; i++) quick.hoop([foe.x, p.edge[1] + 0.04 + i * 0.13, foe.z], REACH.shovel - 0.2 - i * 0.22, (0.16 - i * 0.03) * thin, i % 2 ? CORE : HOT, 1.3 * thin, 9, foe.heading + tail - 0.12, foe.heading + head);
+          const [head, tail] = [sweepAt(t), sweepAt(t - Math.max(dt, 1 / 60))];
+          const goes = Math.sign(head - tail);
+          for (let i = lot(120 * (1 - smooth(ends, ends + 0.1, t)), dt) + Math.ceil(Math.abs(head - tail) * 34); i > 0; i--) {
+            const angle = foe.heading + tail + (head - tail) * Math.random();
+            const r = REACH.shovel - 0.15 - 1.2 * Math.random() ** 1.6;
+            const at: V3 = [foe.x + Math.sin(angle) * r, p.edge[1] + 0.25 + spread(0.2), foe.z + Math.cos(angle) * r];
+            const along = [Math.cos(angle) * goes, -Math.sin(angle) * goes] as const;
+            jet.add(at, [along[0] * 3, 0.4, along[1] * 3], 0.14 + Math.random() * 0.14, 0.35 + Math.random() * 0.3);
+            if (i % 2) spark.add(at, [along[0] * (5 + Math.random() * 5), 1 + spread(1.4), along[1] * (5 + Math.random() * 5)], 0.25 + Math.random() * 0.3, 0.08);
+          }
           if (Math.random() < 0.8) kit.burst(p.edge, 2, HOT, 3, 0.06);
         }
         if (now(1.86)) {
@@ -535,7 +446,7 @@ export const effects: Effects = (kit) => {
         for (const side of sides) {
           const valve = side > 0 ? p.valveL : p.valveR;
           if (t > blasts) {
-            if (much > 0.03) jet(foe, side, smooth(blasts - 0.02, blasts + 0.07, t), much, clock);
+            if (much > 0.03) scalds(foe, side, smooth(blasts - 0.02, blasts + 0.07, t), much, dt);
           } else if (Math.random() < dt * 60 * much) spout(valve, foe.heading, side, much);
         }
         // What is left of it lets go of the ground and rises: the place is safe again.
@@ -581,21 +492,20 @@ export const effects: Effects = (kit) => {
           }
         } else if (t < ends + 0.25) {
           const [out, left] = [smooth(blasts - 0.04, blasts + 0.16, t), 1 - smooth(ends - 0.05, ends + 0.25, t)];
-          way.set(Math.sin(foe.heading), 0, Math.cos(foe.heading));
-          spin.setFromUnitVectors(upward, way);
-          lanes.forEach((lane, i) => {
-            const pale = i % 3 === 1;
-            for (let k = 0; k < 17; k++) {
-              const forth = from + 0.4 + ((k + dice(i, 3) + clock * 14) % 17);
-              if (forth > from + (lane.far - from) * out - 0.4) continue;
-              const lot = dice(k, i);
-              // It goes out tongue by tongue.
-              if (dice(k + 5, i) > left) continue;
+          const [sx, cz] = [Math.sin(foe.heading), Math.cos(foe.heading)];
+          lanes.forEach((lane) => {
+            // Each tongue starts somewhere on its lane and dies where the lane ends: behind a heap of coal nothing burns.
+            const long = (lane.far - from) * out;
+            for (let n = lot((22 + long * 8) * left, dt); n > 0; n--) {
+              const off = long * Math.random();
+              const [forth, fast] = [from + off, 13 + Math.random() * 5];
               const spreads = Math.min(1, 0.25 + forth / 5);
-              const [x, y, z] = at(lane.left * spreads, forth, lerp(1.35, 0.35 + 1.3 * lot, spreads));
-              const thick = (0.3 + 0.2 * lot) * (0.6 + 0.4 * left);
-              place.compose(pos.set(x, y, z), spin, size.set(thick, 1.3 + 0.7 * lot, thick));
-              (pale ? hearts : licks).put(place);
+              const size = Math.min(1.15, 0.5 + forth * 0.13) * (0.75 + Math.random() * 0.5);
+              const tongue = at(lane.left * spreads + spread(wide * 0.6), forth, lerp(1.35, 0.35 + 1.3 * Math.random(), spreads));
+              const lasts = Math.min(0.2 + Math.random() * 0.16, Math.max(0.05, (long - off - size * 0.3) / fast));
+              jet.add(tongue, [sx * fast, 0.2, cz * fast], lasts, size, Math.random() * 6);
+              if (n % 3 === 0) core.add(tongue, [sx * fast, 0, cz * fast], lasts, size * 1.2, 0, 0.6);
+              if (n % 3 === 1) spark.add(tongue, [sx * fast * 1.2, 1 + spread(1.5), cz * fast * 1.2], lasts, 0.11);
             }
             // It breaks on what stops it.
             if (out > 0.9 && t < ends && Math.random() < dt * 40) kit.burst(at(lane.left, lane.far - 0.1, 0.4 + Math.random()), 2, HOT, 4, 0.09, 2);
@@ -610,10 +520,10 @@ export const effects: Effects = (kit) => {
         break;
       }
       case "blaze": {
-        const { burns, ends } = TIMES.blaze;
+        const { burns: lights, ends } = TIMES.blaze;
         const [side, half] = [act === "blaze-left" ? 1 : -1, REACH.blaze.half];
-        if (t < burns) {
-          const near = t / burns;
+        if (t < lights) {
+          const near = t / lights;
           const glow = shine(near, clock);
           for (const edge of [-half, half]) line(onFloor(edge, 1.3), onFloor(edge, REACH.blaze.far), 0.09, EMBER, glow);
           hoop([foe.x, floor, foe.z], REACH.blaze.far, 0.1, EMBER, glow, 26, foe.heading - half, foe.heading + half);
@@ -638,13 +548,13 @@ export const effects: Effects = (kit) => {
             hoop([foe.x, floor, foe.z], REACH.blaze.far, 0.1, EMBER, glow, Math.max(2, Math.ceil((open / half) * 13)), foe.heading + Math.min(here, last), foe.heading + Math.max(here, last));
             for (const more of [0.24, 0.42]) if (more < open - 0.06) for (const r of [5.2, 8.5]) for (const way of [-0.6, 0.6]) line(onFloor(here + side * (more - 0.68 / r), r + way), onFloor(here + side * more, r), 0.09, HOT, 1.2);
           }
-          const out = far * Math.min(1, smooth(burns - 0.05, burns + 0.2, t) * 1.05) * (1 - smooth(ends - 0.05, ends + 0.12, t) * 0.8);
+          const out = far * Math.min(1, smooth(lights - 0.05, lights + 0.2, t) * 1.05) * (1 - smooth(ends - 0.05, ends + 0.12, t) * 0.8);
           const end: V3 = [start.x + Math.sin(heading) * out, start.y - drop * out, start.z + Math.cos(heading) * out];
-          stream(p.mouth, end, clock);
+          stream(p.mouth, end, dt);
           const under: V3 = [end[0], foe.y + 0.05, end[2]];
           if (out > 2 && !scorched.some(({ at: [x, , z] }) => Math.hypot(x - end[0], z - end[2]) < 0.4)) scorched = [...scorched.slice(-40), { at: [end[0], foe.y + 0.012, end[2]], turn: heading, born: second }];
           if (Math.random() < 0.8) kit.burst(end, 2, Math.random() < 0.5 ? HOT : EMBER, 3.6, 0.1, 2);
-          for (let i = 0; i < 3; i++) fire(under[0] + spread(0.4), foe.y, under[2] + spread(0.4), 0.7, 0.9, clock, i);
+          for (let i = 0; i < 3; i++) burns(fire, [under[0] + spread(0.4), foe.y, under[2] + spread(0.4)], 0.8, 0.5, dt);
         }
         if (now(0.75)) sound("boss-snap", foe, 1.3, 0.7);
         if (now(2.1) || now(2.95)) sound("pursuer-charge", foe, 1.1, 0.6);
@@ -658,50 +568,49 @@ export const effects: Effects = (kit) => {
     }
     // The door bangs whenever it falls shut.
     if (old?.act === act && at !== undefined && kind !== "idle" && act !== "rise" && doorAt(act, from) > 0.3 && doorAt(act, t) <= 0.3 && t > 2) sound("stone", foe, 1.2, 0.7);
-    before.set(foe.id, { act, t, phase: foe.own.phase, steps, idle });
+    before.set(foe.id, { act, t, form: 0, phase: foe.own.phase, steps, idle });
   };
 
   /** Fire on its way: tongues that race along it. Two metres from the door it is as wide as it hurts. */
-  function stream(a: V3, b: V3, clock: number): void {
-    const long = Math.hypot(b[0] - a[0], b[1] - a[1], b[2] - a[2]);
+  function stream(a: V3, b: V3, dt: number): void {
+    const [dx, dy, dz] = [b[0] - a[0], b[1] - a[1], b[2] - a[2]];
+    const long = Math.hypot(dx, dy, dz);
+    // Its far end swings round with the door, and what is already in the air swings with it: the fire is where it hurts.
+    const swing: V3 = ended && dt > 0 ? [(b[0] - ended[0]) / dt, 0, (b[2] - ended[2]) / dt] : [0, 0, 0];
+    ended = b;
     if (long < 0.3) return;
-    way.set(b[0] - a[0], b[1] - a[1], b[2] - a[2]).divideScalar(long);
-    const side = [way.z, -way.x] as const;
-    // Five strands of ember wind round two pale ones, and each is a row of licks that overlap.
-    const step = 0.56;
-    const run = (clock * 15) % (step * 8);
-    const count = Math.min(20, Math.ceil(long / step));
-    for (let strand = 0; strand < 7; strand++) for (let i = 0; i <= count; i++) {
-      const inside = strand > 4;
-      const at = (i * step + (strand / 7) * step + run) % ((count + 1) * step);
-      if (at > long) continue;
-      const k = at / long;
-      const lot = dice(i + strand * 31, 2);
+    const [sx, sy, sz] = [dx / long, dy / long, dz / long];
+    const carried = Math.hypot(swing[0], swing[2]) < 14 ? 1 : 0;
+    for (let n = lot(90 + long * 55, dt); n > 0; n--) {
+      const at = long * Math.random();
+      const [k, fast] = [at / long, 13 + Math.random() * 5];
       const wide = REACH.blaze.wide * smooth(-0.3, 2.2, at);
-      const [angle, off] = [at * 0.9 - clock * 9 + strand * 1.26, wide * (inside ? 0.16 : 0.5 + 0.4 * lot)];
+      const [angle, off] = [Math.random() * Math.PI * 2, wide * 0.7 * Math.sqrt(Math.random())];
       const [left, up] = [Math.sin(angle) * off, Math.cos(angle) * off * 0.9];
-      pos.set(a[0] + way.x * at + side[0] * left, a[1] + way.y * at + up, a[2] + way.z * at + side[1] * left);
-      const thick = (0.08 + wide * (inside ? 0.34 : 0.22 + 0.16 * lot)) * (1 - 0.6 * smooth(0.85, 1, k));
-      place.compose(pos, spin.setFromUnitVectors(upward, way).multiply(roll.setFromAxisAngle(upward, angle + lot)), size.set(thick, (1.1 + 0.9 * lot) * smooth(-0.8, 1.6, at), thick));
-      (inside ? hearts : licks).put(place);
+      const place: V3 = [a[0] + dx * k + sz * left, a[1] + dy * k + up, a[2] + dz * k - sx * left];
+      const speed: V3 = [sx * fast + swing[0] * k * carried, sy * fast, sz * fast + swing[2] * k * carried];
+      const lasts = Math.min(0.16 + Math.random() * 0.14, Math.max(0.05, (long - at) / fast));
+      const size = 0.3 + wide * (0.9 + 0.6 * Math.random());
+      jet.add(place, speed, lasts, size, Math.random() * 6);
+      if (n % 3 === 0) core.add([a[0] + dx * k, a[1] + dy * k, a[2] + dz * k], speed, lasts, size * 0.9, 0, 0.8);
+      if (n % 5 === 0) spark.add(place, [speed[0], speed[1] + 1 + spread(2), speed[2]], 0.25 + Math.random() * 0.2, 0.1);
     }
   }
-  /** Steam out of one side, thick from the valve on: strokes that fan out over the whole of the hot box, and sink to the floor. */
-  function jet(foe: Foe, side: number, out: number, much: number, clock: number): void {
+  /** Steam out of one side, thick from the valve on: it fans out over the whole of the hot box, and sinks to the floor. */
+  function scalds(foe: Foe, side: number, out: number, much: number, dt: number): void {
     const { from: start, long, half, ahead: forth } = REACH.steam;
-    for (let i = 0; i < 64; i++) {
-      const life = (clock * (1.5 + 0.5 * dice(i, 1)) + dice(i, 2)) % 1;
-      // Every sixth crawls over the floor beside the lane before the door, where the others fly past.
-      const low = i % 6 === 0;
-      const aside = start + 0.15 + (low ? 0.05 + 1.2 * dice(i, 5) : (long - 0.45) * life ** 0.8) * out;
+    const [aside, fast] = [[Math.cos(foe.heading) * side, -Math.sin(foe.heading) * side] as const, 7];
+    for (let n = lot(210 * much, dt); n > 0; n--) {
+      // Every fourth crawls over the floor, also beside the lane before the door, where the others fly past.
+      const low = n % 4 === 0;
+      const far = (long - 0.4) * Math.random() * out;
       // The valves blow forwards, so it does not lie beside the boiler alone.
-      const along = low ? forth + lerp(0.2, half - 0.25, (i / 6 / 11 + life * 0.25) % 1) : lerp(0.1, forth + (dice(i, 3) * 2 - 1) * (half - 0.3), life ** 0.15);
-      const up = low ? 0.25 + 0.3 * life : lerp(1.5, i % 3 ? 0.9 + 1.1 * dice(i, 4) : 0.2 + 0.4 * dice(i, 4), life ** 0.4);
-      const r = (low ? 0.42 * Math.sin(Math.PI * (0.15 + 0.7 * life)) : (0.3 + 0.3 * life) * (1 - smooth(0.88, 1, life))) * (0.4 + 0.6 * much) * (0.3 + 0.7 * out);
-      if (r < 0.02 || much < 0.03) continue;
-      const at = ahead(foe, along, side * aside, up);
-      place.compose(pos.set(at.x, at.y, at.z), spin.setFromEuler(turn.set(i + clock * 1.5, foe.heading + i * 2.1, i * 2)), size.set(r * 1.2, r * 0.95, r * 1.2));
-      steam.put(place);
+      const along = low ? forth + spread(half - 0.35) : lerp(0.1, forth + spread(half - 0.35), Math.min(1, 0.35 + far));
+      const up = low ? 0.35 : lerp(1.5, 0.35 + 1.5 * Math.random(), Math.min(1, far / 1.5));
+      const at = ahead(foe, along, side * (start + 0.15 + far), up);
+      const lasts = 0.24 + Math.random() * 0.2;
+      const speed = low ? 1 : Math.min(fast, (long - 0.4 - far) / (lasts * 0.45));
+      steam.add([at.x, at.y, at.z], [aside[0] * speed, -0.4, aside[1] * speed], lasts, (0.75 + 0.6 * Math.random()) * (0.5 + 0.5 * much), Math.random() * 6);
     }
   }
 
@@ -711,12 +620,13 @@ export const effects: Effects = (kit) => {
       "uncoupled-cinder", "uncoupled-slag", "uncoupled-hook", "uncoupled-flail", "uncoupled-vault", "uncoupled-charge", "uncoupled-nova", "uncoupled-ring",
     ],
     show({ w, k, clock, dream, dt }) {
-      for (const thing of all) thing.clear();
+      coals.clear();
       second = dream;
+      since = dt;
       stands = w;
       for (const zone of w.zones) {
         if (zone.kind === "stoker-fist" || zone.kind === "uncoupled-hook" || zone.kind === "uncoupled-flail" || zone.kind === "uncoupled-vault" || zone.kind === "uncoupled-nova") round(zone, clock);
-        else if (zone.kind === "stoker-ring" || zone.kind === "uncoupled-ring") wave(zone, clock);
+        else if (zone.kind === "stoker-ring" || zone.kind === "uncoupled-ring") wave(zone);
         else if (zone.kind === "stoker-lane" || zone.kind === "uncoupled-charge") lane(zone, clock);
         else if (zone.kind === "stoker-steam") scald(zone, clock);
         else if (zone.kind === "stoker-ember" || zone.kind === "uncoupled-slag") ember(zone, clock);
@@ -725,14 +635,21 @@ export const effects: Effects = (kit) => {
         if (bolt.kind !== "stoker-coal" && bolt.kind !== "uncoupled-cinder") continue;
         place.compose(pos.set(bolt.was.x + (bolt.x - bolt.was.x) * k, bolt.was.y + (bolt.y - bolt.was.y) * k, bolt.was.z + (bolt.z - bolt.was.z) * k), spin.setFromEuler(turn.set(bolt.t * 9 + bolt.id, bolt.id, bolt.t * 6)), size.set(1.15, 1.15, 1.15));
         coals.put(place);
-        way.set(bolt.vx, bolt.vy, bolt.vz).normalize();
-        for (let i = 1; i < 4; i++) quick.beam([pos.x - way.x * i * 0.22, pos.y - way.y * i * 0.22, pos.z - way.z * i * 0.22], [pos.x - way.x * (i * 0.22 + 0.2), pos.y - way.y * (i * 0.22 + 0.2), pos.z - way.z * (i * 0.22 + 0.2)], 0.22 - i * 0.05, i < 2 ? HOT : EMBER, 1.6 - i * 0.35);
-        if (Math.random() < dt * 9) puff([pos.x, pos.y, pos.z], [spread(0.2), 0.3, spread(0.2)], { lasts: 0.7, size: 0.1, grows: 0.3, smoke: true });
+        // The page draws its streak; here is what the coal sheds: fire that stays behind, and smoke.
+        const shed: V3 = [bolt.vx * 0.25, bolt.vy * 0.25 + 0.5, bolt.vz * 0.25];
+        for (let i = lot(46, dt); i > 0; i--) jet.add([pos.x + spread(0.08), pos.y + spread(0.08), pos.z + spread(0.08)], shed, 0.2 + Math.random() * 0.18, 0.55 + Math.random() * 0.3, Math.random() * 6);
+        for (let i = lot(9, dt); i > 0; i--) puff([pos.x, pos.y, pos.z], [spread(0.4), 0.3, spread(0.4)], { lasts: 0.8, size: 0.1, grows: 0.3, smoke: true });
+        for (let i = lot(14, dt); i > 0; i--) core.add([pos.x, pos.y, pos.z], [bolt.vx, bolt.vy, bolt.vz], 0.12, 1, 0, 0.7);
       }
       for (const foe of w.foes) if (foe.who === "stoker") body(foe as Foe<StokerOwn>, w, dream, clock, dt);
+      if (!w.foes.some((foe) => foe.who === "stoker" && foe.attack === "blaze")) ended = null;
       for (const one of dying) {
         const was = one.t;
         one.t = dream - one.born;
+        if (one.form === 1) {
+          engineDies(one, was, dream, dt);
+          continue;
+        }
         const p = placesOf(one, "death", Math.min(one.t, ACTS.death!.seconds - 0.01), dream, one.id, one.phase, { way: 0, pace: { ahead: 0, left: 0 } });
         const now = (second: number): boolean => was < second && one.t >= second;
         const thud = (forth: number, left: number, loud: number, pace: number): void => {
@@ -746,6 +663,7 @@ export const effects: Effects = (kit) => {
           sound("boss-land", one, 1.6, 0.6);
           sound("boss-snap", one, 1.8, 0.6);
           kit.burst(p.mouth, 44, HOT, 10, 0.14);
+          bursts(fire, p.mouth, 2, 40);
           kit.burst(p.mouth, 18, SOOT, 7, 0.18);
           kit.burst(p.chimney, 26, HOT, 9, 0.12, 5);
           kit.shake(2);
@@ -786,20 +704,7 @@ export const effects: Effects = (kit) => {
         if (one.t > 0.4 && one.t < BLOWS) for (const side of [1, -1]) if (Math.random() < dt * 26) spout(side > 0 ? p.valveL : p.valveR, one.heading, side, 0.4 * one.t);
         if (one.t > BLOWS && one.t < 3.2 && Math.random() < dt * 18) puff(one.t < 2 ? p.chimney : p.mouth, [spread(0.5), 1.4, spread(0.5)], { lasts: 1.4, size: 0.16, grows: 0.45, smoke: true });
       }
-      dying = dying.filter(({ t }) => t < ACTS.death!.seconds);
-
-      puffs = puffs.filter(({ born, lasts }) => dream - born < lasts && dream >= born);
-      for (const one of puffs) {
-        const t = dream - one.born;
-        // The air stops it soon, and then it only rises.
-        const half = one.smoke ? 0.35 : 0.13;
-        const gone = (half / Math.LN2) * (1 - 2 ** (-t / half));
-        const up = one.smoke ? 1.1 : 0.8;
-        const age = t / one.lasts;
-        const r = (one.size + one.grows * Math.sqrt(age)) * (1 - smooth(0.55, 1, age));
-        place.compose(pos.set(one.x + one.vx * gone, one.y + one.vy * gone + up * (t - gone), one.z + one.vz * gone), spin.setFromEuler(turn.set(one.seed, one.seed * 3 + t, one.seed * 2)), size.set(Math.max(0.01, r), Math.max(0.01, r * 0.8), Math.max(0.01, r)));
-        (one.smoke ? smoke : steam).put(place);
-      }
+      dying = dying.filter(({ t, form }) => t < (form === 1 ? UNCOUPLED_TIMES.death : ACTS.death!.seconds));
 
       for (const mark of scars) {
         const t = dream - mark.born;
@@ -839,7 +744,7 @@ export const effects: Effects = (kit) => {
       scorched = scorched.filter(({ born }) => dream - born < 3);
       scars = scars.filter(({ born }) => dream - born < 4);
       vents = vents.filter(({ born }) => dream - born < TIMES.vents);
-      for (const thing of all) thing.show();
+      coals.show();
     },
     happen(event, w) {
       if (event.kind === "piece" && event.who === "stoker") {
@@ -847,16 +752,15 @@ export const effects: Effects = (kit) => {
           vents.push({ foe: event.id, side: VALVES[event.piece as Valve], born: second });
         } else {
           // Brass collar governor orb shattered in Form 2: bright amber shards & steam vent!
-          kit.burst([event.x, event.y, event.z], 24, CORE, 6.5, 0.09);
+          engine.pops([event.x, event.y, event.z]);
           kit.shake(1.1);
-          for (let i = 0; i < 10; i++) puff([event.x, event.y, event.z], [spread(3.2), 2.0 + Math.random() * 1.5, spread(3.2)], { lasts: 0.85, size: 0.16, grows: 0.45, smoke: false });
         }
         kit.sound("wave", event, 1.6, 1.5);
         // The page has the rest: amber glass, and a jolt.
         return false;
       }
       if (event.kind === "fall" && event.who === "stoker") {
-        dying.push({ id: event.id, phase: before.get(event.id)?.phase ?? 0, x: event.x, y: event.y, z: event.z, heading: event.heading, born: second, t: 0 });
+        dying.push({ id: event.id, form: before.get(event.id)?.form ?? 0, phase: before.get(event.id)?.phase ?? 0, x: event.x, y: event.y, z: event.z, heading: event.heading, born: second, t: 0 });
         before.delete(event.id);
         // The page has to answer too: it is the one that lets the body fall.
         return false;
@@ -871,6 +775,7 @@ export const effects: Effects = (kit) => {
       }
       if (event.kind !== "attack" || event.who !== "stoker") return false;
       const ground: V3 = [event.x, event.y + 0.1, event.z];
+      if (event.blow) engine.blow(event.attack, [event.x, event.y, event.z]);
       if (!event.blow) {
         kit.sound("boss-creak", event, 1.6, { shovel: 0.8, coals: 0.95, slam: 0.65, rush: 0.7, steam: 1.1, blaze: 0.55, backdraft: 0.45, boils: 0.5, hookSweep: 0.85, flailWhip: 0.95, pistonVault: 0.72, cinderBarrage: 0.78, railCharge: 0.68, meltdownVent: 0.52 }[event.attack] ?? 0.8);
         return true;
@@ -878,13 +783,11 @@ export const effects: Effects = (kit) => {
       switch (event.attack) {
         case "hookSweep":
           kit.sound("boss-sweep", event, 2.0, 0.9);
-          kit.burst(ground, 14, HOT, 5.2, 0.08);
           kit.shake(0.65);
           break;
         case "flailWhip":
           kit.sound("pursuer-slam", event, 2.1, 0.78);
           kit.sound("boss-snap", event, 1.4, 0.85);
-          kit.burst(ground, 24, HOT, 6.2, 0.11);
           kit.burst(ground, 16, DUST, 5.4, 0.12);
           kit.shake(1.45);
           scars = [...scars.slice(-5), { x: event.x, y: event.y, z: event.z, born: second, ...cracks(w, event, UNCOUPLED_REACH.flail.r) }];
@@ -893,27 +796,22 @@ export const effects: Effects = (kit) => {
           kit.sound("pursuer-slam", event, 2.3, 0.58);
           kit.sound("phone-blast", event, 1.35, 0.52);
           kit.burst(ground, 32, DUST, 7.2, 0.14);
-          kit.burst(ground, 20, HOT, 6.5, 0.11);
           kit.shake(1.85);
           scars = [...scars.slice(-5), { x: event.x, y: event.y, z: event.z, born: second, ...cracks(w, event, UNCOUPLED_REACH.vault.r) }];
           break;
         case "cinderBarrage":
           kit.sound("boss-whirl", event, 1.7, 0.9);
           kit.sound("phone-blast", event, 1.15, 0.75);
-          kit.burst([event.x, event.y, event.z], 16, HOT, 6.0, 0.1);
           kit.shake(0.65);
           break;
         case "railCharge":
           kit.sound("boss-land", event, 2.0, 0.72);
           kit.sound("stone", event, 1.7, 0.65);
-          kit.burst(ground, 26, HOT, 6.0, 0.12);
           kit.shake(1.4);
           break;
         case "meltdownVent":
           kit.sound("phone-blast", event, 2.3, 0.48);
           kit.sound("boss-roar", event, 1.9, 0.62);
-          kit.burst([event.x, event.y, event.z], 38, CORE, 8.8, 0.12);
-          kit.burst([event.x, event.y, event.z], 24, EMBER, 8.2, 0.11);
           kit.shake(2.0);
           break;
         case "shovel":

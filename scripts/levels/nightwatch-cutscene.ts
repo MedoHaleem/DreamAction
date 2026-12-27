@@ -239,6 +239,7 @@ export async function openNightwatchCutscene(root: HTMLElement): Promise<void> {
     root,
     thing: (mesh, most) => createThing(view, mesh, most),
     quick,
+    vfx: vfxStage,
     burst: () => {},
     sound: () => {},
     shake: () => {},

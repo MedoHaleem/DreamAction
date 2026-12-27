@@ -1,10 +1,10 @@
 import * as THREE from "three";
+import type { V3 } from "../../../src/arena/banisher";
 import { UNCOUPLED as T } from "../../../src/levels/meets/train";
 import type { World } from "../../../src/levels/world";
-import { hex, type Rgb } from "../../../src/ui/campaign/town/mesh";
 import type { TownView } from "../../../src/ui/campaign/town/view";
 import { createDome, type Dome } from "../../arena/midnight/scene-dome";
-import { createStrokes, DUST, LIGHT, type V } from "../../arena/midnight/scene-strokes";
+import { bursts, fireOf, lot, spread } from "../creatures/stoker-fire";
 import { bakeField, type Field, glim, type Mood, setField } from "../mood";
 import type { Kit } from "../things";
 import { held, mix, smooth, track } from "./camera";
@@ -88,15 +88,13 @@ const domeAt = (t: number): Dome | null => {
   };
 };
 
-const [AMBER, EMBER, HOT, STEAM] = [hex("#ffb02e"), hex("#ff4a22"), hex("#ff8832"), hex("#c2cedf")] as [Rgb, Rgb, Rgb, Rgb];
-const hash = (n: number): number => {
-  const v = Math.sin(n * 127.1 + 311.7) * 43758.5453;
-  return v - Math.floor(v);
-};
+/** Where its furnace breaks open, and when: how many metres it throws, and how many pieces. */
+const CHEST: V3 = [0, 2.68, 274.3];
+const BLOWS = [[T.bursts, 2.4, 60], [T.ignite, 1.5, 34], [T.blasts, 3, 76]] as const;
 
-export function createSecondVfx(kit: Kit): { show(t: number, clock: number): void; hide(): void } {
+export function createSecondVfx(kit: Kit): { show(t: number, dt: number): void; hide(): void } {
   const { view } = kit;
-  const layer = createStrokes(view);
+  const fire = fireOf(kit);
   const dome = createDome(view, {
     cold: ["#090718", "#1f183d", "#3a2e72", "#705eb8", "#b4a4de"],
     hot: ["#1e0506", "#5e140c", "#be4016", "#ff962c", "#ffe28a"],
@@ -111,6 +109,15 @@ export function createSecondVfx(kit: Kit): { show(t: number, clock: number): voi
     uStorey: uniform<THREE.Vector4>(view, "uStorey").value.clone(),
   });
   let saved: Field | null = null;
+  let before = -1;
+  /** What the open firebox behind it drives over the tender: embers, tongues of flame low over the floor, and steam. */
+  const air = (t: number, dt: number): void => {
+    const rush = track(t, [0, 0.4], [T.bursts, 1.4], [T.him, 1.1], [T.core, 0.5], [T.slams, 1.0], [T.blasts, 1.6], [T.ends, 0.35]);
+    const from = (): V3 => [spread(4.75), 0.35 + Math.random() * 4.4, 278.5 - Math.random() * 17];
+    for (let i = lot(70 * rush, dt); i > 0; i--) fire.spark.add(from(), [spread(0.8), 1.4 + Math.random() * 2, -(7 + Math.random() * 8) * rush], 0.35 + Math.random() * 0.4, 0.07 + Math.random() * 0.06);
+    for (let i = lot(12 * rush, dt); i > 0; i--) fire.steam.add(from(), [spread(0.4), 0.2, -4 * rush], 0.9 + Math.random() * 0.5, 0.9 + Math.random() * 0.8, Math.random() * 6, 0.45);
+    for (let i = lot(60 * rush, dt); i > 0; i--) fire.jet.add([spread(3.4), 0.3 + Math.random() * 0.7, 278.5 - Math.random() * 2], [spread(1), 1.2, -(4 + Math.random() * 4) * rush], 0.3 + Math.random() * 0.2, 0.3 + Math.random() * 0.35, Math.random() * 6, 0.9);
+  };
   const restore = (): void => {
     if (!saved) return;
     setField(view, saved);
@@ -118,7 +125,7 @@ export function createSecondVfx(kit: Kit): { show(t: number, clock: number): voi
   };
 
   return {
-    show(t, clock) {
+    show(t, dt) {
       kit.mood?.(airAt(t), 1);
       dome.show(domeAt(t));
       const power = track(t, [0, 0.35], [T.split, 0.5], [T.bursts, 1.0], [T.him, 0.65], [T.ignite, 0.9], [T.slams, 0.92], [T.roars, 0.4], [T.blasts, 1.0], [T.ends, 0.25]);
@@ -129,59 +136,18 @@ export function createSecondVfx(kit: Kit): { show(t: number, clock: number): voi
         setField(view, fields[Math.round(held(power) * (fields.length - 1))]!);
       }
 
-      // Dynamic painted air strokes: ember updrafts, blowout spark streaks, steam jets, and roaring blast trails.
-      const s = layer.strokes;
-      s.clear();
-      const rushAmp = track(t, [0, 0.4], [T.bursts, 1.4], [T.him, 1.1], [T.core, 0.5], [T.slams, 1.0], [T.blasts, 1.6], [T.ends, 0.35]);
-      for (let i = 0; i < 48; i++) {
-        const speed = 0.65 + 0.75 * hash(i + 7);
-        const k = (clock * speed + hash(i + 31)) % 1;
-        const x = (hash(i + 13) - 0.5) * 9.5;
-        const y = 0.35 + hash(i + 19) * 4.4 + 0.7 * k;
-        const z = 278.5 - k * 19.5;
-        const len = (0.45 + 0.95 * hash(i + 5)) * rushAmp;
-        const dx = (hash(i) - 0.5) * 0.28;
-        const hot = i % 3 !== 0;
-        const a: V = [x, y, z];
-        const b: V = [x + dx * 0.5, y + 0.1 + 0.08 * Math.sin(clock * 6 + i), z - len * 0.5];
-        const c: V = [x + dx, y + 0.16, z - len];
-        s.add(a, b, c, hot ? 0.042 : 0.028, hot ? (i % 2 ? HOT : EMBER) : STEAM, (hot ? 1.55 : 0.65) * Math.sin(k * Math.PI) * Math.min(1, rushAmp), i * 1.37, hot ? LIGHT : DUST);
+      if (dt > 0) air(t, dt);
+      if (t < before) before = -1;
+      for (const [at, far, count] of BLOWS) if (before < at && t >= at) {
+        bursts(fire, CHEST, far, count);
+        for (let i = count >> 1; i > 0; i--) fire.steam.add(CHEST, [spread(5), 0.5 + Math.random() * 2, spread(5)], 0.7 + Math.random() * 0.5, 1.2 + Math.random(), Math.random() * 6);
       }
-
-      // Radial amber blowout burst at T.bursts, T.ignite & T.blasts (painted curved light streaks radiating from chest core [0, 2.68, 274.5])
-      for (const [at, col, amp] of [[T.bursts, AMBER, 1.0], [T.ignite, AMBER, 0.65], [T.blasts, HOT, 1.25]] as const) {
-        const dt = t - at;
-        if (dt < 0 || dt > 0.75) continue;
-        const k = dt / 0.75;
-        const fade = (1 - k) * amp;
-        for (let i = 0; i < 24; i++) {
-          const aAng = (i / 24) * Math.PI * 2 + at;
-          const elev = (hash(i + 91) - 0.35) * 1.1;
-          const r0 = 0.45 + k * 2.8;
-          const r1 = r0 + 0.9 + 1.4 * (1 - k);
-          const rm = (r0 + r1) * 0.5;
-          const cx = Math.cos(aAng) * Math.cos(elev);
-          const cy = Math.sin(elev);
-          const cz = Math.sin(aAng) * Math.cos(elev);
-          s.add(
-            [cx * r0, 2.68 + cy * r0, 274.3 + cz * r0],
-            [cx * rm, 2.68 + cy * rm + 0.14, 274.3 + cz * rm],
-            [cx * r1, 2.68 + cy * r1, 274.3 + cz * r1],
-            0.055 * fade,
-            i % 3 === 0 ? EMBER : col,
-            1.9 * fade,
-            i * 2.13 + at,
-            LIGHT,
-          );
-        }
-      }
-      layer.show();
+      before = t;
     },
     hide() {
       restore();
       dome.show(null);
-      layer.strokes.clear();
-      layer.show();
+      before = -1;
     },
   };
 }

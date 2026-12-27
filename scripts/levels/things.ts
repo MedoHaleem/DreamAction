@@ -7,6 +7,7 @@ import type { TownView } from "../../src/ui/campaign/town/view";
 import type { Boxes } from "../arena/boxes";
 import { createHerd } from "../arena/creatures/herd";
 import type { Creature, Moment } from "../arena/creatures/rig";
+import type { QuarksStage } from "../arena/vfx/pool";
 import type { CameraShot } from "../../src/ui/campaign/town/motion";
 import type { Stare } from "../arena/midnight/scene-hero";
 import type { Glim, Mood, Shade, Storeys } from "./mood";
@@ -81,6 +82,8 @@ export interface Kit {
   root: HTMLElement;
   thing(mesh: PaintMesh, most?: number): Thing;
   quick: Quick;
+  /** Where `three.quarks` draws. What belongs to it is made together with the effects, before the page warms up; the page moves it on and empties it. */
+  vfx: QuarksStage;
   /** Pieces that fly about for a moment. */
   burst(at: V3, count: number, color: Rgb, fast: number, size: number, weight?: number): void;
   /** A sound of the arena (`scripts/arena/sound/effects`), from a place; a `pace` below 1 makes it deeper. */

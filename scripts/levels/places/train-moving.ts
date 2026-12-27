@@ -2,12 +2,13 @@ import * as THREE from "three";
 import { ARM, bayAt, BOARDS, CARS, GOODS, HATCHES, LANES, LID, ON_PLATFORM, PIN, PLATFORM, ROOF, SLIDES, TORN } from "../../../src/levels/places/train-plan";
 import { FURNACE } from "../../../src/levels/meets/train";
 import { RUN, type TrainOwn } from "../../../src/levels/places/train";
-import { clamp, type Happening, type Pose, smooth, type World } from "../../../src/levels/world";
+import { clamp, type Happening, type Pose, smooth, type World, type Zone } from "../../../src/levels/world";
 import { hex, type Rgb, type Vec3 } from "../../../src/ui/campaign/town/mesh";
 import { createHerd } from "../../arena/creatures/herd";
 import type { Moment } from "../../arena/creatures/rig";
 import { FRONT, OPEN_WAGON, TANKS, TWIN } from "../../../src/levels/places/train-line";
 import { CREATURES } from "../creatures";
+import { fireOf, lot, spread } from "../creatures/stoker-fire";
 import type { Kit, Place, Scene, Thing } from "../things";
 import { Brush, deco, INK, look, shine } from "./train-brush";
 import { CAR, doorLeaf, gangway, inner, plankFloor, type Room, SIDES, underframe } from "./train-cars";
@@ -61,6 +62,7 @@ const fresh = (n: number): Falling => ({ cracked: Array<null>(n).fill(null), gon
 export function createMoving(kit: Kit): ReturnType<NonNullable<Place["create"]>> {
   const { view, quick } = kit;
   const { shared } = view;
+  const roaring = fireOf(kit);
   const night = createNight(view);
   const m = new THREE.Matrix4();
   const [turned, moved, spin, one, at] = [new THREE.Matrix4(), new THREE.Matrix4(), new THREE.Euler(0, 0, 0, "YXZ"), new THREE.Vector3(1, 1, 1), new THREE.Vector3()];
@@ -364,7 +366,7 @@ export function createMoving(kit: Kit): ReturnType<NonNullable<Place["create"]>>
     if (!isAlone) wagon(mover("goods wagon"), dream, station);
     engine(w, boss, dream, dt);
     openTender(w, hero, eye, dream, dt, clock);
-    danger(w, clock);
+    danger(w, clock, dt);
     rush(now);
     for (const one_ of all) one_.show();
     likeIt.show();
@@ -618,8 +620,29 @@ export function createMoving(kit: Kit): ReturnType<NonNullable<Place["create"]>>
     }
   }
 
+  /** The firebox of the engine blows down a lane of the tender: sparks and heat at the front end first, then fire from there over the whole of it. */
+  function roars({ x, y, z, hw = 0, hd = 0, t, warn, lasts }: Zone, on: boolean, near: number, left: number, dt: number): void {
+    const [mouth, long] = [z + hd, hd * 2];
+    if (!on) {
+      for (let i = lot(4 + 26 * near * near, dt); i > 0; i--) roaring.spark.add([x + spread(hw * 0.7), y + 0.3 + Math.random() * 0.8, mouth], [spread(1), 0.8 + Math.random() * 1.6, -2 - 5 * near * Math.random()], 0.3 + Math.random() * 0.35, 0.08);
+      for (let i = lot(9 * near, dt); i > 0; i--) roaring.core.add([x + spread(hw * 0.4), y + 0.7, mouth], [0, 0.1, -1], 0.3, 0.7 + 1.3 * near, 0, 0.5);
+      return;
+    }
+    // It hurts everywhere in the lane at once, so it is everywhere from the first picture on.
+    const more = warn + lasts - t;
+    for (let i = lot(520 * left, dt); i > 0; i--) {
+      const [off, fast, size] = [long * Math.random(), 12 + Math.random() * 6, 0.6 + 0.6 * Math.random()];
+      const at = [x + spread(hw - 0.3), y + size * 0.35 + Math.random() * 0.75, mouth - off] as const;
+      const lasting = Math.min(0.16 + Math.random() * 0.16, more + 0.06, Math.max(0.05, (long - off) / fast));
+      roaring.jet.add([...at], [0, 0.5, -fast], lasting, size, Math.random() * 6);
+      if (i % 4 === 0) roaring.core.add([...at], [0, 0, -fast], lasting, size * 1.4, 0, 0.6);
+      if (i % 5 === 0) roaring.spark.add([...at], [spread(1), 1.5 + Math.random() * 2, -fast * 0.9], 0.3 + Math.random() * 0.2, 0.1);
+      if (i % 9 === 0) roaring.smoke.add([at[0], y + 1.5, at[2]], [spread(0.4), 1.2, -3], 0.7, 1.2, Math.random() * 6, 0.7);
+    }
+  }
+
   /** The warnings of the train itself: a red lane, a row that will slide, a board that will go. */
-  function danger(w: World<TrainOwn>, clock: number): void {
+  function danger(w: World<TrainOwn>, clock: number, dt: number): void {
     for (const zone of w.zones) {
       const [near, y] = [Math.min(1, zone.t / Math.max(0.01, zone.warn)), zone.y + 0.03];
       const glow = 0.8 + near * 1.3;
@@ -655,15 +678,9 @@ export function createMoving(kit: Kit): ReturnType<NonNullable<Place["create"]>>
           const k = fract((i + 1 - fract(clock * (on ? 5.2 : 2.8))) / n);
           const z = zone.z - hd + k * hd * 2;
           const sz = Math.min(1, 4 * k, 4 * (1 - k));
-          if (!on) {
-            for (const s of SIDES) quick.box([zone.x + s * hw * 0.34, y, z], [hw * 0.9 * sz * (0.45 + 0.55 * near), 0.025, 0.1], GOLD, glow * 0.85, [0, s * -0.68, 0]);
-          } else {
-            // Roaring horizontal furnace fire tongues blasting back down the tender lane!
-            const h = (0.65 + 0.55 * hash(i + Math.floor(clock * 18))) * sz * left;
-            quick.box([zone.x + (hash(i * 3) - 0.5) * hw * 1.2, y + h * 0.45, z], [hw * 0.65 * left, h, 0.55], EMBER, 1.9 * left);
-            quick.box([zone.x + (hash(i * 5) - 0.5) * hw * 0.6, y + h * 0.35, z], [hw * 0.32 * left, h * 0.72, 0.36], GOLD, 2.2 * left);
-          }
+          if (!on) for (const s of SIDES) quick.box([zone.x + s * hw * 0.34, y, z], [hw * 0.9 * sz * (0.45 + 0.55 * near), 0.025, 0.1], GOLD, glow * 0.85, [0, s * -0.68, 0]);
         }
+        roars(zone, on, near, left, dt);
       } else if (zone.kind === "board") {
         for (const s of SIDES) quick.box([zone.x, y, zone.z + s * hd], [hw * 2, 0.02, 0.05], EMBER, glow);
         // Cracks that grow from the middle to both sides.

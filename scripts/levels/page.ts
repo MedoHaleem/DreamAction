@@ -194,7 +194,7 @@ export async function openLevel(root: HTMLElement, { level: name, part: firstPar
     combatVfx.burst(at, kind, { color, scale, count: Math.max(4, Math.min(40, count)) });
   };
   const kit: Kit = {
-    view, level, root, quick, burst, thing: (mesh: PaintMesh, most) => createThing(view, mesh, most),
+    view, level, root, quick, vfx: vfxStage, burst, thing: (mesh: PaintMesh, most) => createThing(view, mesh, most),
     sound: (sound, at, loud, pace) => void from(sound, at, loud, pace),
     thump: (sound, loud, pan) => void sounds.thump(sound, loud, pan),
     score: (sound, second) => void sounds.score(sound, second),

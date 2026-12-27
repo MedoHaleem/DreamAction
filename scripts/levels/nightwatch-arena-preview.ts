@@ -10,6 +10,7 @@ import { stareOf } from "./meets/hero";
 import { bakeField, raise, readyMood, setField, setMood, setSky, takeMood } from "./mood";
 import { buildSanctum, createSanctumRuntime } from "./places/nightwatch-arena";
 import { SANCTUM, SANCTUM_MOOD } from "./places/nightwatch-arena-kit";
+import { createQuarksStage } from "../arena/vfx/pool";
 import { createThing, type Kit, quickOf } from "./things";
 
 /**
@@ -80,6 +81,7 @@ export async function openNightwatchArenaPreview(root: HTMLElement): Promise<voi
     root,
     thing: (mesh, most) => createThing(view, mesh, most),
     quick,
+    vfx: createQuarksStage(view.vfx),
     burst: () => {},
     sound: () => {},
     shake: () => {},
