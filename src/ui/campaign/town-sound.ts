@@ -1,16 +1,19 @@
 import type { NeighbourId } from "../../game/campaign/nights";
 import type { Waking } from "../../game/campaign/night-story";
-import type { LineSound, Speaker } from "../../game/campaign/story";
+import type { LineSound, Speaker, StoryLine } from "../../game/campaign/story";
 import type { AmbienceMix } from "../ambience";
 import { noteFor, STEP_TAKES, type Foley, type Instrument } from "../foley";
 import type { CampaignTrackKey } from "./campaign-audio";
 import type { Footstep } from "./town/hearing";
+import { voiceUrl } from "./voice-files";
 
 /** The part of the sound engine the campaign screen needs. */
 export interface SoundOutput {
   play(sound: Foley): void;
   music(track: CampaignTrackKey): void;
   ambience(mix: AmbienceMix, glideS?: number): void;
+  /** Somebody speaks, and whoever spoke before stops; null is silence. `onEnd` is called once, when they are done, are cut short or cannot be heard. */
+  speak(url: string | null, onEnd?: () => void): void;
 }
 
 interface Heard {
@@ -89,7 +92,11 @@ export class TownSound {
   /** From closing the eyes, or the start of a scene, until the street is back. */
   private townIsAway = false;
 
-  constructor(private readonly out: SoundOutput, private readonly random: () => number = Math.random) {}
+  constructor(
+    private readonly out: SoundOutput,
+    private readonly random: () => number = Math.random,
+    private readonly recordingOf: (line: StoryLine) => string | null = voiceUrl,
+  ) {}
 
   /** In the street or in the notebook, with nobody talking. */
   arrive(onList: boolean): void {
@@ -149,6 +156,19 @@ export class TownSound {
       this.out.ambience(asleep, 1.2);
     }
     if (line === haunt.line) this.out.play(haunt.sound);
+  }
+
+  /** A line begins: its recording, or one soft note while it has none. */
+  say(line: StoryLine, onEnd?: () => void): void {
+    const recording = this.recordingOf(line);
+    if (line.sound) this.line(line.sound);
+    else if (!recording) this.voice(line.who);
+    this.out.speak(recording, onEnd);
+  }
+
+  /** The player read on, or left. */
+  hush(): void {
+    this.out.speak(null);
   }
 
   /** One soft note as each person begins to speak. */

@@ -33,6 +33,7 @@ It is the first link of the menu, or http://localhost:5198/scripts/campaign.html
 | People | `assets/campaign-models/*.rhai` | `scripts/build-campaign-models.mjs` (needs GeoMeshy) |
 | Paintings | the words in `docs/campaign/paintings.json`, the raw pictures in `assets/campaign-raw` | `scripts/build-campaign-paintings.mjs` (needs gflow). What a phone must show of one is in `HEARTS` in `campaign-art.ts` |
 | Music | the takes in `assets/music-raw/campaign` | `scripts/build-campaign-music.mjs` cuts the loops |
+| Voices | `scripts/voices/cast.mjs` says who speaks how, `tagged.txt` holds every line with its emotions; `scripts/voices/export.mjs --all` writes `assets/voices-raw/voices.ipynb`, which records them in Colab with Fish Audio S2 Pro (non-commercial licence) | `scripts/voices/build.mjs` makes the MP3s from the unpacked `voices.zip` |
 
 ## Where things are
 

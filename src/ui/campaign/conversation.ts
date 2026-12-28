@@ -32,6 +32,8 @@ export interface ConversationOptions {
   onSpeak(who: Speaker | null): void;
   /** A line begins. */
   onLine(line: StoryLine): void;
+  /** The player has read it, or leaves. */
+  onRead(): void;
 }
 
 /**
@@ -145,6 +147,7 @@ export class Conversation {
         write(text.length);
         this.advance = null;
         this.leave = null;
+        this.options.onRead();
         resolve(read);
       };
       this.advance = () => (length < text.length ? write(text.length) : finish(true));

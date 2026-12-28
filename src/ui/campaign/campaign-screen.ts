@@ -24,7 +24,7 @@ import {
 import { NIGHT_STORIES, SCENES } from "../../game/campaign/night-stories";
 import { dreamOf, type Gift, type NightStory, type PaintedLine, type SceneLine, type Waking } from "../../game/campaign/night-story";
 import { type Act, isLevel, type NeighbourId, type Night, nightAt, nightOf, NIGHTS } from "../../game/campaign/nights";
-import { isPatient, type StoryLine } from "../../game/campaign/story";
+import { isPatient, type Speaker, type StoryLine } from "../../game/campaign/story";
 import { chatWith, TOWNSPEOPLE, type TownspersonId } from "../../game/campaign/townspeople";
 import type { LevelName } from "../../levels/world";
 import { escapeHtml, hasOnlyTouch, prefersReducedMotion } from "../dom";
@@ -96,6 +96,10 @@ export class CampaignScreen {
   private telling: { night: Night; line: number } | null = null;
   /** A painting that a line of this talk put over the street. He does not fall asleep on his feet under it. */
   private painted: string | null = null;
+  /** Whose line is being written out, who had the last one, and whether its recording still plays. */
+  private writing: Speaker | null = null;
+  private speaking: Speaker | null = null;
+  private voicing = false;
   /** Settles when the town has been drawn, or could not be. */
   private built: Promise<void> = Promise.resolve();
   /** Why there is no street to walk, if there was meant to be one: this device cannot draw it, it did not load, or it was lost on the way. */
@@ -593,8 +597,11 @@ export class CampaignScreen {
 
   /** What is heard, and in the town also seen, as a line begins. */
   private readonly onLine = (line: StoryLine): void => {
-    if (line.sound) this.sound.line(line.sound);
-    else this.sound.voice(line.who);
+    this.voicing = true;
+    this.sound.say(line, () => {
+      this.voicing = false;
+      this.showSpeaking();
+    });
     if (this.scene) {
       const { picture, shot } = line as SceneLine;
       const url = picture ? campaignArtUrl(picture) : null;
@@ -627,6 +634,12 @@ export class CampaignScreen {
       if (line.settle) this.stage!.settle(line.settle);
     }
   };
+
+  /** Whoever speaks moves until the line is both written and said. */
+  private showSpeaking(): void {
+    const who = this.writing ?? (this.voicing ? this.speaking : null);
+    if (this.onStreet || this.staged) this.stage?.speak(who === "narrator" ? null : who);
+  }
 
   private stopTelling(): void {
     const { who } = this.telling!.night;
@@ -679,9 +692,12 @@ export class CampaignScreen {
     this.talk = new Conversation({
       instant: this.reducedMotion,
       onSpeak: (who) => {
-        if (this.onStreet || this.staged) this.stage?.speak(who === "narrator" ? null : who);
+        this.writing = who;
+        if (who) this.speaking = who;
+        this.showSpeaking();
       },
       onLine: this.onLine,
+      onRead: () => this.sound.hush(),
     });
     root.appendChild(this.talk.element);
     (document.getElementById("app-root") ?? document.body).appendChild(root);

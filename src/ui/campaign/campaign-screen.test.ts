@@ -82,7 +82,7 @@ function openScreen(options: Partial<CampaignScreenOptions> = {}, journey?: Jour
   if (journey) saveJourney(storage, journey);
   let muted = false;
   onDream = vi.fn<CampaignScreenOptions["onDream"]>();
-  sound = { play: vi.fn(), music: vi.fn(), ambience: vi.fn() };
+  sound = { play: vi.fn(), music: vi.fn(), ambience: vi.fn(), speak: vi.fn((_url: string | null, onEnd?: () => void) => onEnd?.()) };
   screen = new CampaignScreen({ onDream, onMute: () => (muted = !muted), isMuted: () => muted, sound, storage, reducedMotion: true, ...options });
   screen.open();
 }

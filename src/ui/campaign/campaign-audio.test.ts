@@ -225,6 +225,49 @@ describe("the campaign's sound engine", () => {
     expect(sourcesOf("town")).toHaveLength(1);
   });
 
+  it("says one line at a time, over quieter music, and tells when it is over", async () => {
+    const ends: string[] = [];
+    const speak = (name: string | null) => audio.output.speak(name && `/${name}.mp3`, () => void ends.push(name ?? "silence"));
+    audio.wake();
+    await music("town");
+    const loudness = sourcesOf("town")[0]!.to[0]!.to[0]!.gain;
+    const full = loudness.value;
+    speak("one");
+    await settle();
+    expect(kinds(sourcesOf("one")[0]!), "never under water").not.toContain("filter");
+    expect(loudness.value).toBeLessThan(full);
+    speak("two");
+    expect(ends).toEqual(["one"]);
+    expect(sourcesOf("one")[0]!.stoppedAt).not.toBeNull();
+    await settle();
+    sourcesOf("two")[0]!.onended!();
+    expect(ends).toEqual(["one", "two"]);
+    expect(loudness.value).toBe(full);
+  });
+
+  it("drops a line that was read before it was loaded, and says none while muted", async () => {
+    audio.wake();
+    audio.output.speak("/one.mp3");
+    audio.output.speak(null);
+    await settle();
+    expect(sourcesOf("one")).toEqual([]);
+    audio.toggleMute();
+    const over = vi.fn();
+    audio.output.speak("/two.mp3", over);
+    await settle();
+    expect(sourcesOf("two")).toEqual([]);
+    expect(over).toHaveBeenCalledOnce();
+  });
+
+  it("still says the line that stands there at the first click", async () => {
+    const over = vi.fn();
+    audio.output.speak("/one.mp3", over);
+    expect(over).toHaveBeenCalledOnce();
+    audio.wake();
+    await settle();
+    expect(sourcesOf("one")).toHaveLength(1);
+  });
+
   it("does not bring the town in when a piece was cut short by another", async () => {
     audio.wake();
     await music("peace");

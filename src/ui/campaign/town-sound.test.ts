@@ -24,6 +24,7 @@ describe("the sound of the town", () => {
       play: (sound) => void played.push(sound),
       music: (track) => void music.push(track),
       ambience: (mix) => void (around = mix),
+      speak: () => {},
     });
   });
 
@@ -37,6 +38,20 @@ describe("the sound of the town", () => {
       expect(gain).toBeLessThan(0.9);
       expect(rate).toBeGreaterThan(0.95);
     }
+  });
+
+  it("lets a recording take the place of the note, but not of what the line does", () => {
+    const said: (string | null)[] = [];
+    const out = { play: (sound: Foley) => void played.push(sound), music: () => {}, ambience: () => {}, speak: (url: string | null) => void said.push(url) };
+    const voiced = new TownSound(out, Math.random, ({ who }) => (who === "sayed" ? "sayed.mp3" : null));
+    voiced.say({ who: "sayed", text: "Bread." });
+    expect([said, keys()]).toEqual([["sayed.mp3"], []]);
+    voiced.say({ who: "sayed", text: "Bread.", sound: "sits" });
+    expect(keys()).toContain("chair");
+    const before = played.length;
+    voiced.say({ who: "kamal", text: "Good evening." });
+    expect(said.at(-1)).toBeNull();
+    expect(played).toHaveLength(before + 1);
   });
 
   it("hears the street from the list, only further away", () => {

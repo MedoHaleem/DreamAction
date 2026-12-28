@@ -30,7 +30,9 @@ const URL_BY_TRACK = new Map(
 
 export const trackUrl = (track: CampaignTrackKey): string | null => URL_BY_TRACK.get(track) ?? null;
 
-const [MUSIC, AMBIENCE, EFFECTS] = [0.44, 0.38, 0.46];
+const [MUSIC, AMBIENCE, EFFECTS, VOICE] = [0.44, 0.38, 0.46, 0.95];
+/** What is left of the music while somebody speaks. */
+const UNDER_VOICE = 0.55;
 /** Time constant of a change of music; after three of them hardly anything is left of the old piece. */
 const FADE_S = 0.35;
 /** An effect that could not be ready by then has missed its moment. */
@@ -46,6 +48,7 @@ interface Desk {
   effects: GainNode;
   /** Effects in the same room as the player, past the low-pass. */
   close: GainNode;
+  voice: GainNode;
   dull: BiquadFilterNode;
   places: AmbienceMixer;
 }
@@ -75,7 +78,7 @@ function buildDesk(sunk: boolean): Desk | null {
     dull.frequency.value = (sunk ? SUNK : AWAKE).hz;
     dull.Q.value = (sunk ? SUNK : AWAKE).q;
     dull.connect(limit);
-    return { ctx, master, dull, music: bus(MUSIC, dull), effects: bus(EFFECTS, dull), close: bus(EFFECTS, limit), places: new AmbienceMixer(ctx, bus(AMBIENCE, dull)) };
+    return { ctx, master, dull, music: bus(MUSIC, dull), effects: bus(EFFECTS, dull), close: bus(EFFECTS, limit), voice: bus(VOICE, limit), places: new AmbienceMixer(ctx, bus(AMBIENCE, dull)) };
   } catch {
     void ctx?.close().catch(() => {});
     return null;
@@ -98,6 +101,8 @@ export function createCampaignAudio(): CampaignAudio {
   const decoded = new Map<string, Promise<AudioBuffer | null>>();
   /** Effects that wait for their moment, with the time of it. */
   const upcoming = new Map<AudioBufferSourceNode, number>();
+  /** The line being said, from the moment it is asked for; its source comes once it is decoded. */
+  let speech: { url: string; source: AudioBufferSourceNode | null; onEnd?: () => void } | null = null;
   /** Counts the changes of music. */
   let scene = 0;
 
@@ -208,6 +213,42 @@ export function createCampaignAudio(): CampaignAudio {
     dull.Q.setTargetAtTime(q, ctx.currentTime, 0.2);
   };
 
+  const duck = (under: boolean): void => {
+    desk?.music.gain.setTargetAtTime(under ? MUSIC * UNDER_VOICE : MUSIC, desk.ctx.currentTime, under ? 0.12 : 0.4);
+  };
+
+  const quiet = (): void => {
+    const last = speech;
+    speech = null;
+    if (!last) return;
+    if (last.source) {
+      last.source.onended = null;
+      last.source.stop();
+      last.source.disconnect();
+      duck(false);
+    }
+    last.onEnd?.();
+  };
+
+  /** Says the line that is wanted now. Before the first click it waits, so that the first line of all is heard too. */
+  const utter = async (): Promise<void> => {
+    const line = speech;
+    if (!line || line.source || !woken) return;
+    if (!desk || muted) return quiet();
+    const buffer = await load(line.url);
+    // Every line is said once or twice in a game: none is kept decoded.
+    decoded.delete(line.url);
+    if (speech !== line || line.source) return;
+    if (!buffer || !desk || muted) return quiet();
+    const source = desk.ctx.createBufferSource();
+    source.buffer = buffer;
+    source.connect(desk.voice);
+    source.onended = quiet;
+    line.source = source;
+    duck(true);
+    source.start();
+  };
+
   const start = (): void => {
     if (!woken || muted || disposed) return;
     if (!desk) {
@@ -218,6 +259,7 @@ export function createCampaignAudio(): CampaignAudio {
     if (!desk) return;
     run();
     void lead();
+    void utter();
     desk.places.set(around);
   };
 
@@ -245,6 +287,14 @@ export function createCampaignAudio(): CampaignAudio {
         around = mix;
         if (!muted) desk?.places.set(mix, glideS);
       },
+      speak(url, onEnd) {
+        quiet();
+        if (!url) return onEnd?.();
+        // Unheard until the first click, so nobody should wait for the end of it.
+        if (!woken) onEnd?.();
+        speech = { url, source: null, ...(woken && onEnd && { onEnd }) };
+        void utter();
+      },
     },
     get muted() {
       return muted;
@@ -254,6 +304,7 @@ export function createCampaignAudio(): CampaignAudio {
       keepMuted(muted);
       // Turning the sound on is a click too.
       if (!muted) woken = true;
+      if (muted) quiet();
       if (desk) {
         desk.master.gain.setTargetAtTime(muted ? 0 : 1, desk.ctx.currentTime, 0.04);
         // Not before it has faded.
@@ -268,6 +319,7 @@ export function createCampaignAudio(): CampaignAudio {
     },
     dispose() {
       disposed = true;
+      quiet();
       document.removeEventListener("visibilitychange", run);
       const old = desk;
       desk = null;

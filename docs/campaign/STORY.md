@@ -15,10 +15,10 @@ In one night, a man who sleeps standing up walks into eight neighbours' nightmar
 | Prologue | Hamada: when it's your turn, who goes in for you? | Nothing |
 | Act 2 opens | Umm Karim: when did you last lie down? | A busy night |
 | In act 2 | Umm Karim again, once her wall is quiet | "I don't remember" |
-| Act 3 opens | Idris: whose lamp is that, and who's at home? | "Mine." "Nobody" |
+| Act 3 opens | Idris: whose lamp is that, and who’s at home? | “Mine.” Then he admits why he leaves it lit |
 | In act 3 | Hamada: you stand like I stood. Samira: why do you do it? | Nothing. He has run out |
-| Act 4 opens | Mariam and Kamal, then Sitt Esmat and her sheets | A copied answer |
-| Level 9 | Sitt Esmat: ask me the other thing | "Would you stay?" |
+| Act 4 opens | Mariam and Kamal, then Sitt Esmat and her sheets | He claims working in dreams counts as sleep |
+| Level 9 | Sitt Esmat has arranged for someone to answer the door | “Would you stay?” |
 
 ## 2. How a night plays
 
@@ -27,7 +27,7 @@ Opening; three questions in any order; the player presses "May I look?"; permiss
 - **What a line may know.** The nights of an act come in any order, so no line leans on another night of its own act. Acts 1 (Sayed, Kamal, Mariam), 2 (Umm Karim, Salma, Idris), 3 (Hamada, Samira) and 4 (Sitt Esmat) come in this order.
 - **Nor does it lean on an answer.** One of the three is enough for "May I look?", so permission and the wakings must be clear to somebody who heard only one, whichever it was. Only the last night waits for all three: they are its story.
 - **`left` never says that the fear caught him.** He stepped out. Nothing is lost. It is told after a fall in front of the boss as well, so it must not say that he never got that far.
-- **Permission comes nine different ways:** Sayed says no and then haggles; Kamal is too polite to refuse; Mariam jokes; Umm Karim says yes for "a neighbour" and has to say it again as herself; Salma sets terms; Idris wants to hold the other end; Hamada says yes too fast and has it sent back; Samira's no is taken at its word; and the last yes is his own.
+- **Permission comes nine different ways:** Sayed haggles for ten minutes; Kamal worries about the man taking his place; Mariam offers a stool; Umm Karim bargains for an answer; Salma sets terms; Idris holds the other end of the rope; Hamada takes back an automatic yes; Samira changes her mind in her own time; the last yes is the banisher’s.
 - **Different from SCRIPT.md:** the townspeople need him now; patients know of each other between acts; `fear`, `dark` and `tie` are gone; the old ending opens act 4; and he lies down, once.
 - **He is never named.** Nobody says "Banisher" aloud.
 
@@ -35,15 +35,15 @@ Opening; three questions in any order; the player presses "May I look?"; permiss
 
 | | Voice | Wants from the talk | Underneath |
 |---|---|---|---|
-| **The banisher** | Short, dry, answers with a detail he has noticed | To get in, and not be asked anything | If he slept, nobody would stay |
-| **Sayed**, 35 | Fast, jokes in passing, counts everything | To keep moving | He fell asleep walking, in traffic, and told his wife he tripped |
-| **Kamal**, 64 | Courteous, theatrical, marks everything like a school paper | An audience | He is already forgotten |
-| **Mariam**, 29 | Quick, tired, exact | That nobody worries | Being thanked was worse than being blamed |
-| **Umm Karim**, 56 | Orders, questions, food | To ask and not be asked | She heard crying next door for years and never knocked |
-| **Salma**, 19 | Ironic, precise, a step ahead of you | That you ask if she's ready, not where the hall is | She left in April. There is no exam |
-| **Rayyis Idris**, 66 | Slow and beautiful, so that you forget the question | To describe the calm | He froze at the tiller, and they clapped |
-| **Hamada**, 20 | Never ends a sentence that is about him | To be called | He wants to leave |
-| **Samira**, 47 | A whisper. Six words where others use twenty | To be asked why, not how | Her voice didn't fail. She stopped |
+| **The banisher** | Short, dry, answers with a detail he has noticed | To be on call | He slept through a frightened boy’s knocking and has never trusted anyone else to listen |
+| **Sayed**, 35 | Fast, jokes in passing, counts everything | To finish both rounds | Prices keep rising. Every loaf that moves the train is one his children cannot eat |
+| **Kamal**, 64 | Courteous, theatrical, marks everything like a school paper | To keep a seat for a pupil | Since retirement, he fears disappearing from public life, then from his children’s lives |
+| **Mariam**, 29 | Quick, tired, exact | To hear an ordinary call | Her dispensing error put a man in hospital. She keeps hearing his daughter on the phone |
+| **Umm Karim**, 56 | Orders, questions, food | To speak through a neighbour | She taught her son to ignore the crying she heard next door |
+| **Salma**, 19 | Ironic, precise, a step ahead of you | To choose when to tell her mother | Her mother still works extra shifts for a degree Salma quit in April |
+| **Rayyis Idris**, 66 | Slow and beautiful, so that you forget the question | To find out if he can hold on | A boy saved the crossing. He hears the drowning that might have happened |
+| **Hamada**, 20 | Never ends a sentence that is about him | To leave without abandoning his family | He took his father’s tables at fourteen. He fears losing his place in the family without the apron |
+| **Samira**, 47 | A whisper. Six words where others use twenty | To be heard on her own terms | The band replaced her with a recording while she was still onstage |
 | **Sitt Esmat**, 71 | Dry, unhurried, repeats your own words back | To change the sheets | She has been keeping watch for eleven months |
 
 **Their jokes are alibis.** Before their act opens, the street talks in `townspeople.ts` tell the lie, and the opening takes it apart: Idris's wind that went home early, Salma's exam at nine, Umm Karim's lemons, Hamada's sixth glass, Samira's honey, Sitt Esmat's blanket. (Sayed's talks can also be heard in the street; his opening carries its own lie.)
@@ -63,7 +63,7 @@ Opening; three questions in any order; the player presses "May I look?"; permiss
 [prologue.4] BANISHER: I'll stand, thank you.
 [prologue.5] HAMADA: At midnight? Nobody stands at this hour unless they're working.
 [prologue.6] BANISHER: I am. I step into bad dreams, so the people who have them don't have to. Only if they say yes.
-[prologue.7] HAMADA: Then forget your bed! The Ustaz outlasts my kettle, the pharmacy light never goes off, and Sayed walked into my awning.
+[prologue.7] HAMADA: Then you've got work! The Ustaz sits up till dawn, the pharmacy never shuts, and Sayed walked into my awning fast asleep.
 [prologue.8] BANISHER: And you?
 [prologue.9] HAMADA: Me? I'm working too. So answer me this, basha: when it's your turn to sleep, who steps in for you?
 ```
@@ -85,57 +85,57 @@ Opening; three questions in any order; the player presses "May I look?"; permiss
 *He is walking when the talk begins and hates that it stops him. Bread crackles on the rack.*
 
 ```text
-[train.opening.1] SAYED: Walk with me, keep walking. If I stop, the bread goes cold and my legs give out.
-[train.opening.2] BANISHER: Your elbow is scraped and there's road dust on both knees. What happened?
-[train.opening.3] SAYED: I tripped. On a kerb. That's what I told my wife, and that's what I'm telling you.
-[train.opening.4] BANISHER: I step into other people's bad dreams so they don't have to. I think you already had yours on your feet.
-[train.opening.5] SAYED: That was a joke. You were supposed to laugh. Everybody laughs at that one.
-[train.opening.6] BANISHER: I think you fell asleep on your feet, Sayed. And I think it happened before that kerb.
+[train.opening.1] SAYED: Mind your head! Forty loaves coming through. If you want a word, walk with me.
+[train.opening.2] BANISHER: You've skinned both knees, Sayed.
+[train.opening.3] SAYED: I tripped on a kerb. That's what I told my wife.
+[train.opening.4] BANISHER: Hamada saw you walk into his awning. Were you asleep on your feet?
+[train.opening.5] SAYED: Yes. Since the rent went up, I barely sleep. Beans cost twice what they did. My pay hasn't changed.
+[train.opening.6] SAYED: One bread round used to feed my kids. Now I do two. Last night my little girl licked the pot clean.
 ```
 
-**"What did you see, asleep on your feet?"** · `train.dream`
+**"What do you dream on your rounds?"** · `train.dream`
 
 *Painting dream_train. On the second line, the trunks: heavy thuds, slowed down.*
 
 ```text
-[train.dream.1] SAYED: A train. I'm carrying trays down the aisle, and at the far end there's an oven with its door open.
-[train.dream.2] SAYED: I throw a loaf into the oven, and the train speeds up. Trunks fall off the racks behind me. So I throw in another.
+[train.dream.1] SAYED: I'm on a train with forty loaves. My kids are in the last carriage. There's a hungry old oven up front.
+[train.dream.2] SAYED: I throw a loaf in the oven to get us home. The fare goes up. Two loaves. Four. We pick up speed. Trunks crash down.
 [train.dream.3] BANISHER: And if you stop throwing?
-[train.dream.4] SAYED: I looked for the brake. There isn't one. Whoever built it never thought anybody would ask.
+[train.dream.4] SAYED: The fire dies and the train stops. My little girl calls, 'Baba, what's for supper?' All I've got left is ash.
 ```
 
-**"Where was this kerb?"** · `train.kerb`
+**"Did you really trip on a kerb?"** · `train.kerb`
 
-*He stops smiling at the microbus, and starts again at the salt.*
+*The number of loaves comes to him before the danger does.*
 
 ```text
-[train.kerb.1] SAYED: There wasn't one. I was crossing the station road. A microbus blared at me, and I woke up in the middle of it.
-[train.kerb.2] SAYED: I had been asleep for half a street, with forty loaves on my head. I didn't drop a single one.
-[train.kerb.3] BANISHER: What did your wife say?
-[train.kerb.4] SAYED: She said, thank God you're so careful. What do I say to that? I say, pass the salt.
+[train.kerb.1] SAYED: No. That was another time I fell asleep. I came to on my knees in the road, a hand's width from a microbus.
+[train.kerb.2] SAYED: First thing I did was count the loaves. Would you believe that?
+[train.kerb.3] BANISHER: You'd have to pay for any you lost?
+[train.kerb.4] SAYED: Every one. I got to forty before I thought to check if I could stand.
 ```
 
-**"How many rounds do you do?"** · `train.rounds`
+**"When did you take the second round?"** · `train.rounds`
 
 *Said over his shoulder, to the baker's door.*
 
 ```text
-[train.rounds.1] SAYED: Two. It used to be one. Then came the rent, then school shoes. Did you know feet grow at night?
-[train.rounds.2] BANISHER: You could tell the baker you're too tired for two.
-[train.rounds.3] SAYED: The baker has a nephew who isn't tired. He's nineteen. He runs. If I slow down, he takes my round.
+[train.rounds.1] SAYED: When I had to put the eggs back at the grocer's. My son said, 'It's all right, Baba. I don't like them anymore.'
+[train.rounds.2] BANISHER: How much sleep do you get between rounds?
+[train.rounds.3] SAYED: An hour, if I'm lucky. I spend most of it working out how to split two eggs three ways.
 ```
 
 **PERMISSION** · `train.consent`
 
-*He says no. The banisher does not push, only tells him the price. Crust snaps as the heel comes off.*
+*He bargains for ten minutes. The heel is his daughter’s.*
 
 ```text
-[train.consent.1] SAYED: No. Thank you, but no. Somebody has to stay awake with you, and I have forty loaves going cold.
-[train.consent.2] BANISHER: You'd stay awake the whole time. All you'd have to do is stand still.
-[train.consent.3] SAYED: Stand still. You say that like it's nothing.
-[train.consent.4] SAYED: Ten minutes. If the bread's cold, you pay for all forty. And take the heel of this loaf. I always save it for last.
-[train.consent.5] BANISHER: Ten minutes. And I pay for all forty.
-[train.consent.6] SAYED: Thirty-nine. The baker counts forty, I eat one. Yes, go in, before my feet remember how to stand.
+[train.consent.1] SAYED: No, I can't stop here. If the bread's cold when I deliver it, the baker docks my pay.
+[train.consent.2] BANISHER: How long can you spare?
+[train.consent.3] SAYED: Ten minutes. Any longer and you're buying forty loaves.
+[train.consent.4] SAYED: Hold this heel for me. My little girl likes the crust. In my dream I burn her supper to keep a train moving.
+[train.consent.5] BANISHER: Keep watch for me. Can I go in and stop the train?
+[train.consent.6] SAYED: Yes. Nine minutes now. Go!
 ```
 
 **THE OFFER** · `train.offer`
@@ -152,11 +152,11 @@ Opening; three questions in any order; the player presses "May I look?"; permiss
 *Both his feet are flat on the ground. He listens. No wheels.*
 
 ```text
-[train.won.1] SAYED: Is it quiet? I've had wheels roaring in my ears for months. I thought it was the street.
-[train.won.2] BANISHER: The fire is out. Once nobody fed the oven, the train rolled to a stop by itself.
-[train.won.3] SAYED: My legs are shaking. That's good, isn't it? They're asking for something again. They had stopped asking.
-[train.won.4] SAYED: I'm going to tell my wife there never was a kerb. Then I'll lie down before she can answer.
-[train.won.5] SAYED: It's funny what you notice standing still. That student on the bench by the river hasn't turned a page all night.
+[train.won.1] SAYED: So quiet. I've had wheels going round in my head for months. I thought it was the street.
+[train.won.2] BANISHER: I let the fire go out before the last loaf went in. The train stopped.
+[train.won.3] SAYED: Can I have that heel back? I keep thinking I've burnt it.
+[train.won.4] SAYED: Still warm. I'll take it home and tell my wife the truth. I fell asleep crossing the road. There was no kerb.
+[train.won.5] SAYED: See that girl studying by the river? I passed her twice tonight. She hasn't turned a page.
 ```
 
 **WAKING, LEFT** · `train.left`
@@ -166,7 +166,7 @@ Opening; three questions in any order; the player presses "May I look?"; permiss
 ```text
 [train.left.1] SAYED: You're back! I didn't move, not one step. I want that written down somewhere.
 [train.left.2] BANISHER: I got off early. The train is still running, and I'd like to catch it again.
-[train.left.3] SAYED: My ten minutes aren't up. Yes, go back in. I'm getting good at standing still.
+[train.left.3] SAYED: Take another ten minutes. I'll tell the baker you held me up. Big fellow, blue coat. Very threatening.
 ```
 
 **AGAIN** · `train.again`
@@ -183,8 +183,8 @@ Opening; three questions in any order; the player presses "May I look?"; permiss
 *Every visit after it.*
 
 ```text
-[train.healed.1] SAYED: I told my wife about the kerb. She hit me with a slipper, then wouldn't let go of me or the slipper.
-[train.healed.2] SAYED: The second round goes to the baker's nephew now. I'm finishing this one, and I'm walking it. Let him run.
+[train.healed.1] SAYED: I rang my wife. She'd already packed me a supper. I'd been skipping mine so the kids could have more.
+[train.healed.2] SAYED: She said, 'How do you expect to carry forty loaves on an empty stomach?' Fair question.
 ```
 
 #### 2. The Erased Street · Kamal
@@ -202,12 +202,12 @@ Opening; three questions in any order; the player presses "May I look?"; permiss
 *Dice in a cup, a board set for two.*
 
 ```text
-[street.opening.1] NARRATOR: At the edge of the ahwa, an old man in a rust-brown cardigan studies a backgammon board set for two. One chair is empty.
-[street.opening.2] KAMAL: Ah, a visitor! Welcome. Only not that chair, if you please. Pull one from the next table.
-[street.opening.3] BANISHER: Thank you, Ustaz, I prefer to stand. The waiter says you outlast his kettle every night.
-[street.opening.4] KAMAL: So the boy gossips now! And does he say I sit here hiding from my pillow?
-[street.opening.5] BANISHER: He says a good man hasn't slept in weeks. That's my work: I enter bad dreams so their owners don't have to.
-[street.opening.6] KAMAL: A man who enters dreams! Unusual. But thirty-six years teaching geography taught me to like unusual things. Speak.
+[street.opening.1] NARRATOR: An old man at the ahwa sets out the pieces for backgammon. He straightens the chair opposite him.
+[street.opening.2] KAMAL: Welcome, my boy. Would you mind leaving that chair free? I'm expecting a former pupil.
+[street.opening.3] BANISHER: How long have you been waiting for him, Ustaz?
+[street.opening.4] KAMAL: He promised me a game on my sixty-fourth birthday. That was a week ago. One must allow for traffic.
+[street.opening.5] BANISHER: Is that why you're still here at this hour?
+[street.opening.6] KAMAL: It's the dreams. They started when I visited my old school. Thirty-six years I taught there. The porter asked if I was lost.
 ```
 
 **"What happens when you try to sleep?"** · `street.dream`
@@ -215,20 +215,20 @@ Opening; three questions in any order; the player presses "May I look?"; permiss
 *Staged in the town line by line: classroom, register, the empty signature box. Do not change these three lines.*
 
 ```text
-[street.dream.1] KAMAL: Nothing dramatic. No monsters. Only my old classroom on the third floor, smelling of chalk and river damp.
-[street.dream.2] KAMAL: I open the register for the morning roll. Forty names, and not one boy answers. Not a cough, not a chair scraping.
-[street.dream.3] KAMAL: Then my finger reaches the bottom, where the teacher signs his name. The page is completely blank.
+[street.dream.1] KAMAL: I'm back in my old classroom. Forty empty seats. I can hear the boys whispering, just as they did before I came in.
+[street.dream.2] KAMAL: I open the register and call the roll. Nobody answers. Then one boy whispers, 'Who is that old man?'
+[street.dream.3] KAMAL: The names vanish under my finger. I get to the bottom to sign, and for the life of me I can't remember my own.
 ```
 
-**"Does your family know?"** · `street.family`
+**"Have you told your family about the dreams?"** · `street.family`
 
-*He defends the lie before he admits it.*
+*He makes the missed call sound like a small inconvenience.*
 
 ```text
-[street.family.1] KAMAL: Heaven forbid! Tariq is in Munich, Nadia in Toronto, with babies and winter to worry about. They call every Friday at eight.
-[street.family.2] KAMAL: What would I tell them? That their father sits by the Nile listening for footsteps? No. I tell them I sleep like a stone.
-[street.family.3] BANISHER: That's a heavy lie to carry every Friday, Ustaz.
-[street.family.4] KAMAL: Lighter than hearing them worry across an ocean. Though a stone doesn't lie awake naming every bend of the Nile.
+[street.family.1] KAMAL: I haven't told my children. Tariq's in Munich, Nadia's in Toronto. They used to ring me together on Fridays at eight.
+[street.family.2] KAMAL: This Friday I put the phone beside my plate. At ten I took it to the bathroom with me.
+[street.family.3] BANISHER: Did they ring?
+[street.family.4] KAMAL: A photograph in the morning. My grandson had lost a tooth. I used to get a call the minute one came loose.
 ```
 
 **"Who remembers you here?"** · `street.help`
@@ -236,10 +236,10 @@ Opening; three questions in any order; the player presses "May I look?"; permiss
 *Two people who have not forgotten him.*
 
 ```text
-[street.help.1] KAMAL: The waiter, bless his noisy tray. He sets my glass down without asking: two and a half sugars, stirred twice.
-[street.help.2] KAMAL: Last month on the corniche, a giant with a beard down to his chest clapped my shoulder. Little Mahmoud, class of ninety-eight!
-[street.help.3] KAMAL: He named every bend of the river from here to Aswan, right under the streetlamp. Almost made an old fool weep.
-[street.help.4] BANISHER: A student who still knows his map all these years later is worth more than any register, Ustaz. Hold on to him.
+[street.help.1] KAMAL: Hamada. Two and a half sugars, stirred twice. He remembers the half.
+[street.help.2] KAMAL: And Mahmoud, class of ninety-eight. He stopped me here last week. Recited every bend of the Nile down to Aswan.
+[street.help.3] KAMAL: He even remembered my birthday. Promised me a game. That's why that empty chair bothers me so much.
+[street.help.4] BANISHER: He remembered the river. He knew who taught him, too.
 ```
 
 **PERMISSION** · `street.consent`
@@ -247,9 +247,9 @@ Opening; three questions in any order; the player presses "May I look?"; permiss
 *Too polite to refuse. Tea on the second line.*
 
 ```text
-[street.consent.1] KAMAL: Into an old teacher's head? You'll find river deltas and misplaced spectacles, my boy.
-[street.consent.2] KAMAL: Here, take my tea glass. Strange thing: whenever I nod off, it stays full and cold as a stone.  {SOUND tea}
-[street.consent.3] BANISHER: Keep your seat under the lamps. Stay awake while I go in and take that empty chair across from you.
+[street.consent.1] KAMAL: A missed birthday I can forgive. It's growing old that scares me. First the town forgets you, then your pupils. Then your children.
+[street.consent.2] KAMAL: Take my tea glass. Every night I stand before forty empty seats and watch the names vanish from my school register.  {SOUND tea}
+[street.consent.3] BANISHER: You'll be awake, Ustaz. I'll take the register for you tonight.
 [street.consent.4] KAMAL: Tell me honestly, son. Walking through other people's shadows, doesn't it tire you? You have weary eyes under that hat.
 [street.consent.5] BANISHER: Better my eyes than yours, Ustaz. I know how to shake it off before morning.
 [street.consent.6] KAMAL: Stubborn as a headmaster! Go on, then, before I remember my manners and refuse you.
@@ -261,7 +261,7 @@ Opening; three questions in any order; the player presses "May I look?"; permiss
 
 ```text
 [street.offer.1] BANISHER: Lend me one good memory, Ustaz. I want to hold it from the moment I step inside.
-[street.offer.2] KAMAL: Gladly. Take Mahmoud, who still knows every bend of the river. Or the Friday call, both my children on one line. Choose.
+[street.offer.2] KAMAL: Mahmoud, my pupil, reciting the bends of the Nile. Or a Friday when both my children rang at once. Which shall it be?
 ```
 
 **WAKING, WON** · `street.won`
@@ -269,10 +269,10 @@ Opening; three questions in any order; the player presses "May I look?"; permiss
 *The silence goes. He passes the player on to Hamada, whom nobody asks. On the last line the empty chair goes to the next table.*
 
 ```text
-[street.won.1] KAMAL: Bless my soul! For a moment my head rang like the schoolyard at recess. What a wonderful racket!
-[street.won.2] BANISHER: There was someone in that chair the whole time, Ustaz. And your name is written at the bottom of the register.
-[street.won.3] KAMAL: The silence has lifted right off my chest! Look at me: my eyelids are too heavy even for backgammon.
-[street.won.4] KAMAL: One thing, my friend. The boy with the tray knows how every soul here takes his tea. Has anyone asked what he wants?
+[street.won.1] KAMAL: Good heavens. Did you hear that racket? I used to spend half my day trying to get those boys to be quiet.
+[street.won.2] BANISHER: I found your name at the bottom of the register. When I read it out, forty boys stood up to greet you.
+[street.won.3] KAMAL: I think I'll ring my children tomorrow. I'm rather tired of waiting for the telephone to remember me.
+[street.won.4] KAMAL: And there's Hamada, who knows how every one of us takes his tea. Has anyone ever asked what he wants?
 [street.won.5] NARRATOR: Somebody at the next table asks for the spare chair. Kamal smiles and waves them over.  {SOUND company}
 ```
 
@@ -282,7 +282,7 @@ Opening; three questions in any order; the player presses "May I look?"; permiss
 
 ```text
 [street.left.1] KAMAL: Welcome back, my friend. I listened for my schoolyard the whole time, and heard only the street.
-[street.left.2] BANISHER: I stepped out into the corridor, Ustaz. The erased street is still there, and I want to go back for it.
+[street.left.2] BANISHER: I stepped outside for a minute. The names in your register are still fading. I'd like to go back.
 [street.left.3] KAMAL: Then you are late, not expelled! Go back in, my boy, and no running on the stairs.
 ```
 
@@ -300,8 +300,8 @@ Opening; three questions in any order; the player presses "May I look?"; permiss
 *Every visit after it.*
 
 ```text
-[street.healed.1] KAMAL: Look at me, yawning in the street like a boy in first period. After this glass, I am going straight to bed.
-[street.healed.2] KAMAL: If you ever give up that rule against chairs, come back tomorrow. I will teach you to lose at backgammon properly!
+[street.healed.1] KAMAL: I've sent my absent pupil a summons. 'Report to the backgammon board tomorrow at seven. Bring a note from your mother.'
+[street.healed.2] KAMAL: And if he can't come, the seat's yours. I'll even let you play standing up.
 ```
 
 #### 3. The Endless Pharmacy · Mariam
@@ -311,7 +311,7 @@ Opening; three questions in any order; the player presses "May I look?"; permiss
 [role] Night-shift pharmacist, 29
 [place] The all-night pharmacy
 [keepsake] the night keys
-[rumour] She checks every label three times under the lamp, then watches the street as if waiting for a box to come back.
+[rumour] She checks every label three times. Twice tonight she's picked up the phone before it rang.
 ```
 
 **INT./EXT. PHARMACY DOORWAY - NIGHT** · `pharmacy.opening`
@@ -319,11 +319,11 @@ Opening; three questions in any order; the player presses "May I look?"; permiss
 *White tubes hum over the counter.*
 
 ```text
-[pharmacy.opening.1] NARRATOR: A young pharmacist stands in her doorway, half in the white light of the shop and half in the dark street.
-[pharmacy.opening.2] MARIAM: We're open. If you need something, come in out of the damp.
-[pharmacy.opening.3] MARIAM: Wait. The blue coat. The stars on the tie. My sister really did write to you.
-[pharmacy.opening.4] BANISHER: Twice, Doctora. She said you haven't slept through a morning in months.
-[pharmacy.opening.5] MARIAM: She talks too much. Come in. The street is quiet, the kettle is on, and I'm too tired to be proud.
+[pharmacy.opening.1] NARRATOR: In the pharmacy doorway, Mariam keeps lifting the phone to her ear. Nobody's calling.
+[pharmacy.opening.2] MARIAM: You heard that ring, didn't you?
+[pharmacy.opening.3] BANISHER: No. I'm here because your sister wrote to me. She says you're afraid to sleep.
+[pharmacy.opening.4] MARIAM: Last October I gave a patient twice the dose his doctor prescribed. It made him so ill he spent three nights in hospital.
+[pharmacy.opening.5] MARIAM: He's home now. But every time I shut my eyes I hear his daughter ringing the shop again.
 ```
 
 **"What happens when you sleep?"** · `pharmacy.dream`
@@ -331,21 +331,21 @@ Opening; three questions in any order; the player presses "May I look?"; permiss
 *Staged in the town line by line: counter, box, label, reaching. Do not change these four lines.*
 
 ```text
-[pharmacy.dream.1] MARIAM: I'm back at this counter. Same shelves, same white light, except the queue runs out the door into the dark.
-[pharmacy.dream.2] MARIAM: I check a box three times. Name, dose, strength. Then I hand it over, and the label changes in their hand.
+[pharmacy.dream.1] MARIAM: There's a queue of people without faces at my counter. I know him by his hands. He has a burn on one thumb.
+[pharmacy.dream.2] MARIAM: I check his medicine three times. It's right. The second I let go, the label starts to change.
 [pharmacy.dream.3] BANISHER: Changes to what?
-[pharmacy.dream.4] MARIAM: I never see. They walk out before I can call them back, and I wake up reaching over the glass.
+[pharmacy.dream.4] MARIAM: The dose keeps doubling. I reach for the box and he's gone. The phone rings. His daughter says, 'What did you give him?'
 ```
 
-**"When did this start?"** · `pharmacy.start`
+**"What happened to your patient?"** · `pharmacy.start`
 
-*The answer to this one comes back in `won`.*
+*She gives the sequence exactly, as she did in the report.*
 
 ```text
-[pharmacy.start.1] MARIAM: October, after a double shift. I gave an old man fifty milligrams instead of twenty-five.
-[pharmacy.start.2] MARIAM: He caught the mistake before he took one. He brought the box back after breakfast and thanked me for fixing it.
-[pharmacy.start.3] BANISHER: So nobody was hurt.
-[pharmacy.start.4] MARIAM: Tell my hands that. I read shampoo bottles twice in the shower now, just to be sure.
+[pharmacy.start.1] MARIAM: He came in at the end of my second shift. I picked up the stronger box. He even asked me if the tablets had changed.
+[pharmacy.start.2] MARIAM: I told him they were fine. He took one at breakfast and collapsed. His daughter called from the hospital.
+[pharmacy.start.3] BANISHER: Did you speak to him afterwards?
+[pharmacy.start.4] MARIAM: Yes. I told him what I'd done. I filed the report, too. He sends his daughter across town for his medicine now.
 ```
 
 **"What helps on a long shift?"** · `pharmacy.help`
@@ -353,8 +353,8 @@ Opening; three questions in any order; the player presses "May I look?"; permiss
 *Two good memories, before either is chosen.*
 
 ```text
-[pharmacy.help.1] MARIAM: My sister's voice notes. Five minutes about her awful cat, and I remember there's a world outside this shop.
-[pharmacy.help.2] MARIAM: And a little boy with a bad fever last winter. He came back in April just to show me how tall he'd grown.
+[pharmacy.help.1] MARIAM: My sister sends voice notes about her awful cat. Sometimes I play them just to hear a different voice on the phone.
+[pharmacy.help.2] MARIAM: And there's a boy who came in with a fever. He came back in April to show me how tall he'd grown. Made those paper stars.
 [pharmacy.help.3] BANISHER: Keep him in mind, Doctora. Good memories do heavy work where I'm going.
 ```
 
@@ -363,11 +363,11 @@ Opening; three questions in any order; the player presses "May I look?"; permiss
 *Keys on the first line.*
 
 ```text
-[pharmacy.consent.1] MARIAM: If you think you can clear my head, try. Take the night keys. I'm always holding them when I doze off.  {SOUND keys}
-[pharmacy.consent.2] BANISHER: Stay here in the light with the door open. Stay awake, Doctora. I'll go in and face it for you.
-[pharmacy.consent.3] MARIAM: Wait. You're going to sleep standing up? At least take the stool behind the counter.
-[pharmacy.consent.4] BANISHER: Force of habit. It's easier to wake up sharp on my feet when things get rough in there.
-[pharmacy.consent.5] MARIAM: Suit yourself. Go on, before a customer walks in and wonders why we're both staring at my keys.
+[pharmacy.consent.1] MARIAM: Yes. Take the keys. In my dream that patient's always first in the queue. I never get his medicine back in time.  {SOUND keys}
+[pharmacy.consent.2] BANISHER: Stay awake and keep watch, Doctora. I'll sleep right here on my feet.
+[pharmacy.consent.3] MARIAM: You're going to sleep standing up? There's a perfectly good stool behind the counter.
+[pharmacy.consent.4] BANISHER: I need to wake up quickly.
+[pharmacy.consent.5] MARIAM: So do I. That's why I never sit on it.
 ```
 
 **THE OFFER** · `pharmacy.offer`
@@ -381,14 +381,14 @@ Opening; three questions in any order; the player presses "May I look?"; permiss
 
 **WAKING, WON** · `pharmacy.won`
 
-*The box from October is the wrong dose. She says what she could not: he thanked her. Then, on the last line, she sits.*
+*An ordinary phone call. She lets herself sit down.*
 
 ```text
-[pharmacy.won.1] MARIAM: Wait. The tightness behind my eyes just let go. All at once.
-[pharmacy.won.2] BANISHER: It's done. There was one box left in there, from October: the wrong one. It was waiting for somebody to blame you.
-[pharmacy.won.3] MARIAM: He thanked me. I gave him the wrong dose and he thanked me. There's no shelf for that.
-[pharmacy.won.4] BANISHER: Then it comes off the counter. From now on, the name on the box stays where it belongs.
-[pharmacy.won.5] MARIAM: God, I can actually yawn. Do you know who else is awake? A woman who stands where the ahwa's lights end. Never a word.
+[pharmacy.won.1] MARIAM: The phone rang just now. A woman wanted to know if we still have baby milk.
+[pharmacy.won.2] BANISHER: You answered it.
+[pharmacy.won.3] MARIAM: I did. I nearly cried when she asked the price.
+[pharmacy.won.4] BANISHER: How much longer are you on duty?
+[pharmacy.won.5] MARIAM: I'm nearly done. They asked me to cover the next shift too. For once I said no.
 [pharmacy.won.6] NARRATOR: She pulls the stool out from behind the counter and, for the first time tonight, sits down.  {SOUND sits}
 ```
 
@@ -399,7 +399,7 @@ Opening; three questions in any order; the player presses "May I look?"; permiss
 ```text
 [pharmacy.left.1] MARIAM: You're back. I held your sleeve the whole time, in case you tipped over.
 [pharmacy.left.2] BANISHER: I stepped out for air. The queue is still in there, Doctora, and they're holding my place.
-[pharmacy.left.3] MARIAM: Of course they gave you a number. All right, go back in. I'll keep the kettle warm.
+[pharmacy.left.3] MARIAM: I'll watch you while you go back in. If you start to tip again, I'm getting that stool.
 ```
 
 **AGAIN** · `pharmacy.again`
@@ -416,8 +416,8 @@ Opening; three questions in any order; the player presses "May I look?"; permiss
 *Every visit after it.*
 
 ```text
-[pharmacy.healed.1] MARIAM: Morning relief takes over at seven. The first thing I'll do is turn off my phone and close the curtains.
-[pharmacy.healed.2] MARIAM: Sure I can't pour you tea before you go? It's the least the pharmacy owes you.
+[pharmacy.healed.1] MARIAM: For three mornings I rang the ward to ask how he was. On the fourth I got halfway through dialling before I remembered.
+[pharmacy.healed.2] MARIAM: He'd gone home. Next time a patient asks if their tablets have changed, we'll sit down and check together.
 ```
 
 #### Before act two
@@ -454,11 +454,11 @@ Opening; three questions in any order; the player presses "May I look?"; permiss
 *Bags down, arms folded. She talks about somebody else, and both of them know it.*
 
 ```text
-[rooftops.opening.1] UMM_KARIM: Not me, son. I sleep fine. It's a woman I know who can't.
-[rooftops.opening.2] BANISHER: What's her name?
-[rooftops.opening.3] UMM_KARIM: What does it matter? A neighbour. Bad knees, big opinions. You wouldn't notice her.
-[rooftops.opening.4] BANISHER: And does this neighbour go out for lemons at midnight?
-[rooftops.opening.5] UMM_KARIM: She goes out so she won't be home. There. Now ask me about her, and stop looking at me like that.
+[rooftops.opening.1] UMM_KARIM: If I tell you something about a neighbour, will it stay between us?
+[rooftops.opening.2] BANISHER: Of course. What's keeping her awake?
+[rooftops.opening.3] UMM_KARIM: The crying next door. Her youngest boy heard it too. He was nine. She told him it was the pipes.
+[rooftops.opening.4] BANISHER: Who was crying?
+[rooftops.opening.5] UMM_KARIM: A young woman in the next flat. Six years my neighbour listened to her cry. Never once did she knock.
 ```
 
 **"What does this neighbour dream?"** · `rooftops.dream`
@@ -466,44 +466,44 @@ Opening; three questions in any order; the player presses "May I look?"; permiss
 *Painting dream_rooftops. On the second line, a shutter, slow.*
 
 ```text
-[rooftops.dream.1] UMM_KARIM: She's on the roof, taking in washing that isn't hers. All the roofs have come loose and float like boats.
-[rooftops.dream.2] UMM_KARIM: Shutters bang, and behind every one somebody is crying. She turns to look, and they stop. Every time, they stop.
-[rooftops.dream.3] BANISHER: Is anybody up there with her?
-[rooftops.dream.4] UMM_KARIM: The water tank. Fat old thing on iron legs. It heard everything and never said a word. It's full, son. Up to the lid.
+[rooftops.dream.1] UMM_KARIM: She's taking in washing on the roof. The roofs are drifting apart. She's got the young woman's clothes in her arms.
+[rooftops.dream.2] UMM_KARIM: The shutters bang. That same crying behind every one. When she turns to look, it stops.
+[rooftops.dream.3] BANISHER: Where does it go?
+[rooftops.dream.4] UMM_KARIM: Into the water tank. It's full to the lid. Then her little boy knocks from inside. 'Mama? Tell me it's the pipes.'
 ```
 
-**"Who lived behind the wall?"** · `rooftops.wall`
+**"What was the young woman like?"** · `rooftops.wall`
 
 *The slowest answer in act two.*
 
 ```text
-[rooftops.wall.1] UMM_KARIM: A young wife. Six years living next door. Lovely hair. She borrowed an egg once and brought me back two.
-[rooftops.wall.2] UMM_KARIM: At night I could hear her crying through the wall. Not loud. So this woman I know turned up the radio. Good songs, too.
-[rooftops.wall.3] BANISHER: Did she ever knock?
-[rooftops.wall.4] UMM_KARIM: One morning there was a moving van. Then an open door, and a clean square where the carpet had been. No. She never knocked.
+[rooftops.wall.1] UMM_KARIM: Lovely hair. She'd borrow an egg and bring back two. Always two.
+[rooftops.wall.2] UMM_KARIM: One night she asked my neighbour, 'Can you still hear me with the radio up that loud?'
+[rooftops.wall.3] BANISHER: What did your neighbour say?
+[rooftops.wall.4] UMM_KARIM: That the reception was bad. Next morning a van came. By noon there was just a clean square where the carpet had been.
 ```
 
-**"What do her boys say?"** · `rooftops.boys`
+**"What do your neighbour's boys say?"** · `rooftops.boys`
 
 *She laughs first. The last line takes the laugh back.*
 
 ```text
-[rooftops.boys.1] UMM_KARIM: They say, Mama, you can't carry the whole building. They've never carried a bag upstairs, so what do they know?
-[rooftops.boys.2] BANISHER: Did they ever hear anything?
-[rooftops.boys.3] UMM_KARIM: The youngest did. He was nine. He asked, Mama, who's crying? And I told him to go to sleep, it was the pipes.
+[rooftops.boys.1] UMM_KARIM: The older three say, 'Mama, how could you know what went on in that flat?'
+[rooftops.boys.2] BANISHER: And the youngest?
+[rooftops.boys.3] UMM_KARIM: Yesterday he turned the radio up when a woman started crying on television. Where do you think he learnt that?
 ```
 
 **PERMISSION** · `rooftops.consent`
 
-*A bargain: an answer for an answer. He will not take a neighbour's yes, so she gives her own. Bags rustle; the lemon was at the bottom.*
+*He asks who lied to the boy. She stops speaking about a neighbour.*
 
 ```text
-[rooftops.consent.1] UMM_KARIM: In my kitchen, an answer costs an answer. You look at my dream, and then you owe me one.
-[rooftops.consent.2] BANISHER: Which question do I owe you?
-[rooftops.consent.3] UMM_KARIM: You know which one, son. I'll collect it when you get back.
-[rooftops.consent.4] UMM_KARIM: Hold this lemon. There's one at the bottom of my bag every night. I don't need lemons, son. I needed somewhere to walk.
-[rooftops.consent.5] BANISHER: I need a yes, Umm Karim. And I can't take it from a neighbour.
-[rooftops.consent.6] UMM_KARIM: Then take it from me. The crying came through my wall. Yes. Go on up, and mind the edge.
+[rooftops.consent.1] UMM_KARIM: A bargain, son. I'll answer one last question if you'll answer one of mine.
+[rooftops.consent.2] BANISHER: Fair enough. What's your question?
+[rooftops.consent.3] UMM_KARIM: I'll save it for when you get back. Now, hold out your hand.
+[rooftops.consent.4] UMM_KARIM: Take this lemon. I walk all night to avoid that dream. The roof drifts away and my boy knocks from inside the water tank.
+[rooftops.consent.5] BANISHER: Umm Karim. Who told that little boy it was the pipes?
+[rooftops.consent.6] UMM_KARIM: I did. I turned up the radio and let her cry. Yes, son. Go into my dream.
 ```
 
 **THE OFFER** · `rooftops.offer`
@@ -520,11 +520,11 @@ Opening; three questions in any order; the player presses "May I look?"; permiss
 *She has the radio off, inside her head. She collects what he owes her, and he pays.*
 
 ```text
-[rooftops.won.1] UMM_KARIM: Listen to that. No radio, and I can stand the quiet.
-[rooftops.won.2] BANISHER: The tank is empty. You held that water for years. And it was never the pipes you heard.
-[rooftops.won.3] UMM_KARIM: The young wife next door. She left two years ago, and I never knocked. I have her mother's number. What do I say?
-[rooftops.won.4] BANISHER: Tell her you heard her.
-[rooftops.won.5] UMM_KARIM: At a decent hour, I will. And now you owe me, son. When did you last lie down?
+[rooftops.won.1] UMM_KARIM: Listen. The tap's dripping in the bakery. I can hear each drop.
+[rooftops.won.2] BANISHER: I opened the tank on the roof. There was only water inside. The knocking's stopped.
+[rooftops.won.3] UMM_KARIM: That young woman moved out two years ago. I still have her mother's number. What if the girl doesn't want to speak to me?
+[rooftops.won.4] BANISHER: Leave your number with her mother. Let her decide.
+[rooftops.won.5] UMM_KARIM: I can do that. Now, my question. When did you last lie down?
 [rooftops.won.6] BANISHER: I don't remember.
 [rooftops.won.7] UMM_KARIM: Finally, a true answer. Now go and talk to Hamada. That boy says everything on this street except how he feels.
 ```
@@ -545,7 +545,7 @@ Opening; three questions in any order; the player presses "May I look?"; permiss
 
 ```text
 [rooftops.again.1] UMM_KARIM: I've unpacked and repacked both bags while you were gone. Twice. These potatoes have seen more of the street than my boys.
-[rooftops.again.2] BANISHER: I still have your lemon. Shall I go back up?
+[rooftops.again.2] BANISHER: I still have your lemon. Shall I go up?
 ```
 
 **HEALED** · `rooftops.healed`
@@ -553,7 +553,7 @@ Opening; three questions in any order; the player presses "May I look?"; permiss
 *Every visit after it.*
 
 ```text
-[rooftops.healed.1] UMM_KARIM: I wrote down what I'll say when I call her. All those years, and it came to one line.
+[rooftops.healed.1] UMM_KARIM: I've written down what I'll ask my old neighbour's mother. 'Would you give your daughter my number?' I can manage that.
 [rooftops.healed.2] UMM_KARIM: Now you. There's soup upstairs and it's hot, and that is not a question.
 ```
 
@@ -569,14 +569,14 @@ Opening; three questions in any order; the player presses "May I look?"; permiss
 
 **EXT. BENCH BY THE RIVER - NIGHT** · `stairwell.opening`
 
-*Phone light from below. A book open at page two. Her patter runs until he asks the one plain question.*
+*Page two. Her joke runs out when she mentions her mother’s extra shifts.*
 
 ```text
-[stairwell.opening.1] SALMA: If you came to tell me to sleep, get in line. Exam at nine, four hundred pages, and I'm on page two.
-[stairwell.opening.2] BANISHER: You were on page two at midnight.
-[stairwell.opening.3] SALMA: It's a very good page.
-[stairwell.opening.4] BANISHER: Which exam hall is it in?
-[stairwell.opening.5] SALMA: Nobody asks that. They ask if I'm ready. You weren't supposed to ask that.
+[stairwell.opening.1] SALMA: Exam at nine. Four hundred pages. I'm on page two. You can do the maths.
+[stairwell.opening.2] BANISHER: You've drawn a bridge all the way across the margin.
+[stairwell.opening.3] SALMA: It's a very good bridge. Mum took extra shifts to pay my fees. She's got a photo of my first one at work.
+[stairwell.opening.4] BANISHER: Why are you studying out here?
+[stairwell.opening.5] SALMA: Because at home she keeps saying, 'Our first engineer.' I failed two papers in March. I haven't told her.
 ```
 
 **"What do you hear when you close your eyes?"** · `stairwell.dream`
@@ -584,31 +584,31 @@ Opening; three questions in any order; the player presses "May I look?"; permiss
 *Painting dream_stairwell. On the second line, a knock, slowed down.*
 
 ```text
-[stairwell.dream.1] SALMA: Clocks. A whole wall of them, and every one says it's nearly time. I'm at the top of a tower and the only way out is down.
-[stairwell.dream.2] SALMA: Something at the bottom is striking the hour. I run, and it counts faster. It's always almost twelve.
+[stairwell.dream.1] SALMA: Clocks. A whole tower of them. One minute to midnight. That's when Mum gets home from her second shift.
+[stairwell.dream.2] SALMA: Five people wait by the bell below. I run down the stairs. With every stroke I hear my own voice. 'I passed, Mum.'
 [stairwell.dream.3] BANISHER: And what happens at twelve?
-[stairwell.dream.4] SALMA: They all turn to look at me. My mother, my professor, the man who sold me the calculator. I have to say I quit.
+[stairwell.dream.4] SALMA: They turn to stare. No faces. I know Mum by her scarf. She asks me how many more shifts she needs to work.
 ```
 
-**"When were you last in that hall?"** · `stairwell.hall`
+**"When did you last sit an exam?"** · `stairwell.hall`
 
 *Flat, as if she were reading out a receipt.*
 
 ```text
-[stairwell.hall.1] SALMA: March. I failed two papers, so I took a week off to catch up. Then another week to catch up on the first week.
+[stairwell.hall.1] SALMA: March. I took a week off to catch up. Then another week to catch up on the first week.
 [stairwell.hall.2] SALMA: In April I took my name off the exam list. It takes four minutes. Nobody even looked up.
-[stairwell.hall.3] BANISHER: And the group chat?
-[stairwell.hall.4] SALMA: I'm still in it. I send everyone my notes. They call me a lifesaver.
+[stairwell.hall.3] BANISHER: Do your classmates know?
+[stairwell.hall.4] SALMA: No. I still send them my notes. They think I'm sitting the exam at nine. I even told them to get a good night's sleep.
 ```
 
-**"Why all the bridges?"** · `stairwell.bridges`
+**"Why do you draw bridges?"** · `stairwell.bridges`
 
 *The only time she raises her voice.*
 
 ```text
 [stairwell.bridges.1] SALMA: Because I'm good at bridges! That's the stupid part. I just can't build one with a clock on the wall.
-[stairwell.bridges.2] BANISHER: Who knows that?
-[stairwell.bridges.3] SALMA: You. And the river. And the river won't tell my mother.
+[stairwell.bridges.2] BANISHER: Have you shown your mother this one?
+[stairwell.bridges.3] SALMA: No. She'd ask what mark I got. I've run out of marks to make up.
 ```
 
 **PERMISSION** · `stairwell.consent`
@@ -616,10 +616,10 @@ Opening; three questions in any order; the player presses "May I look?"; permiss
 *She sets terms before she says yes. Paper unfolds.*
 
 ```text
-[stairwell.consent.1] SALMA: Wait. Terms. I dropped out in April. My mother still thinks I have an exam at nine, and I'll tell her myself.
-[stairwell.consent.2] BANISHER: I'll go in and meet whatever is striking the hour. What you tell her is still yours to say.
-[stairwell.consent.3] SALMA: That's annoyingly fair.
-[stairwell.consent.4] SALMA: Okay. Yes, go in. Take this. It's my bridge drawing, and it's the only thing in my bag that isn't a lie.
+[stairwell.consent.1] SALMA: I dropped out in April. Mum thinks I've got an exam at nine. You take the clock tower in my dream. I'll tell her. Deal?
+[stairwell.consent.2] BANISHER: Deal. Which of us got the easy job?
+[stairwell.consent.3] SALMA: You did. By a mile.
+[stairwell.consent.4] SALMA: Here. Take the bridge I drew. Go on in.
 [stairwell.consent.5] BANISHER: Will it stand?
 [stairwell.consent.6] SALMA: It's only paper. Go, before I work out how late it is.
 ```
@@ -638,11 +638,11 @@ Opening; three questions in any order; the player presses "May I look?"; permiss
 *She looks for the time and does not want to know it. She sends him to Samira.*
 
 ```text
-[stairwell.won.1] SALMA: It stopped. The counting. I've had it so long I thought it was my heartbeat.
-[stairwell.won.2] BANISHER: It struck twelve, and then it was over. It's only a bell, Salma. That's all it knows how to do.
-[stairwell.won.3] SALMA: Then there's no exam at nine. There's breakfast with my mother, and I'm telling her before the eggs.
+[stairwell.won.1] SALMA: Hang on. I can hear my pulse. I'd forgotten how slow it is.
+[stairwell.won.2] BANISHER: The bell in the tower struck twelve. Then the counting stopped.
+[stairwell.won.3] SALMA: I'll tell Mum over breakfast. 'Mum, I dropped out.' Four words. I can get through four words before the eggs are done.
 [stairwell.won.4] BANISHER: Would it help if I came along?
-[stairwell.won.5] SALMA: In that tie? She'd talk only to the tie.
+[stairwell.won.5] SALMA: In that tie? She'd spend all morning trying to find you a nicer one.
 [stairwell.won.6] SALMA: You know who sang at her wedding? Samira. She stands where the ahwa's lights end. She doesn't even hum now.
 ```
 
@@ -670,7 +670,7 @@ Opening; three questions in any order; the player presses "May I look?"; permiss
 *Every visit after it.*
 
 ```text
-[stairwell.healed.1] SALMA: I left the group chat. All those messages, and then one small grey line: Salma left. That's all it says.
+[stairwell.healed.1] SALMA: I told my classmates I'd left the course. Then I left the group chat. For once, my phone's quiet.
 [stairwell.healed.2] SALMA: I've started a new bridge. No professor, no marks. I just want to see if it stands.
 ```
 
@@ -691,9 +691,9 @@ Opening; three questions in any order; the player presses "May I look?"; permiss
 ```text
 [bridge.opening.1] IDRIS: No wind tonight, my friend. No crossing. Ask me again tomorrow.
 [bridge.opening.2] BANISHER: The washing on that balcony is standing straight out, Rayyis.
-[bridge.opening.3] IDRIS: Ah. You look up. Most people only look at the water.
-[bridge.opening.4] BANISHER: How long has there been no wind?
-[bridge.opening.5] IDRIS: Since the spring. I tell everyone it's a remarkable calm. I tell it so well that people stopped asking.
+[bridge.opening.3] IDRIS: You've caught me. Last spring I froze at the tiller. A boy had to steer my boat to keep his family safe.
+[bridge.opening.4] BANISHER: Have you taken her out since?
+[bridge.opening.5] IDRIS: No. Every night I hear that boy calling from the water. And I know perfectly well he walked ashore.
 ```
 
 **"What does the river do at night?"** · `bridge.dream`
@@ -701,10 +701,10 @@ Opening; three questions in any order; the player presses "May I look?"; permiss
 *Painting dream_bridge. On the second line, one drop, very low.*
 
 ```text
-[bridge.dream.1] IDRIS: It rises. I'm on an iron bridge I don't recognize, the lamps are going out behind me, and something is swimming beside me.
-[bridge.dream.2] IDRIS: It never hurries. I hear water running off it when it lifts its head. It wants to see if I'll look.
-[bridge.dream.3] BANISHER: Do you?
-[bridge.dream.4] IDRIS: Fifty years I've told passengers the river is my oldest friend. And I look at my shoes.
+[bridge.dream.1] IDRIS: The river rises to the deck of an iron bridge. Behind me the lamps go out, one by one. Something swims alongside.
+[bridge.dream.2] IDRIS: It lifts its head above the rail. Water runs off its horns. In that boy's voice it says, 'Rayyis, take the tiller.'
+[bridge.dream.3] BANISHER: Do you look at it?
+[bridge.dream.4] IDRIS: No. I look at my shoes. His voice gets thick, like he's swallowing water. He keeps asking me to take the tiller.
 ```
 
 **"What happened in the spring?"** · `bridge.spring`
@@ -712,10 +712,10 @@ Opening; three questions in any order; the player presses "May I look?"; permiss
 *He tells it beautifully, until "they clapped".*
 
 ```text
-[bridge.spring.1] IDRIS: A gust. An ordinary one. I had a family aboard, the boom swung across, and my hands stayed where they were.
-[bridge.spring.2] IDRIS: Their boy took the tiller from me. Eleven or twelve years old. He turned the boat as if he'd been born on it.
-[bridge.spring.3] BANISHER: So nobody was hurt.
-[bridge.spring.4] IDRIS: Nobody. They clapped. They thought I was letting him steer.
+[bridge.spring.1] IDRIS: A gust caught the sail. I saw the boom swing towards his little sister. I knew exactly what to do. My hands wouldn't move.
+[bridge.spring.2] IDRIS: Her brother took the tiller. Eleven, maybe twelve. He brought her round just in time.
+[bridge.spring.3] BANISHER: Was anybody hurt?
+[bridge.spring.4] IDRIS: No. The parents clapped. They thought I'd given their boy a lesson. I let them thank me for it.
 ```
 
 **"Who looks after the boat?"** · `bridge.boat`
@@ -733,10 +733,10 @@ Opening; three questions in any order; the player presses "May I look?"; permiss
 *He yields the rope and not the river. Each of them has an end: he will feel it if it pulls.*
 
 ```text
-[bridge.consent.1] IDRIS: You want to go where I won't. Is that courage, my friend, or do you simply not know better?
-[bridge.consent.2] BANISHER: It isn't my river. That makes it easier.
-[bridge.consent.3] IDRIS: So a stranger's hands are steady. Well. Mine were, until the spring.
-[bridge.consent.4] IDRIS: Then yes. Here, take this end of the rope. I'll hold the other. If it pulls, I'll pull back.
+[bridge.consent.1] IDRIS: In my dream a thing in the river calls to me in that boy's voice. You'd walk out on the bridge above it?
+[bridge.consent.2] BANISHER: I'd look it in the eye. It's easier for me. I never met the boy.
+[bridge.consent.3] IDRIS: I'd like to help. I used to trust these hands with a boat full of people. Now I wonder if I can hold a rope.
+[bridge.consent.4] IDRIS: Yes, go in. Take this end of the rope. I'll hold the other. If it pulls, I'll pull back.
 [bridge.consent.5] BANISHER: And if it pulls hard?
 [bridge.consent.6] IDRIS: Then we'll both find out about my hands.
 ```
@@ -756,10 +756,10 @@ Opening; three questions in any order; the player presses "May I look?"; permiss
 
 ```text
 [bridge.won.1] IDRIS: It pulled! Did you feel that? It pulled like a bull, and I held on. Look at my hands.
-[bridge.won.2] BANISHER: I saw it come out of the water, Rayyis. It's only a big, tired animal far from home.
-[bridge.won.3] IDRIS: And I never once looked. Fifty years a captain, and I mistook it for the river.
-[bridge.won.4] IDRIS: There's wind. Of course there's wind; there has been all night. I'm taking her across before I talk myself out of it.
-[bridge.won.5] IDRIS: Do me a favor. When a boat leaves, don't watch the boat. Watch the waiter, Hamada.
+[bridge.won.2] BANISHER: I heard the boy's voice too. It was coming from the thing in the river. It stopped when I looked it in the eye.
+[bridge.won.3] IDRIS: Funny. I'd forgotten what he said when he stepped ashore. 'Can I steer again tomorrow?'
+[bridge.won.4] IDRIS: There's wind enough for a short crossing. I'll take another captain with me.
+[bridge.won.5] IDRIS: Watch Hamada when a boat leaves. He follows it with his eyes all the way across. I wonder where he'd go.
 ```
 
 **WAKING, LEFT** · `bridge.left`
@@ -768,7 +768,7 @@ Opening; three questions in any order; the player presses "May I look?"; permiss
 
 ```text
 [bridge.left.1] IDRIS: The rope went slack, so I reeled it in. Here you are. Good.
-[bridge.left.2] BANISHER: It's still out there, Rayyis. It still wants to see if anyone will look. I want to go back.
+[bridge.left.2] BANISHER: I came out for air. That thing in the river is still calling for you. May I go back?
 [bridge.left.3] IDRIS: Then go with my yes. I have my end. I haven't let go of it once.
 ```
 
@@ -802,9 +802,9 @@ Opening; three questions in any order; the player presses "May I look?"; permiss
 [act3.3] IDRIS: One lamp. Nobody ever moves behind it. It has burned like that every night I've stood here. Whose do you think it is?
 [act3.4] BANISHER: Mine.
 [act3.5] IDRIS: Ah. And who is at home?
-[act3.6] BANISHER: Nobody. If a window is dark, people ask. If it's lit, they assume you're reading.
-[act3.7] IDRIS: My friend, I sold this whole street a false calm since spring. I know a good excuse when I see one from the water.
-[act3.8] BANISHER: Two more people on this street still can't sleep, Rayyis.
+[act3.6] BANISHER: Nobody. If a window is dark, people think you're asleep. I want them to know they can still knock.
+[act3.7] IDRIS: And when they knock on that door across the river, my friend, how will you hear them from here?
+[act3.8] BANISHER: I won't. But two people on this bank still need me tonight.
 [act3.9] IDRIS: Three. But see to those two first. Hamada won't put down his tray, and Samira hasn't sung since last winter.
 ```
 
@@ -822,15 +822,15 @@ Opening; three questions in any order; the player presses "May I look?"; permiss
 
 **EXT. AHWA, BETWEEN THE TABLES - LATE NIGHT** · `midnight.opening`
 
-*The tray never comes down. Two voices call him from out of sight.*
+*Five glasses for the tables, one left on the tray. Two voices call from out of sight.*
 
 ```text
-[midnight.opening.1] NARRATOR: Somebody at the back calls Hamada. Somebody at the front calls Hamada. He turns to both at once.
-[midnight.opening.2] HAMADA: Coming! Basha, one second, I was going to say... Coming! What was I saying?
-[midnight.opening.3] BANISHER: You never got to the end of it.
-[midnight.opening.4] HAMADA: That's the job! They call, I come. If they all stopped at once, I think I'd fall over like an empty coat.
-[midnight.opening.5] BANISHER: What were you going to say?
-[midnight.opening.6] HAMADA: Nobody has ever waited to hear it. Ask me something. Quick, before table four calls again.
+[midnight.opening.1] NARRATOR: Hamada sets down five glasses of tea. He keeps the sixth on his tray. Two customers call his name at once.
+[midnight.opening.2] HAMADA: Coming! Sorry, basha. First time I ever shouted that, I was serving tea at my father's funeral.
+[midnight.opening.3] BANISHER: How old were you?
+[midnight.opening.4] HAMADA: Fourteen. Next morning I put on his apron and took his tables. We needed the money.
+[midnight.opening.5] BANISHER: And now?
+[midnight.opening.6] HAMADA: I'm twenty. I want to leave. But every time I untie his apron I feel his hands behind me, tying it back on.
 ```
 
 **"What do you dream about?"** · `midnight.dream`
@@ -838,10 +838,10 @@ Opening; three questions in any order; the player presses "May I look?"; permiss
 *Painting dream_midnight. On the second line, a tick, slowed down.*
 
 ```text
-[midnight.dream.1] HAMADA: I dream I'm small. A toy on somebody's table, under a clock as big as the moon.
-[midnight.dream.2] HAMADA: It ticks, and every toy I pass wakes up and wants something. I go round and round and never reach the door.
-[midnight.dream.3] BANISHER: Who is making it all move?
-[midnight.dream.4] HAMADA: I looked up once. Strings, basha. Up and up and up, and nobody holding them. That's worse, isn't it?
+[midnight.dream.1] HAMADA: I'm a toy on a table. There's a clock as big as the moon above me. It ticks like the one Dad used to wind.
+[midnight.dream.2] HAMADA: The toys call for tea. I run for the door. Strings pull tight round my knees and walk me back to the table.
+[midnight.dream.3] BANISHER: Who's pulling the strings?
+[midnight.dream.4] HAMADA: Nobody, basha. I follow them all the way up. Then I hear Dad saying 'Coming!' out of my mouth.
 ```
 
 **"Where would you go?"** · `midnight.leave`
@@ -849,20 +849,20 @@ Opening; three questions in any order; the player presses "May I look?"; permiss
 *He sings the first line. By the last he is the waiter again.*
 
 ```text
-[midnight.leave.1] HAMADA: Alexandria! My cousin's friend has a kitchen there, a real one, right on the sea. He said to come whenever I like.
-[midnight.leave.2] BANISHER: When was that?
-[midnight.leave.3] HAMADA: Two summers ago. I told the whole ahwa. They all said, good for you, Hamada, and ordered two more teas.
+[midnight.leave.1] HAMADA: Alexandria! My cousin found me a kitchen job there two summers ago. The offer's still good. I could send money home.
+[midnight.leave.2] BANISHER: What's kept you here?
+[midnight.leave.3] HAMADA: Mum said I looked just like Dad in his apron. First time I'd seen her smile since we buried him.
 ```
 
-**"Where does the sixth glass go?"** · `midnight.glass`
+**"Who's the sixth glass for?"** · `midnight.glass`
 
 *Quiet. This is the one that is his.*
 
 ```text
-[midnight.glass.1] HAMADA: You noticed? Six go out and five come back every night. I joke that they end up on window sills. Nobody checks.
-[midnight.glass.2] HAMADA: I take the sixth up to my room. I sit on the bed and drink one tea that nobody ordered.
-[midnight.glass.3] BANISHER: How is it?
-[midnight.glass.4] HAMADA: Cold by then. But it's mine.
+[midnight.glass.1] HAMADA: It's for Dad. Six years he's been gone and I still pour him one. I take it upstairs after my shift.
+[midnight.glass.2] HAMADA: I sit on the bed with his tea until it goes cold. Takes about as long as he used to take counting his tips.
+[midnight.glass.3] BANISHER: Do you drink it?
+[midnight.glass.4] HAMADA: Every night. Stone cold, two sugars. I don't even take sugar.
 ```
 
 **PERMISSION** · `midnight.consent`
@@ -874,9 +874,9 @@ Opening; three questions in any order; the player presses "May I look?"; permiss
 [midnight.consent.2] BANISHER: No. That's the yes you give everyone. I need one you could have refused.
 [midnight.consent.3] HAMADA: I... You can do that? You can hand a yes back?
 [midnight.consent.4] NARRATOR: Somebody at the back calls Hamada. He hears it. He stays where he is.
-[midnight.consent.5] HAMADA: Yes. That one was mine. And take this ticket. It's been in my apron so long it's gone soft.
-[midnight.consent.6] BANISHER: It has never been clipped.
-[midnight.consent.7] HAMADA: No. Go in, basha. Quick, before I'm useful again.
+[midnight.consent.5] HAMADA: Yes. Go in. In my dream I'm a puppet. I try to leave and the strings drag me back. Take this ticket, basha.
+[midnight.consent.6] BANISHER: Alexandria. Two years old and never clipped. How far did you get?
+[midnight.consent.7] HAMADA: The platform. Somebody called for tea and I turned round.
 ```
 
 **THE OFFER** · `midnight.offer`
@@ -893,10 +893,10 @@ Opening; three questions in any order; the player presses "May I look?"; permiss
 *Nobody pulls. He says Alexandria aloud. Then he turns it on the banisher.*
 
 ```text
-[midnight.won.1] HAMADA: Somebody is calling me, and my feet are staying right here. Look at them, basha. They're just feet.
-[midnight.won.2] BANISHER: I cut every string, and it still ran. Habit does that. I stayed until it stopped.
-[midnight.won.3] HAMADA: I'm going to Alexandria, to a kitchen by the sea. There, I said it, and nobody dropped anything.
-[midnight.won.4] HAMADA: First train, seven o'clock. Don't tell the Ustaz. He'll draw me a map.
+[midnight.won.1] HAMADA: Somebody just called me. I heard him. I'm still here.
+[midnight.won.2] BANISHER: I cut the puppet loose. It took a few more steps, then it stopped.
+[midnight.won.3] HAMADA: I'm taking a kitchen job in Alexandria. My cousin found it for me. I'll still send money home.
+[midnight.won.4] HAMADA: First train at seven. I'll buy a new ticket. The old one can stay in Dad's apron.
 [midnight.won.5] HAMADA: Can I say one more, now that I've started? You stand the way I stood, basha. Like you're waiting for someone to call your name.
 ```
 
@@ -905,8 +905,8 @@ Opening; three questions in any order; the player presses "May I look?"; permiss
 *The offer follows at once.*
 
 ```text
-[midnight.left.1] HAMADA: You're back! Nobody got any tea, basha. And nobody died of it.
-[midnight.left.2] BANISHER: I set the tray down for a minute. It's still dancing in there, and nobody has told it to stop.
+[midnight.left.1] HAMADA: You're back! Table four got up and fetched their own tea. I wish you'd seen it.
+[midnight.left.2] BANISHER: I needed a minute. The puppet's still dancing in there.
 [midnight.left.3] HAMADA: Then go back in. And that was a yes on purpose. Did you notice?
 ```
 
@@ -925,7 +925,7 @@ Opening; three questions in any order; the player presses "May I look?"; permiss
 
 ```text
 [midnight.healed.1] HAMADA: I told the owner. He asked who would remember how everyone takes their tea. I said, they will.
-[midnight.healed.2] HAMADA: If you're ever in Alexandria, ask for the kitchen by the sea. I'll keep you a chair, and you can stand next to it.
+[midnight.healed.2] HAMADA: I'll take Mum a glass of tea before I go. She can tell me about Dad. I miss hearing about him.
 ```
 
 #### 8. The Hushed Opera · Samira
@@ -945,42 +945,42 @@ Opening; three questions in any order; the player presses "May I look?"; permiss
 ```text
 [opera.opening.1] SAMIRA: If that's honey in your pocket, keep it.
 [opera.opening.2] BANISHER: It isn't honey.
-[opera.opening.3] SAMIRA: Ginger, then. Or a cousin who knows a doctor.
-[opera.opening.4] BANISHER: They told me you had lost your voice.
-[opera.opening.5] SAMIRA: Yes. That's what they tell people.
-[opera.opening.6] NARRATOR: She speaks in a whisper, yet it reaches the last table. She knows exactly where to place it.
+[opera.opening.3] SAMIRA: Everyone brings me honey. They think I lost my voice at a wedding last winter.
+[opera.opening.4] BANISHER: What happened?
+[opera.opening.5] SAMIRA: I stopped singing halfway through a verse. My voice carried on. The band had a recording running the whole time.
+[opera.opening.6] NARRATOR: She says it so softly that he has to lean closer.
 ```
 
-**"What's on the stage?"** · `opera.dream`
+**"What happens in your dream?"** · `opera.dream`
 
 *Painting dream_opera. On the second line, one chair, far away.*
 
 ```text
-[opera.dream.1] SAMIRA: My gown. It's singing.
-[opera.dream.2] SAMIRA: Every seat is full. A chair scrapes, and they all lean forward. I'm in the last row, in my coat.
-[opera.dream.3] BANISHER: Who is wearing the gown?
-[opera.dream.4] SAMIRA: Nobody. They haven't noticed. She's very good.
+[opera.dream.1] SAMIRA: My red gown stands onstage. It's singing the line I never finished.
+[opera.dream.2] SAMIRA: I'm in the last row. The whole audience leans in. I try to call out and the high note gets louder.
+[opera.dream.3] BANISHER: Who's inside it?
+[opera.dream.4] SAMIRA: Nobody. When it needs air it takes mine. I wake up with just enough to whisper.
 ```
 
-**"When did you last sing?"** · `opera.song`
+**"What made you stop mid-song?"** · `opera.song`
 
-*No self-pity. She is reporting an experiment.*
+*She remembers putting the microphone down. The audience heard no break in the song.*
 
 ```text
-[opera.song.1] SAMIRA: A wedding last winter. Six hundred guests. I stopped in the middle of a line.
-[opera.song.2] BANISHER: What did they do?
-[opera.song.3] SAMIRA: They clapped. The band played on, so they clapped along. Nobody noticed I had stopped.
+[opera.song.1] SAMIRA: I had to cough. I put the microphone down and heard myself finish the verse. Six hundred guests. Nobody noticed.
+[opera.song.2] BANISHER: Did you know they were playing a recording?
+[opera.song.3] SAMIRA: No. Afterwards they said it was insurance. In case I let them down.
 ```
 
-**"Did anybody ask you why?"** · `opera.why`
+**"Did anyone ask why you stopped singing?"** · `opera.why`
 
 *She waits before the last line.*
 
 ```text
-[opera.why.1] SAMIRA: They ask how. How did it happen, how long will it last, how sad.
-[opera.why.2] SAMIRA: You're the first to ask the other question.
-[opera.why.3] BANISHER: Then why?
-[opera.why.4] SAMIRA: Twenty-five years singing at other people's weddings. I wanted to see if anyone would look for me when I stopped.
+[opera.why.1] SAMIRA: No. They asked how long I'd be off. The bandleader wanted to know if he could still use my name.
+[opera.why.2] SAMIRA: Nobody asked why I walked out of that wedding.
+[opera.why.3] BANISHER: Why did you walk out?
+[opera.why.4] SAMIRA: For twenty-five years I thought they came to hear me. Then I stood in the car park listening to my own encore.
 ```
 
 **PERMISSION** · `opera.consent`
@@ -993,8 +993,8 @@ Opening; three questions in any order; the player presses "May I look?"; permiss
 [opera.consent.3] NARRATOR: He doesn't argue, and he doesn't leave. On the ahwa's radio, one whole song plays.
 [opera.consent.4] SAMIRA: You didn't ask me again.
 [opera.consent.5] BANISHER: You had answered.
-[opera.consent.6] SAMIRA: I had. Now I have a different answer. Yes. Go and look.
-[opera.consent.7] SAMIRA: Take this string. It broke at the last wedding I sang, the moment I stopped. Nobody heard that either.
+[opera.consent.6] SAMIRA: I've changed my mind. Yes. Go in. Every night my empty gown sings onstage, and every breath it takes comes out of me.
+[opera.consent.7] SAMIRA: Take this qanun string. It broke that night. On the recording, you could still hear it being played.
 ```
 
 **THE OFFER** · `opera.offer`
@@ -1011,10 +1011,10 @@ Opening; three questions in any order; the player presses "May I look?"; permiss
 *She hums because she wants to, and stops because she wants to. Then she asks him the only question that matters.*
 
 ```text
-[opera.won.1] SAMIRA: It's quiet in there. The good kind.
-[opera.won.2] BANISHER: The voice in that gown was beautiful, Samira. It just wasn't yours anymore.
-[opera.won.3] SAMIRA: I don't want hers back.
-[opera.won.4] BANISHER: Nobody is asking you to take it.
+[opera.won.1] SAMIRA: Listen to me breathe.
+[opera.won.2] BANISHER: Your gown was singing on that stage. I stayed until it ran out of breath.
+[opera.won.3] SAMIRA: I'd forgotten what it felt like to take a breath and not have to sing.
+[opera.won.4] BANISHER: We've got time.
 [opera.won.5] NARRATOR: She hums one low line to nobody. Then she stops, because she feels like stopping.
 [opera.won.6] SAMIRA: Everyone will want to know how you do this. So I'll ask the other question. Why do you?
 ```
@@ -1057,9 +1057,9 @@ Opening; three questions in any order; the player presses "May I look?"; permiss
 [act4.1] NARRATOR: The last of the night on the corniche. Behind him, Nile Street is quiet at last. He is still walking.  {SHOT 0}
 [act4.2] MARIAM: There you are! It's finally quiet, so I locked up and met the Ustaz packing up his board. We brought you tea.  {SHOT 1, SOUND glasses}
 [act4.3] KAMAL: Three glasses! Mine, hers, and one cooling on the wall for the man who has refused every chair in my ahwa.  {SHOT 2}
-[act4.4] MARIAM: Drink it while it's hot. Then tell me where you sleep, because my sister doesn't know either. I asked her.  {SHOT 3}
+[act4.4] MARIAM: I've handed over the keys for the night. I've got time to wait for an honest answer. Where do you sleep?  {SHOT 3}
 [act4.5] BANISHER: I close my eyes in other people's dreams, Doctora. It comes to the same thing.  {SHOT 4}
-[act4.6] KAMAL: You told me you shake it off before morning. I graded papers for thirty-six years, my friend. I know a copied answer.  {SHOT 5}
+[act4.6] KAMAL: You told me you shake it off before morning. Look at me, son. When did you last wake up rested?  {SHOT 5}
 [act4.7] NARRATOR: Their footsteps fade up the side street. Alone by the wall, he looks across at one lit window.  {SHOT 6, SOUND farewell}
 [act4.8] NARRATOR: On the river steps, an old woman with a ring of keys is holding a folded blanket.  {PICTURE scene_steps}
 [act4.9] ESMAT: Eleven months you've paid rent for that room across the river, son. The one with the lamp.
@@ -1081,15 +1081,15 @@ Opening; three questions in any order; the player presses "May I look?"; permiss
 
 **EXT. RIVER STEPS, BY THE BOATS - BEFORE DAWN** · `shuttered.opening`
 
-*The roles have turned. She asks; what the player presses is what he lets himself say. Keys on her belt.*
+*She gives him time to speak. The player chooses which admission comes first.*
 
 ```text
-[shuttered.opening.1] ESMAT: Don't tell me about the rent. The rent is perfect. Tell me about the bed.
+[shuttered.opening.1] ESMAT: Before you ask, the rent's paid. It's the bed I want to talk about.
 [shuttered.opening.2] BANISHER: It's a good bed, Sitt Esmat.
 [shuttered.opening.3] ESMAT: How would you know?
 [shuttered.opening.4] BANISHER: There's always somebody who needs me awake.
 [shuttered.opening.5] ESMAT: Not tonight. You saw to that. All eight of them can sleep now. I asked them myself, and every one asked when you would.
-[shuttered.opening.6] ESMAT: They're on their way here. So, son, you ask everyone else. Until they arrive, I am asking you.
+[shuttered.opening.6] ESMAT: They're on their way here. Until they arrive, son, let me do the listening. Where would you like to start?
 ```
 
 **"There's a house I keep dreaming about."** · `shuttered.dream`
@@ -1097,21 +1097,21 @@ Opening; three questions in any order; the player presses "May I look?"; permiss
 *Painting dream_shuttered. On the second line, a shutter, very slow. This time it is he who tells it.*
 
 ```text
-[shuttered.dream.1] BANISHER: It has no windows. I bricked them up myself. Every dream I take from somebody gets a room there, and I lock the door.
-[shuttered.dream.2] BANISHER: It breathes. Some nights I hear its shutters from across a street. At the very bottom there is a bed, nailed shut.
-[shuttered.dream.3] ESMAT: Who is in the bed?
-[shuttered.dream.4] BANISHER: I've never gone down to look. I can face anyone's nightmare but my own, Sitt Esmat.
+[shuttered.dream.1] BANISHER: I bricked up the windows. Each nightmare I take from someone gets a room. Lately the locks turn from the inside.
+[shuttered.dream.2] BANISHER: The shutters breathe in time with me. At the bottom of the house there's a bed nailed shut. A lamp burns underneath.
+[shuttered.dream.3] ESMAT: Who's in the bed?
+[shuttered.dream.4] BANISHER: I don't know. I can face anyone's nightmare but my own. Last night I heard my voice down there. 'Don't fall asleep.'
 ```
 
 **"I told them I shake it off before morning."** · `shuttered.shake`
 
-*She lets him finish, and does not comfort him.*
+*He tells her about the boy at the door. She lets him finish.*
 
 ```text
 [shuttered.shake.1] ESMAT: And do you?
-[shuttered.shake.2] BANISHER: No. They hand me the dream, they yawn, they go home. I keep it. I'm carrying eight from tonight.
-[shuttered.shake.3] ESMAT: My husband carried sacks. He never once said heavy. I heard it in his breathing on the stairs.
-[shuttered.shake.4] ESMAT: I hear you on my stairs, son. Up to light the lamp, and straight down again.
+[shuttered.shake.2] BANISHER: No. I keep the nightmares. Eight tonight. Just before I rented your room, I fell asleep in a chair. I woke to a knock.
+[shuttered.shake.3] ESMAT: Who was at the door?
+[shuttered.shake.4] BANISHER: A boy I'd promised to help. He'd knocked for hours. Before I could apologise he asked, 'Are you angry with me?'
 ```
 
 **"I don't sit down."** · `shuttered.chairs`
@@ -1120,19 +1120,19 @@ Opening; three questions in any order; the player presses "May I look?"; permiss
 
 ```text
 [shuttered.chairs.1] ESMAT: I had noticed. I own eleven chairs.
-[shuttered.chairs.2] BANISHER: If I sit, I sleep. And when somebody sleeps, somebody else should stay awake. That's my whole trade: one goes in, one stays.
-[shuttered.chairs.3] ESMAT: And who stays awake for you?
+[shuttered.chairs.2] BANISHER: If I sit, I'll sleep. Someone could be at my door begging for help and I wouldn't hear them.
+[shuttered.chairs.3] ESMAT: And if you shut your eyes for a minute, you think of the person waiting outside?
 [shuttered.chairs.4] BANISHER: That's why I don't sit down.
 ```
 
 **PERMISSION** · `shuttered.consent`
 
-*After all three answers. "May I look?" is what he says to the others, and she does not accept it. He asks the other thing. Footsteps, one pair after another. Entry painting entry_esmat: he lies in Idris's boat under the blanket, and nine people sit on the steps.*
+*After all three answers, Esmat tells him who is minding the house. He asks her to stay. Eight neighbours arrive. In entry_esmat he lies in the boat under the blanket.*
 
 ```text
-[shuttered.consent.1] ESMAT: That's what you say to the others. Ask me the other thing, son.
+[shuttered.consent.1] ESMAT: My niece is minding the house tonight. She'll answer the door. What do you need from me, son?
 [shuttered.consent.2] BANISHER: Would you stay? Until I wake up?
-[shuttered.consent.3] ESMAT: There. Eleven months, and it's the first thing you've ever asked me for.
+[shuttered.consent.3] ESMAT: There. Eleven months you've been under my roof. That's the first time you've asked me for anything. Yes, son.
 [shuttered.consent.4] NARRATOR: Footsteps come down Nile Street. One pair, then another. Eight in all, and nobody mentions the hour.
 [shuttered.consent.5] ESMAT: There are flour sacks in Idris's boat and a lamp on its mast. This blanket is yours. I've brought it over every night.
 [shuttered.consent.6] ESMAT: Now do it the way you do for them. Whose dream is this, and does he say yes?
@@ -1145,7 +1145,7 @@ Opening; three questions in any order; the player presses "May I look?"; permiss
 *Heard before every dream. Then: "Enter with the lamp Idris hung" (lamplighter) or "Enter with the eight who came" (embrace).*
 
 ```text
-[shuttered.offer.1] BANISHER: This is where I ask for one good memory. I've only ever carried other people's.
+[shuttered.offer.1] BANISHER: When I go into someone else's dream, I borrow a good memory. What do I take into my own?
 [shuttered.offer.2] ESMAT: Then take one of your own. The lamp Idris hung, so there is one on each bank. Or the eight who came tonight. Choose.
 ```
 
@@ -1155,7 +1155,7 @@ Opening; three questions in any order; the player presses "May I look?"; permiss
 
 ```text
 [shuttered.won.1] NARRATOR: He opens his eyes. He is still lying down, and somebody has tucked the blanket around him.
-[shuttered.won.2] BANISHER: There was something under the bed, Sitt Esmat. It had a lamp. It was keeping watch. It had been awake as long as I have.
+[shuttered.won.2] BANISHER: There was a creature under the bed, keeping watch. I told it someone would answer the door. It put its little lamp down.
 [shuttered.won.3] ESMAT: Then it can rest now. Close your eyes again, son. This one is only sleep.
 ```
 
@@ -1201,7 +1201,7 @@ Opening; three questions in any order; the player presses "May I look?"; permiss
 [ending.3] SALMA: He is asleep. In for four, out for three. I've been counting. The good kind of counting.
 [ending.4] MARIAM: He's fine. I checked. Once.
 [ending.5] SAYED: There's bread, all forty loaves. Help yourselves. I'm eating mine sitting down.  {PICTURE scene_breakfast, SOUND sits}
-[ending.6] UMM_KARIM: Save some for him. He's eating when he wakes, and nobody is to let him say he manages.
+[ending.6] UMM_KARIM: I asked the baker for ten and he sent forty! Wrap a few for Sayed's children. Save one for the man in the boat.
 [ending.7] IDRIS: No wind at all this morning. And this time it's true.
 [ending.8] NARRATOR: Samira hums a song, very low, from beginning to end. Everyone hears it. Nobody claps.
 [ending.9] KAMAL: Let me call the register, softly. Ten names this morning, and every one of them present.
@@ -1211,7 +1211,7 @@ Opening; three questions in any order; the player presses "May I look?"; permiss
 
 ## 5. In the street
 
-The small talk of everybody with a street to stand in. They speak first, the banisher answers second, and they have the last word. They can be heard at any point in the story, so they never mention the patients or their dreams.
+These conversations can play before each neighbour’s act, or not at all. Each main conversation stands on its own.
 
 **Hamada** · `hamada`
 
@@ -1366,10 +1366,10 @@ Nothing here has been checked by a speaker. Please look at:
 - **Sitt Esmat:** is *Sitt* what a lodger of about thirty-five would call a landlady of 71, or rather *Hagga* (which has a religious side the game avoids), *Madame* or *Umm* somebody?
 - **"son"** from Umm Karim, Kamal and Sitt Esmat, and **"my friend"** from Sayed and Idris: right for a stranger in his thirties?
 - **Samira** as a stage name, with no family name and no title. Would Salma say plain *Samira* of a woman of 47?
-- **"the boy with the tray"**: too distant for neighbours who know each other's names?
+- **“Baba”** from Sayed’s son when he tries to save his father embarrassment at the grocer’s: does it sound right?
 - **Hamada** saying *basha* to a stranger and *the Ustaz* of Kamal; **Kamal** calling it *my ahwa*.
 - **Throwing coins** at a wedding: is that still done, or is it salt, or banknotes?
-- **"thank God"**, **"God, I can actually yawn"**, **"Bless my soul"**: mild enough?
+- **Family speech:** would Salma say “Mum” in English, or keep “Mama” as Umm Karim’s boys do?
 - **Microbus**, **koshary**, **qanun**: spellings.
 
 ## 8. Script Doctor Notes
@@ -1378,10 +1378,10 @@ Nothing here has been checked by a speaker. Please look at:
 - **Clarity pass:** every scene now says plainly what the neighbour wants, what they are hiding, and what they ask of him. Keep that directness when editing; mystery comes from what is unsaid, not from tangled grammar.
 - **Flat: the wakings after `left`.** They all do the same work (he steps out, they say yes, back in). Each has one joke to live on. Somebody who leaves the same dream five times will hear it five times. Two variants for the hard levels, 7 to 9, would help more than any other new line.
 - **Flat: `again`.** Two lines each, functional. Fine at that length, not worth more.
-- **Missing conflict: act 1.** Sayed is the only one of the three who resists. Kamal's and Mariam's talks are gentle, so somebody who plays those two first gets a soft first half hour. The trains and the pharmacy have to carry it.
+- **Act one.** The train can stop with a loaf left, the register can hold a name and the phone can ring for milk. The price of food, the missed birthday and the hospital stay are real when they wake.
 - **Pacing: act 2 is the heaviest.** Umm Karim's wall and Idris's spring are both long confessions in a row. Salma between them is the relief. If the notebook suggests an order, put her in the middle.
 - **Pacing: before level 9 there is a lot of talk:** the act 4 scene (11 lines), then Sitt Esmat's opening, her three questions, permission, offer. It is meant to be, but it is the first place to cut: `act4.5` and `shuttered.opening.4` can go without loss.
 - **Risk: sweetness.** Ten people on a flight of steps can turn to syrup. The jokes in the ending are there to stop that; if any line is to be cut, do not cut Idris or Mariam.
 - **Umm Karim's neighbour stays unresolved.** We hear that she left, not how she is. A phone call at a decent hour is all that is promised, on purpose.
-- **A cheat in the time.** Several `healed` talks tell of things that need an hour (Sayed's wife, Idris's crossing, Hamada's owner) and can be heard a minute after the waking. The night is long by courtesy.
-- **The banisher's age-old question** (why does he do it?) is asked by Samira and not answered. Door left open.
+- **Time.** Idris’s crossing can be heard about on an immediate return visit. The night stretches around it.
+- **The door.** Samira asks why he does this. Let the boy on the landing answer her later. At dawn, somebody else is listening.
