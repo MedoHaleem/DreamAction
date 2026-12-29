@@ -1,4 +1,5 @@
 import { addDiveBar, DIVE_BAR, type V3 } from "../arena/banisher";
+import { SPELLS } from "../arena/cards";
 import type { Mood } from "../arena/kinds";
 import { breakBar, isBetween, kindOf } from "./bars";
 import { type Blow, type DeflectVerdict, type Foe, moodOf, type ReelKind, type World } from "./world";
@@ -42,6 +43,22 @@ export const BLOWS = {
   shock: { as: "collapse", boss: 1.8, least: 0.5, push: "speed", heavy: 0.35, reels: "always", fells: "collapse" },
   pulse: { as: "stand", least: 0.5, push: "speed", heavy: 0.35, reels: "light", fells: "stand" },
   nova: { as: "stand", least: 0.5, push: "speed", reels: "always", fells: "embrace" },
+  /** The second six cards. A double bursts, the moon cuts, light burns, wool shoves; what flies back is only as heavy as it was. */
+  double: { as: "stand", least: 0.5, push: "speed", heavy: 0.35, reels: "always", fells: "stand" },
+  moon: { as: "stand", least: 0.5, push: "speed", heavy: 0.35, reels: "always", fells: "stand" },
+  light: { as: "angel", least: 0.5, push: "speed", reels: "light", fells: "angel" },
+  web: { as: "stand", least: 0.5, push: "speed", heavy: 0.35, reels: "always", fells: "stand" },
+  flung: { as: "stand", least: 0.5, push: "speed", heavy: 0.35, reels: "light", fells: "stand" },
+  wool: { as: "stand", least: 0.5, push: "speed", heavy: 0.35, reels: "always", fells: "stand" },
+  /** What runs along a golden thread. */
+  sewn: { as: "stand", push: "speed", reels: "never", fells: "stand" },
+  jolt: { as: "stand", push: "speed", reels: "always", fells: "stand" },
+  /** The six that came last: what he leaves behind, a paper crane, a star, the fall from the kite, a note. */
+  bell: { as: "stand", least: 0.5, push: "speed", heavy: 0.35, reels: "always", fells: "stand" },
+  crane: { as: "stand", least: 0.5, push: "speed", heavy: 0.35, reels: "always", fells: "stand" },
+  star: { as: "angel", least: 0.5, push: "speed", heavy: 0.35, reels: "always", fells: "angel" },
+  kite: { as: "stand", least: 0.5, push: "speed", heavy: 0.35, reels: "always", fells: "stand" },
+  chime: { as: "collapse", least: 0.5, push: "speed", reels: "always", fells: "collapse" },
   /** What the Collapse takes while it pulls, and what the arms take. Nothing keeps these off. */
   pull: { push: "speed", reels: "never", fells: "collapse" },
   hug: { push: "speed", reels: "never", fells: "embrace" },
@@ -84,12 +101,17 @@ export function deal(w: World, foe: Foe, name: BlowName, { points: raw, way = NO
   if (isBetween(foe)) return { points: 0, ended: false };
   const manner: Manner = BLOWS[name];
   const { boss, takes, tune } = kindOf(foe);
-  const worth = raw * (boss ? (manner.boss ?? 1) : 1);
+  // A sleeper does not see the first shot coming, and whatever hurts it wakes it.
+  const dreams = foe.asleep && name === "shot" ? SPELLS.sheep.dreams : 1;
+  if (foe.asleep && name !== "wool") foe.asleep = 0;
+  const worth = raw * dreams * (boss ? (manner.boss ?? 1) : 1);
   const past = bypasses ?? manner.bypasses;
   const blow: Blow | null = manner.as ? { points: worth, weak, by: manner.as, ...(past && { bypasses: true }), ...(pieces && { pieces }) } : null;
   const felt = blow && takes ? Math.max(takes(w, foe, blow, way), boss ? worth * (manner.least ?? 0) : 0) : worth;
   const points = Math.min(foe.health, felt * (manner.guarded ? (foe.guard ?? 1) : 1));
   foe.health -= points;
+  // The others on the same thread feel it in the next step.
+  if (w.thread && points > 0 && manner.fells !== "away" && name !== "sewn" && name !== "jolt" && w.thread.ids.includes(foe.id)) w.thread.owed.push({ from: foe.id, points });
   if (push !== undefined && !boss && (manner.push === "throws" || !tune.rooted)) {
     const speed = (manner.push === "kick" ? tune.kick * push : push) * (tune.heavy ? (manner.heavy ?? 1) : 1);
     const flat = Math.hypot(way[0], way[2]) || 1;
@@ -134,6 +156,7 @@ export function fell(w: World, foe: Foe, weak: boolean, by: FelledBy): void {
   w.felled++;
   w.foes.splice(w.foes.indexOf(foe), 1);
   if (by !== "away") {
+    if (w.thread?.ids.includes(foe.id)) w.thread.fallen.push(foe.id);
     const { boss, tune } = kindOf(foe);
     addDiveBar(w.hero, tune.heavy || boss ? DIVE_BAR.heavyKillGain : DIVE_BAR.killGain);
   }

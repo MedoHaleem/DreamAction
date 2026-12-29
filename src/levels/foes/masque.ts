@@ -15,6 +15,7 @@ const trap: Plain = {
 
 /** A seal catches only once. Breaking the mask lifts any seal still on the floor. */
 export const masque: FoeKind = {
+  says: "Its seals silence your Cards if they snap shut — shatter the mask to lift them all.",
   tune: {
     ...PLAIN, flies: true, ranged: true, tall: 1.4, radius: 0.42, weakRadius: 0.155, health: 75, speed: 2.55,
     near: 15, ring: 8.5, windup: 0.8, lunge: 0.38, lungeSpeed: 0, stops: 0, damage: 9, rest: 1.7, kick: 1.6,

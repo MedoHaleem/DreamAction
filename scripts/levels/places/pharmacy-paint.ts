@@ -194,6 +194,8 @@ export interface Patch {
   disc?: boolean;
   /** Metres it has risen at its northern end. */
   rise?: number;
+  /** It rises towards larger x instead of north. */
+  across?: boolean;
   /** The radius of a hole in the middle of a round one. */
   hole?: number;
 }
@@ -270,7 +272,7 @@ void main(){vec3 V=vP-uEye;float far=length(V),down=clamp(-V.y/far,.10,1.);
 `;
 export function layGround(view: TownView, patches: readonly Patch[], tubes: readonly Tube[], cold: { value: THREE.Vector4 }): void {
   const [position, tint, how]: [number[], number[], number[]] = [[], [], []];
-  for (const { x: [x0, x1], z: [z0, z1], y = 0, color, kind, wet, disc, rise = 0, hole = 0 } of patches) {
+  for (const { x: [x0, x1], z: [z0, z1], y = 0, color, kind, wet, disc, rise = 0, across = false, hole = 0 } of patches) {
     const [cx, cz, r] = [(x0 + x1) / 2, (z0 + z1) / 2, (x1 - x0) / 2];
     const corners = disc
       ? Array.from({ length: 48 }, (_, i) => [0, 1].map((n) => ((i + n) / 48) * Math.PI * 2)).flatMap(([a, b]) => {
@@ -280,7 +282,7 @@ export function layGround(view: TownView, patches: readonly Patch[], tubes: read
       : ([[x0, z1], [x1, z1], [x1, z0], [x0, z1], [x1, z0], [x0, z0]] as const);
     const c = hex(color);
     for (const [px, pz] of corners) {
-      position.push(px!, y + (rise * (pz! - z0)) / (z1 - z0), pz!);
+      position.push(px!, y + rise * (across ? (px! - x0) / (x1 - x0) : (pz! - z0) / (z1 - z0)), pz!);
       tint.push(...c);
       how.push(kind, wet, cx, cz);
     }

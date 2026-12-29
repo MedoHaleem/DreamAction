@@ -21,7 +21,7 @@ const begun = (level: Level): World => {
 describe("what he has to do", () => {
   test("he goes on to the next part, and the waypoint stands where he can see it", () => {
     const w = begun(plain());
-    expect(objectiveOf(w)).toMatchObject({ kind: "go", does: "Go on to: the next room", at: { x: 0, z: 18 } });
+    expect(objectiveOf(w)).toMatchObject({ kind: "go", does: "Advance to the next room", at: { x: 0, z: 18 } });
     expect(objectiveOf(w)!.far).toBeCloseTo(30, 0);
     // Behind a wall it comes nearer.
     const walled = begun(plain({ walls: [{ shape: "box", x: 0, z: 12, hw: 6, hd: 0.3, low: 0, high: 4 }] }));
@@ -29,11 +29,11 @@ describe("what he has to do", () => {
   });
   test("he is told how many nightmares are left, those that are still to come with them, and shown the nearest", () => {
     const w = begun(plain({ beats: [{ id: "fight", part: 0, at: 0, idea: "", says: "Here they come.", comes: [{ who: "teeth", x: 2, z: 12 }, { who: "teeth", x: 0, z: 6 }, { who: "teeth", x: 0, z: 9, after: 60 }] }, ...plain().beats] }));
-    expect(objectiveOf(w)).toMatchObject({ kind: "fight", does: "Fell the nightmares: 3 left", says: "Here they come." });
+    expect(objectiveOf(w)).toMatchObject({ kind: "fight", does: "Banish the remaining nightmares (3 left)", says: "Here they come." });
     expect(objectiveOf(w)!.far).toBeCloseTo(6, 0);
     w.foes.length = 1;
     w.beats.fight!.queue.length = 0;
-    expect(objectiveOf(w)!.does).toBe("Fell the last nightmare");
+    expect(objectiveOf(w)!.does).toBe("Banish the last nightmare");
   });
   test("a boss comes before all else", () => {
     const w = begun(plain());

@@ -8,7 +8,7 @@ import { CREATURES } from "./creatures";
 import { createHerd, type Herd } from "./creatures/herd";
 import { type Moment } from "./creatures/rig";
 import { DIVE_BAR, divePaceOf, divePostureHeight, HERO, lookOf, type Orders, STEP, type V3 } from "../../src/arena/banisher";
-import { paceOf, type Spell, SPELLS } from "../../src/arena/cards";
+import { type FirstSpell as Spell, paceOf, SPELLS } from "../../src/arena/cards";
 import { KINDS, PURSUER, RING } from "../../src/arena/kinds";
 import { ATTACKS, BOSS, handAt, type Lane } from "../../src/arena/marionette-acts";
 import { advance, type Block, createBossFight, createFight, createRun, type Event, type Fight, isMoving, type Ring, skipMidnight, TUNE } from "../../src/arena/fight";
@@ -58,7 +58,7 @@ const backDir = (from: V3, to: V3): V3 => [from[0] - to[0], from[1] - to[1], fro
 
 export async function openArena(root: HTMLElement): Promise<void> {
   const view = await createView();
-  if (!view) throw new Error("This browser has no WebGL 2");
+  if (!view) throw new Error("This browser does not support WebGL 2.");
   const boxes = createBoxes(view);
   const vfxStage = createQuarksStage(view.vfx);
   const shotEffects = createShotEffects(undefined, view, vfxStage);
@@ -173,6 +173,7 @@ export async function openArena(root: HTMLElement): Promise<void> {
       hidden.clear();
       ringing.clear();
       struck.clear();
+      painAt.clear();
       slammedLanes = new WeakSet();
       bossTrailTimer = 0;
       shotEffects.clear();
@@ -203,9 +204,9 @@ export async function openArena(root: HTMLElement): Promise<void> {
   const showVeil = (): void => {
     veil.hidden = playing;
     if (playing) return;
-    veil.querySelector("h1")!.textContent = fight.won !== null ? `The Marionette fell in ${Math.round((fight.run?.t ?? fight.time) - BOSS.ends)} seconds` : fight.over && fight.boss ? `The Marionette had ${Math.ceil(((fight.blocks[0]?.health ?? 0) / KINDS.marionette.health) * 100)}% left` : fight.over ? fight.run ? `You fell at ${HOURS[fight.run.wave]} o'clock` : `${fight.felled} ${choice === "endless" ? "nightmares" : "blocks"} in ${Math.round(fight.time)} seconds` : fight.time > 0 ? "Paused" : "Until midnight";
+    veil.querySelector("h1")!.textContent = fight.won !== null ? `The Marionette fell in ${Math.round((fight.run?.t ?? fight.time) - BOSS.ends)}s` : fight.over && fight.boss ? `The Marionette survived with ${Math.ceil(((fight.blocks[0]?.health ?? 0) / KINDS.marionette.health) * 100)}% health` : fight.over ? fight.run ? `Fallen at ${HOURS[fight.run.wave]} o'clock` : `${fight.felled} ${choice === "endless" ? "nightmares" : "blocks"} banished in ${Math.round(fight.time)}s` : fight.time > 0 ? "Paused" : "Until Midnight";
     goOn.hidden = fight.time === 0;
-    goOn.textContent = !fight.over ? "Go on" : fight.boss && fight.won === null ? "Again from midnight" : "Again";
+    goOn.textContent = !fight.over ? "Resume" : fight.boss && fight.won === null ? "Retry from Midnight" : "Retry";
   };
   const grab = async (): Promise<void> => {
     try {
@@ -296,6 +297,21 @@ export async function openArena(root: HTMLElement): Promise<void> {
   let later: { t: number; id: number; run: (block: Block) => void }[] = [];
   /** The Phones that ring before they send, and how to silence them. */
   const ringing = new Map<number, () => void>();
+  /** When each nightmare last cried out in pain, to keep rapid hits from stacking screams. */
+  const painAt = new Map<number, number>();
+  const pain = (id: number | null, atX: number, atZ: number, weak: boolean, boss = false): void => {
+    if (id === null) return;
+    const block = fight.blocks.find((one) => one.id === id);
+    if (!block || block.kind === "block") return;
+    const isBoss = boss || block.kind === "marionette";
+    const cool = isBoss ? (weak ? 0.55 : 1.1) : weak ? 0.18 : 0.34;
+    const prev = painAt.get(id) ?? -Infinity;
+    if (clock - prev < cool) return;
+    painAt.set(id, clock);
+    if (isBoss) from("boss-pain", atX, atZ, weak ? 1.35 : 0.85);
+    else if (weak) from("foe-pain-weak", atX, atZ, 1.15);
+    else from("foe-pain", atX, atZ, 0.95);
+  };
   /** Stable per-ring IDs so Phone sonic rings keep continuous trails across frames. */
   const ringIds = new WeakMap<Ring, number>();
   let nextRingId = 1;
@@ -336,13 +352,19 @@ export async function openArena(root: HTMLElement): Promise<void> {
         break;
       case "snap":
         sounds.play("boss-snap", 1.2);
+        pain(fight.blocks.find((one) => one.kind === "marionette")?.id ?? null, x, z, true, true);
         burst([x, 1.4, z], "boss-snap", { scale: 1.25 });
         shake = Math.max(shake, 1);
         break;
       case "tangled":
         from("boss-tangled", x, z, 2);
+        pain(fight.blocks.find((one) => one.kind === "marionette")?.id ?? null, x, z, true, true);
         burst([x, 1.0, z], "boss-snap", { scale: 0.95 });
         shake = Math.max(shake, 0.8);
+        break;
+      case "slump":
+        from("boss-slump", x, z, 2);
+        pain(fight.blocks.find((one) => one.kind === "marionette")?.id ?? null, x, z, true, true);
         break;
       case "lane":
         from("boss-strings", x, z, 1.5);
@@ -378,6 +400,7 @@ export async function openArena(root: HTMLElement): Promise<void> {
           if (hit === "stone") burst(to, "stone", { dir, scale: 0.72, count: 6 });
           else if (hit !== "air") {
             burst(to, hit === "weak" ? "weak" : "hit", { dir, color: hit === "weak" ? GOLD : AMBER, scale: hit === "weak" ? 0.92 : 0.78 });
+            pain(id, to[0], to[2], hit === "weak");
             if (id !== null) struck.set(id, 0);
           }
         }
@@ -387,6 +410,7 @@ export async function openArena(root: HTMLElement): Promise<void> {
             const weak = bounce.hit === "weak";
             burst(bounce.to, "mirror", { dir: backDir(prev, bounce.to), color: weak ? hex("#f4fbff") : hex("#7ce8ff"), scale: weak ? 1.15 : 0.9 });
             from("mirror-bounce", bounce.to[0], bounce.to[2], 1.15);
+            pain(bounce.id, bounce.to[0], bounce.to[2], weak);
             struck.set(bounce.id, 0);
             prev = bounce.to;
           }
@@ -401,6 +425,7 @@ export async function openArena(root: HTMLElement): Promise<void> {
           const kind: ImpactBurstKind = event.weapon === "mirror" ? "mirror" : weak ? "weak" : "hit";
           burst(event.to, kind, { dir: hitDir, color: sparkColor, scale: weak ? 1.15 : 0.95 });
           from(weak ? "weak" : "hit", event.to[0], event.to[2], 1.2);
+          pain(event.id, event.to[0], event.to[2], weak);
           showMark(event.hit);
           if (weak) stop = 0.03;
           if (event.id !== null) struck.set(event.id, 0);
@@ -415,6 +440,7 @@ export async function openArena(root: HTMLElement): Promise<void> {
         break;
       case "fall":
         ringing.get(event.id)?.();
+        painAt.delete(event.id);
         if (event.by === "shot" && event.who !== "marionette") burst([event.x, 0.8, event.z], "fall", { color: GOLD, scale: event.who === "teeth" ? 0.85 : 1.15 });
         if (event.who === "block") burst([event.x, 0.7, event.z], "stone", { color: GREY, scale: 1.1 });
         // A shape of gold takes the place of a nightmare that is embraced; the Marionette dies its own death.
@@ -553,7 +579,7 @@ export async function openArena(root: HTMLElement): Promise<void> {
       case "fizzle":
         sounds.play("fizzle", 0.8);
         if (event.why === "lucidity") candles.sputter();
-        cards[event.spell].animate([{ translate: "0" }, { translate: "-6px" }, { translate: "6px" }, { translate: "0" }], 180);
+        cards[event.spell as Spell].animate([{ translate: "0" }, { translate: "-6px" }, { translate: "6px" }, { translate: "0" }], 180);
         break;
       case "dive":
         loading?.();
@@ -798,7 +824,7 @@ export async function openArena(root: HTMLElement): Promise<void> {
     }
     part("hand").toggleAttribute("data-bound", hero.bound > 0);
     score.hidden = Boolean(fight.boss);
-    score.textContent = run ? (run.phase === "fight" ? `Wave ${run.wave + 1} of ${WAVES.length} · ${left} left` : "") : `${felled} · ${Math.floor(time / 60)}:${String(Math.floor(time % 60)).padStart(2, "0")}`;
+    score.textContent = run ? (run.phase === "fight" ? `Wave ${run.wave + 1} of ${WAVES.length} · ${left} remaining` : "") : `${felled} · ${Math.floor(time / 60)}:${String(Math.floor(time % 60)).padStart(2, "0")}`;
   };
 
   /** The candles and the rounds, which move in every picture. */

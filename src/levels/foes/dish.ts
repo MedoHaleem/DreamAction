@@ -522,6 +522,7 @@ function burns(w: World, foe: Watcher, dt: number): void {
 }
 
 export const dish: FoeKind = {
+  says: "Stay out of its red searchlight — its armoured bowl only opens its eye when it fires.",
   tune: {
     ...PLAIN, radius: 0.5, weakRadius: 0.24, faces: -1, health: 120, speed: 0.6, tall: 2.7, ranged: true, heavy: true,
     rise: 1.7, near: WATCH.range, ring: 9, windup: WATCH.holds, lunge: BEAM.lasts, lungeSpeed: 0, reach: BEAM.range, damage: BEAM.damage, rest: RESTS, flinch: FLINCHES, stagger: STAGGERS, kick: 0.25, stops: 0,

@@ -146,10 +146,49 @@ export function jarRoom(at: Fitter): void {
   cabinet(at, east.f, east.range(26.6, 31.4), [0.4, 4.8]);
   for (const [x, z] of [[19.1, 26], [22.9, 22], [22.9, 30], [16, 18.4]] as const) at.tube(x, 4.5, z, 2.2, { across: true, power: 0.6, radius: 6.4, hang: 0.9 });
   // The short way down to the scales: warm, because of what burns there.
-  shell(at, [19.4, 22.6, 9.8, 15.7], { z0: [[19.4, 22.6]], z1: [[19.4, 22.6]] }, { high: 3.7, paint: hex("#7c8a72"), without: ["z0", "z1"] });
+  // The hall is round, so its two walls are not equally long; above its end goes on what is over the door.
+  const paint = hex("#7c8a72");
+  const way = [19.4, 22.6, 9.2, 15.7] as const;
+  const [right, left] = [sideOf(way, "x0"), sideOf(way, "x1")];
+  at.wall(right.f, right.range(9.2, 15.7), [0, 3.7], { dado: 1.3, paint });
+  at.wall(left.f, left.range(10.15, 15.7), [0, 3.7], { dado: 1.3, paint });
+  at.shade([19.1, 19.4], [9.2, 15.7]);
+  at.shade([22.6, 22.9], [10.15, 15.7]);
+  at.panel(frame(21, SOFFIT.jars, 0), [-1.6, 1.6], [SCALES_DOOR, 3.7], 0, plain(at, paint));
   at.lamps.push(glim(21, 2.8, 12.6, "#ffbe70", 0.9, 6));
 }
 
+/** How high the doors of the round hall are, and how far from it what lies over them reaches into the passage: z towards the jars, x towards the windows. */
+const SCALES_DOOR = 3.2;
+export const SOFFIT = { jars: 10.6, windows: 14.4 } as const;
+/** Where the wall of the corner leaves its line and slants to the post of the hall's door. */
+const SLANT = { x: 15.34, z: 5.9, to: { x: 15.8, z: 5.64 } } as const;
+/** The posts of the hall's doors, which close the ends of its shelves, and the boards over whoever goes through. */
+function doorsOfScales(at: Fitter): void {
+  const { x, z, r, pieces, doors } = SCALES;
+  const piece = TAU / pieces;
+  // Two pieces of the wall are left out for each door.
+  const corner = (a: number, out = (r + 0.36) / Math.cos(piece / 2)): Vec3 => [x + Math.sin(a) * out, SCALES_DOOR, z + Math.cos(a) * out];
+  const post = fine(shaded(WOOD, 0.75));
+  doors.forEach(({ heading }, i) => {
+    for (const s of [-1, 1] as const) {
+      const a = heading + s * piece;
+      const f = frame(x + Math.sin(a) * (r + 0.34), z + Math.cos(a) * (r + 0.34), a + Math.PI);
+      // To the right of whoever faces the wall the heading becomes less.
+      at.slab(f, s < 0 ? [-0.03, 0.12] : [-0.12, 0.03], [0, SCALES_DOOR + 0.16], [-0.12, 0.4], post);
+    }
+    for (const s of [-0.5, 0.5]) {
+      const a = heading + s * piece;
+      const half = r * Math.tan(piece / 2) + 0.04;
+      at.slab(frame(x + Math.sin(a) * (r + 0.34), z + Math.cos(a) * (r + 0.34), a + Math.PI), [-half, half], [SCALES_DOOR, SCALES_DOOR + 0.16], [-0.04, 0.38], post);
+    }
+    const [from, middle, to] = [corner(heading - piece), corner(heading), corner(heading + piece)];
+    const over = fine(shaded(WOOD, 0.6), { id: at.mesh.freshId() });
+    const back = ([px, py, pz]: Vec3): Vec3 => (i === 0 ? [px, py, SOFFIT.jars] : [SOFFIT.windows, py, pz]);
+    for (const [a, b] of [[from, middle], [middle, to]] as const) at.mesh.quad(a, b, back(b), back(a), over, [0, -1, 0]);
+    if (i === 1) at.mesh.quad(to, [SLANT.x, SCALES_DOOR, SLANT.z], [SOFFIT.windows, SCALES_DOOR, SLANT.z], back(to), over, [0, -1, 0]);
+  });
+}
 export function greatScales(at: Fitter): void {
   const { mesh } = at;
   const { x, z, r, pieces, weights } = SCALES;
@@ -174,6 +213,7 @@ export function greatScales(at: Fitter): void {
     }
     at.shade([f.at(0, 0, -0.2)[0] - 0.3, f.at(0, 0, -0.2)[0] + 0.3], [f.at(0, 0, -0.2)[2] - 0.3, f.at(0, 0, -0.2)[2] + 0.3]);
   }
+  doorsOfScales(at);
   for (const y of [door + 0.1, y1]) hoop(at, [x, y, z], r + 0.02, 0.07, fine(BRASS), 40);
   // A dome over it, dark, with a round window at the top: the light on the scales comes from there.
   const rib = fine(BRASS_DARK, { id: mesh.freshId() });
@@ -222,7 +262,17 @@ export function passageway(at: Fitter): void {
   const { x0, x1, z0, z1, door } = PASSAGEWAY;
   const paint = { paint: hex("#a89a78"), tile: hex("#c8b88e"), dado: 1.1 } as const;
   // The corner before it, and the passage.
-  shell(at, [10, 14.6, 2, 5.9], { x1: [[2, 5.9]] }, { high: 3.6, ...paint, without: ["z1", "x1"] });
+  shell(at, [10, SOFFIT.windows, 2, 5.9], { x1: [[2.5, 5.75]] }, { high: 3.6, ...paint, without: ["z1"] });
+  const corner = sideOf([10, SOFFIT.windows, 2, 5.9], "z1");
+  at.wall(corner.f, corner.range(x1, SOFFIT.windows), [0, 3.6], paint);
+  // Behind its door the wall goes on to the round hall, and slants to meet it.
+  at.wall(corner.f, corner.range(14.9, SLANT.x), [0, SCALES_DOOR], paint);
+  // The frame is as deep as the round wall behind it, and solid on both sides.
+  for (const [a, b, deep] of [[2.3, 2.49, 0.4], [5.76, 5.9, 0.52]] as const) at.slab(frame(SOFFIT.windows, 0, HALF), [-b, -a], [0, SCALES_DOOR], [0.01, deep], fine(shaded(WOOD, 0.75)));
+  const { x, z, to } = SLANT;
+  const long = Math.hypot(to.x - x, to.z - z);
+  at.wall(frame((x + to.x) / 2, (z + to.z) / 2, Math.atan2(to.z - z, x - to.x)), [-long / 2, long / 2], [0, SCALES_DOOR], paint);
+  at.shade([x1, to.x], [z, z + 0.3]);
   shell(at, [10, x1, 5.9, z1], { x0: [[door[0], door[1]]] }, { high: 3.6, ...paint, without: ["z0", "x0"], crosses: ["x0"] });
   const west = sideOf([x0, x1, z0, z1], "x0");
   const { f, range } = west;
@@ -233,6 +283,11 @@ export function passageway(at: Fitter): void {
   at.panel(f, range(door[1], z1), [0, 3.6], 0, plain(at, paint.paint));
   at.panel(f, range(door[0], door[1]), [3.2, 3.6], 0, plain(at, paint.paint));
   at.border(f, range(door[0], door[1]), [0, 3.2], [0, 0.09], 0.14, fine(TINT.steelPale), false);
+  // The wall is as thick as an arm is long: what one sees of it in the doorway.
+  const thick = { ...paint, dado: 1.02 };
+  at.wall(frame(9.55, door[0], 0), [-0.45, 0.45], [0, 3.2], thick);
+  at.wall(frame(9.55, door[1], Math.PI), [-0.45, 0.45], [0, 3.2], thick);
+  mesh.quad([9.1, 3.2, door[0]], [10, 3.2, door[0]], [10, 3.2, door[1]], [9.1, 3.2, door[1]], plain(at, paint.paint), [0, -1, 0]);
   at.shade([9.1, 10], [14, 33]);
   at.shade([9.1, 10], [5.9, 14]);
   // The desk under the windows: slips, stamps, a glass of tea that is still warm.

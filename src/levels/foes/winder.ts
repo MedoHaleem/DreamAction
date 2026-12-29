@@ -147,6 +147,7 @@ function whirls(w: World, foe: Foe<Winder>, dt: number): void {
 }
 
 export const winder: FoeKind = {
+  says: "Its blades slow with every swing — shoot the key in its back while it winds up.",
   tune: {
     // The blueprint's 90 health were gone, one against one, before he ever wound himself; and that is what he is about.
     ...PLAIN, radius: 0.36, weakRadius: 0.44, faces: -1, health: 140, speed: WINDER.speed[0], tall: 2.1, rise: 1.7,

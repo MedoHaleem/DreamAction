@@ -6,6 +6,7 @@ import { shapes } from "./metronome-shapes";
 export const SNAP = 0.24;
 
 export const metronome: FoeKind = {
+  says: "It ticks toward you in sudden jerks — sidestep the snap and strike while the spring resets.",
   tune: {
     tall: 1.5, radius: 0.38, weakRadius: 0.185, faces: 1, health: 66, speed: 4.55,
     rise: 0.75, near: 3.15, ring: 3.85, windup: 0.67, lunge: 0.4, lungeSpeed: 11.5,

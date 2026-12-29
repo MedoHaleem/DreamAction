@@ -338,6 +338,7 @@ function spins(w: World, foe: Cuckoo, dt: number): void {
 }
 
 export const cuckoo: FoeKind = {
+  says: "Two calls before it dives straight through you — shoot its chest gear mid-flight to send it spinning.",
   tune: {
     ...PLAIN, radius: 0.32, weakRadius: 0.16, faces: 1, health: 20, speed: 5, tall: 0.9, flies: true, rise: 0.9, near: CUCKOO.to, ring: CUCKOO.ring,
     windup: 0.7, lunge: CUCKOO.longest, lungeSpeed: 13.5, reach: CUCKOO.meets, damage: 10, rest: CUCKOO.stuck, flinch: 0.25, stagger: 0.85, kick: 1.2, stops: 0,

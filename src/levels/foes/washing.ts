@@ -575,6 +575,7 @@ function volumes(foe: Washing, w: World): Volume[] {
 }
 
 export const washing: FoeKind = {
+  says: "A sheet riding the clothesline — shoot the peg on its chest to bring it crashing down.",
   tune: {
     ...PLAIN, radius: 0.4, weakRadius: 0.21, faces: 1, health: 220, speed: WASHING.floats, tall: 2.1, flies: true,
     rise: WASHING.rising, near: WASHING.wrap.from, ring: 4.6, windup: WASHING.wrap.warn, lunge: WASHING.wrap.lasts, lungeSpeed: WASHING.wrap.speed, reach: WASHING.wrap.reach, damage: WASHING.lash.damage,

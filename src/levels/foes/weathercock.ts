@@ -236,7 +236,7 @@ function endsUp(w: World, foe: Cock, dt: number): void {
 }
 
 export const weathercock: FoeKind = {
-  says: "It runs where its arrow points, and never looks what comes after.",
+  says: "It charges wherever its arrow locks — step aside, then shoot its open breast as it spins out.",
   tune: {
     ...PLAIN, tall: 1.9, radius: 0.42, weakRadius: 0.15, faces: 1, health: 150, speed: 3.5, rise: 1.25,
     near: CHARGE.to, ring: 5.4, windup: CHARGE.warns, lunge: 1, lungeSpeed: CHARGE.fast, reach: CHARGE.tip + 0.3, stops: 0, damage: CHARGE.damage, rest: HELD.spin, flinch: 0.28, stagger: 0.9, kick: 0.8, heavy: true,

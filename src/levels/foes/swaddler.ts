@@ -14,7 +14,7 @@ interface Tripod extends Terror {
 }
 
 export const swaddler: FoeKind = {
-  says: "Something was wrapped away in the rafters, and brought the rafters down with it.",
+  says: "Burn through its rope mid-swing to drop the smouldering bundle right in the path of its kin.",
   tune: {
     ...PLAIN, heavy: true, tall: 2.7, radius: 0.75, weakRadius: 0.19, faces: 0, health: 160, speed: 2.4, rise: 1.4,
     near: 3.3, ring: 4.4, windup: 0.95, lunge: 0.55, lungeSpeed: 0, reach: SWADDLER.reach, stops: 0, damage: 14, rest: 1.6, flinch: 0.2, stagger: 0.9, kick: 0.4,

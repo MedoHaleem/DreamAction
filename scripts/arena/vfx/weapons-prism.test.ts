@@ -124,6 +124,32 @@ describe("weapons-prism (Nightlight, Favorite Toy, Mirror — Base + Upgraded)",
     stage.dispose();
   });
 
+  it("Favorite Toy: goes off where it hits, however far below him that is, and never under the floor there", () => {
+    const heights = (y: number, floorY: number | undefined, his: number, upgraded: boolean): number[] => {
+      const stage = createQuarksStage(new THREE.Scene());
+      const prism = createPrismWeaponVfx(stage);
+      prism.splash({ x: 0, y, z: 6, radius: 3, upgraded, ...(floorY !== undefined && { floorY }) });
+      const found: number[] = [];
+      for (let i = 0; i < 24; i++) {
+        stepFrames(stage, prism, 1, 1 / 60, { ...DEFAULT_CTX, floorY: his });
+        for (const batch of stage.batchRenderer.batches) for (const system of batch.systems as Set<ParticleSystem>) for (let k = 0; k < system.particleNum; k++) found.push(system.particles[k]!.position.y);
+      }
+      stage.dispose();
+      expect(found.length).toBeGreaterThan(20);
+      return found.sort((a, b) => a - b);
+    };
+    const middle = (all: number[]): number => all[all.length >> 1]!;
+    for (const upgraded of [false, true]) {
+      const level = heights(0.5, undefined, 0, upgraded);
+      // Four metres below him, and four above.
+      for (const floor of [-4, 4]) {
+        const there = heights(floor + 0.5, floor, 0, upgraded);
+        expect(Math.abs(middle(there) - floor - middle(level)), `floor ${floor}, upgraded ${upgraded}`).toBeLessThan(0.6);
+      }
+      expect(heights(-9, -4, 0, upgraded)[0]).toBeGreaterThan(-5.5);
+    }
+  });
+
   it("Nightlight Base: cycles pastel tints, anchors muzzle, emits flutter trails & firefly wakes, and expires cleanly", () => {
     const vfxScene = new THREE.Scene();
     const stage = createQuarksStage(vfxScene);

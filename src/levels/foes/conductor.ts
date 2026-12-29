@@ -133,6 +133,7 @@ function bite(w: World, foe: Foe): void {
 }
 
 export const conductor: FoeKind = {
+  says: "He steps from shadow to shadow dealing razor tickets — shoot his watch as he winds to stop him.",
   tune: {
     ...PLAIN, radius: 0.34, weakRadius: 0.2, faces: 1, health: 230, speed: 2.2, tall: 2.2, ranged: true,
     rise: 1.2, near: TICKETS.near, ring: 8.5, windup: TICKETS.windup, lunge: TICKETS.throws, lungeSpeed: PUNCH.speed, reach: PUNCH.reach, damage: TICKETS.damage, rest: TICKETS.rest,

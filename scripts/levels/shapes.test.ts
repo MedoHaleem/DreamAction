@@ -4,7 +4,7 @@ import { describe, expect, it } from "vitest";
 import type { Row, Shape } from "../../src/arena/shape";
 import { FOES } from "../../src/levels/foes";
 import { NEW_FOES, type NewFoe } from "../../src/levels/world";
-import { cornersOf, Rig, strike } from "../arena/creatures/rig";
+import { cornersOf, fetched, Rig, strike } from "../arena/creatures/rig";
 import { CREATURES, LOOSE } from "./creatures";
 
 /**
@@ -53,7 +53,7 @@ function measure(who: NewFoe): Record<string, Shape> {
   return shapes;
 }
 
-for (const who of NAMES) await CREATURES[who].skin?.load();
+for (const who of NAMES) await fetched(CREATURES[who]);
 const measured = new Map(NAMES.map((who) => [who, measure(who)]));
 if (writes) {
   for (const [who, shapes] of measured) {

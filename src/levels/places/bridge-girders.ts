@@ -49,11 +49,11 @@ export const girderGifts: readonly Gift[] = [{ what: "star", x: 20, y: ledgeAt(2
 export const HANGER_STOPS: readonly Spot[] = [{ x: -0.8, y: RIDE.from, z: 77.2 }, { x: -0.8, y: 0, z: 77.2 }];
 export const girderBeats: readonly Beat[] = [
   {
-    id: "on-the-wire", part: PART.girders, at: at("wire", 4), idea: "A foot bridge for the signalman, high over the barges: two Telephones hang on its wire, and at its end an Ear-Horn takes down every shot. They have to be hit, and he must not be loud.", says: "They are all listening. Few shots, and good ones.",
+    id: "on-the-wire", part: PART.girders, at: at("wire", 4), idea: "A foot bridge for the signalman, high over the barges: two Telephones hang on its wire, and at its end an Ear-Horn takes down every shot. They have to be hit, and he must not be loud.", says: "They're listening up here—conserve your shots and make them count.",
     comes: [{ who: "phone", x: 24.4, y: wireAt(24.4), z: 52.4, after: 0.3 }, { who: "earhorn", x: 9.6, y: wireAt(9.6), z: 52, after: 1.6 }, { who: "phone", x: 14.4, y: wireAt(14.4), z: 51.6, after: 5 }, { who: "cloche", x: 18, y: wireAt(18), z: 52, after: 4 }, { who: "cloche", x: 12, y: wireAt(12), z: 52, after: 9, left: 3 }],
   },
-  { id: "above-the-cars", part: PART.girders, after: "on-the-wire", at: at("above", 1), idea: "The road again, from the top of its girders. The wave still comes, only higher now, and strikes up between the frames: when it draws back below, he stands on a frame and not between two.", says: "It draws back. Stand on a frame.", until: { reach: at("edge", -6) } },
-  { id: "rides-down", part: PART.gap, after: "above-the-cars", at: at("edge", -5), idea: "The girder that hung out of reach is now under his feet, and goes down with him in three jerks, past an eye that opens in the water and closes again.", says: "It will carry you. Leap onto it.", until: { flag: "girder-set" } },
+  { id: "above-the-cars", part: PART.girders, after: "on-the-wire", at: at("above", 1), idea: "The road again, from the top of its girders. The wave still comes, only higher now, and strikes up between the frames: when it draws back below, he stands on a frame and not between two.", says: "The surge is rising from below—stay on the iron crossbeams.", until: { reach: at("edge", -6) } },
+  { id: "rides-down", part: PART.gap, after: "above-the-cars", at: at("edge", -5), idea: "The girder that hung out of reach is now under his feet, and goes down with him in three jerks, past an eye that opens in the water and closes again.", says: "Leap onto the suspended girder—it will drop you down.", until: { flag: "girder-set" } },
 ];
 
 export interface GirdersOwn {

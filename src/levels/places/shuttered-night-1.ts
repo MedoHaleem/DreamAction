@@ -18,7 +18,7 @@ export const firstNight: readonly Placed<Beat>[] = [
     id: "first-breath",
     at: 0,
     idea: "The breath: dust and cloth are drawn towards the octagonal shaft and let go again. The street door behind him is bricked up from the inside.",
-    says: "The whole house draws one breath.",
+    says: "The street door is bricked shut—the whole house breathes as one.",
     until: { reach: S.parlour },
   },
   {
@@ -26,7 +26,7 @@ export const firstNight: readonly Placed<Beat>[] = [
     at: S.parlour,
     after: "first-breath",
     idea: "Every chair of the East Parlour is turned to the cold fire. When he is inside, they face the door.",
-    says: "They were sitting the other way.",
+    says: "Every parlour chair turned to face the door behind you.",
     until: { reach: S.rail },
   },
   {
@@ -34,7 +34,7 @@ export const firstNight: readonly Placed<Beat>[] = [
     at: S.rail,
     after: "parlour-chairs",
     idea: "The nurse and the hanging portrait: from the railing he sees the bed, 42 m down, and two warders flank him while a peephole watches from the dark.",
-    says: "She reads your chart upside down.",
+    says: "Warders close in beside the railing—watch the peering eye.",
     comes: [
       { who: "warder", x: 8.5, y: Y.top, z: 16.5 },
       { who: "warder", x: 4.0, y: Y.top, z: 13.0, after: 1.5 },
@@ -48,7 +48,7 @@ export const firstNight: readonly Placed<Beat>[] = [
     at: S.knock,
     after: "upside-down",
     idea: "Door-knocks and rattling jaws: latchjaws and clackers ambush the crossing out of the Portrait Rotunda.",
-    says: "Do not answer what knocks from inside the door.",
+    says: "Don't answer whatever knocks from the other side of those doors.",
     comes: [
       { who: "latchjaw", x: -12.0, y: Y.top, z: 14.5 },
       { who: "latchjaw", x: -20.5, y: Y.top, z: 12.0, after: 2.0 },
@@ -62,7 +62,7 @@ export const firstNight: readonly Placed<Beat>[] = [
     at: S.cloak,
     after: "knock-inside",
     idea: "The locket in the shutter cloister: a brass chain ticks behind a long row of coats, and warders and a latchjaw stand among them.",
-    says: "Listen for the brass chain ticking behind the coats.",
+    says: "A brass locket ticks behind the coats—smash it first.",
     comes: [
       { who: "locket", x: -34.0, y: Y.top, z: 7.0 },
       { who: "warder", x: -29.0, y: Y.top, z: 12.0, after: 1.0 },
@@ -80,7 +80,7 @@ export const firstNight: readonly Placed<Beat>[] = [
     at: S.rope - 6,
     after: "cloak-gallery",
     idea: "The way is broken: the gate to the stairs hangs on a rope that goes up through a hole in the ceiling, and the west door, shut till now, stands open.",
-    says: "Whatever holds this gate is up there.",
+    says: "The stair gate hangs from a rope overhead—cut it from above.",
     until: { reach: S.seven },
   },
   {
@@ -88,7 +88,7 @@ export const firstNight: readonly Placed<Beat>[] = [
     at: S.seven,
     after: "rope-through-ceiling",
     idea: "A corridor with seven doors, six pictures and a lamp at its end, a little uphill. He turns right, and it is the same corridor.",
-    says: "Seven doors. Remember that.",
+    says: "Count the doors as you walk—seven doors, six frames.",
     until: { reach: S.eighth - 4 },
   },
   {
@@ -96,7 +96,7 @@ export const firstNight: readonly Placed<Beat>[] = [
     at: S.eighth - 4,
     after: "seven-doors",
     idea: "The third time there are eight doors, and one of them stands on feet: the Doorway, alone. While it is open small ones come through; a shot at its lock shuts it.",
-    says: "There were seven.",
+    says: "There were only seven doors—shoot the eighth door's lock!",
     comes: [{ who: "doorway", x: -70.5, y: LANDING.third, z: 50.6, heading: Math.PI, own: { sleeps: 7 } }],
   },
   {
@@ -104,7 +104,7 @@ export const firstNight: readonly Placed<Beat>[] = [
     at: S.phone - 10,
     after: "eighth-door",
     idea: "All doors stand open by a hand, and behind the last one a telephone rings. The pictures turn to listen.",
-    says: "It rings for whoever lives here.",
+    says: "A telephone rings behind the last door—silence it fast.",
     comes: [
       { who: "phone", x: -42.6, y: LANDING.fourth, z: 48.6 },
       { who: "eyewall", x: -49.5, y: LANDING.fourth + 1.2, z: 49.8, after: 1.0, own: { hangs: true } },
@@ -120,7 +120,7 @@ export const firstNight: readonly Placed<Beat>[] = [
     at: S.fourth,
     after: "telephone",
     idea: "The fifth time there is no door at all, and one picture: a man in a blue coat, painted from behind, in this corridor. In it something stands behind him.",
-    says: "Do not turn round. It is only a picture.",
+    says: "No doors left—only a portrait of your back, and something behind it.",
     until: { reach: S.loft },
   },
 
@@ -130,7 +130,7 @@ export const firstNight: readonly Placed<Beat>[] = [
     at: S.loft + 18,
     after: "no-doors",
     idea: "Rain falls through the roof into tin tubs. Two chimney pots are dry under a dripping hole, and two bundles swing against the draught.",
-    says: "Look what stays dry.",
+    says: "Check the dry spots beneath the leaks—something hides inside the soot.",
     comes: [
       { who: "sootling", x: -30.6, y: ATTIC, z: 19.6, own: { hides: true } },
       { who: "swaddler", x: -28.0, y: ATTIC, z: 23.4, after: 1.0 },
@@ -147,7 +147,7 @@ export const firstNight: readonly Placed<Beat>[] = [
     at: S.beams,
     after: "dry-patches",
     idea: "The breath moves things, taught: the floor over the Rotunda is gone. Two leaps along the beams, and a bale of bedding swings across on the inhale, and back on the exhale.",
-    says: "Go when it has just passed.",
+    says: "Cross the beams right after the swinging bale sweeps past.",
     until: { reach: S.winding },
   },
   {
@@ -155,7 +155,7 @@ export const firstNight: readonly Placed<Beat>[] = [
     at: S.winding,
     after: "swinging-bale",
     idea: "Three ropes hold the weight of the gate. A rope hangs still only in the held second between two breaths, and only then does a shot cut it. With each cut the weight drops a storey, and the noise calls more.",
-    says: "Cut the ropes while it holds its breath.",
+    says: "Cut the three gate ropes during the held pause between breaths.",
     comes: [
       { who: "rocker", x: 29.0, y: ATTIC, z: 14.5, after: 0.5 },
       { who: "clacker", x: 28.5, y: ATTIC, z: -5.0, ...atCut(1) },
@@ -173,7 +173,7 @@ export const firstNight: readonly Placed<Beat>[] = [
     at: S.doll,
     after: "counterweight",
     idea: "Quiet: a doll's house of this house, cut open. A gold light burns in its attic, a red one at the bottom, and the doll in the bed is gone.",
-    says: "Somebody has left a light on for you.",
+    says: "Someone left a lamp lit in the model attic—the bed doll is missing.",
     until: { reach: S.backstair },
     then: { removes: ["back-door"] },
   },
@@ -182,7 +182,7 @@ export const firstNight: readonly Placed<Beat>[] = [
     at: S.backstair,
     after: "dolls-house",
     idea: "The back stair: behind him the lamps go out one after another, and what comes with the dark comes no faster than it does. Run, or turn round at the edge of the light.",
-    says: "The lamps are going out behind you.",
+    says: "Lamps die down the stair behind you—outrun the encroaching dark!",
     comes: [
       { who: "intruder", x: -3.0, y: ATTIC, z: -18.0, after: 2.0 },
       { who: "intruder", x: -4.0, y: ATTIC, z: -14.0, after: 3.5 },
@@ -196,7 +196,7 @@ export const firstNight: readonly Placed<Beat>[] = [
     at: S.coats + 5,
     after: "lamps-behind",
     idea: "The cloister, changed: the hooks are empty, and where the coats hung people stand in a row and wear them. They stand as long as he looks.",
-    says: "The hooks are empty.",
+    says: "The coat hooks are bare—figures in coats watch from the wall.",
     first: { adds: ["west-door", "back-door"] },
     comes: [
       { who: "queuer", x: -38.0, y: Y.top, z: 9.5 },
@@ -215,7 +215,7 @@ export const firstNight: readonly Placed<Beat>[] = [
     at: S.peeling,
     after: "coats-gone",
     idea: "The Optician's Parlour: angled brick piers bend Mirror shots into phoropters and eyewalls.",
-    says: "Look aside. Shoot the brass peephole, not the lenses.",
+    says: "Look away from the glare—target the brass peephole, not the lenses.",
     comes: [
       { who: "phoropter", x: -31.0, y: Y.paper, z: 58.0 },
       { who: "phoropter", x: -38.0, y: Y.paper, z: 68.0, after: 2.0 },
@@ -231,7 +231,7 @@ export const firstNight: readonly Placed<Beat>[] = [
     at: S.wet + 4,
     after: "peeling-parlour",
     idea: "Pictures of this very room, one from each minute of the fight, all still wet. In each there is one figure less.",
-    says: "The paint is still wet.",
+    says: "Portraits of this room hang still wet—one fewer figure in each.",
     until: { reach: S.screens },
   },
   {
@@ -239,7 +239,7 @@ export const firstNight: readonly Placed<Beat>[] = [
     at: S.screens,
     after: "wet-portraits",
     idea: "The breath moves things, used: three iron screens cross with the draught in front of three weights, while stitchers mend the tear.",
-    says: "The screens move with the draft. Break all three weights.",
+    says: "Wait for the sliding iron screens to clear, then break all three weights.",
     comes: [
       { who: "stitcher", x: -4.5, y: Y.paper, z: 56.5 },
       { who: "stitcher", x: 10.5, y: Y.paper, z: 56.5, after: 2.0 },
@@ -258,7 +258,7 @@ export const firstNight: readonly Placed<Beat>[] = [
     at: S.velvet,
     after: "sliding-screens",
     idea: "The Dressmaker's Workroom: crones trail their hems past a stitcher and a swinging locket.",
-    says: "Mind the hems sweeping between the tables.",
+    says: "Watch the trailing hems sweeping between the workroom tables.",
     comes: [
       { who: "crone", x: 31.0, y: Y.paper, z: 66.0 },
       { who: "crone", x: 38.0, y: Y.paper, z: 58.0, after: 2.0 },
@@ -276,7 +276,7 @@ export const firstNight: readonly Placed<Beat>[] = [
     at: S.coat + 6,
     after: "velvet-hem",
     idea: "The house makes ready: on the last table lies a coat, blue, half done, in his size. Both sleeves are sewn shut at the ends.",
-    says: "It is your size.",
+    says: "A half-stitched blue coat lies waiting—cut exactly to your size.",
     until: { reach: S.banquet },
   },
   {
@@ -284,7 +284,7 @@ export const firstNight: readonly Placed<Beat>[] = [
     at: S.banquet,
     after: "his-size",
     idea: "The Banquet Pantry: covered cloches, listening earhorns, and a clacker before a fire gate that is not locked, but glows.",
-    says: "Lift the silver domes before the table rings.",
+    says: "Clear the silver domes and listening ear-horns guarding the fire gate.",
     comes: [
       { who: "cloche", x: 35.0, y: Y.paper, z: 46.0 },
       { who: "cloche", x: 30.0, y: Y.paper, z: 39.0, after: 1.5 },
@@ -302,7 +302,7 @@ export const firstNight: readonly Placed<Beat>[] = [
     at: S.chute - 4,
     after: "cold-banquet",
     idea: "The way is broken again: a flue heats the gate, and the only door left leads down a passage into which linen falls from a chute at each exhale.",
-    says: "The gate is red hot. Something keeps the fire in.",
+    says: "The gate glows red-hot—take the side passage toward the laundry.",
     until: { reach: S.sheets },
   },
 
@@ -312,7 +312,7 @@ export const firstNight: readonly Placed<Beat>[] = [
     at: S.sheets + 6,
     after: "red-hot-gate",
     idea: "The breath moves things, turned: five rows of sheets run on lines to and fro, and hide him and the others. The lines are roads for what flies.",
-    says: "One of the shadows has no feet.",
+    says: "Laundry lines hide what creeps below—watch the shadows with no feet.",
     comes: [
       hung(31.0, 8.0, 0.5),
       { who: "wellwalker", x: 31.5, y: Y.paper, z: -2.6, after: 1.5 },
@@ -328,7 +328,7 @@ export const firstNight: readonly Placed<Beat>[] = [
     at: S.mangle,
     after: "moving-sheets",
     idea: "Two rollers as high as a man take in the carpet that is the floor on every inhale, and give it back flat. Cross on the exhale, and lead them onto it on the inhale.",
-    says: "The carpet goes in with every breath.",
+    says: "Cross the carpet on the exhale—lure nightmares into the mangle on the inhale.",
     comes: [
       { who: "latchjaw", x: -7.0, y: Y.paper, z: 12.0 },
       { who: "tucked", x: -9.0, y: Y.paper, z: 15.5, after: 2.0 },
@@ -345,7 +345,7 @@ export const firstNight: readonly Placed<Beat>[] = [
     at: S.boiler + 5,
     after: "the-mangle",
     idea: "Four steam cocks round a copper as big as a room. Each one opened blows a white wall across the floor, and it scalds whoever stands in it. The last one puts out the fire behind the gate.",
-    says: "Open all four cocks, and keep out of the steam.",
+    says: "Open all four steam valves—and stay clear of the scalding jets.",
     comes: [
       { who: "wheezer", x: 6.0, y: Y.paper, z: -6.0 },
       { who: "sootling", x: 8.0, y: Y.paper, z: -21.0, after: 2.5 },
@@ -361,7 +361,7 @@ export const firstNight: readonly Placed<Beat>[] = [
     at: S.hats + 2,
     after: "boiler-cocks",
     idea: "Quiet: shelves of folded linen up to the ceiling, and on each pile a hat of somebody who came to stay. One pile has none yet.",
-    says: "One pile has no hat yet.",
+    says: "Stacked linen wears every guest's hat—one pile still sits bare.",
     first: { adds: ["pantry-south"] },
     until: { reach: S.board },
   },
@@ -370,7 +370,7 @@ export const firstNight: readonly Placed<Beat>[] = [
     at: S.board,
     after: "hats",
     idea: "A board of brass bells, one for every door. They ring one after another, always for the door that he is about to pass.",
-    says: "It rings for the door beside you.",
+    says: "The brass call-board rings for each door just as you pass.",
     until: { reach: S.letin },
   },
   {
@@ -378,7 +378,7 @@ export const firstNight: readonly Placed<Beat>[] = [
     at: S.letin + 3,
     after: "bell-board",
     idea: "The breath moves things, tested: eight doors round a landing. On each inhale they are pulled open, and one of them is no door. The others slam on the exhale and hit whoever stands before them.",
-    says: "One of these is not a door.",
+    says: "Seven doors slam shut on the exhale—the eighth hides something alive.",
     comes: [
       { who: "doorway", ...EIGHTH, own: { stays: true, waits: true } },
       { who: "warder", x: 48.0, y: Y.paper, z: 24.0, after: 2.0 },
@@ -395,7 +395,7 @@ export const firstNight: readonly Placed<Beat>[] = [
     at: S.handles,
     after: "let-in",
     idea: "As he goes down the corridor the handles turn beside him, politely, one after another, and click shut. No door opens.",
-    says: "Good night.",
+    says: "Brass handles turn and latch politely as you walk the hall.",
     until: { reach: S.table },
   },
   {
@@ -403,7 +403,7 @@ export const firstNight: readonly Placed<Beat>[] = [
     at: S.table + 4,
     after: "door-handles",
     idea: "The pantry, changed: the banquet is cleared away and laid for one, with a blue napkin, while the fire gate turns from ember to black.",
-    says: "The table is laid for one.",
+    says: "The banquet is cleared—now a single place waits as the gate cools.",
     until: { seconds: 11 },
     then: { removes: ["fire-gate"] },
   },

@@ -240,7 +240,7 @@ function sunken(site: Site): void {
   }
   // Wrecks beyond the railing, a mast, a buoy.
   const [hull, deck] = [{ color: hex("#7d4b3c"), id: mesh.freshId(), skin: Skin.wood }, stuff.plank(3)] as const;
-  for (const [cx, cz, turn, up] of [[36, Z - 10.5, 0.5, 0.5], [45.5, Z + 11, -0.9, 0.35]] as const) {
+  for (const [cx, cz, turn, up] of [[27, Z - 17, 0.5, 0.5], [45.5, Z + 11, -0.9, 0.35]] as const) {
     const at = (a: number, w: number, y: number): Vec3 => [cx + Math.sin(turn) * a + Math.cos(turn) * w, -2 + y + (a + 3) * up * 0.28, cz + Math.cos(turn) * a - Math.sin(turn) * w];
     const ribs = [[-3, 0.7], [-1.4, 1.15], [0.6, 1.2], [2.2, 0.8], [3.4, 0.05]] as const;
     for (let i = 0; i < 4; i++) for (const s of [-1, 1]) {

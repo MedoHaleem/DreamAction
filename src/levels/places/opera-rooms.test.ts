@@ -270,6 +270,20 @@ test("whoever is pushed through the curtain of his own number comes back", () =>
   expect(flatGap(foe, w.hero)).toBeLessThan(4);
 });
 
+test("from every mark in the pit the musicians can come to him: nothing of the canal below stands up through its floor", () => {
+  for (const { who, x, z } of [...opera.beats.find(({ id }) => id === "loose-leaves")!.comes!]) {
+    const w = playing("loose-leaves", { x: -9.6, y: -3.5, z: 322.5 }, S.pit0 + 1);
+    const foe = bring(w, { who, x, y: -3.5, z }, "loose-leaves");
+    let near = Infinity;
+    for (let i = 0; i < 10 / STEP; i++) {
+      w.hero.health = 100;
+      advance(w, STAND);
+      near = Math.min(near, flatGap(foe, w.hero));
+    }
+    expect(near, `${who} from ${x}`).toBeLessThan(5.6);
+  }
+});
+
 test("the golden stair sings a note for every step of the way and swallows the last one", () => {
   const w = playing("encore", { x: 13.5, y: 5.2, z: 374 }, ARIA.from);
   const heard: string[] = [];

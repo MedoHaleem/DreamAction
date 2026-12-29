@@ -105,6 +105,8 @@ export interface SplashInput {
   y: number;
   z: number;
   radius: number;
+  /** How high the floor lies below it; 0 when left out, as in the arena. */
+  floorY?: number;
   /** Whether this splash comes from upgraded Favorite Toy (Clockwork Supernova). */
   upgraded?: boolean;
 }
@@ -771,8 +773,8 @@ export function createShotEffects(seed = 4201, view?: TownView, sharedStage?: Qu
     });
   };
 
-  const splash = ({ x, y, z, radius, upgraded }: SplashInput): void => {
-    const safeY = Math.max(0.18, y);
+  const splash = ({ x, y, z, radius, floorY = 0, upgraded }: SplashInput): void => {
+    const safeY = Math.max(floorY + 0.18, y);
     const isUp = upgraded ?? lastToyUpgraded;
     if (splashes.length >= MAX_SPLASHES) splashes.shift();
     splashes.push({

@@ -38,7 +38,7 @@ function onward(w: World): Pick<Objective, "at" | "far"> {
 }
 const goOn = (w: World): string => {
   const next = w.level.parts[w.part + 1];
-  return next ? `Go on to: ${next.name}` : "Go on to the end";
+  return next ? `Advance to ${next.name}` : "Press onward to the end";
 };
 
 /** What the beat he is in wants of him. A beat that only waits for metres or seconds wants nothing but that he goes on. */
@@ -51,7 +51,7 @@ function wanted(w: World, beat: Beat): Omit<Objective, "says"> | null {
     const first = nearest(w, mine);
     const coming = queue[0];
     const at = first ? over(first) : { x: coming!.x, y: (coming!.y ?? w.hero.y) + OVER.floor, z: coming!.z };
-    return { kind: "fight", does: left === 1 ? "Fell the last nightmare" : `Fell the nightmares: ${left} left`, at, far: gapTo(w, first ?? at) };
+    return { kind: "fight", does: left === 1 ? "Banish the last nightmare" : `Banish the remaining nightmares (${left} left)`, at, far: gapTo(w, first ?? at) };
   }
   if (beat.until === "now" || !("flag" in beat.until)) return null;
   const task = TASKS[w.level.name][beat.id];
@@ -83,6 +83,6 @@ export function objectiveOf(w: World): Objective | null {
   }
   // One that is announced and not there yet: also while its bar is empty and its next form has not come.
   const arrives = open.flatMap(({ comes = [] }) => comes).find(({ who }) => FOES[who].boss);
-  if (boss || arrives) return { kind: "boss", does: boss ? "Get ready: it is not over yet" : `Defeat ${FOES[arrives!.who].boss!.title}`, says: said, at: null, far: 0 };
+  if (boss || arrives) return { kind: "boss", does: boss ? "Brace yourself — it isn't over yet" : `Defeat ${FOES[arrives!.who].boss!.title}`, says: said, at: null, far: 0 };
   return { kind: "go", does: goOn(w), says: said, ...onward(w) };
 }

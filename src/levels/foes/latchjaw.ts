@@ -7,7 +7,7 @@ import { cracks, dangerOf, doingOf, isBroken, isOpen, leapsOn, type Terror, whol
 export const LATCHJAW = { parts: 0.5, shield: 0.25, holds: 0.7, jams: 2.4 } as const;
 
 export const latchjaw: FoeKind = {
-  says: "It knocks from the inside, and brings the doorway with it.",
+  says: "It wears a locked door like a shield — wait until it opens to lunge, then shoot the key.",
   tune: {
     ...PLAIN, heavy: true, tall: 2.2, radius: 0.55, weakRadius: 0.16, faces: 1, health: 160, speed: 2.4, rise: 1.3,
     near: 3.9, ring: 4, windup: 0.85, lunge: 0.42, lungeSpeed: 8.2, reach: 1.5, stops: 1.1, damage: 13, rest: 1.4, flinch: 0.18, stagger: 0.9, kick: 0.4,

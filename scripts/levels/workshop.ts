@@ -3,7 +3,7 @@ import type { CameraShot } from "../../src/ui/campaign/town/motion";
 import { createView } from "../../src/ui/campaign/town/view";
 import { CREATURES as ALL } from "./creatures";
 import { createHerd, type Herd } from "../arena/creatures/herd";
-import { BLEND, cornersOf, type Creature, type Moment, Rig, strike } from "../arena/creatures/rig";
+import { BLEND, cornersOf, type Creature, fetched, type Moment, Rig, strike } from "../arena/creatures/rig";
 import { arenaFloor } from "../arena/floor";
 import { FOES } from "../../src/levels/foes";
 import { type FoeName, NEW_FOES } from "../../src/levels/world";
@@ -22,7 +22,7 @@ export async function openWorkshop(root: HTMLElement): Promise<void> {
   if (!view) throw new Error("This browser has no WebGL 2");
   view.elsewhere(arenaFloor())(true);
   const shown = Object.entries(CREATURES).filter(([name]) => (asked ?? name) === name);
-  await Promise.all(shown.map(([, { skin }]) => skin?.load()));
+  await Promise.all(shown.map(([, creature]) => fetched(creature)));
   const herds = new Map<string, Herd>(shown.map(([name, creature]) => [name, createHerd(view, creature)]));
   await view.warmUp();
   root.prepend(view.canvas);

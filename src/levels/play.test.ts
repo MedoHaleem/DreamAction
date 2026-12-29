@@ -5,8 +5,9 @@ import { SWITCH, WEAPON_NAMES, WEAPONS } from "../arena/weapons";
 import { footing, type Ground, pushOut, walk, type Walker } from "./ground";
 import { LEVELS } from "./index";
 import { playThrough, SKILLS } from "./pilot";
+import { clearBolts } from "./hits";
 import { advance, bring, createWorld } from "./play";
-import { inZone, type Level, moodOf, type Orders, STAND, STEP, type World } from "./world";
+import { type Bolt, inZone, type Level, moodOf, type Orders, STAND, STEP, type World } from "./world";
 
 const plain = (more: Partial<Level> = {}): Level => ({
   name: "train", title: "", about: "", parts: [{ name: "a", at: 0, line: "" }, { name: "b", at: 20, line: "" }], path: [{ x: 0, y: 0, z: 0 }, { x: 0, y: 0, z: 40 }],
@@ -348,6 +349,28 @@ describe("new arena weapons and cards in levels", () => {
     expect(c.events.some((e) => e.kind === "collapse-burst")).toBe(true);
     expect(c.foes).toHaveLength(0);
     expect(c.hero.lucidity).toBeCloseTo(SPELLS.collapse.refundOnMultiKill, 4);
+  });
+});
+
+describe("a mark that a level has hung up", () => {
+  const mark = (x: number, y: number, z: number): Bolt => ({ id: 900, kind: "bell", by: -1, x, y, z, was: { x, y, z }, vx: 0, vy: 0, vz: 0, r: 0.3, damage: 0, t: 0, lasts: Infinity, weight: 0, homes: 0, health: 5, leaves: null, ghost: true, push: 0 });
+  test("is not shot by whoever only touches it, and does not hurt him", () => {
+    const w = createWorld(plain());
+    w.bolts.push(mark(w.hero.x, w.hero.y + 1, w.hero.z));
+    run(w, {}, 0.5);
+    expect(w.bolts).toHaveLength(1);
+    expect(w.events.filter(({ kind }) => kind === "hurt" || kind === "bolt")).toEqual([]);
+    expect(w.hero.safe).toBe(0);
+  });
+  test("is cleared away by no card, while what is thrown at him is", () => {
+    const w = createWorld(plain());
+    const thrown = { ...mark(1, 1, 3), id: 901, by: 7, damage: 10, health: null };
+    w.bolts.push(mark(1, 1, 2), mark(-1, 1, 2), thrown);
+    clearBolts(w, w.hero, 9);
+    expect(w.bolts.map(({ id }) => id)).toEqual([900, 900]);
+    w.bolts.push(thrown);
+    clearBolts(w, w.hero, 9, { segment: [[1, 1, 0], [1, 1, 5]] });
+    expect(w.bolts.map(({ id }) => id)).toEqual([900, 900]);
   });
 });
 

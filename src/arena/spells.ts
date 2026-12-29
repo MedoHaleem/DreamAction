@@ -1,6 +1,6 @@
 import { isAloft, slump } from "./marionette";
 import { HERO, lookOf, type Orders, smooth, STEP } from "./banisher";
-import { type Cast, type Spell, SPELLS } from "./cards";
+import { type Cast, isNew, type Spell, SPELLS } from "./cards";
 import { KINDS } from "./kinds";
 import { BOSS } from "./marionette-acts";
 import { FLOOR } from "./place";
@@ -59,7 +59,8 @@ export function landing(f: Fight, { yaw, pitch, eye }: Pick<Orders, "yaw" | "pit
 /** Plays a card, if he can pay for it and it has something to do. */
 export function cast(f: Fight, spell: Spell, orders: Orders): boolean {
   const { hero } = f;
-  if (hero.casting || hero.dodging !== null) return false;
+  // The arena knows only the first six.
+  if (isNew(spell) || hero.casting || hero.dodging !== null) return false;
   const no = (why: "lucidity" | "target" | "busy" | "bound"): boolean => {
     f.events.push({ kind: "fizzle", spell, why });
     return false;

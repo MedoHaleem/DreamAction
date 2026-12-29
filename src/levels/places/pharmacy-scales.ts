@@ -38,15 +38,15 @@ const gifts: readonly Gift[] = [{ what: "heart", x: 20, y: 0, z: 12.4 }, { what:
 
 const s = (x: number, z: number): number => metres("lab", x, z);
 const beats: readonly Beat[] = [
-  { id: SCALES_BEAT.weighed, part: PART.scales, at: s(21, 13.6), idea: "Two brass pans as wide as rooms, hung from one beam. On the far one lies one small white packet, and it lies heavier than he does.", says: "Weigh yourself, please.", until: { reach: s(22, 7.6) } },
+  { id: SCALES_BEAT.weighed, part: PART.scales, at: s(21, 13.6), idea: "Two brass pans as wide as rooms, hung from one beam. On the far one lies one small white packet, and it lies heavier than he does.", says: "One small packet outweighs you. Step onto the scales.", until: { reach: s(22, 7.6) } },
   {
     id: SCALES_BEAT.dispenser, part: PART.scales, after: SCALES_BEAT.weighed, idea: "The champion: a Pestle that stands more than any other. Lured onto a pan it is his: he shoots the amber catch of the beam, and the pan throws it over and leaves its eye open.",
-    says: "The dispenser will see you now.", most: 6, first: { adds: ["jar door"] }, then: { removes: ["scales door"] },
+    says: "Lure it onto a brass pan, then shoot the amber catch!", most: 6, first: { adds: ["jar door"] }, then: { removes: ["scales door"] },
     comes: [comes("pestle", 25.6, -6, { own: { puffs: 3 } }), comes("blister", 32, 2.4, { after: 2 }), comes("blister", 18.4, -4.6, { after: 4.5 }), comes("cloche", 24, 7.6, { after: 8 }), comes("clacker", 32, -4.6, { after: 12 })],
   },
   {
     id: SCALES_BEAT.windows, part: PART.windows, at: s(11.6, 9), idea: "The passage of those who worked here: a warm lamp, tea in a glass, his stamped prescription in the tray. Low windows look into the hall. The tube flickers once, and they all look at him.",
-    says: "Staff only.", until: { reach: s(11.6, 33.4) }, then: { removes: ["staff door"] },
+    says: "Staff only—your stamped prescription is waiting in the tray.", until: { reach: s(11.6, 33.4) }, then: { removes: ["staff door"] },
   },
 ];
 

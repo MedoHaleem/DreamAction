@@ -195,6 +195,7 @@ function whirlsTo(w: World, foe: Foe): number {
 }
 
 export const tin_hussar: FoeKind = {
+  says: "Its lead drum blunts frontal fire — wait for its bayonet charge to wind down, then shoot its back key.",
   tune: {
     ...PLAIN, radius: 0.4, weakRadius: 0.33, faces: -1, health: 130, speed: 3.8, tall: 1.95, rise: 1.5,
     near: HUSSAR.charge.near, ring: 6, windup: HUSSAR.charge.warn, lunge: HUSSAR.charge.most / HUSSAR.charge.speed, lungeSpeed: HUSSAR.charge.speed, reach: HUSSAR.charge.reach, damage: HUSSAR.charge.damage,

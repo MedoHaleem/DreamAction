@@ -18,7 +18,7 @@ interface Totem extends Terror {
 }
 
 export const formalin: FoeKind = {
-  says: "Three jars from the back shelf. None of them stayed asleep in the glass.",
+  says: "Shattering its jars only makes it faster — shoot the flame below mid-pour to boil all three at once.",
   tune: {
     ...PLAIN, ranged: true, tall: 2.6, radius: 0.5, weakRadius: 0.17, faces: 0, health: 140, speed: 2.6, rise: 1.3,
     near: 11.5, ring: 7.2, windup: 0.86, lunge: 0.44, lungeSpeed: 0, reach: 0, stops: 0, damage: 11, rest: 1.35, flinch: 0.18, stagger: 0.8, kick: 1.2,

@@ -8,7 +8,7 @@ import { shapes } from "./wheezer-shapes";
 export const WHEEZER = { inhales: 0.7, draws: 2.2, far: 9.5, coughs: 0.08, reach: 6.4, half: 0.48, broken: 2, backfires: { points: 30, own: 20, r: 3.8, push: 8 } } as const;
 
 export const wheezer: FoeKind = {
-  says: "It borrowed a roomful of air, and still cannot catch its breath.",
+  says: "When it draws breath to pull you close, shoot the open valve to backfire its furnace.",
   tune: {
     ...PLAIN, heavy: true, ranged: true, tall: 2.1, radius: 0.55, weakRadius: 0.17, faces: 1, health: 150, speed: 2.2, rise: 1.3,
     near: 6, ring: 4.6, windup: 1.05, lunge: 0.46, lungeSpeed: 0, reach: 0, stops: 0, damage: 14, rest: 1.6, flinch: 0.2, stagger: 0.9, kick: 0.5,

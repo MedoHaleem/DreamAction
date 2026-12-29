@@ -7,7 +7,7 @@ import { isBetween, kindOf } from "./bars";
 import { deal } from "./blows";
 import { castRay, facing, type Floor, isClear, type Wall } from "./ground";
 export { isMoving } from "./minds";
-import { type Banisher, type Blow, chance, clamp, type Cluster, floorAt, type Foe, type ResonanceArc, sees, type Spot, type Volume, type World } from "./world";
+import { type Banisher, type Blow, chance, clamp, type Cluster, floorAt, type Foe, isMark, type ResonanceArc, sees, type Spot, type Volume, type World } from "./world";
 
 /** Where nightmares can be met, and what a shot does to them. */
 
@@ -103,15 +103,15 @@ export interface ClearBoltsOptions {
   segment?: readonly [V3, V3];
 }
 
-/** Removes enemy bolts within `radius` of `at` (or of `segment`), optionally emitting `"broken"` events. */
+/** Removes enemy bolts, but none of the level's marks, within `radius` of `at` (or of `segment`), optionally emitting `"broken"` events. */
 export function clearBolts(w: World, at: Spot, radius: number, opts: ClearBoltsOptions = {}): void {
   const { announce = false, height, includeRadius = false, segment } = opts;
   const kept = [];
   for (const bolt of w.bolts) {
     const limit = radius + (includeRadius ? bolt.r : 0);
-    const hit = segment
+    const hit = !isMark(bolt) && (segment
       ? distToSegment([bolt.x, bolt.y, bolt.z], segment[0], segment[1]) <= limit
-      : Math.hypot(bolt.x - at.x, bolt.z - at.z) <= limit && (height === undefined || Math.abs(bolt.y - at.y) <= height);
+      : Math.hypot(bolt.x - at.x, bolt.z - at.z) <= limit && (height === undefined || Math.abs(bolt.y - at.y) <= height));
     if (hit) {
       if (announce) w.events.push({ kind: "bolt", bolt: bolt.kind, what: "broken", x: bolt.x, y: bolt.y, z: bolt.z });
     } else {
@@ -158,7 +158,7 @@ function meets(w: World, foe: Foe, from: V3, way: V3, wider: number): Met {
   const [sin, cos] = [Math.sin(foe.heading), Math.cos(foe.heading)];
   const tall = (high - low) / 3;
   const body = Math.min(...thirds.map((out, i) => toDrum(from, way, foe.x + sin * out, foe.z + cos * out, tune.radius + wider, foe.y + low + tall * i, foe.y + low + tall * (i + 1) + (i === 2 ? wider : 0))));
-  const open = !veils?.(foe) && (tune.faces === 0 || (way[0] * sin + way[2] * cos) * tune.faces < 0.1);
+  const open = (foe.lit ?? 0) > w.time || (!veils?.(foe) && (tune.faces === 0 || (way[0] * sin + way[2] * cos) * tune.faces < 0.1));
   const weak = open ? toBall(from, way, { x: foe.x + sin * weakOut, y: foe.y + weakUp, z: foe.z + cos * weakOut }, tune.weakRadius + wider) : Infinity;
   return { far: Math.min(body, weak), weak: weak < Infinity, worth: 1, piece: null };
 }

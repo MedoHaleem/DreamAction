@@ -2705,8 +2705,8 @@ export function createPrismWeaponVfx(stage: QuarksStage): PrismWeaponVfx {
     }
   };
 
-  const triggerToySplashDetonation = (sp: ActiveSplash, floorY: number): void => {
-    const groundY = Math.max(sp.y, floorY + 0.06);
+  const triggerToySplashDetonation = (sp: ActiveSplash): void => {
+    const groundY = sp.y;
     _pt0[0] = sp.x;
     _pt0[1] = groundY;
     _pt0[2] = sp.z;
@@ -2877,8 +2877,9 @@ export function createPrismWeaponVfx(stage: QuarksStage): PrismWeaponVfx {
 
   // ---------- Public API: splash() ----------
 
-  const splash = ({ x, y, z, radius, upgraded }: SplashInput): void => {
-    const safeY = Math.max(0.18, y);
+  const splash = ({ x, y, z, radius, floorY = 0, upgraded }: SplashInput): void => {
+    // Clear of the floor that it goes off over, and not of the one he stands on.
+    const safeY = Math.max(floorY + 0.18, y);
     const isUp = upgraded ?? lastToyUpgraded;
     if (splashes.length >= MAX_SPLASHES) splashes.shift();
     splashes.push({
@@ -3173,7 +3174,7 @@ export function createPrismWeaponVfx(stage: QuarksStage): PrismWeaponVfx {
       if (!sp.fuseSpawned) {
         sp.fuseSpawned = true;
         _pt0[0] = sp.x;
-        _pt0[1] = Math.max(sp.y, ctx.floorY + 0.14);
+        _pt0[1] = sp.y;
         _pt0[2] = sp.z;
         toyFuseFlash.spawn(_pt0, undefined, sp.upgraded ? 1.45 : 1.0);
         toyFuseSparks.spawn(_pt0);
@@ -3181,14 +3182,14 @@ export function createPrismWeaponVfx(stage: QuarksStage): PrismWeaponVfx {
       sp.t += step;
       if (sp.t >= 0 && !sp.burstSpawned) {
         sp.burstSpawned = true;
-        triggerToySplashDetonation(sp, ctx.floorY);
+        triggerToySplashDetonation(sp);
       }
 
       // Upgraded Clockwork Supernova: 10 soaring 3D hemispherical crimson/gold/teal firework canopy arcs!
       if (sp.upgraded && sp.t >= 0 && sp.t < sp.lasts) {
         const su = clamp(sp.t / sp.lasts, 0, 1);
         const sfade = 1 - su * su;
-        const groundY = Math.max(sp.y, ctx.floorY + 0.06);
+        const groundY = sp.y;
         const domeReach = Math.max(2.6, sp.radius * 1.08);
         const domeApex = clamp(sp.radius * 0.85, 2.35, 3.35);
         const headP = easeOutCubic(clamp(su * 1.55 + 0.16, 0, 1));

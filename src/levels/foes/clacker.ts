@@ -7,7 +7,7 @@ import { cracks, dangerOf, doingOf, isBroken, leapsOn, type Terror, thrash, whol
 export const CLACKER = { broken: 2.2, flails: { every: 0.44, until: 1.9, reach: 1, points: 12, push: 5, speed: 3.8 } } as const;
 
 export const clacker: FoeKind = {
-  says: "The voice came from behind the curtain. The wooden teeth did not.",
+  says: "Ignore the laughter at your back — crack the wooden jaw in front to send its coat flailing.",
   tune: {
     ...PLAIN, tall: 2.3, radius: 0.5, weakRadius: 0.15, faces: 1, health: 110, speed: 3.9, rise: 1.1,
     near: 4.2, ring: 4.8, windup: 0.78, lunge: 0.42, lungeSpeed: 9, reach: 1.5, stops: 1.1, damage: 12, rest: 1.2, flinch: 0.17, stagger: 0.7, kick: 1.5,

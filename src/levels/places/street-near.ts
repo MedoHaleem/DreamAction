@@ -10,6 +10,8 @@ import { clearOf } from "./street-white";
  * his sight is heard a moment before.
  */
 const WALKS: ReadonlySet<string> = new Set(["hound", "teeth", "blank", "clacker"]);
+/** These always come from where the plan has put them, unless he stands there. */
+const STAYS: ReadonlySet<string> = new Set(["phone", "stitcher", "chimekeeper"]);
 /** The fights that do so, and how many come from where the plan has put them first. */
 const NEAR: Readonly<Record<string, number>> = { vat: 2, ceiling: 1, sweeper: 1, turpentine: 0, sheets: 2, blue: 0, map: 0, shadow: 1, strings: 2, bell: 3 };
 const TURNS = 16;
@@ -34,12 +36,12 @@ export function comeNear(w: Street): void {
         queue[k] = { ...one, ...VATS.map(({ side, forth }) => west(side, forth, DEEP + 1.2)).reduce((a, b) => (flatGap(b, hero) > flatGap(a, hero) ? b : a)) };
         continue;
       }
-      if (!(WALKS.has(one.who) || one.who === "phone") || (one.after ?? 0) > w.time - begun! + 0.9 || there > (one.left ?? Infinity) + SOON) continue;
+      if (!(WALKS.has(one.who) || STAYS.has(one.who)) || (one.after ?? 0) > w.time - begun! + 0.9 || there > (one.left ?? Infinity) + SOON) continue;
       // He goes on while it waits: it is put elsewhere again as soon as he has come too near.
       const gap = flatGap(one, hero);
       if (gap > BY - 0.4 && gap < BY + 1 && Math.abs((one.y ?? 0) - hero.y) < 0.9) continue;
       // Whoever comes from where the plan has put it does so unless he stands there.
-      if ((nth < first || one.who === "phone") && (gap >= BY - 0.4 || Math.abs((one.y ?? 0) - hero.y) > 2)) continue;
+      if ((nth < first || STAYS.has(one.who)) && (gap >= BY - 0.4 || Math.abs((one.y ?? 0) - hero.y) > 2)) continue;
       const at = placeBy(w, (nth % 4 < 2 ? 1 : -1) * (nth % 2 ? 0.7 : 2.3));
       if (!at) {
         // No room just now, and he stands where it wanted to get up: it waits, as long as he has somebody else to fight.

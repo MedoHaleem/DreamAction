@@ -3,7 +3,7 @@
   <head>
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1" />
-    <title>Dream Action</title>
+    <title>DreamAction</title>
     <style>
       html, body { margin: 0; height: 100%; overflow: hidden; background: #0a1030; color: #f4ead0; font: 600 16px/1.4 system-ui, sans-serif; }
       #level, canvas { position: fixed; inset: 0; width: 100%; height: 100%; }
@@ -24,6 +24,8 @@
       [data-part="sting"] { position: fixed; inset: 0; opacity: 0; background: radial-gradient(closest-corner, #0000 45%, #c3260f); }
       [data-part="health"] { position: fixed; left: 28px; bottom: 28px; width: 240px; height: 12px; border: 2px solid #f4ead0; background: #0a103099; }
       [data-part="health"]::after { content: ""; display: block; height: 100%; width: 100%; background: #ffd75e; transform-origin: left; transform: scaleX(var(--full, 1)); transition: transform 120ms; }
+      /* Honey that still takes damage for him lies over his health. */
+      [data-part="health"]::before { content: ""; position: absolute; left: 0; top: -9px; height: 5px; width: 100%; border-radius: 2px; background: #fff3cf; box-shadow: 0 0 8px #ffb52e; transform-origin: left; transform: scaleX(var(--shield, 0)); transition: transform 120ms; }
       [data-part="dive-bar"] { position: fixed; left: 28px; bottom: 52px; width: 244px; display: grid; gap: 3px; }
       [data-part="dive-bar"] .dive-label { font-size: 10px; line-height: 1; letter-spacing: 0.14em; text-transform: uppercase; color: #cfefff; text-shadow: 0 1px 3px #000; transition: color 140ms, opacity 140ms; }
       [data-part="dive-bar"] .dive-track { position: relative; width: 240px; height: 9px; border: 2px solid #f4ead0; background: #0a103099; transition: border-color 140ms, box-shadow 140ms; }
@@ -320,6 +322,41 @@
         .upgrade-art { height: 118px; }
         .upgrade-title { font-size: 17px; }
       }
+      /* ---------- Which card of each pair he holds: `scripts/levels/hand.ts` ---------- */
+      .deck { display: grid; justify-items: center; gap: 8px; }
+      .deck[hidden] { display: none; }
+      .deck-pairs { display: flex; flex-wrap: wrap; justify-content: center; gap: 10px; }
+      .deck-pair { display: grid; gap: 5px; width: 148px; padding: 7px; box-sizing: border-box; border: 1px solid #59628c; border-radius: 8px; background: #0a1030a8; }
+      .deck-key { font-size: 12px; font-weight: 400; color: #c9d2f2; }
+      .deck-key kbd { border-color: #ffd75e; color: #ffe896; }
+      .deck-card { position: relative; display: flex; align-items: center; gap: 8px; width: 100%; height: 48px; padding: 0 6px 0 0; border: 2px solid #59628c; border-radius: 6px; overflow: hidden; background: #111b47; color: #c9d2f2; font-size: 12px; line-height: 1.15; text-align: left; transition: border-color 120ms, background 120ms, color 120ms; }
+      .deck-card img { flex: none; width: 40px; height: 100%; object-fit: cover; object-position: center 25%; opacity: 0.45; filter: saturate(0.5); transition: opacity 120ms, filter 120ms; }
+      .deck-card:hover, .deck-card:focus-visible { border-color: #9ef0ff; color: #fff6dc; outline: none; }
+      .deck-card:hover img, .deck-card:focus-visible img { opacity: 0.9; filter: none; }
+      .deck-card[aria-pressed="true"] { border-color: #ffd75e; background: #2a3768; color: #fff6dc; box-shadow: 0 0 12px #ffd75e40; }
+      .deck-card[aria-pressed="true"] img { opacity: 1; filter: none; }
+      .deck-card[data-awake]::after { content: ""; position: absolute; right: 5px; top: 5px; width: 8px; height: 8px; border-radius: 50%; background: #ffe27a; box-shadow: 0 0 6px 2px #ff9a2e; }
+      .deck-says { box-sizing: border-box; width: min(900px, 92vw); min-height: 40px; margin: 0; font-size: 14px; line-height: 20px; text-align: center; color: #e5e8f6; text-shadow: 0 1px 4px #000; }
+      .deck-says b { color: #ffe896; }
+      /* A low window: the cards and the awakenings must both fit. */
+      @media (max-height: 880px) {
+        .deck { gap: 4px; }
+        .deck-pair { gap: 3px; padding: 4px 6px 6px; }
+        .deck-card { height: 32px; }
+        .deck-card img { width: 30px; }
+        .deck-says { min-height: 20px; font-size: 13px; line-height: 18px; }
+        [data-part="upgrade"] { gap: 8px !important; }
+        [data-part="upgrade"] .upgrade-head p { display: none; }
+        [data-part="upgrade"] .upgrade-card { min-height: 0; padding-top: 9px; padding-bottom: 9px; }
+        [data-part="upgrade"] .upgrade-art { height: 96px; }
+      }
+      @media (max-height: 740px) {
+        [data-part="upgrade"] .upgrade-head h2 { font-size: 24px; }
+        [data-part="upgrade"] .upgrade-art { height: 64px; }
+        [data-part="upgrade"] .upgrade-tagline { display: none; }
+        [data-part="veil"] { gap: 6px !important; }
+        [data-part="veil"] p { margin-block: 2px; }
+      }
       h1 { margin: 0; font-size: 34px; }
       p { margin: 0; font-weight: 400; }
       kbd { padding: 1px 7px; border: 1px solid #f4ead080; border-radius: 4px; font: inherit; }
@@ -331,7 +368,7 @@
       #level[data-failed] [data-part="veil"] > :not(h1, [data-part="about"], :last-child), #level[data-failed] [data-part="arms"], #level[data-failed] [data-part="hand"] { display: none; }
       #level[data-failed] [data-part="veil"] > :last-child { visibility: visible; }
       .choices a { padding: 12px 38px; background: #ffd75e; color: #16204a; font-size: 18px; text-decoration: none; }
-      .choices a:not([hidden]) + button { background: #2a3768; color: #f4ead0; }
+      .choices a:not([hidden]) + button, [data-part="anew"] { background: #2a3768; color: #f4ead0; }
       a { color: #ffd75e; }
       button:focus-visible, a:focus-visible { outline: 3px solid #fff6dc; outline-offset: 3px; }
           [data-part="boss"] i u { position: absolute; top: 0; bottom: 0; width: 2px; margin-left: -1px; background: #0a1030; }
@@ -357,10 +394,10 @@
   <body>
     <!-- The levels, see docs/arena/levels/BLUEPRINT.md. `npm run build` makes a site of this page and the arena. -->
     <main data-part="menu">
-      <h1>Nine nights</h1>
-      <p><a href="campaign.html"><b>The Ninth Bed: play the campaign</b></a><br />Walk the town at night, meet who cannot sleep, and enter their dreams one by one. Or pick any night below.</p>
+      <h1>Nine Nights</h1>
+      <p><a href="campaign.html"><b>The Ninth Bed — Play the Campaign</b></a><br />Walk Nile Street after dark, listen to those who cannot sleep, and step into their nightmares one by one—or choose any night below.</p>
       <ol></ol>
-      <p>They take three to five minutes each; the Hushed Opera is longer. A fall begins the part again, not the level. <a href="levels-workshop.html">Look at the nightmares one by one</a></p>
+      <p>Each night takes three to five minutes (The Hushed Opera runs longer). If you fall, you restart from the current section—not the whole dream. <a href="levels-workshop.html">Inspect the Nightmares</a></p>
     </main>
     <div id="level">
       <div data-part="haze"></div>
@@ -400,39 +437,41 @@
       <div data-part="upgrade" hidden role="dialog" aria-modal="true" aria-labelledby="upgrade-heading">
         <div class="upgrade-head">
           <span class="upgrade-kicker" data-upgrade="kicker">Section Awakening</span>
-          <h2 id="upgrade-heading" data-upgrade="heading">Choose an Awakening</h2>
+          <h2 id="upgrade-heading" data-upgrade="heading">Choose Your Awakening</h2>
           <p data-upgrade="sub"></p>
         </div>
+        <div class="deck" data-upgrade="deck"></div>
         <div class="upgrade-cards" data-upgrade="cards"></div>
-        <p class="upgrade-hint">Click a card or press <kbd>1</kbd> <kbd>2</kbd> <kbd>3</kbd> to awaken</p>
+        <p class="upgrade-hint">Click an awakening or press <kbd>1</kbd>, <kbd>2</kbd>, or <kbd>3</kbd> to take it. Swapping cards is free.</p>
       </div>
       <div data-part="veil">
-        <h1>Loading</h1>
+        <h1>Loading…</h1>
         <p data-part="about"></p>
         <div data-part="goal" hidden><span data-part="goal-part"></span><b data-part="goal-does"></b><span data-part="goal-says"></span></div>
-        <p><kbd>W</kbd> <kbd>A</kbd> <kbd>S</kbd> <kbd>D</kbd> move &nbsp; mouse looks &nbsp; left button shoots &nbsp; right button aims</p>
-        <p><kbd>Shift</kbd> sprint &nbsp; <kbd>Space</kbd> dive &nbsp; <kbd>R</kbd> reload &nbsp; <kbd>1</kbd>–<kbd>6</kbd> or the wheel change weapons &nbsp; <kbd>Alt</kbd> show the way &nbsp; <kbd>Esc</kbd> pause</p>
-        <p><kbd>Q</kbd> Lucid Sight (1) &nbsp; <kbd>C</kbd> Stand Tall (1) &nbsp; <kbd>E</kbd> Embrace (2) &nbsp; <kbd>G</kbd> Weighted Blanket (2) &nbsp; <kbd>F</kbd> Guardian Angel (3) &nbsp; <kbd>V</kbd> Collapse (3). The number is how many candles a card blows out. Shots that hit light them again.</p>
-        <p>Amber is where to shoot. Red hurts. Run at a gap that is marked in gold and he leaps it.</p>
-        <div class="choices"><a data-part="next" hidden></a><button data-part="go-on" type="button" disabled>Begin</button></div>
-        <p>Or begin with a part:</p>
+        <p><kbd>W</kbd> <kbd>A</kbd> <kbd>S</kbd> <kbd>D</kbd> move &nbsp;·&nbsp; Mouse looks &nbsp;·&nbsp; Left-click shoots &nbsp;·&nbsp; Right-click aims</p>
+        <p><kbd>Shift</kbd> sprint &nbsp;·&nbsp; <kbd>Space</kbd> dive &nbsp;·&nbsp; <kbd>R</kbd> reload &nbsp;·&nbsp; <kbd>1</kbd>–<kbd>6</kbd> or scroll wheel switch weapons &nbsp;·&nbsp; <kbd>Alt</kbd> show objective &nbsp;·&nbsp; <kbd>Esc</kbd> pause</p>
+        <p><span data-part="keys"><kbd>Q</kbd> Lucid Sight (1) &nbsp;·&nbsp; <kbd>C</kbd> Stand Tall (1) &nbsp;·&nbsp; <kbd>E</kbd> Embrace (2) &nbsp;·&nbsp; <kbd>G</kbd> Weighted Blanket (2) &nbsp;·&nbsp; <kbd>F</kbd> Guardian Angel (3) &nbsp;·&nbsp; <kbd>V</kbd> Collapse (3)</span><br />Each number shows how many Candles a Card spends. Land shots on nightmares to relight your Candles.</p>
+        <p>Aim for amber weak spots. Avoid red danger zones. Sprint at a gold-marked ledge to leap across.</p>
+        <div class="deck" data-part="deck" hidden></div>
+        <div class="choices"><a data-part="next" hidden></a><button data-part="go-on" type="button" disabled>Begin</button><button data-part="anew" type="button" hidden>Start a New Dream</button></div>
+        <p>Or jump to a section:</p>
         <div data-part="parts"></div>
-        <p><a href="levels.html">All nine nights</a></p>
+        <p><a href="levels.html">All Nine Nights</a></p>
       </div>
     </div>
     <script>
       // By itself, so that somebody gets a word and a way out also when the page's own code never arrives.
       if (new URLSearchParams(location.search).get("campaign") === "1") {
         const back = document.querySelector('[data-part="veil"] > :last-child a');
-        [back.href, back.textContent] = ["campaign.html", "Back to the town"];
+        [back.href, back.textContent] = ["campaign.html", "Wake Up & Leave Dream"];
       }
       function staysShut(why) {
         const root = document.getElementById("level");
         root.dataset.failed = "";
-        root.querySelector("h1").textContent = "This night does not open";
+        root.querySelector("h1").textContent = "This dream failed to open";
         root.querySelector('[data-part="about"]').textContent = why;
       }
-      addEventListener("error", ({ target }) => target instanceof HTMLScriptElement && staysShut("A part of the page did not load. Load the page again to try once more."), true);
+      addEventListener("error", ({ target }) => target instanceof HTMLScriptElement && staysShut("A script failed to load. Refresh the page to try again."), true);
     </script>
     <script type="module">
       const asked = new URLSearchParams(location.search);
@@ -449,7 +488,7 @@
         try {
           const { openLevel } = await import("./levels/page.ts");
           await openLevel(root, { level: trial ? { who: trial, count: Number(asked.get("count") ?? 1), only: asked.get("only") } : name, part, grey: asked.has("grey") });
-          if (!matchMedia("(any-pointer: fine)").matches) root.querySelector('[data-part="about"]').textContent += " It is played with a keyboard and a mouse.";
+          if (!matchMedia("(any-pointer: fine)").matches) root.querySelector('[data-part="about"]').textContent += " Played with a keyboard and mouse.";
         } catch (error) {
           staysShut(error instanceof Error ? error.message : String(error));
           throw error;

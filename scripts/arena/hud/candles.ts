@@ -1,4 +1,4 @@
-import type { Spell } from "../../../src/arena/cards";
+import type { FirstSpell, Spell } from "../../../src/arena/cards";
 import { type Air, any, type ArtName, createAir, createPrints, createSheet, flame, type Gallery, halo, type Pen, restless, ring, smoke, sparks, TAU } from "./glass";
 import sizes from "./art/art.json";
 import { burn, createWicks } from "./wicks";
@@ -18,7 +18,7 @@ export interface Candles {
 }
 
 /** The colour that a flame takes on its way into a card. */
-const COLORS: Readonly<Record<Spell, string>> = { sight: "#ffe27a", embrace: "#ff9fd8", angel: "#7ce8ff", stand: "#ffc23c", blanket: "#8fb8ff", collapse: "#b67cff" };
+const COLORS: Readonly<Record<Spell, string>> = { sight: "#ffe27a", embrace: "#ff9fd8", angel: "#7ce8ff", stand: "#ffc23c", blanket: "#8fb8ff", collapse: "#b67cff", walker: "#ffd98a", thread: "#ffc861", lamp: "#ffb84d", moon: "#e8ecff", catcher: "#8fe3df", sheep: "#fff1d0", minutes: "#f3c969", cranes: "#fff0c4", wish: "#fff6d8", kite: "#7fe0dc", milk: "#ffe9bf", musicbox: "#ffc2b0" };
 const FIRE = ["#fff3c4", "#ffd75e", "#ff9a2e"] as const;
 /** Where each stands from the middle, how high it is with its holder, and which flame it has. */
 const STAND: readonly { art: "candle-0" | "candle-1" | "candle-2"; at: number; high: number; flame: ArtName }[] = [
@@ -32,7 +32,7 @@ const FLAME = 36;
 /** Seconds between one candle and the next going out, and how long its flame flies. */
 const [NEXT, FLIGHT] = [0.09, 0.34] as const;
 
-export function createCandles(host: HTMLElement, cards: Readonly<Record<Spell, HTMLElement>>, gallery: Gallery): Candles {
+export function createCandles(host: HTMLElement, cards: Readonly<Record<FirstSpell, HTMLElement> & Partial<Record<Spell, HTMLElement>>>, gallery: Gallery): Candles {
   const sheet = createSheet(host, WIDE, HIGH, `left:50%;margin-left:${-WIDE / 2}px;bottom:${BASE - HIGH}px;z-index:2;`);
   const { pen, dense } = sheet;
   const print = createPrints(gallery, dense);
@@ -47,7 +47,8 @@ export function createCandles(host: HTMLElement, cards: Readonly<Record<Spell, H
 
   /** A flame off its wick, on its way into the card, with a tail of sparks. */
   const fly = (i: number, spell: Spell, wait: number): void => {
-    const [from, card] = [pen.canvas.getBoundingClientRect(), cards[spell].getBoundingClientRect()];
+    const [from, card] = [pen.canvas.getBoundingClientRect(), cards[spell]?.getBoundingClientRect()];
+    if (!card) return;
     const scale = from.width / WIDE || 1;
     const [x0, y0] = [middle(i), top(i) - 10];
     const [x1, y1] = [(card.left + card.width / 2 - from.left) / scale, (card.top + card.height * 0.45 - from.top) / scale];

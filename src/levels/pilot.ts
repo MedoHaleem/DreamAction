@@ -1,5 +1,5 @@
 import type { V3 } from "../arena/banisher";
-import { SPELLS } from "../arena/cards";
+import { placeOf, type Spell, SPELLS } from "../arena/cards";
 import type { UpgradeId } from "../arena/upgrades";
 import { type WeaponName, weaponStats } from "../arena/weapons";
 import { FOES } from "./foes";
@@ -316,6 +316,11 @@ export function steer(w: World, p: Pilot): Orders {
     else if (p.arsenal && stars >= SPELLS.stand.cost && stars < 2 && seen.filter(({ gap }) => gap < 5).length > 1) orders.cast = "stand";
     else if (hero.health < 40 && stars >= SPELLS.sight.cost && stars < 3) orders.cast = "sight";
   }
+  // The machine plays whatever is on the key where it would have played the first card.
+  if (orders.cast && !w.hand.includes(orders.cast)) {
+    const held = w.hand[placeOf(orders.cast)]!;
+    orders.cast = held === "thread" && seen.length < 2 ? null : held;
+  }
   return level.pilot ? level.pilot(w, orders) : orders;
 }
 
@@ -346,7 +351,7 @@ export interface Report {
 }
 
 /** Plays a whole level, from any part. Whoever falls begins the part again, as in the game. */
-export function playThrough(level: Level, { skill = SKILLS.fair, seed = 1, part = 0, patience = 90, most = 900, watch, upgrades = false, loadout, arsenal = false, mode = "classic" }: { skill?: Skill; seed?: number; part?: number; patience?: number; most?: number; watch?: (w: World) => void; upgrades?: boolean; loadout?: readonly UpgradeId[]; arsenal?: boolean; mode?: PilotMode } = {}): Report {
+export function playThrough(level: Level, { skill = SKILLS.fair, seed = 1, part = 0, patience = 90, most = 900, watch, upgrades = false, loadout, arsenal = false, mode = "classic", hand }: { skill?: Skill; seed?: number; part?: number; patience?: number; most?: number; watch?: (w: World) => void; upgrades?: boolean; loadout?: readonly UpgradeId[]; arsenal?: boolean; mode?: PilotMode; hand?: readonly Spell[] } = {}): Report {
   const report: Report = {
     level: level.name, won: false, seconds: 0, falls: 0, retries: 0, triesByPart: level.parts.map(() => 0), lostHealth: 0, felled: 0, hits: 0, used: {}, boss: null, parts: level.parts.map(() => 0), beats: [], stuck: null,
     ai: { teleports: 0, oscillations: 0, deflections: 0, barks: 0, directorPeaks: 0 },
@@ -355,7 +360,7 @@ export function playThrough(level: Level, { skill = SKILLS.fair, seed = 1, part 
   let [clean, all] = [0, 0];
   let partUpgrades: UpgradeId[] = [...(loadout ?? [])];
   for (let turn = 0; turn < 30; turn++) {
-    const w = createWorld(level, { seed: seed * 31 + turn, part: from, upgrades: partUpgrades, skipUpgradeOffer: !upgrades });
+    const w = createWorld(level, { seed: seed * 31 + turn, part: from, upgrades: partUpgrades, skipUpgradeOffer: !upgrades, hand });
     const pilot = createPilot(w, skill, seed * 977 + turn, arsenal, mode);
     let risen: number | null = null;
     let reached = 0;

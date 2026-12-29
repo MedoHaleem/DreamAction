@@ -98,7 +98,8 @@ describe("the night train", () => {
   test("the cord brakes the train, throws whoever stands, and spares whoever rolls", () => {
     const thrown = (rolls: boolean): number => {
       const w = until(PART.sleeper, (now) => begun("cord")(now) && Object.values(now.own.ambers).some(({ bolt }) => bolt !== null));
-      Object.assign(w.hero, { x: -12, y: 0, z: 42, vx: 0, vz: 0, kx: 0, kz: 0 });
+      // The machine may be in the middle of a dive just then, and would be spared as it is.
+      Object.assign(w.hero, { x: -12, y: 0, z: 42, vx: 0, vz: 0, kx: 0, kz: 0, dodging: null, diving: null, leap: null });
       if (rolls) w.hero.dodging = 0.1;
       const { z } = w.hero;
       breaks(w, "cord 0");
@@ -177,6 +178,34 @@ describe("the night train", () => {
     expect(stands(w, { x: -11, y: 0.2, z: between }, LEANS.every * 3 + LEANS.first)).toBe(0);
     // One of the two lanes is always his.
     expect(stands(w, { x: -12, y: 0, z: LEANS.lanes[1] }, LEANS.every * 3 + LEANS.first)).toBeGreaterThanOrEqual(LEANS.damage);
+  });
+
+  test("a cask that has swept him down to the sill does not shut him in there", () => {
+    const { lanes, first, warns, rolls, hw, hd } = LEANS;
+    for (const aside of [-hd, 0, 0.25, hd]) {
+      const w = until(PART.leaning, begun("leaning"));
+      w.beats.leaning!.queue.splice(0, Infinity, { who: "teeth", x: 0, z: 0, after: 1e6 });
+      // He stands right in its way, and it comes over him.
+      const at = { x: -15.65, y: -0.64, z: lanes[1] + aside };
+      w.own.casks.t = -first;
+      for (let i = 0; i < (first + warns + rolls + 0.2) * 60; i++) {
+        w.foes = [];
+        if (w.own.casks.t < warns + rolls * 0.9) Object.assign(w.hero, { ...at, vx: 0, vz: 0, kx: 0, kz: 0, dodging: null, diving: null, leap: null });
+        w.hero.health = 100;
+        advance(w, STAND);
+      }
+      const cask = w.movers["cask 1"]!.now;
+      expect(cask.x).toBeLessThan(-15.4);
+      expect(Math.abs(w.hero.x - cask.x) < hw && Math.abs(w.hero.z - cask.z) < hd, `${aside} beside its middle`).toBe(false);
+      // From there he simply walks away.
+      const from = { x: w.hero.x, z: w.hero.z };
+      w.hero.yaw = Math.PI / 2;
+      for (let i = 0; i < 30; i++) {
+        w.foes = [];
+        advance(w, { ...STAND, yaw: Math.PI / 2, ahead: 1 });
+      }
+      expect(Math.hypot(w.hero.x - from.x, w.hero.z - from.z), `${aside} beside its middle`).toBeGreaterThan(1);
+    }
   });
 
   test("a low bridge misses whoever stands in a hole, and nobody else on that roof", () => {

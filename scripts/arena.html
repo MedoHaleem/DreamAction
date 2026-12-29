@@ -3,7 +3,7 @@
   <head>
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1" />
-    <title>Grey arena</title>
+    <title>Grey Arena</title>
     <style>
       html, body { margin: 0; height: 100%; overflow: hidden; background: #0a1030; color: #f4ead0; font: 600 16px/1.4 system-ui, sans-serif; }
       #arena, canvas { position: fixed; inset: 0; width: 100%; height: 100%; }
@@ -103,7 +103,7 @@
       </div>
       <div data-part="score"></div>
       <div data-part="banner"></div>
-      <div data-part="skip"><kbd>Space</kbd> skip</div>
+      <div data-part="skip"><kbd>Space</kbd> Skip</div>
       <div data-part="boss" hidden><b>The Marionette</b><i></i></div>
       <div data-part="hand">
         <div data-part="candles"></div>
@@ -117,19 +117,19 @@
         </div>
       </div>
       <div data-part="veil">
-        <h1>Loading</h1>
-        <p><kbd>W</kbd> <kbd>A</kbd> <kbd>S</kbd> <kbd>D</kbd> move &nbsp; mouse looks &nbsp; left button shoots &nbsp; right button aims</p>
-        <p><kbd>Shift</kbd> sprint &nbsp; <kbd>Space</kbd> dive &nbsp; <kbd>R</kbd> reload &nbsp; <kbd>1</kbd>–<kbd>6</kbd> or the wheel change weapons &nbsp; <kbd>Esc</kbd> pause</p>
-        <p><kbd>Q</kbd> Lucid Sight, <kbd>C</kbd> Stand Tall (1 candle) &nbsp; <kbd>E</kbd> Embrace, <kbd>G</kbd> Weighted Blanket (2 candles) &nbsp; <kbd>F</kbd> Guardian Angel, <kbd>V</kbd> Collapse (3 candles). A card blows out what it costs, and shots that hit light the candles again.</p>
-        <p>Amber is where to shoot: it counts double and breaks most attacks. A red pointer shows an attacker you cannot see.</p>
-        <p>Four waves come, one for every hour from eight on. The clock behind the arena shows how far you are. At twelve the Marionette comes.</p>
+        <h1>Loading…</h1>
+        <p><kbd>W</kbd> <kbd>A</kbd> <kbd>S</kbd> <kbd>D</kbd> move &nbsp;·&nbsp; Mouse looks &nbsp;·&nbsp; Left-click shoots &nbsp;·&nbsp; Right-click aims</p>
+        <p><kbd>Shift</kbd> sprint &nbsp;·&nbsp; <kbd>Space</kbd> dive &nbsp;·&nbsp; <kbd>R</kbd> reload &nbsp;·&nbsp; <kbd>1</kbd>–<kbd>6</kbd> or scroll wheel switch weapons &nbsp;·&nbsp; <kbd>Esc</kbd> pause</p>
+        <p><kbd>Q</kbd> Lucid Sight, <kbd>C</kbd> Stand Tall (1 Candle) &nbsp;·&nbsp; <kbd>E</kbd> Embrace, <kbd>G</kbd> Weighted Blanket (2 Candles) &nbsp;·&nbsp; <kbd>F</kbd> Guardian Angel, <kbd>V</kbd> Collapse (3 Candles)<br />Each Card extinguishes its cost in Candles; land shots on nightmares to relight them.</p>
+        <p>Aim for amber weak spots for double damage and to interrupt most attacks. Red pointers warn of off-screen threats.</p>
+        <p>Four waves arrive—one for each hour from eight o'clock onward. Watch the great clock behind the arena; at midnight, the Marionette descends.</p>
         <div class="choices">
-          <button data-part="go-on" type="button" hidden>Go on</button>
-          <button data-part="nightmares" type="button" disabled>Nightmares, until midnight</button>
-          <button data-part="marionette" type="button" disabled>Straight to midnight</button>
-          <button data-part="grey" type="button" disabled>Grey blocks</button>
+          <button data-part="go-on" type="button" hidden>Resume</button>
+          <button data-part="nightmares" type="button" disabled>Nightmares Until Midnight</button>
+          <button data-part="marionette" type="button" disabled>Straight to Midnight</button>
+          <button data-part="grey" type="button" disabled>Grey Blocks</button>
         </div>
-        <p><a href="arena-workshop.html">Look at the nightmares one by one</a></p>
+        <p><a href="arena-workshop.html">Inspect the Nightmares</a></p>
       </div>
     </div>
     <script type="module">

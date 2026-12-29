@@ -7,7 +7,7 @@ import { cracks, dangerOf, doingOf, isBroken, strikesAt, type Terror, whole } fr
 export const MOURNER = { rings: 0.1, reach: 14, up: 1.7, binds: 2.5, hangs: 0.3, broken: 2.4 } as const;
 
 export const mourner: FoeKind = {
-  says: "The procession ended at dusk. The cloth kept walking.",
+  says: "Take cover before its dirge silences your Cards — shatter the bell as it gathers to toll.",
   tune: {
     ...PLAIN, flies: true, ranged: true, tall: 2.6, radius: 0.5, weakRadius: 0.17, faces: 0, health: 125, speed: 2.7, rise: 1.3,
     near: 12, ring: 7.5, windup: 0.95, lunge: 0.5, lungeSpeed: 0, reach: 0, stops: 0, damage: 14, rest: 1.65, flinch: 0.2, stagger: 0.8, kick: 1.3,

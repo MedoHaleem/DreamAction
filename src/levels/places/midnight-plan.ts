@@ -194,7 +194,8 @@ export const GATES: readonly GateAt[] = [
   { id: "gate-bench", x: -25.9, y: Y.bench, z: -71, hw: 4.4, turn: Math.PI / 2 },
   { id: "gate-paper", x: 2.2, y: Y.bench, z: -71, hw: 3.2, turn: Math.PI / 2 },
   { id: "gate-gallop", x: 24, y: Y.carousel, z: -52.5, hw: 3.5, turn: 0 },
-  { id: "arena-gate", x: 0, y: 0, z: GATE_Z, hw: 4.1, turn: 0 },
+  // As wide as the hall: the arch stands free, and he could go round it.
+  { id: "arena-gate", x: 0, y: 0, z: GATE_Z, hw: HALL.hw + 0.1, turn: 0 },
 ];
 /** Brass latches that hold the gate at the head of the bridge: every nightmare that a pendulum strikes springs one of them. */
 export const LATCHES: readonly Spot[] = [-1, 1].map((side) => ({ x: -9.1, y: Y.bench + 1.9, z: -87 + side * 2.6 }));

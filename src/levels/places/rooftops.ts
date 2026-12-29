@@ -651,15 +651,15 @@ const hung = (who: "washing", at: { x: number; z: number }, y: number, lines: re
 export const rooftops: Level<RoofsOwn> = {
   name: "rooftops",
   title: "The Loose Rooftops",
-  about: "The roofs have come loose from their houses. Mind the gap.",
+  about: "Umm Karim's rooftops have torn loose from their buildings and drift above the abyss. Cross the wind-swept laundry and mind every gap.",
   parts: [
-    { name: "Laundry roof", at: 0, line: "Nobody hung this out to dry." },
-    { name: "Dish roof", at: upTo(2, 0.9, 34.4, -0.4), plain: true, line: "Something up here has very good reception." },
-    { name: "Pigeon loft", at: upTo(26.5, 2.6, 55.8), line: "Even the pigeons stay indoors tonight." },
+    { name: "Laundry Roof", at: 0, line: "Nobody hung these sheets out to dry." },
+    { name: "Dish Roof", at: upTo(2, 0.9, 34.4, -0.4), plain: true, line: "Something up here has crystal-clear reception." },
+    { name: "Pigeon Loft", at: upTo(26.5, 2.6, 55.8), line: "Even the pigeons stay inside tonight." },
     ...heights.parts,
-    { name: "Clothes line crossing", at: upTo(26, 3.2, 74.5, 0.2), plain: true, line: "Every roof goes its own way." },
+    { name: "Clothesline Crossing", at: upTo(26, 3.2, 74.5, 0.2), plain: true, line: "Every roof drifts its own way." },
     ...under.parts,
-    { name: "Water tower", at: upTo(13.7, 4.4, 163.6, 0.2), plain: true, line: "It has held its breath for years." },
+    { name: "Water Tower", at: upTo(13.7, 4.4, 163.6, 0.2), plain: true, line: "It has held its breath for years." },
   ],
   path, floors, walls, movers, leaps, rides: under.rides,
   off: ["plank-1", "plank-2", "plank-3", "plank-4", "leap-pocket", "leap-pocket-back", "leap-a", "leap-b", "leap-c", "leap-pillars", "rope-front", "rope-back", "edge-1", "edge-2", "edge-3", ...heights.off, ...under.off],
@@ -673,31 +673,31 @@ export const rooftops: Level<RoofsOwn> = {
   meeting,
   beats: [
     {
-      id: "sheet", part: 0, at: 0, idea: "A sheet is not a sheet: one of nine on the lines has two hollow eyes.", says: "Eight sheets were hung out tonight. Count them.",
+      id: "sheet", part: 0, at: 0, idea: "A sheet is not a sheet: one of nine on the lines has two hollow eyes.", says: "Eight sheets were hung tonight—count the ninth with eyes.",
       comes: [hung("washing", NINTH, LAUNDRY.y, null, { heading: Math.PI, own: { hangs: true } })],
     },
     {
-      id: "lines", part: 0, at: upTo(0, 0.4, 17.4, 0.6), after: "sheet", idea: "Along the lines: they are its road, and shot down from one it is slow on foot.", says: "The lines are its road.",
+      id: "lines", part: 0, at: upTo(0, 0.4, 17.4, 0.6), after: "sheet", idea: "Along the lines: they are its road, and shot down from one it is slow on foot.", says: "The clotheslines are its road—knock it down to slow it.",
       comes: [hung("washing", { x: 3.6, z: 28.6 }, LINES_ROOF.y, WEB), hung("washing", { x: -5.8, z: 26 }, LINES_ROOF.y, WEB, { after: 1.6 }), { who: "sootling", x: 4.4, z: 23.4, y: LINES_ROOF.y, heading: Math.PI, own: { hides: true } }], then: { adds: ["plank-1"] },
     },
     {
-      id: "head", part: 1, at: upTo(2, 0.9, 34.4, 0.4), idea: "It turns its head: a red cone sweeps the roof, and chimneys and tanks throw shadows in it.", says: "Chimneys keep secrets. Stay behind them.",
+      id: "head", part: 1, at: upTo(2, 0.9, 34.4, 0.4), idea: "It turns its head: a red cone sweeps the roof, and chimneys and tanks throw shadows in it.", says: "Stay out of the red sweep—hide behind chimneys and tanks.",
       comes: [{ who: "dish", x: 5.4, z: 48, heading: Math.PI }, { who: "rocker", x: -1.6, z: 47.5, y: DISHES.y, after: 5 }], then: { adds: ["plank-2"] },
     },
     {
-      id: "plank", part: 1, at: upTo(8.4, 0.9, 47.5, -1), after: "head", idea: "The plank: nine metres without cover, and the dish on the far side can see it.", says: "Wait until it looks away. Or make it.",
+      id: "plank", part: 1, at: upTo(8.4, 0.9, 47.5, -1), after: "head", idea: "The plank: nine metres without cover, and the dish on the far side can see it.", says: "Cross when it looks away—or blind it from the flank.",
       first: { adds: ["leap-pocket", "leap-pocket-back"] }, comes: [{ who: "dish", x: 28, z: 46.6, heading: -Math.PI / 2 }], then: { adds: ["plank-3"] },
     },
     {
-      id: "wind", part: 2, at: upTo(26.5, 2.6, 55.8, 1.5), idea: "The wind: gusts push towards the open edge, and laundry and pigeons show them first.", says: "The laundry feels the wind before you do.", most: 3,
+      id: "wind", part: 2, at: upTo(26.5, 2.6, 55.8, 1.5), idea: "The wind: gusts push towards the open edge, and laundry and pigeons show them first.", says: "Watch the laundry—it feels the gusts before you do.", most: 3,
       // The first gust is his alone. The second takes whoever comes from the open side; the last one has the wind behind it.
       comes: [{ who: "teeth", x: 31.5, z: 60, after: 2.6 }, { who: "teeth", x: 20.6, z: 63.4, after: 4.6 }, { who: "teeth", x: 23, z: 65.6, after: 4.9 }, { who: "swaddler", x: 31.6, z: 66.2, y: LOFT.y, after: 8.4 }],
       until: { flag: "aerial-down" }, then: { adds: ["aerial"] },
     },
     ...heights.beats,
-    { id: "drift", part: 7, at: upTo(28.3, 3.2, 76.8), after: "quiet", idea: "Drifting roofs: three small ones float past one another, and he leaps when they are near.", says: "They always come back. Leap when they do.", until: { flag: "docked" } },
+    { id: "drift", part: 7, at: upTo(28.3, 3.2, 76.8), after: "quiet", idea: "Drifting roofs: three small ones float past one another, and he leaps when they are near.", says: "Wait for the drifting roofs to draw close, then leap!", until: { flag: "docked" } },
     {
-      id: "washing-day", part: 7, after: "drift", idea: "It throws the washing: a dish holds him in its beam while Washing comes along the lines.", says: "One looks for you. The others fetch you.",
+      id: "washing-day", part: 7, after: "drift", idea: "It throws the washing: a dish holds him in its beam while Washing comes along the lines.", says: "One pins you in its beam while the others rush the lines!",
       first: { adds: ["rope-front", "rope-back"] }, then: { removes: ["rope-front", "rope-back"] },
       comes: [
         { who: "dish", x: ROOF_FIGHTS.x + 3.6, z: ROOF_FIGHTS.z + 4, y: ROOF_FIGHTS.y, heading: Math.PI },
@@ -711,10 +711,10 @@ export const rooftops: Level<RoofsOwn> = {
         { who: "dish", x: ROOF_FIGHTS.x - 3.6, z: ROOF_FIGHTS.z - 4, y: ROOF_FIGHTS.y, after: 6, left: 6 }, { who: "washing", x: ROOF_FIGHTS.x - 3, z: ROOF_FIGHTS.z, y: ROOF_FIGHTS.y + 1.6, after: 7, left: 6 }, { who: "teeth", x: ROOF_FIGHTS.x - 3, z: ROOF_FIGHTS.z + 1, y: ROOF_FIGHTS.y, after: 7, left: 7 },
       ], most: 9,
     },
-    { id: "falls", part: 7, at: upTo(21, 3.6, 129.2, 0.2), after: "washing-day", idea: "The house falls away under him: each slab breaks off two seconds after he steps on it, and two of them lead only to a heart and back.", says: "Do not stop.", until: { reach: upTo(37, 3, 141.4, -0.4) } },
+    { id: "falls", part: 7, at: upTo(21, 3.6, 129.2, 0.2), after: "washing-day", idea: "The house falls away under him: each slab breaks off two seconds after he steps on it, and two of them lead only to a heart and back.", says: "Keep moving—every slab breaks two seconds after you touch it!", until: { reach: upTo(37, 3, 141.4, -0.4) } },
     ...under.beats.slice(0, -1),
     {
-      id: "stand", part: 12, after: "hook", idea: "Hold the balance: for twenty seconds the last slab tips towards wherever most of them stand, and the heaviest guest runs over the edge that it tips to.", says: "Hold the balance. Push them off.", most: 7,
+      id: "stand", part: 12, after: "hook", idea: "Hold the balance: for twenty seconds the last slab tips towards wherever most of them stand, and the heaviest guest runs over the edge that it tips to.", says: "Hold the balance for twenty seconds—tip them over the edge!", most: 7,
       // They climb up faster than he can shoot them; time is on his side, and so is the edge.
       comes: [
         hung("washing", { x: 22, z: 157.4 }, TIPPING.y, null), { who: "teeth", x: 10.6, z: 158.3, after: 2 }, { who: "teeth", x: 10.6, z: 156.6, after: 2 },
@@ -728,7 +728,7 @@ export const rooftops: Level<RoofsOwn> = {
     },
     under.beats.at(-1)!,
     {
-      id: "cistern", part: 13, at: upTo(13.7, 4.4, 163.6, 3), after: "hush", idea: "The Cistern, on a great flat roof that loses its edges, with the red moon behind it.", says: "The water tower turns round.",
+      id: "cistern", part: 13, at: upTo(13.7, 4.4, 163.6, 3), after: "hush", idea: "The Cistern, on a great flat roof that loses its edges, with the red moon behind it.", says: "The Water Tower turns to face you—watch the crumbling edges!",
       first: { removes: ["plank-4"] }, comes: [{ who: "cistern", x: 13.7, z: 177, heading: Math.PI }],
     },
   ],

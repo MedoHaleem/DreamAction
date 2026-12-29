@@ -31,7 +31,7 @@ function snag(w: World, foe: Foe): void {
 }
 
 export const crone: FoeKind = {
-  says: "Back and forth in the dark. Every creak adds another stitch.",
+  says: "Watch for the yarn she strings behind your boots — strike her as she rocks back to leap.",
   tune: {
     ...PLAIN, tall: 2.1, radius: 0.55, weakRadius: 0.17, faces: 1, health: 130, speed: 3.6, rise: 1.2,
     near: 4.4, ring: 4.9, windup: 0.8, lunge: 0.44, lungeSpeed: 9.4, reach: 1.7, stops: 1.2, damage: 14, rest: 1.3, flinch: 0.17, stagger: 0.8, kick: 1.1,

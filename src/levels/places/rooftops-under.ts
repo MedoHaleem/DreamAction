@@ -126,36 +126,36 @@ export const off = ["low", "leap-house-4", "leap-scales", "leap-hook", "tipping"
 // ---------- Beats ----------
 
 export const parts: readonly PartOf[] = [
-  { name: "The house that turns over", at: upTo(37, 3, 141.4, 0.1), line: "Mind the ceiling." },
-  { name: "Hanging cellars", at: upTo(61.5, 0, 141.4, 0.1), plain: true, line: "Down here is up there." },
-  { name: "Gallery of doors", at: upTo(101, -4, 157.6, 0.1), line: "One of them has teeth." },
-  { name: "Crane yard", at: upTo(72.6, 11, 178, -0.4), plain: true, line: "The crane is still at work." },
-  { name: "Last slab", at: upTo(13.7, 3.8, 155.3, -1.2), line: "Hold still. Not you." },
+  { name: "The Turning House", at: upTo(37, 3, 141.4, 0.1), line: "Mind the ceiling." },
+  { name: "Hanging Cellars", at: upTo(61.5, 0, 141.4, 0.1), plain: true, line: "Down here is up there." },
+  { name: "Gallery of Doors", at: upTo(101, -4, 157.6, 0.1), line: "One of them has teeth." },
+  { name: "Crane Yard", at: upTo(72.6, 11, 178, -0.4), plain: true, line: "The crane is still hard at work." },
+  { name: "The Last Slab", at: upTo(13.7, 3.8, 155.3, -1.2), line: "Hold steady—not still." },
 ];
 export const beats: readonly Beat[] = [
-  { id: "missing", part: 8, at: upTo(37, 3, 141.4, 0.1), idea: "The last piece is missing: the tower close by, a hole where the way should lead to it, and the slab for it high up on the hook of the crane.", says: "The missing piece hangs from the crane.", until: { seconds: 2.5 } },
+  { id: "missing", part: 8, at: upTo(37, 3, 141.4, 0.1), idea: "The last piece is missing: the tower close by, a hole where the way should lead to it, and the slab for it high up on the hook of the crane.", says: "The last bridge slab is missing—it hangs from the crane above.", until: { seconds: 2.5 } },
   {
-    id: "breath", part: 8, after: "missing", idea: "It draws breath: Mouth-Bellows stands at the open edge and draws him towards itself and the gap behind it, round the walls of a hut.", says: "Keep something solid between you and its breath.",
+    id: "breath", part: 8, after: "missing", idea: "It draws breath: Mouth-Bellows stands at the open edge and draws him towards itself and the gap behind it, round the walls of a hut.", says: "Keep the hut walls between you and its pulling breath!",
     comes: [{ who: "wheezer", x: 43, z: 147.2, y: HOUSE.y }, { who: "teeth", x: 48.6, z: 147, y: HOUSE.y, after: 2.7 }, { who: "teeth", x: 48.6, z: 145.2, y: HOUSE.y, after: 2.9 }, { who: "washing", x: 38.6, z: 137, y: HOUSE.y + 1.6, after: 4.9 }, { who: "washing", x: 48.4, z: 137, y: HOUSE.y + 1.6, after: 5.6 }, { who: "washing", x: 48.6, z: 143, y: HOUSE.y + 1.6, after: 2.3 }, { who: "teeth", x: 38, z: 145, y: HOUSE.y, after: 5 }, { who: "teeth", x: 38, z: 146.6, y: HOUSE.y, after: 5.2 }, { who: "wheezer", x: 48.4, z: 146.4, y: HOUSE.y, after: 4.1 }], most: 9, then: { removes: ["hut-north"] },
   },
-  { id: "turns-over", part: 8, after: "breath", idea: "The house turns over with him in its hut: the lamp swings up to the ceiling, the moon goes past the hatch, and the far door opens on the same place, which is the cellar now.", says: "Hold on to your hat.", until: { flag: "turned" }, then: { removes: ["hut-north", "hut-south", "top"], adds: ["low"] } },
+  { id: "turns-over", part: 8, after: "breath", idea: "The house turns over with him in its hut: the lamp swings up to the ceiling, the moon goes past the hatch, and the far door opens on the same place, which is the cellar now.", says: "Hold fast—the entire house is flipping upside down!", until: { flag: "turned" }, then: { removes: ["hut-north", "hut-south", "top"], adds: ["low"] } },
   {
-    id: "pit", part: 8, after: "turns-over", idea: "The gap that walks: a hole in this floor gets up, and whoever is pushed over its rim is gone, the jaws as well.", says: "It does not mind who falls in.",
+    id: "pit", part: 8, after: "turns-over", idea: "The gap that walks: a hole in this floor gets up, and whoever is pushed over its rim is gone, the jaws as well.", says: "A walking pit—shove them over its rim before it takes you!",
     comes: [{ who: "wellwalker", x: 40, z: 135.8, y: HOUSE.y }, { who: "teeth", x: 48.6, z: 144.4, y: HOUSE.y, after: 1.2 }, { who: "teeth", x: 48.4, z: 137.6, y: HOUSE.y, after: 2 }, { who: "teeth", x: 38.4, z: 140.4, y: HOUSE.y, after: 2.3 }, { who: "teeth", x: 48.8, z: 139, y: HOUSE.y, after: 2.7 }, { who: "washing", x: 48, z: 143.6, y: HOUSE.y + 1.6, after: 1.8 }, { who: "washing", x: 48, z: 137, y: HOUSE.y + 1.6, after: 3.2 }, { who: "washing", x: 39, z: 146, y: HOUSE.y + 1.6, after: 5.6 }, { who: "washing", x: 48, z: 138, y: HOUSE.y + 1.6, after: 7 }, { who: "teeth", x: 38.4, z: 143, y: HOUSE.y, after: 4.1 }, { who: "weathercock", x: 48, z: 146.4, y: HOUSE.y, after: 3.6 }, { who: "teeth", x: 47.6, z: 139, y: HOUSE.y, after: 4.3 },
       // A second hole gets up on the other side of the hut.
       { who: "wellwalker", x: 47, z: 140, y: HOUSE.y, after: 5, left: 8 }, { who: "teeth", x: 38.4, z: 140.4, y: HOUSE.y, after: 7, left: 7 }, { who: "washing", x: 48, z: 143.6, y: HOUSE.y + 1.6, after: 8, left: 6 }], most: 9,
     then: { removes: ["grille"] },
   },
-  { id: "main", part: 8, after: "pit", idea: "The burst main: down the back of a water pipe, and at two cracks a jet stands across the way and drops for two seconds.", says: "Run under it as it falls.", until: { reach: upTo(61.5, 0, 141.4, -0.2) } },
+  { id: "main", part: 8, after: "pit", idea: "The burst main: down the back of a water pipe, and at two cracks a jet stands across the way and drops for two seconds.", says: "Dash past the burst pipe the moment each jet drops.", until: { reach: upTo(61.5, 0, 141.4, -0.2) } },
   { id: "pantry", part: 9, at: upTo(61.5, 0, 141.4, 1.2), idea: "The pantry on its head: a laid table hangs from above, a candle burns downwards, and drops fall up to where the tower stands.", until: { seconds: 4 } },
-  { id: "swing", part: 9, at: upTo(77.2, 0, 141.4, -1.5), idea: "Hanging houses: his own landing sets each one swinging, and he goes on as it swings forward or waits one swing.", says: "Go with the swing.", until: { reach: upTo(101, -4, 157.6, -0.4) } },
+  { id: "swing", part: 9, at: upTo(77.2, 0, 141.4, -1.5), idea: "Hanging houses: his own landing sets each one swinging, and he goes on as it swings forward or waits one swing.", says: "Your landing sets the house swinging—leap on the upswing!", until: { reach: upTo(101, -4, 157.6, -0.4) } },
   {
-    id: "lodger", part: 9, at: upTo(104, -3.2, 139.4, -3), idea: "Somebody lives here: on the third house stands what was wrapped away under it, and a push sends it over the eaves.", says: "It was here before the house.",
+    id: "lodger", part: 9, at: upTo(104, -3.2, 139.4, -3), idea: "Somebody lives here: on the third house stands what was wrapped away under it, and a push sends it over the eaves.", says: "Someone was waiting under the eaves—knock it off the roof!",
     comes: [{ who: "swaddler", x: 105.6, z: 140.6, y: -3.2 }, { who: "teeth", x: 101.2, z: 141.8, y: -3.2, after: 5 }, { who: "teeth", x: 106.8, z: 136.6, y: -3.2, after: 5.5 }], then: { adds: ["leap-house-4"] },
   },
-  { id: "count", part: 10, at: upTo(101, -4, 157.6, 0.4), idea: "A breath, and a sum: door after door is knocked at from behind, and a thread of light stands round it for a moment. Four doors, and five knocks: the last comes from where there is none.", says: "Count the doors.", until: { seconds: KNOCKS.first + KNOCKS.every * 4 + 1.4 } },
+  { id: "count", part: 10, at: upTo(101, -4, 157.6, 0.4), idea: "A breath, and a sum: door after door is knocked at from behind, and a thread of light stands round it for a moment. Four doors, and five knocks: the last comes from where there is none.", says: "Count the doors—five knocks, and only four frames.", until: { seconds: KNOCKS.first + KNOCKS.every * 4 + 1.4 } },
   {
-    id: "doors", part: 10, after: "count", idea: "Doors stand in their frames with nothing behind them, three are no doors and walk, and out of the paper on another something stares.", says: "Then count them again.",
+    id: "doors", part: 10, after: "count", idea: "Doors stand in their frames with nothing behind them, three are no doors and walk, and out of the paper on another something stares.", says: "Watch the frames—three of them walk, and one stares.",
     // In three turns: whoever is slow meets the next ones only when most of the last have gone.
     comes: [
       { who: "latchjaw", ...KNOCKS.fifth, y: GALLERY.y, heading: Math.PI }, { who: "eyewall", x: 103.8, z: 168, y: GALLERY.y + 0.3, heading: Math.PI, own: { hangs: true }, after: 1.5 },
@@ -164,15 +164,15 @@ export const beats: readonly Beat[] = [
       { who: "washing", x: 98, z: 158, y: GALLERY.y + 1.6, after: 8.5, left: 4 }, { who: "latchjaw", x: 104, z: 160, y: GALLERY.y, after: 10, left: 5 },
     ], most: 8, then: { adds: ["leap-scales"] },
   },
-  { id: "scales", part: 10, after: "doors", at: upTo(101, -4, 178, -1.5), idea: "The scales: he stands on one pan, three sacks of ballast hang from its side, and each that he shoots off lets it rise by five metres.", says: "Shoot off the ballast.", until: { flag: "weighed" } },
-  { id: "above", part: 10, after: "scales", at: upTo(101, 11, 178, 1), idea: "Above everything: along a scaffold he looks down on the water tower for the first time, and it has turned its hatch this way.", says: "It was looking the other way before.", until: { seconds: 5 } },
+  { id: "scales", part: 10, after: "doors", at: upTo(101, -4, 178, -1.5), idea: "The scales: he stands on one pan, three sacks of ballast hang from its side, and each that he shoots off lets it rise by five metres.", says: "Shoot the hanging ballast sacks to lift your pan!", until: { flag: "weighed" } },
+  { id: "above", part: 10, after: "scales", at: upTo(101, 11, 178, 1), idea: "Above everything: along a scaffold he looks down on the water tower for the first time, and it has turned its hatch this way.", says: "Look down—the water tower has turned its hatch toward you.", until: { seconds: 5 } },
   {
-    id: "yard", part: 11, at: upTo(72.6, 11, 178, 1.2), idea: "The crane yard: the arrow says where not to stand, the horn says not to shoot too much, the bellows says not to stand in the open; and a brake in the middle drops a load of bricks on whoever is there.", says: "The brake holds more than the crane.",
-    comes: [{ who: "wheezer", x: 60.4, z: 173.6, y: YARD.y }, { who: "weathercock", x: 63.4, z: 181.2, y: YARD.y, own: { wind: vane }, after: 1.5 }, { who: "earhorn", x: 58, z: 181.4, y: YARD.y, after: 1.8 }, { who: "washing", x: 71, z: 180, y: YARD.y + 2, after: 3.6 }, { who: "washing", x: 66, z: 172.6, y: YARD.y + 2, after: 5.5 }, { who: "washing", x: 59, z: 176, y: YARD.y + 2, after: 7 }, { who: "weathercock", x: 70.8, z: 179.4, y: YARD.y, own: { wind: vane }, after: 4.1 }, { who: "washing", x: 71, z: 173, y: YARD.y + 2, after: 3.2 }, { who: "washing", x: 58, z: 181, y: YARD.y + 2, after: 8 }, { who: "weathercock", x: 58, z: 178, y: YARD.y, own: { wind: vane }, after: 10, left: 4 }], most: 9, then: { adds: ["leap-hook"] },
+    id: "yard", part: 11, at: upTo(72.6, 11, 178, 1.2), idea: "The crane yard: the arrow says where not to stand, the horn says not to shoot too much, the bellows says not to stand in the open; and a brake in the middle drops a load of bricks on whoever is there.", says: "Shoot the central brake to drop the brick pallet on them!",
+    comes: [{ who: "wheezer", x: 60.4, z: 173.6, y: YARD.y }, { who: "weathercock", x: 63.4, z: 181.2, y: YARD.y, own: { wind: vane }, after: 1.5 }, { who: "earhorn", x: 58, z: 181.4, y: YARD.y, after: 1.8 }, { who: "washing", x: 71, z: 180, y: YARD.y + 2, after: 3.6 }, { who: "washing", x: 66, z: 172.6, y: YARD.y + 2, after: 5.5 }, { who: "washing", x: 59, z: 176, y: YARD.y + 2, after: 7 }, { who: "weathercock", x: 70.8, z: 179.4, y: YARD.y, own: { wind: vane }, after: 4.1 }, { who: "washing", x: 71, z: 173, y: YARD.y + 2, after: 3.2 }, { who: "washing", x: 58, z: 181, y: YARD.y + 2, after: 8 }, { who: "weathercock", x: 58, z: 178, y: YARD.y, own: { wind: vane }, after: 10, left: 4 }, { who: "chimekeeper", x: 60.4, z: 173.6, y: YARD.y, own: { first: "cogs" }, after: 7, left: 6 }], most: 9, then: { adds: ["leap-hook"] },
   },
-  { id: "hook", part: 11, after: "yard", at: upTo(onHook(HOOK.from).x, HOOK.y, onHook(HOOK.from).z, -2.5), idea: "On the hook: the crane swings the slab with him on it past the red moon and close beside the head of the water tower, whose hatch turns after him.", says: "Going down.", until: { flag: "landed" }, then: { removes: ["hook"], adds: ["tipping"] } },
+  { id: "hook", part: 11, after: "yard", at: upTo(onHook(HOOK.from).x, HOOK.y, onHook(HOOK.from).z, -2.5), idea: "On the hook: the crane swings the slab with him on it past the red moon and close beside the head of the water tower, whose hatch turns after him.", says: "Going down—the crane swings you past the red moon.", until: { flag: "landed" }, then: { removes: ["hook"], adds: ["tipping"] } },
   {
-    id: "overhead", part: 11, after: "yard", at: upTo(onHook(HOOK.from).x, HOOK.y, onHook(HOOK.from).z, 14), idea: "Passengers: two sheets come down the ropes of the hook while the slab still hangs, and it swings under every step.", says: "You are not the only passenger.", most: 1,
+    id: "overhead", part: 11, after: "yard", at: upTo(onHook(HOOK.from).x, HOOK.y, onHook(HOOK.from).z, 14), idea: "Passengers: two sheets come down the ropes of the hook while the slab still hangs, and it swings under every step.", says: "Watch the cables—you aren't the only passenger aboard!", most: 1,
     comes: [{ who: "washing", x: 0, z: 0, y: HOOK.y + 3 }, { who: "washing", x: 1, z: 0, y: HOOK.y + 3, after: 2 }],
   },
   { id: "hush", part: 12, after: "stand", idea: "Nothing moves: the plank lies, a heart lies on it, the lines hang straight, and one drop falls.", until: { seconds: 6 } },

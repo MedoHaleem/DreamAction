@@ -1,3 +1,4 @@
+import { isHand, type Spell } from "../../arena/cards";
 import { UPGRADE_IDS, type UpgradeId } from "../../arena/upgrades";
 import type { LevelName } from "../../levels/world";
 import { type Act, isLevel, LEVEL_NAMES, nightAt, NIGHTS } from "./nights";
@@ -5,8 +6,8 @@ import type { Waking } from "./night-story";
 
 /**
  * How far the campaign has come. The town and the levels are separate pages, so this is also how they tell each
- * other what happened: the town writes who he goes to (`entered`), the level writes how it ended (`woke`), and
- * the town plays that waking once (`told`).
+ * other what happened: the town writes who he goes to (`entered`, or `resumed` for a dream that is still open), the
+ * level writes how far he came (`reached`) and how it ended (`woke`), and the town plays that waking once (`told`).
  */
 
 export const JOURNEY_KEY = "da_campaign";
@@ -15,12 +16,28 @@ const VERSION = 1;
 /** `agreed` means they gave permission, so their dream can be entered. */
 export type NightStatus = "new" | "agreed" | "won";
 
+/** The part of a dream that he came to last, and what he had there. The first part is the beginning, and never kept. */
+export interface Reached {
+  /** Counted from 0, as the level does. */
+  part: number;
+  upgrades: UpgradeId[];
+  /** The cards that were on the table when the page closed. */
+  choices?: UpgradeId[];
+  /** The cards he held, where he had changed any. */
+  hand?: Spell[];
+  /** Seconds of play and tries until then, for the words at the end. */
+  spent: number;
+  tries: number;
+}
+
 export interface NightProgress {
   status: NightStatus;
   /** How often he went in. */
   tries: number;
   /** The memory he last carried in. */
   gift?: UpgradeId;
+  /** Their dream is still open, and goes on from here. */
+  reached?: Reached;
 }
 
 export interface Journey {
@@ -52,19 +69,25 @@ export const restart = (): Journey => ({
 export const agreed = (journey: Journey, level: LevelName): Journey =>
   journey.nights[level].status === "new" ? change(journey, level, { status: "agreed" }) : journey;
 
+/** A new dream. One that was still open is given up. */
 export const entered = (journey: Journey, level: LevelName, gift: UpgradeId): Journey =>
-  ({ ...change(agreed(journey, level), level, { gift, tries: journey.nights[level].tries + 1 }), inside: level, waking: null });
+  ({ ...change(agreed(journey, level), level, { gift, tries: journey.nights[level].tries + 1, reached: undefined }), inside: level, waking: null });
 
-/**
- * Ignored unless he is in that dream, so that a page opened by hand changes nothing. Only a win may come late: the
- * town, opened in a second tab meanwhile, has taken him for awake.
- */
+/** Back into the dream that is still open. He never failed it, so it is no new try. */
+export const resumed = (journey: Journey, level: LevelName): Journey => ({ ...journey, inside: level, waking: null });
+
+/** He is not in that dream any more, as far as the save knows: the town, opened in a second tab meanwhile, has taken him for awake. */
+const isLate = ({ inside, nights }: Journey, level: LevelName): boolean => inside === null && nights[level].status === "agreed" && nights[level].tries > 0;
+
+/** He came to a part of the dream; null is its beginning. Ignored like a waking, but what is reached may come late as well. */
+export const reached = (journey: Journey, level: LevelName, at: Reached | null): Journey =>
+  journey.inside === level || isLate(journey, level) ? change(journey, level, { reached: at ?? undefined }) : journey;
+
+/** Ignored unless he is in that dream, so that a page opened by hand changes nothing. Only a win may come late. */
 export function woke(journey: Journey, level: LevelName, how: Waking): Journey {
-  const { status, tries } = journey.nights[level];
-  const late = how === "won" && journey.inside === null && status === "agreed" && tries > 0;
-  if (journey.inside !== level && !late) return journey;
-  const news = status !== "won";
-  const next = how === "won" ? change(journey, level, { status: "won" }) : journey;
+  if (journey.inside !== level && !(how === "won" && isLate(journey, level))) return journey;
+  const news = !isWon(journey, level);
+  const next = how === "won" ? change(journey, level, { status: "won", reached: undefined }) : journey;
   return { ...next, inside: null, waking: { level, how, news } };
 }
 
@@ -96,15 +119,34 @@ const isNight = (value: unknown): value is NightProgress => {
   return ["new", "agreed", "won"].includes(status as string) && Number.isInteger(tries) && (tries as number) >= 0;
 };
 
-/** Anything missing, damaged or from another version starts a new campaign. A memory or a waking that makes no sense is only forgotten. */
+const isCount = (value: unknown, least: number): value is number => Number.isInteger(value) && (value as number) >= least;
+const areUpgrades = (value: unknown): value is UpgradeId[] => Array.isArray(value) && value.every((one) => UPGRADE_IDS.includes(one));
+
+/** Null when it makes no sense: then the dream begins at its beginning. */
+function reachedIn(value: unknown): Reached | null {
+  if (!value || typeof value !== "object") return null;
+  const { part, upgrades, choices, hand, spent, tries } = value as Record<string, unknown>;
+  if (!isCount(part, 1) || !areUpgrades(upgrades)) return null;
+  const open = areUpgrades(choices) ? choices.filter((one) => !upgrades.includes(one)) : [];
+  return {
+    part, upgrades, ...(open.length > 0 ? { choices: open } : {}), ...(isHand(hand) ? { hand } : {}),
+    spent: Number.isFinite(spent) && (spent as number) > 0 ? (spent as number) : 0,
+    tries: isCount(tries, 1) ? tries : 1,
+  };
+}
+
+/** Anything missing, damaged or from another version starts a new campaign. A memory, a waking or a part reached that makes no sense is only forgotten. */
 export function loadJourney(storage: JourneyStorage | null): Journey {
   try {
     const saved = JSON.parse(storage?.getItem(JOURNEY_KEY) ?? "null") as Journey | null;
     if (saved?.version === VERSION && LEVEL_NAMES.every((level) => isNight(saved.nights?.[level]))) {
       const { nights, inside, waking } = saved;
       for (const level of LEVEL_NAMES) {
-        const { gift } = nights[level];
-        if (gift !== undefined && !UPGRADE_IDS.includes(gift)) delete nights[level].gift;
+        const night = nights[level];
+        if (night.gift !== undefined && !UPGRADE_IDS.includes(night.gift)) delete night.gift;
+        const at = reachedIn(night.reached);
+        if (at && night.gift) night.reached = at;
+        else delete night.reached;
       }
       return {
         version: VERSION, nights,

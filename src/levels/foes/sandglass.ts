@@ -217,7 +217,7 @@ function keepsBack(w: World, foe: Foe<Sandglass>, others: readonly Foe[], dt: nu
 }
 
 export const sandglass: FoeKind = {
-  says: "It lends the others its time. Break the glass before it turns over.",
+  says: "Its falling sand hastens every nearby nightmare — shatter the glass before it flips to raise the dead.",
   tune: {
     ...PLAIN, tall: 2, radius: 0.36, weakRadius: 0.24, faces: 0, health: 80, speed: 2.9, rise: 1.1,
     near: 1.9, ring: 4.5, windup: 1.05, lunge: 0.5, lungeSpeed: 0, reach: SANDGLASS.reaches, stops: 0, damage: 9, rest: 1.7, flinch: 0.26, stagger: 0.95, kick: 1.3,

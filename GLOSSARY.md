@@ -48,7 +48,7 @@ A sound that belongs to one second of an act and is heard once each time the act
 _Avoid_: Trigger, keyframe event
 
 **Card**:
-One of the six spells he plays with his left hand, paid for with stars.
+One of the six spells he plays with his left hand, paid for with stars. In the levels three cards share each key, and he may choose among them before a night and with every awakening.
 _Avoid_: Ability, skill
 
 ### What is seen

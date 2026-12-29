@@ -7,7 +7,7 @@ import { shapes } from "./tucked-shapes";
 export const TUCKED = { hums: 5.5, lulls: 0.6, drapes: 4, broken: 2.3, bucks: { every: 0.5, until: 1.8, reach: 1.1, points: 14, push: 6, speed: 4.6 } } as const;
 
 export const tucked: FoeKind = {
-  says: "The bed was made this morning. Somebody was still in it.",
+  says: "Its hum slows your reload and its sheet binds your arms — strike the gap as it pounces.",
   tune: {
     ...PLAIN, heavy: true, tall: 1.9, radius: 0.72, weakRadius: 0.21, faces: 1, health: 145, speed: 3.5, rise: 1.2,
     near: 4.7, ring: 4.8, windup: 0.8, lunge: 0.42, lungeSpeed: 10, reach: 1.45, stops: 1.15, damage: 13, rest: 1.3, flinch: 0.18, stagger: 0.9, kick: 0.5,

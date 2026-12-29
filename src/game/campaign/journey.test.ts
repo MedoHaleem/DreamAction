@@ -1,8 +1,9 @@
+import type { Spell } from "../../arena/cards";
 import { describe, expect, it, vi } from "vitest";
 import type { LevelName } from "../../levels/world";
 import {
   actIsDue, actSeen, agreed, browserStorage, endingIsDue, endingSeen, entered, hasStarted, isOpen, isWon, type Journey, JOURNEY_KEY, type JourneyStorage,
-  loadJourney, openAct, prologueSeen, restart, saveJourney, told, woke, wonCount,
+  loadJourney, openAct, prologueSeen, type Reached, reached, restart, resumed, saveJourney, told, woke, wonCount,
 } from "./journey";
 import { type Act, LEVEL_NAMES, NIGHTS } from "./nights";
 
@@ -110,6 +111,30 @@ describe("a dream", () => {
   });
 });
 
+describe("a dream that is still open", () => {
+  const at: Reached = { part: 3, upgrades: ["lamplighter", "toy"], choices: ["sight", "stand"], spent: 200, tries: 2 };
+  const inside = reached(entered(restart(), "train", "lamplighter"), "train", at);
+
+  it("keeps the part he reached when he wakes, and is no new try when he goes on", () => {
+    const left = woke(inside, "train", "left");
+    expect(left.nights.train).toEqual({ status: "agreed", tries: 1, gift: "lamplighter", reached: at });
+    expect(resumed(told(left), "train")).toEqual(told(inside));
+    expect(resumed(left, "train"), "whatever was still to be told").toEqual(inside);
+  });
+
+  it("is given up by a new one, by its beginning and by a win, and by no other night", () => {
+    for (const over of [entered(inside, "train", "blanket"), reached(inside, "train", null), woke(inside, "train", "won")]) expect(over.nights.train.reached).toBeUndefined();
+    expect(entered(woke(inside, "train", "left"), "street", "embrace").nights.train.reached).toEqual(at);
+  });
+
+  it("goes on being kept when the town was opened in a second tab, but not once he is elsewhere or has begun again", () => {
+    const later = { ...at, part: 4 };
+    const left = woke(inside, "train", "left");
+    expect(reached(left, "train", later)).toMatchObject({ inside: null, nights: { train: { reached: later } } });
+    for (const journey of [restart(), entered(left, "street", "embrace"), win(restart(), "train")]) expect(reached(journey, "train", later)).toBe(journey);
+  });
+});
+
 describe("the save", () => {
   const full = woke(entered(actSeen(prologueSeen(win(restart(), ...ofAct(1)))), "bridge", "collapse"), "bridge", "left");
 
@@ -145,6 +170,21 @@ describe("the save", () => {
       const { gift: _lost, ...bridge } = full.nights.bridge;
       expect(load({ nights: { ...full.nights, bridge: { ...bridge, gift } } }).nights).toEqual({ ...full.nights, bridge });
     }
+  });
+
+  it("keeps where a dream goes on, and forgets only that when it makes no sense", () => {
+    const at: Reached = { part: 2, upgrades: ["collapse", "toy"], choices: ["sight"], spent: 90, tries: 3 };
+    const load = (value: unknown, gift: unknown = "collapse"): Journey =>
+      loadJourney(memoryStorage(JSON.stringify({ ...full, nights: { ...full.nights, bridge: { ...full.nights.bridge, gift, reached: value } } })));
+    expect(load(at)).toEqual({ ...full, nights: { ...full.nights, bridge: { ...full.nights.bridge, reached: at } } });
+    for (const value of [null, 3, "2", [], {}, { ...at, part: 0 }, { ...at, part: 1.5 }, { ...at, part: "2" }, { ...at, upgrades: ["lantern"] }, { ...at, upgrades: "toy" }]) expect(load(value), JSON.stringify(value)).toEqual(full);
+    expect(load(at, "lantern").nights.bridge.reached, "without the memory").toBeUndefined();
+    const { choices: _none, ...chosen } = at;
+    const hand: Spell[] = ["walker", "embrace", "angel", "moon", "blanket", "sheep"];
+    expect(load({ ...at, hand }).nights.bridge.reached).toEqual({ ...at, hand });
+    for (const wrong of [undefined, [], ["moon"], [...hand].reverse(), "moon"]) expect(load({ ...at, hand: wrong }).nights.bridge.reached).toEqual(at);
+    for (const choices of [undefined, [], ["lantern"], ["toy"], 4]) expect(load({ ...at, choices }).nights.bridge.reached).toEqual(chosen);
+    expect(load({ ...at, spent: -1, tries: 0 }).nights.bridge.reached).toEqual({ ...at, spent: 0, tries: 1 });
   });
 
   it("plays on where the storage is blocked", () => {

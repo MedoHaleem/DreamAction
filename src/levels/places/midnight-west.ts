@@ -1,4 +1,4 @@
-import { flatGap, headingTo, hurt, near, type Orders, passes, pathAt, type Spot } from "../world";
+import { FETCHES, flatGap, headingTo, hurt, near, type Orders, passes, pathAt, type Spot } from "../world";
 import { HELD, isDone, isOn, letIn, type Midnight, say, stepTarget, strikeFoes, type Target } from "./midnight-own";
 import { P, S } from "./midnight-way";
 import {
@@ -31,6 +31,16 @@ export const westOwn = (part: number): WestOwn => ({
   folds: FOLDS.warn + FOLDS.flat, wound: part > P.works ? KEY.winds : 0, downs: -9,
 });
 
+/** The second of its ride at which the train stands nearest to him, and nearest to where it is now. */
+function standsBy(ride: number, him: Spot): number {
+  const gap = (t: number): number => {
+    const { x, y, z } = trainAt(t);
+    return Math.hypot(x - him.x, y - him.y, z - him.z);
+  };
+  const [from, to] = [[0, 0], ...HALTS_AT.map((at) => [at, Math.min(at + TRAIN.dwell, TRAIN_RIDES)])].reduce((a, b) => (gap(b[0]!) < gap(a[0]!) ? b : a)) as [number, number];
+  return Math.max(from, Math.min(to, ride));
+}
+
 function stepTrain(w: Midnight, dt: number): void {
   const { hero, movers, own: { west } } = w;
   if (west.ride === null) {
@@ -39,8 +49,15 @@ function stepTrain(w: Midnight, dt: number): void {
     west.ride = 0;
     say(w, "train-starts", movers.train!.now);
   }
-  // Whoever has stepped off at a halt is waited for.
-  if (west.ride > TRAIN_RIDES || (hero.on !== null && hero.on.mover !== "train")) return;
+  if (west.ride >= TRAIN_RIDES) return;
+  // Whoever has stepped off at a halt is waited for, and there it stands as it should: halfway in, its sill would shut him out.
+  const goal = hero.on !== null && hero.on.mover !== "train" ? standsBy(west.ride, hero) : Infinity;
+  if (goal <= west.ride) {
+    west.ride = Math.max(goal, west.ride - dt * FETCHES);
+    const { x, y, z, turn } = trainAt(west.ride);
+    return void Object.assign(movers.train!.now, { x, y, z, turn });
+  }
+  dt = Math.min(dt, goal - west.ride);
   HALTS_AT.forEach((at, i) => {
     // They stand like toys, until it is nearly there.
     if (passes(west.ride!, dt, at - 1.5) && i < HALTS.length) letIn(w, "b-train", i ? 1 : 2);

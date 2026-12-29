@@ -1,6 +1,6 @@
 import type { Orders } from "../../arena/banisher";
 import { stun } from "../foes/night-terror";
-import { type Beat, clamp, flatGap, type Floor, type Gift, headingTo, isClear, layZone, type Leap, near, type Spot, turnTo, type Wall, type World } from "../world";
+import { type Beat, clamp, flatGap, type Floor, type Gift, headingTo, isClear, layZone, type Leap, near, pathAt, setBack, type Spot, turnTo, type Wall, type World } from "../world";
 import { type BridgeOwn, isOpen, JAM, ofBeat, PART, say } from "./bridge-plan";
 import { at, round, stairAt, TOWER } from "./bridge-way";
 
@@ -58,13 +58,13 @@ export const towerLeaps: readonly Leap[] = BACKS.map((degrees) => {
 });
 export const towerGifts: readonly Gift[] = [{ what: "heart", ...round(128, 8.7, TOWER.foot) }, { what: "star", ...round(330, 3.2, TOWER.top) }];
 export const towerBeats: readonly Beat[] = [
-  { id: "wet-boots", part: PART.tower, at: at("rock"), idea: "The keeper's rock: nets, a bench, a kettle still warm. Prints of lead boots go up the outer stair, full of water, and none come down.", says: "Somebody went up before you. Nobody came down.", until: { reach: at("stair", 1.5) } },
-  { id: "squeezed", part: PART.tower, after: "wet-boots", at: at("stair", 1.5), idea: "The stair winds once round the tower, and so does the Leviathan. It draws tight: stones start out of the wall, the steps behind him go, and where its back crosses the stair he leaps over it.", says: "It holds the tower. Up, and do not stop.", until: { reach: at("gallery", -1) } },
+  { id: "wet-boots", part: PART.tower, at: at("rock"), idea: "The keeper's rock: nets, a bench, a kettle still warm. Prints of lead boots go up the outer stair, full of water, and none come down.", says: "Wet boot prints climb the lighthouse stair—none lead back down.", until: { reach: at("stair", 1.5) } },
+  { id: "squeezed", part: PART.tower, after: "wet-boots", at: at("stair", 1.5), idea: "The stair winds once round the tower, and so does the Leviathan. It draws tight: stones start out of the wall, the steps behind him go, and where its back crosses the stair he leaps over it.", says: "It's crushing the tower! Sprint up and leap over its coils.", until: { reach: at("gallery", -1) } },
   {
-    id: "who-put-it-out", part: PART.gallery, after: "squeezed", at: at("gallery", 0.8), idea: "Champion: a Diver who can stand more, on a round gallery with the lamp in the middle. Every nine seconds the beam comes round and blinds whoever has no post between it and himself, him as well.", says: "He came to put the light out. Keep a post between you.",
+    id: "who-put-it-out", part: PART.gallery, after: "squeezed", at: at("gallery", 0.8), idea: "Champion: a Diver who can stand more, on a round gallery with the lamp in the middle. Every nine seconds the beam comes round and blinds whoever has no post between it and himself, him as well.", says: "Duck behind an iron post when the beam sweeps past.",
     comes: [{ who: "diver", ...round(290, 6.4, TOWER.top), after: 0.4, own: { health: CHAMPION } }, { who: "cloche", ...round(200, 6.6, TOWER.top), after: 3 }, { who: "cloche", ...round(30, 6, TOWER.top), after: 8 }, { who: "cloche", ...round(120, 6.4, TOWER.top), after: 15, left: 2 }],
   },
-  { id: "all-of-it", part: PART.gallery, after: "who-put-it-out", idea: "From up here he sees the whole way: the cars, the gap, the span, the drowned deck, the gate. The lamp turns until its beam lies on the gate, and there it stays.", says: "The light finds the far gate, and stays there.", until: { seconds: 9 }, then: { removes: ["wire-gate"] } },
+  { id: "all-of-it", part: PART.gallery, after: "who-put-it-out", idea: "From up here he sees the whole way: the cars, the gap, the span, the drowned deck, the gate. The lamp turns until its beam lies on the gate, and there it stays.", says: "The lantern locks onto the far gate—your road is lit.", until: { seconds: 9 }, then: { removes: ["wire-gate"] } },
 ];
 
 export interface TowerOwn {
@@ -97,6 +97,12 @@ export function moveTower(w: World<BridgeOwn>, dt: number): void {
     if (t + dt < SQUEEZE.holds) continue;
     w.off.add(`turn-${i}`);
     say(w, "turn-falls", round(TOWER.from + EACH * (i + 0.5), TOWER.stair, stairAt(TOWER.from + EACH * (i + 0.5))));
+  }
+  // Below the steps that have gone there is no way up any more: whoever has come down there stands on the next that still holds. He has not fallen far: it costs him nothing.
+  if (w.hero.on?.tag === "rock" && w.off.has("turn-0")) {
+    const holds = tower.cracks.indexOf(null);
+    const next = TOWER.from + EACH * (holds + 0.3);
+    setBack(w, holds < 0 ? pathAt(w.level, at("gallery", 0.8)) : round(next, TOWER.stair, stairAt(next)), 0);
   }
   if (isOpen(w, "squeezed")) squeezes(w, dt);
   if (w.part !== PART.gallery || w.hero.on?.tag !== "gallery") return;

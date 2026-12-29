@@ -38,7 +38,7 @@ function hurry(w: Street, dt: number): void {
 export const street: Level<StreetOwn> = {
   name: "street",
   title: "The Erased Street",
-  about: "Somebody is wiping Kamal's street out of the world.",
+  about: "Someone is painting Ustaz Kamal's street out of existence. Follow the wet brushstrokes and reclaim what's been erased.",
   parts: PARTS,
   path: WAY,
   floors: NEXT_FLOORS,

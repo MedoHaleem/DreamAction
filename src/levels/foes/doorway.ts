@@ -267,7 +267,7 @@ function isBehind(w: World, foe: Foe, lock: Spot): boolean {
 }
 
 export const doorway: FoeKind = {
-  says: "It knocks for somebody else, and lets them in. Shut it by the lock.",
+  says: "Oak shrugs off your shots while shut — wait for it to open, then shoot the amber lock.",
   tune: {
     ...PLAIN, heavy: true, tall: 2.6, radius: 0.58, weakRadius: 0.17, faces: 1, health: 210, speed: 1.7, rise: ACTS.rise.lasts,
     near: 2.1, ring: 5, windup: ACTS.windup, lunge: ACTS.shove.lasts, lungeSpeed: 0, reach: 2.1, stops: 0, damage: 11, rest: ACTS.rest, flinch: ACTS.flinch, stagger: ACTS.stagger, kick: 0.5,

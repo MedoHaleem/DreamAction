@@ -53,6 +53,16 @@ Asked for on 27 December 2026: every level about three times its length, more ki
 | `lustre` | opera | Hangs above and lets crystal fall where he stands; its light shows where. Keep moving, shoot the crystal below it, and it drops. |
 | `doorway` | shuttered | Lets others in: while it stands open, small ones come through. Shoot the lock to shut it, or fell it first. |
 
+## The Chime-Keeper
+
+Asked for on 29 December 2026: a nightmare that is at home in no single level and comes back in several. `chimekeeper` is the walking clock from the `Dream` project, with the four attack clips made there (cleave, sweep, stomp, bash) and a throw made here.
+
+- **Job**: he leaves nobody alone. He has a blow for every distance, follows a blow with a second one on whoever stays, and runs at whoever loads. Below half his health his clock runs 1.18 times as fast.
+- **Projectile**: three cogs out of his own chest in a fan, two more at the gaps once he is hurt. Step between them, or shoot them.
+- **What stops him**: 85 points into the light behind the little door while he gathers for a blow. Then his clockwork jams for 1.7 s, and holds for 6 s after that.
+- **Where**: `stairwell` (foundry, escapement), `street` (sweeper, map), `shuttered` (full-house, bone-stacks), `midnight` (b-bell-hall), `train` (saloon), `rooftops` (yard).
+- **Files**: rules `src/levels/foes/chimekeeper.ts`, body and movement `scripts/levels/creatures/chimekeeper*.ts`. The mesh and the clips in the two `.json` files are packed from the `Dream` project by `scripts/pack-chimekeeper.py`; do not edit them by hand.
+
 Weak spots, sizes and looks: `creatures.json`; flat views in `docs/campaign/reference/views/nightmare-<name>/`.
 
 ## The plan of a level: `expanded/<level>.json`

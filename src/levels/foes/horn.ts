@@ -21,6 +21,7 @@ const volley: Plain = {
 };
 
 export const horn: FoeKind = {
+  says: "A brass horn drifting overhead — weave between its five peals or shoot the notes from the air.",
   tune: {
     tall: 1.2, radius: 0.43, weakRadius: 0.19, faces: 1, flies: true, ranged: true, health: 78, speed: 2.8,
     rise: 0.92, near: 13.5, ring: 8.6, windup: 0.94, lunge: 0.43, lungeSpeed: 0,

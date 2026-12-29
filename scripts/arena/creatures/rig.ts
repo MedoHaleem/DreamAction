@@ -115,6 +115,8 @@ export interface Creature {
   parts(): Part[];
   /** Drawn in place of its parts, which then only measure it. */
   skin?: Skin;
+  /** Fetches what its parts are made from, for a body that is too large to come along with all the others. */
+  load?(): Promise<void>;
   acts: Readonly<Record<string, Act>>;
   /** Puts every bone where it is at this moment of `act`. What it does not touch stays as modelled. */
   pose(rig: Rig, act: string, t: number, moment: Moment): void;
@@ -126,6 +128,9 @@ export interface Creature {
   /** How bright its edge is against what is behind it, as if the moon stood there. Left out, it is drawn like all the others. */
   rim?: number;
 }
+
+/** Before anybody asks for its parts or draws it. */
+export const fetched = async ({ skin, load }: Creature): Promise<void> => void (await Promise.all([skin?.load(), load?.()]));
 
 export const BLEND = 0.12;
 

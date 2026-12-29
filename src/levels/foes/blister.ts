@@ -491,6 +491,7 @@ function think(w: World, foe: Blister, dt: number): void {
 }
 
 export const blister: FoeKind = {
+  says: "Glass shields its amber until it rears to spit or sting — burst its packs at your peril.",
   tune: {
     ...PLAIN, radius: 0.42, weakRadius: 0.17, faces: 0, health: 140, speed: 2.9, tall: 0.75, ranged: true, rise: 1.25,
     near: BLISTER.spit.to, ring: 5.8, windup: BLISTER.spit.warns, lunge: BLISTER.spit.lasts, reach: 1.4, damage: BLISTER.sting.damage, rest: BLISTER.spit.rests, flinch: 0.3, stagger: 0.7, kick: 1.6,

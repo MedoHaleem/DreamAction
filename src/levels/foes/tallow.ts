@@ -15,7 +15,7 @@ interface Wax extends Terror {
 }
 
 export const tallow: FoeKind = {
-  says: "Every candle in the nave melted together, and kept praying.",
+  says: "It feeds on every nightmare that falls nearby — snuff its wick mid-cast, then shatter the cold wax.",
   tune: {
     ...PLAIN, ranged: true, tall: 1.4, radius: 0.5, weakRadius: 0.17, faces: 1, health: 130, speed: 2.6, rise: 1.2,
     near: 11.5, ring: 6.8, windup: 0.85, lunge: 0.42, lungeSpeed: 0, reach: 0, stops: 0, damage: 11, rest: 1.25, flinch: 0.2, stagger: 0.8, kick: 1.1,

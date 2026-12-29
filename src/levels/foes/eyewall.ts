@@ -23,7 +23,7 @@ function isLookedAt(w: World, foe: Foe): boolean {
 }
 
 export const eyewall: FoeKind = {
-  says: "The damp peeled the paper off the plaster. What lay behind came with it.",
+  says: "Don't linger in your sights on the wallpaper — break its staring eye as it gathers to glare.",
   tune: {
     ...PLAIN, flies: true, ranged: true, tall: 2.3, radius: 0.55, weakRadius: 0.17, faces: 1, health: 85, speed: 3.1, rise: 1,
     near: 10.5, ring: 7, windup: 0.9, lunge: 0.36, lungeSpeed: 0, reach: 0, stops: 0, damage: 10, rest: 1.5, flinch: 0.18, stagger: 0.7, kick: 1.8,

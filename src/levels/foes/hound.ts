@@ -282,6 +282,7 @@ function begins(w: World, foe: Hound): void {
 }
 
 export const hound: FoeKind = {
+  says: "It hunts your blind spot from the flanks — watch for its leap and punish the skid.",
   tune: {
     ...PLAIN, radius: 0.36, weakRadius: SIZES.tangle, faces: 0, health: 25, speed: 5.7, tall: 1.05, rise: 1.1,
     near: 7.6, ring: HOUND.ring, windup: HOUND.leap.warns, lunge: HOUND.leap.lasts, lungeSpeed: 13, reach: 1, damage: HOUND.leap.damage, rest: HOUND.springs, flinch: 0.25, stagger: 0.85, kick: 2, stops: 0,

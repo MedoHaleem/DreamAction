@@ -11,7 +11,7 @@ interface Pot extends Terror {
 }
 
 export const sootling: FoeKind = {
-  says: "Count the chimneys before you cross. That roof only had three.",
+  says: "Count the chimneys before you cross — crack its throat inside its own soot to ignite the cloud.",
   tune: {
     ...PLAIN, tall: 1.5, radius: 0.5, weakRadius: 0.16, faces: 1, health: 125, speed: 4.5, rise: 0.9,
     near: 4.3, ring: 5, windup: 0.72, lunge: 0.42, lungeSpeed: 9.5, reach: 1.45, stops: 1.1, damage: 12, rest: 1.15, flinch: 0.17, stagger: 0.7, kick: 1.5,

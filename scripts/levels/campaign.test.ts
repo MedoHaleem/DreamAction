@@ -2,7 +2,7 @@
 import { readFileSync } from "node:fs";
 import { beforeEach, describe, expect, it, vi } from "vitest";
 import { UPGRADES } from "../../src/arena/upgrades";
-import { entered, type Journey, JOURNEY_KEY, type JourneyStorage, loadJourney, restart, saveJourney, woke } from "../../src/game/campaign/journey";
+import { entered, type Journey, JOURNEY_KEY, type JourneyStorage, loadJourney, type Reached, restart, saveJourney, woke } from "../../src/game/campaign/journey";
 import { NIGHT_STORIES } from "../../src/game/campaign/night-stories";
 import { dreamOf } from "../../src/game/campaign/night-story";
 import { NIGHTS } from "../../src/game/campaign/nights";
@@ -81,7 +81,7 @@ describe("a night of the campaign", () => {
       veil(dream, w);
       return heading();
     });
-    expect(headings).toEqual(["Your own dream", "Your own dream: paused", "You fell in your own dream", "Your own dream is over"]);
+    expect(headings).toEqual(["Your own dream", "Your own dream — Paused", "Fallen in your own dream", "Your own dream — Banished"]);
   });
 
   it("has words for every memory of every night, and for one that nobody offered", () => {
@@ -110,6 +110,26 @@ describe("a night of the campaign", () => {
     }
   });
 
+  it("keeps how far he came, and goes on from there on a page that is loaded again or after he left", () => {
+    const storage = keeps(asleep());
+    const at: Reached = { part: 2, upgrades: [GIFT, "toy"], choices: ["sight"], spent: 61, tries: 2 };
+    const dream = open(storage)!;
+    expect(dream.from).toBeNull();
+    dream.reach(at);
+    expect(open(storage)!.from).toEqual(at);
+    root = document.importNode(PAGE.getElementById("level")!, true);
+    root.addEventListener("click", (event) => event.preventDefault());
+    open(storage);
+    leave().click();
+    expect(loadJourney(storage)).toMatchObject({ inside: null, nights: { train: { tries: 1, reached: at } } });
+    dream.reach(null);
+    expect(loadJourney(storage).nights.train.reached, "the beginning is nothing to keep").toBeUndefined();
+  });
+
+  it("hides the way into a new dream until the page knows of one that is still open", () => {
+    expect([part("anew").hidden, part("anew").textContent]).toEqual([true, "Start a New Dream"]);
+  });
+
   it("keeps that he left, before the town opens", () => {
     const storage = keeps(asleep());
     veil(open(storage)!, { won: null, over: true, time: 9 });
@@ -123,7 +143,7 @@ describe("a night of the campaign", () => {
     dream.won();
     expect(loadJourney(storage)).toMatchObject({ inside: null, waking: { level: "train", how: "won", news: true }, nights: { train: { status: "won" } } });
     veil(dream, { won: 3, over: true, time: 200 });
-    expect([part("go-on").hidden, part("next").hidden, part("next").textContent, part("next").getAttribute("href")]).toEqual([true, false, "Wake up", TOWN]);
+    expect([part("go-on").hidden, part("next").hidden, part("next").textContent, part("next").getAttribute("href")]).toEqual([true, false, "Wake Up", TOWN]);
     expect(leave().closest("[hidden]")).not.toBeNull();
     part("next").click();
     expect(loadJourney(storage).waking?.how).toBe("won");
@@ -132,7 +152,7 @@ describe("a night of the campaign", () => {
   it("takes nothing from him when he leaves in the last seconds, with the boss already down", () => {
     const storage = keeps(asleep());
     veil(open(storage)!, { won: 0.5, over: false, time: 200 });
-    expect([part("go-on").hidden, part("go-on").textContent]).toEqual([false, "Go on"]);
+    expect([part("go-on").hidden, part("go-on").textContent]).toEqual([false, "Resume"]);
     leave().click();
     expect(loadJourney(storage).nights.train.status).toBe("won");
   });
@@ -164,7 +184,7 @@ describe("a night of the campaign", () => {
     expect([mute.mock.lastCall, kept.get(MUTED_KEY), part("sound").textContent]).toEqual([[false], "0", "Sound: On"]);
     part("sound").click();
     expect([mute.mock.lastCall, kept.get(MUTED_KEY)]).toEqual([[true], "1"]);
-    expect(leave().textContent, "the way out stays the last line of the veil").toContain("leave the dream");
+    expect(leave().textContent, "the way out stays the last line of the veil").toContain("Leave Dream");
   });
 
   it("says nothing about the sound before a press when it is on", () => {
@@ -179,6 +199,7 @@ describe("a night of the campaign", () => {
     const dream = open(storage)!;
     const elsewhere = entered(woke(asleep(), "train", "left"), "street", "telescope");
     saveJourney(storage, elsewhere);
+    dream.reach({ part: 2, upgrades: [GIFT], spent: 9, tries: 1 });
     dream.won();
     leave().click();
     expect(loadJourney(storage)).toEqual(elsewhere);

@@ -1,5 +1,5 @@
 import { fell } from "../blows";
-import { type Beat, clamp, type Floor, flatGap, type Gift, headingTo, hurt, type Leap, type Orders, passes, smooth, turnTo, type Wall, type World } from "../world";
+import { type Beat, clamp, FETCHES, type Floor, flatGap, type Gift, headingTo, hurt, isLeftBy, type Leap, type Orders, passes, smooth, turnTo, type Wall, type World } from "../world";
 import { comes, floor, goingTo, isCalm, isDone, isOn, says, type Section, set, standing, still, those, wall } from "./pharmacy-common";
 import { SCALES_BEAT } from "./pharmacy-scales";
 import { metres, PART, STRETCHES } from "./pharmacy-way";
@@ -90,16 +90,16 @@ const from = (i: number): { x: number; z: number } => CROWD[ALIVE[i]!]!;
 const beats: readonly Beat[] = [
   {
     id: TOPS_BEAT.turned, part: PART.windows, at: s(8.8, 36), after: SCALES_BEAT.windows, idea: "The waiting hall again, by night light. Every figure has turned round and faces him, and whenever he looks away the whole crowd takes a step towards him; four of them are no patients.",
-    says: "They have all been so patient.", most: 6,
+    says: "Every figure has turned—and they creep closer when you look away.", most: 6,
     comes: [comes("queuer", from(0).x, from(0).z, { after: 0.8 }), comes("queuer", from(1).x, from(1).z, { after: 1.8 }), comes("confessor", 6.4, 41.2, { after: 3.5 }), comes("queuer", from(2).x, from(2).z, { after: 4.5 }), comes("queuer", from(3).x, from(3).z, { after: 6 }), comes("clacker", -7.6, 41.6, { after: 8 })],
   },
-  { id: TOPS_BEAT.heads, part: PART.windows, at: s(-7.6, 14.4, 0.4), after: TOPS_BEAT.turned, idea: "The tall shelf at the end of the hall creaks, leans and falls against the gallery. Up its back and along the wall, over the hall. Nobody follows. All heads do, one row after the other, as he walks above them.", says: "Mind the step up.", until: { flag: "on the gallery" } },
+  { id: TOPS_BEAT.heads, part: PART.windows, at: s(-7.6, 14.4, 0.4), after: TOPS_BEAT.turned, idea: "The tall shelf at the end of the hall creaks, leans and falls against the gallery. Up its back and along the wall, over the hall. Nobody follows. All heads do, one row after the other, as he walks above them.", says: "Climb the fallen shelf—their eyes follow every step above.", until: { flag: "on the gallery" } },
   {
     id: TOPS_BEAT.top, part: PART.tops, at: s(-3.7, 45.6, 5.5), idea: "On top of the long aisle, on boards and cartons. What ran under the shelves comes over their edge now, an Eyewall hangs flat above the gap, and in the middle he has to leap across the aisle.",
-    says: "Top shelf. Mind the gap.", most: 6, comes: [comes("blister", 3.5, 57.6, { y: 5.5 }), comes("eyewall", 0, 61, { y: 6, after: 0.6 }), comes("blister", 3.4, 62.8, { y: 5.5, after: 2.5 }), comes("eyewall", 0, 48, { y: 6, after: 4 }), comes("phoropter", 0, 63.6, { y: 5.5, after: 7 })],
+    says: "Watch the shelf edge and the gap—leap across to the far aisle!", most: 6, comes: [comes("blister", 3.5, 57.6, { y: 5.5 }), comes("eyewall", 0, 61, { y: 6, after: 0.6 }), comes("blister", 3.4, 62.8, { y: 5.5, after: 2.5 }), comes("eyewall", 0, 48, { y: 6, after: 4 }), comes("phoropter", 0, 63.6, { y: 5.5, after: 7 })],
   },
-  { id: TOPS_BEAT.breathe, part: PART.tops, at: s(0, 63.4, 5.3), after: TOPS_BEAT.top, idea: "He walks on the shelves of the narrow aisle. Pair after pair rattles, parts under his feet and closes again: go when they come together, and stand on the beams between.", says: "These do not like to be walked on.", until: { reach: s(0, 88.8, 5) } },
-  { id: TOPS_BEAT.sinks, part: PART.tops, after: TOPS_BEAT.breathe, idea: "The last pair goes down with him like a lift, and he stands before the grille again. It takes the paper and goes up.", says: "Stamped. Thank you.", until: { flag: "grille up" }, then: { removes: ["grille"] } },
+  { id: TOPS_BEAT.breathe, part: PART.tops, at: s(0, 63.4, 5.3), after: TOPS_BEAT.top, idea: "He walks on the shelves of the narrow aisle. Pair after pair rattles, parts under his feet and closes again: go when they come together, and stand on the beams between.", says: "Cross when the shelves close—rest on the fixed beams between!", until: { reach: s(0, 88.8, 5) } },
+  { id: TOPS_BEAT.sinks, part: PART.tops, after: TOPS_BEAT.breathe, idea: "The last pair goes down with him like a lift, and he stands before the grille again. It takes the paper and goes up.", says: "Stamped and received. Ride the last shelf down to the grille.", until: { flag: "grille up" }, then: { removes: ["grille"] } },
 ];
 
 /** Metres from a place to the way through the hall. */
@@ -209,6 +209,12 @@ function moveLift(w: World, own: Tops, dt: number): void {
   const was = own.lift;
   const last = beamAt(TOPS.pairs - 1);
   if (was === 0 && !(hero.z > last + 1 && hero.on)) return;
+  const at = { x: 0, y: TOPS.y, z: last + 2.3 };
+  if (was > 0 && was < LIFT.waits + LIFT.seconds && isLeftBy(w, ["shelf left 6", "shelf right 6"], at, { ...at, y: TOPS.y - LIFT.deep })) {
+    // He has stepped back to the beam, as its rattling has taught him: it comes up again, and waits.
+    own.lift = Math.max(0, was - dt * FETCHES);
+    return;
+  }
   own.lift += dt;
   if (was === 0) says(w, "shelf rattles", { x: 0, y: TOPS.y, z: last + 2.3 });
   if (passes(was, dt, LIFT.waits)) says(w, "pair sinks", { x: 0, y: TOPS.y, z: last + 2.3 }, 1.2);
@@ -281,7 +287,8 @@ function step(w: World, own: Tops, dt: number): void {
 /** From beam to beam, when the next pair has just come together. */
 function pilot(w: World, own: Tops, orders: Orders): Orders | null {
   const { hero } = w;
-  if (w.part === PART.windows && own.ramp !== null && hero.y < 0.2 && !orders.dodge && isCalm(w)) {
+  // Also when he has come down from the gallery again, after somebody who fell from it.
+  if ((w.part === PART.windows || (w.part === PART.tops && hero.z < TOPS.z0)) && own.ramp !== null && hero.y < 0.2 && !orders.dodge && isCalm(w)) {
     // To the foot of the slope, out from between the chairs first.
     const beneath = hero.x < RAMP.x1 - 0.1;
     if (hero.z < RAMP.z0 + 0.6 && beneath) return goingTo(w, orders, { x: -7.6, z: hero.z + 2 });

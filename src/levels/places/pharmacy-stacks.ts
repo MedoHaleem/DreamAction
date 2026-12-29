@@ -79,24 +79,24 @@ const s = (x: number, z: number, y = 0): number => metres("seeks", x, z, y);
 const beats: readonly Beat[] = [
   {
     id: STACKS_BEAT.asks, part: PART.aisle, at: metres("front", 0, 92.8), after: "the aisle narrows", idea: "A grille is down before the belts, and behind it the way on is seen. He has no prescription; a shelf at his side rolls away: that is where they are kept.",
-    says: "Prescription, please.", until: { reach: s(4, 94.4) },
+    says: "No prescription? Check the rolling shelves to the side.", until: { reach: s(4, 94.4) },
   },
   {
     id: STACKS_BEAT.wheel, part: PART.stacks, at: s(14.6, 94), idea: "Stacks on rails with one gap between them. A shot at an amber hand wheel makes them roll: from here on it is he who moves the shelves.",
-    says: "Filed under M. Turn the wheel.", until: { flag: "stacks part" },
+    says: "Filed under M. Shoot the amber wheel to shift the stacks.", until: { flag: "stacks part" },
   },
   {
     id: STACKS_BEAT.misfiled, part: PART.stacks, at: s(26.4, 91.35), after: STACKS_BEAT.wheel, idea: "They come through whatever gap is open. He shoots the wheel while they are in it, and the stacks close on them.",
-    says: "Some of these were misfiled.", most: 6, then: { removes: ["archive gate"] },
+    says: "Trap them in the gap—spin the wheel to crush them!", most: 6, then: { removes: ["archive gate"] },
     comes: [comes("queuer", 38.4, 97.2), comes("queuer", 38.4, 90, { after: 0.8 }), comes("clacker", 15.4, 98.6, { after: 2.5 }), comes("queuer", 38.4, 99.6, { after: 3.5 }), comes("clacker", 15.4, 89.4, { after: 6 }), comes("blister", 38.4, 93, { after: 7 })],
   },
   {
     id: STACKS_BEAT.stairs, part: PART.stacks, at: s(41.8, 97.2), after: STACKS_BEAT.misfiled, first: { adds: ["archive gate"] }, idea: "Shelves three floors high. Two stairs on rails, each held by an amber brake: shoot it, and the stair rolls to where it meets the next ledge.",
-    says: "Mind the rolling stairs.", until: { flag: "stairs rolled" },
+    says: "Shoot the amber brakes to roll the stairs into place.", until: { flag: "stairs rolled" },
   },
   {
     id: STACKS_BEAT.reader, part: PART.stacks, at: s(46, 90, 2.1), after: STACKS_BEAT.misfiled, idea: "The Phoropter reads from the uppermost ledge, over his head, and shelves full of cartons are all that keeps its light off him.",
-    says: "Read the top line, please.", then: { removes: ["ladder gate"] }, comes: [comes("phoropter", 49, 76.8, { y: 5 }), comes("queuer", 41.4, 86.8, { y: 2.5, after: 1 }), comes("queuer", 51, 88, { y: 2.5, after: 2.5 })],
+    says: "Read the top line—keep the cartons between you and its glare!", then: { removes: ["ladder gate"] }, comes: [comes("phoropter", 49, 76.8, { y: 5 }), comes("queuer", 41.4, 86.8, { y: 2.5, after: 1 }), comes("queuer", 51, 88, { y: 2.5, after: 2.5 })],
   },
 ];
 

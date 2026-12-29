@@ -1,5 +1,5 @@
 import { type UpgradeId, UPGRADES } from "../../src/arena/upgrades";
-import { browserStorage, type JourneyStorage, loadJourney, saveJourney, woke } from "../../src/game/campaign/journey";
+import { browserStorage, type JourneyStorage, loadJourney, type Reached, reached, saveJourney, woke } from "../../src/game/campaign/journey";
 import { NIGHT_STORIES } from "../../src/game/campaign/night-stories";
 import { dreamOf, type Waking } from "../../src/game/campaign/night-story";
 import type { LevelName, World } from "../../src/levels/world";
@@ -7,8 +7,8 @@ import { keepMuted, recallMuted } from "../../src/ui/campaign/muted";
 
 /**
  * The level page as one night of the campaign. The town opens `levels.html?level=train&campaign=1` once it has kept
- * who he goes to; the page keeps how it ended and leads back. Closing the page in between needs nothing: whoever is
- * still inside when the town opens has left.
+ * who he goes to; the page keeps how far he came and how it ended, and leads back. Closing the page in between needs
+ * nothing: whoever is still inside when the town opens has woken, and their dream stays open at the last part he reached.
  */
 
 export const TOWN = "campaign.html";
@@ -16,6 +16,10 @@ export const TOWN = "campaign.html";
 export interface Dream {
   /** The memory he was lent: his from the first minute. */
   upgrades: readonly UpgradeId[];
+  /** The dream is still open, and goes on from here. */
+  from: Reached | null;
+  /** Kept at once: he came to this part. Null is the beginning, where there is nothing to keep. */
+  reach(at: Reached | null): void;
   /** Gives the veil a button for the sound, which is on or off as it was in town. `mute` hears of silence now, and then of every press. */
   sound(mute: (off: boolean) => void): void;
   /** Kept at once, whatever he does next. */
@@ -34,7 +38,7 @@ export interface Surroundings {
 export function carried(level: LevelName, gift: UpgradeId | undefined): string {
   if (!gift) return "";
   const memory = NIGHT_STORIES[level].gifts.find(({ upgrade }) => upgrade === gift)?.memory;
-  return memory ? `You carry ${memory}. In here it is ${UPGRADES[gift].name}.` : `You carry ${UPGRADES[gift].name}.`;
+  return memory ? `You carry ${memory} — awakened here as ${UPGRADES[gift].name}.` : `You carry ${UPGRADES[gift].name}.`;
 }
 
 /** Null for a level that is played by itself: also when the address says campaign and the journey is somewhere else. */
@@ -61,7 +65,7 @@ export function openDream(root: HTMLElement, level: unknown, { search = location
   about.after(memory);
   // Where the way to all nine nights was. A level that does not open keeps this line, and so a way back.
   const leave = veil.querySelector<HTMLAnchorElement>(":scope > :last-child a")!;
-  [leave.href, leave.textContent] = [TOWN, "Wake up: leave the dream"];
+  [leave.href, leave.textContent] = [TOWN, "Wake Up & Leave Dream"];
   let how: Waking = "left";
   leave.addEventListener("click", () => wake(how));
   // Out of the browser's memory comes the page as it was left, and the journey has gone on since.
@@ -69,6 +73,8 @@ export function openDream(root: HTMLElement, level: unknown, { search = location
 
   return {
     upgrades: gift ? [gift] : [],
+    from: journey.nights[inside].reached ?? null,
+    reach: (at) => void saveJourney(storage, reached(loadJourney(storage), inside, at)),
     sound(mute) {
       let muted = recallMuted(storage);
       const button = document.createElement("button");
@@ -93,12 +99,12 @@ export function openDream(root: HTMLElement, level: unknown, { search = location
       const done = over && won !== null;
       // The boss lies and the last seconds still run: leaving now takes nothing from him.
       how = won !== null ? "won" : "left";
-      veil.querySelector("h1")!.textContent = done ? `${title} is over` : over ? `You fell in ${whose}` : time > 0 ? `${title}: paused` : title;
-      if (won !== null && !done) [about.textContent, goOn.textContent] = ["It is almost over.", "Go on"];
+      veil.querySelector("h1")!.textContent = done ? `${title} — Banished` : over ? `Fallen in ${whose}` : time > 0 ? `${title} — Paused` : title;
+      if (won !== null && !done) [about.textContent, goOn.textContent] = ["The nightmare is fading.", "Resume"];
       goOn.hidden = done;
       leave.parentElement!.hidden = done;
       on.hidden = !done;
-      if (done) [on.href, on.textContent] = [TOWN, "Wake up"];
+      if (done) [on.href, on.textContent] = [TOWN, "Wake Up"];
     },
   };
 }

@@ -72,17 +72,17 @@ export const shipGifts: readonly Gift[] = [{ what: "star", ...WHEELHOUSE_STAR },
 
 const lamp = (x: number, z: number): { x: number; y: number; z: number } => ({ x, y: 0, z });
 export const shipBeats: readonly Beat[] = [
-  { id: "boats-asleep", part: PART.graveyard, at: at("strand", 0.5), idea: "Boats lie on the mud in rows like beds, each with a blanket of net drawn up to its bow. In one wheelhouse the light is on: a star, for whoever goes round behind it.", says: "They lie as if they slept.", until: { reach: at("below", -1) } },
+  { id: "boats-asleep", part: PART.graveyard, at: at("strand", 0.5), idea: "Boats lie on the mud in rows like beds, each with a blanket of net drawn up to its bow. In one wheelhouse the light is on: a star, for whoever goes round behind it.", says: "Wrecked hulls lie tucked in mud—check behind the lit wheelhouse.", until: { reach: at("below", -1) } },
   {
-    id: "under-the-lamps", part: PART.graveyard, after: "boats-asleep", at: at("below", -1), idea: "The promenade from below: two Eels lean down over its rail and light the mud. At the foot of the wall they do not reach him, and that is where the Diver pulls him out.", says: "You stood up there an hour ago.",
+    id: "under-the-lamps", part: PART.graveyard, after: "boats-asleep", at: at("below", -1), idea: "The promenade from below: two Eels lean down over its rail and light the mud. At the foot of the wall they do not reach him, and that is where the Diver pulls him out.", says: "Hug the seawall below the eels—watch out for the diver.",
     comes: [
       { who: "lampeel", x: 6.1, z: 5.7, y: 0, own: { spots: [lamp(6.1, 5.7), lamp(6.1, -2.4)] } }, { who: "diver", x: 19.6, y: MUD, z: 1.2, after: 2 }, { who: "wellwalker", x: 13, y: MUD, z: -1.4, after: 6 }, { who: "cloche", x: 17, y: MUD, z: 4, after: 8 }, { who: "wellwalker", x: 15, y: MUD, z: 7, after: 9, left: 4 }, { who: "diver", x: 17, y: MUD, z: 2, after: 13, left: 3 },
       { who: "lampeel", x: 6.1, z: 12.4, y: 0, after: 4, own: { spots: [lamp(6.1, 12.4), lamp(6, 6.6)] } },
     ],
     until: { flag: "lamps-passed" }, then: { removes: ["hull-net"] },
   },
-  { id: "cargo-slides", part: PART.graveyard, after: "under-the-lamps", at: at("hull", 1.5), idea: "A steamer lies on her side. With each wave she rolls, and three crates on chains slide across the hold; between her ribs there is room for one man.", says: "She rolls. Listen for the chains.", until: { reach: at("bow", -4) } },
-  { id: "one-listens", part: PART.graveyard, after: "cargo-slides", at: at("bow", 0.5), idea: "Six ventilators stand on the bow, bent like ears, and one of them is one: it plays his own shots back at him, the faster the more he fires.", says: "One of the vents is listening. Shoot little, and well.", comes: [{ who: "earhorn", x: FALSE_VENT.x, y: BOW.y, z: FALSE_VENT.z }, { who: "cloche", x: 46, y: BOW.y, z: 3, after: 5 }, { who: "wellwalker", x: 48, y: BOW.y, z: 4.4, after: 7 }, { who: "diver", x: 46, y: BOW.y, z: 5, after: 10, left: 3 }], first: { removes: ["false-vent"] }, then: { removes: ["bow-net"] } },
+  { id: "cargo-slides", part: PART.graveyard, after: "under-the-lamps", at: at("hull", 1.5), idea: "A steamer lies on her side. With each wave she rolls, and three crates on chains slide across the hold; between her ribs there is room for one man.", says: "The hull rolls—tuck between her ribs when the crates slide.", until: { reach: at("bow", -4) } },
+  { id: "one-listens", part: PART.graveyard, after: "cargo-slides", at: at("bow", 0.5), idea: "Six ventilators stand on the bow, bent like ears, and one of them is one: it plays his own shots back at him, the faster the more he fires.", says: "One vent is listening—pick your shots carefully or it answers.", comes: [{ who: "earhorn", x: FALSE_VENT.x, y: BOW.y, z: FALSE_VENT.z }, { who: "cloche", x: 46, y: BOW.y, z: 3, after: 5 }, { who: "wellwalker", x: 48, y: BOW.y, z: 4.4, after: 7 }, { who: "diver", x: 46, y: BOW.y, z: 5, after: 10, left: 3 }], first: { removes: ["false-vent"] }, then: { removes: ["bow-net"] } },
 ];
 
 export interface HoldOwn {

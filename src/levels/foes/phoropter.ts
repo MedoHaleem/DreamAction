@@ -7,7 +7,7 @@ import { shapes } from "./phoropter-shapes";
 export const PHOROPTER = { shines: 0.06, reach: 15, half: 0.035, blurs: 1.8, broken: 1.8, flash: { r: 4.5, seconds: 2, points: 6 } } as const;
 
 export const phoropter: FoeKind = {
-  says: "Hold still for the glass. Tell it which darkness is clearer.",
+  says: "Sidestep its blurring beam at the last second — crack the prism mid-aim to blind its neighbours.",
   tune: {
     ...PLAIN, ranged: true, tall: 2.1, radius: 0.5, weakRadius: 0.14, faces: 1, health: 105, speed: 3, rise: 1.1,
     near: 13, ring: 8, windup: 0.88, lunge: 0.4, lungeSpeed: 0, reach: 0, stops: 0, damage: 11, rest: 1.4, flinch: 0.18, stagger: 0.8, kick: 1.3,

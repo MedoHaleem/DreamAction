@@ -382,6 +382,8 @@ export const stoker: FoeKind = {
       Object.assign(foe.own, {
         leapFrom: null,
         leapTo: null,
+        // Its first bar may have run out before the backdraft came: that blow stays behind with it.
+        ...(foe.own.draws && { only: null }),
         draws: false,
         pieces: Object.fromEntries(Object.entries(GOVERNORS).map(([name, { health }]) => [name, health])),
       });

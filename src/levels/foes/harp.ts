@@ -6,6 +6,7 @@ import { shapes } from "./harp-shapes";
 export const SHEAR = { shuts: 0.36, halfWidth: 0.78 } as const;
 
 export const harp: FoeKind = {
+  says: "Twin blades sweep inward from both sides — slip past the marked lane before the strings cross.",
   tune: {
     tall: 2.2, radius: 0.46, weakRadius: 0.215, faces: 0, health: 105, speed: 3.25,
     rise: 1, near: 4.55, ring: 5.5, windup: 0.94, lunge: 0.58, lungeSpeed: 10.85,

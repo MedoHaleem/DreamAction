@@ -31,7 +31,7 @@ const movers: Record<string, Pose> = {
 export const train: Level<TrainOwn> = {
   name: "train",
   title: "The Night Train",
-  about: "It never stops. Go forward, and meet whoever drives it.",
+  about: "Sayed's nightmare express never stops. Fight your way forward through the dark cars and face whoever drives it.",
   parts: PARTS,
   path: PATH,
   floors: [...FLOORS, ...TWIN_FLOORS, ...FIRE_FLOORS, ...CRANE_FLOORS],

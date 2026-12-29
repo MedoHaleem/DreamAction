@@ -39,7 +39,7 @@ export function bleach(w: World, pale: Pale, beat = ""): void {
   if (!isPale(pale)) {
     pale.times++;
     say(w, "pale", w.hero);
-    if (pale.times === 1) w.events.push({ kind: "beat", beat, says: "No colour. They cannot see you, and your shots are thin." });
+    if (pale.times === 1) w.events.push({ kind: "beat", beat, says: "Drained of colour—the hounds lose your scent, but your shots weaken." });
   }
   pale.left = PALE.lasts;
 }

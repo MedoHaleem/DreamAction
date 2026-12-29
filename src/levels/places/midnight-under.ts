@@ -1,4 +1,4 @@
-import { clamp, flatGap, floorAt, headingTo, hurt, layZone, leadOn, type Orders, passes, type Spot } from "../world";
+import { clamp, FETCHES, flatGap, floorAt, headingTo, hurt, isLeftBy, layZone, leadOn, type Orders, passes, type Spot } from "../world";
 import { isOn, type Midnight, say, shine, stepTarget, strikeFoes, type Target } from "./midnight-own";
 import {
   BALL, CANNON, cannonAt, CELLAR, DEEP, FLATS, flatAt, FOLLOWS, RAMP, SANDBAG, SCENE, SHIP, TRAP, trapAt, TROUGHS, WAVE, waveAt, WAVES,
@@ -36,7 +36,15 @@ function stepTrap(w: Midnight, dt: number): void {
     under.sinks = 0;
     say(w, "trap-gives", { ...TRAP, y: 0 });
   }
-  if (under.sinks > TRAP.seconds) return;
+  const left = isLeftBy(w, ["trap"], trapAt(0), trapAt(TRAP.seconds));
+  if (under.sinks > TRAP.seconds && !(left && isOn(w, "b-trap"))) return;
+  if (left) {
+    // It has gone without him: it comes back, and waits.
+    under.sinks = Math.min(under.sinks, TRAP.seconds) - dt * FETCHES;
+    Object.assign(movers.trap!.now, trapAt(Math.max(0, under.sinks)));
+    if (under.sinks <= 0) [under.sinks, under.boards] = [null, 0];
+    return;
+  }
   if (passes(under.sinks, dt, TRAP.seconds)) say(w, "trap-lands", { ...TRAP, y: DEEP });
   under.sinks += dt;
   Object.assign(movers.trap!.now, trapAt(under.sinks));

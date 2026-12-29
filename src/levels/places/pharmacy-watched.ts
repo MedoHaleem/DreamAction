@@ -54,13 +54,13 @@ const gifts: readonly Gift[] = [{ what: "heart", x: -18.4, y: 0, z: 153.6 }, { w
 
 const s = (x: number, z: number, y = 0): number => metres("collects", x, z, y);
 const beats: readonly Beat[] = [
-  { id: WATCHED_BEAT.unseen, part: PART.watched, at: s(-34.8, 142.7), idea: "Now the shelves have learnt it from the Queuers. The way on is shut while he looks at it, and opens as soon as he turns away. He walks through backwards, or by looking at something else.", says: "Please do not stare at the goods.", until: { reach: s(-29.6, 149.2) } },
+  { id: WATCHED_BEAT.unseen, part: PART.watched, at: s(-34.8, 142.7), idea: "Now the shelves have learnt it from the Queuers. The way on is shut while he looks at it, and opens as soon as he turns away. He walks through backwards, or by looking at something else.", says: "Don't stare—the shelves only slide open when you look away.", until: { reach: s(-29.6, 149.2) } },
   {
-    id: WATCHED_BEAT.between, part: PART.watched, at: s(-29.6, 149.4), after: WATCHED_BEAT.unseen, idea: "The same shelves with somebody between them. To hold the Queuers he has to look at them; to have a way round he has to look away.", says: "One of them is next.", most: 6, then: { removes: ["shelves door"] },
+    id: WATCHED_BEAT.between, part: PART.watched, at: s(-29.6, 149.4), after: WATCHED_BEAT.unseen, idea: "The same shelves with somebody between them. To hold the Queuers he has to look at them; to have a way round he has to look away.", says: "Look to freeze the Queuers—look away to open your path.", most: 6, then: { removes: ["shelves door"] },
     comes: [comes("queuer", -34.6, 157.4), comes("queuer", -29.4, 157.8, { after: 1.5 }), comes("warder", -35, 149.4, { after: 2.5 }), comes("queuer", -22.4, 156.6, { after: 4 })],
   },
-  { id: WATCHED_BEAT.drops, part: PART.cold, at: s(-12, 153.6, -1), idea: "A duct of ice, breath in the air. The pipe he followed is frozen here; on the wall the numbers of all who were asked to wait, scratched one below the other. The last is his.", says: "You have been very patient.", until: { reach: s(-5.6, 145.4, -1) } },
-  { id: WATCHED_BEAT.name, part: PART.round, at: metres("back", 0, 166.4), idea: "The passage to the round counter: hundreds of slips with names, all struck out. The green cross stands straight above him and has stopped blinking. Nobody comes before he rings the bell on the counter himself.", says: "Ring once for service.", until: { flag: "rang" } },
+  { id: WATCHED_BEAT.drops, part: PART.cold, at: s(-12, 153.6, -1), idea: "A duct of ice, breath in the air. The pipe he followed is frozen here; on the wall the numbers of all who were asked to wait, scratched one below the other. The last is his.", says: "Scratched into the ice—the last waiting number is yours.", until: { reach: s(-5.6, 145.4, -1) } },
+  { id: WATCHED_BEAT.name, part: PART.round, at: metres("back", 0, 166.4), idea: "The passage to the round counter: hundreds of slips with names, all struck out. The green cross stands straight above him and has stopped blinking. Nobody comes before he rings the bell on the counter himself.", says: "Ring the counter bell for service.", until: { flag: "rang" } },
 ];
 
 const create = (w: World): Watched => {

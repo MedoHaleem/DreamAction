@@ -23,7 +23,7 @@ A save does not reload the page, so that work on the code does not end a fight: 
 
 ## The campaign
 
-It is the first link of the menu, or http://localhost:5198/scripts/campaign.html. The player walks the town, hears somebody out and enters their dream; the level page writes how it ended into the save (`localStorage`, `da_campaign`) and leads back. On a phone the town can be walked but no level played, so there a night can be told instead.
+It is the first link of the menu, or http://localhost:5198/scripts/campaign.html. The player walks the town, hears somebody out and enters their dream; the level page writes how far he came and how it ended into the save (`localStorage`, `da_campaign`) and leads back. A dream that was left or closed stays open: it goes on at the beginning of the last part he reached, with his upgrades, until it is won or a new one begins. On a phone the town can be walked but no level played, so there a night can be told instead.
 
 | What | Where it is | How it is made |
 |---|---|---|

@@ -11,6 +11,8 @@ import type { Doing, Shape } from "../arena/shape";
 import type { UpgradeId } from "../arena/upgrades";
 import type { WeaponName } from "../arena/weapons";
 import type { Meeting, MeetState } from "./meet";
+import type { CardHappening } from "./new-cards";
+import type { Double, NewCards } from "./new-cards-state";
 import { castRay, type Floor, footing, type Ground, isClear, type Pose, type Spot, type Walker, type Wall } from "./ground";
 
 export { addDiveBar, DIVE, DIVE_BAR, diveDirection, diveHeight, divePaceOf, divePhase, divePostureHeight, diveSpeed, STEP, stepDiveBar } from "../arena/banisher";
@@ -45,7 +47,7 @@ export const NEW_FOES = [
   "conductor", "trunk", "blank", "hound", "queuer", "blister", "washing", "dish", "cuckoo", "winder", "crab", "lampeel", "tin_hussar",
   "stoker", "chair", "wrongname", "cistern", "bell", "leviathan", "marionette",
   "metronome", "horn", "harp", "drum", "masque", "organ", "scream",
-  "sleeper",
+  "sleeper", "chimekeeper",
   "porter", "kite", "pestle", "weathercock", "sandglass", "diver", "nestdoll", "lustre", "doorway",
   ...NIGHT_TERRORS,
 ] as const;
@@ -356,6 +358,10 @@ export interface Foe<Own = any> extends Walker {
   react?: number;
   lastAttackAt?: number;
   attackStreak?: number;
+  /** The golden double it takes for him; seconds it still sleeps; and until when, on his own clock, the light has laid its weak spot bare. */
+  fooled?: Double | null;
+  asleep?: number;
+  lit?: number;
   /** What only its own rules know. */
   own: Own;
 }
@@ -431,6 +437,8 @@ export interface Banisher extends Hero, Walker {
   /** Seconds he has been in the air, and how high he was. */
   aired: number;
   fellFrom: number;
+  /** Damage that honey still takes for him. */
+  shield?: number;
   /** A push that wears off. */
   kx: number;
   kz: number;
@@ -452,6 +460,8 @@ export interface Banisher extends Hero, Walker {
   hand?: "right" | "left";
   /** Shot counter for upgraded Nightlight Meteor Shower volleys. */
   nightlightShots?: number;
+  /** Not he himself but a golden double of his, for whoever takes it for him. */
+  double?: true;
 }
 
 export interface ResonanceArc {
@@ -514,6 +524,9 @@ export type Happening =
   | { kind: "zone"; zone: string; x: number; y: number; z: number }
   | { kind: "cast"; spell: Spell; x: number; y: number; z: number }
   | { kind: "fizzle"; spell: Spell; why: "lucidity" | "target" | "busy" | "bound" }
+  | CardHappening
+  /** A card has taken the place of its partner. */
+  | { kind: "swap"; spell: Spell }
   | { kind: "land" | "closed" | "collapse-burst"; x: number; y: number; z: number }
   | { kind: "angel-chain"; chains: ChainArc[] }
   | { kind: "blanket-pulse"; x: number; y: number; z: number; radius: number }
@@ -557,7 +570,7 @@ export interface BeatState {
   queue: Arrival[];
 }
 
-export interface World<Own = any> extends Ground {
+export interface World<Own = any> extends Ground, NewCards {
   level: Level<Own>;
   hero: Banisher;
   foes: Foe[];
@@ -591,7 +604,9 @@ export interface World<Own = any> extends Ground {
   stand: StandUp | null;
   blanket: BlanketUp | null;
   collapse: CollapseUp | null;
-  /** Owned section-transition upgrades. */
+  /** The six cards he holds. */
+  hand: Spell[];
+  /** Owned section-transition upgrades, also of cards that he has laid aside. */
   upgrades: Set<UpgradeId>;
   /** Pending 3-card upgrade choices pausing combat until chosen. */
   pendingChoices: UpgradeId[] | null;
@@ -638,21 +653,40 @@ export const headingTo = (a: { x: number; z: number }, b: { x: number; z: number
 /** Hurt by nothing: while he dodges or leaps, and for a moment after a blow. */
 export const isSafe = ({ dodging, safe, leap }: Banisher): boolean => safe > 0 || leap !== null || (dodging !== null && dodging <= DODGE.safe);
 
-/** The night grows bolder with every upgrade he owns, up to `most` of them: `blow` is how much more each makes a blow cost him. */
+/** The night grows bolder with every upgrade he carries, up to `most` of them: `blow` is how much more each makes a blow cost him. */
 export const BOLD = { most: 6, blow: 0.07 } as const;
-export const boldness = (w: World): number => Math.min(BOLD.most, w.upgrades.size);
+export const boldness = (w: World): number => {
+  // What he has laid aside helps him nothing, and so it costs him nothing.
+  let carried = 0;
+  for (const id of w.upgrades) if (w.hand.includes(id as Spell) || !(id in SPELLS)) carried++;
+  return Math.min(BOLD.most, carried);
+};
 
 /** Hurts him, unless he is safe. The answer says whether it did. `safe` is how long nothing else hurts him then: less for what burns on. */
 export function hurt(w: World, damage: number, from: { x: number; y?: number; z: number }, push = 0, safe: number = HERO.safe): boolean {
   const { hero } = w;
+  if (hero.double) return hurtDouble(w, hero, damage, from);
   if (isSafe(hero) || w.over || w.won !== null) return false;
   const armor = w.blanket ? (w.blanket.upgraded ? UPGRADED_SPELLS.blanket.armor : SPELLS.blanket.armor) : 1;
-  const dealt = damage * armor * (1 + BOLD.blow * boldness(w));
+  const comes = damage * armor * (1 + BOLD.blow * boldness(w));
+  // A blow stills the warm milk; honey takes what it can before he feels anything.
+  if (w.milk) w.milk.still = SPELLS.milk.hush;
+  const held = Math.min(hero.shield ?? 0, comes);
+  if (held > 0) hero.shield = hero.shield! - held;
+  const dealt = comes - held;
   hero.health = Math.max(0, hero.health - dealt);
   w.lostHealth += dealt;
   hero.safe = safe;
   if (push) shove(w, from, push);
   w.events.push({ kind: "hurt", x: from.x, y: from.y ?? hero.y + 1, z: from.z, damage: dealt });
+  return true;
+}
+/** The blow was meant for him, and a golden double has taken it. */
+function hurtDouble(w: World, body: Banisher, damage: number, from: { x: number; y?: number; z: number }): boolean {
+  if (body.safe > 0 || body.health <= 0) return false;
+  body.health -= damage;
+  body.safe = 0.25;
+  w.events.push({ kind: "card", spell: "walker", what: "hurt", x: (body.x * 3 + from.x) / 4, y: body.y + 1.2, z: (body.z * 3 + from.z) / 4 });
   return true;
 }
 /** Throws him away from a place. */
@@ -778,6 +812,34 @@ export function inZone(zone: Zone, at: Spot, r = 0): boolean {
 
 /** The floor under a place, or the place's own height where there is none. */
 export const floorAt = (w: World, at: Spot, up = 0.6): number => footing(w, at, up)?.y ?? at.y;
+
+/** What a level has hung up to be shot at, and nobody has thrown: it harms nobody who touches it, and no card clears it away. */
+export const isMark = ({ by, damage }: Bolt): boolean => by < 0 && damage === 0;
+
+/** The dream does not let him fall for ever: it sets him down there, and that costs something. */
+export function setBack(w: World, { x, y, z }: Spot, costs: number): void {
+  const { hero } = w;
+  if (hero.double) return;
+  Object.assign(hero, { x, y, z, vx: 0, vz: 0, vy: 0, kx: 0, kz: 0, dodging: null, diving: null, sprinting: false, leap: null, aired: 0, fellFrom: y, was: { x, y, z } });
+  hero.on = footing(w, hero, 1)?.floor ?? null;
+  // Once the night is won nothing hurts him any more, not even the edge.
+  if (w.won === null) {
+    hero.health = Math.max(0, hero.health - costs);
+    w.lostHealth += costs;
+  }
+  hero.safe = 1.5;
+  w.events.push({ kind: "fell" });
+}
+
+/** How much faster than it set off a ride comes back for whoever it has left behind. */
+export const FETCHES = 2;
+/** Has a ride gone without him? Then he stands somewhere else, and nearer to where it begins than to where it ends. Not while he is in the air: he may yet come down on it. */
+export function isLeftBy(w: World, movers: readonly string[], from: Spot, to: Spot): boolean {
+  const { hero } = w;
+  if (hero.on === null || hero.leap !== null || movers.includes(hero.on.mover ?? "")) return false;
+  const gap = (at: Spot): number => Math.hypot(hero.x - at.x, hero.y - at.y, hero.z - at.z);
+  return gap(from) < gap(to);
+}
 /** Metres to the first wall or floor that way. */
 export const roomTo = (w: World, from: Spot, way: V3, range: number): number => castRay(w, [from.x, from.y, from.z], way, range).far;
 

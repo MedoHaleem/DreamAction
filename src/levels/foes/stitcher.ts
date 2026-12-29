@@ -7,7 +7,7 @@ import { shapes } from "./stitcher-shapes";
 export const STITCHER = { pins: 1.8, broken: 2.2, scissors: { every: 0.45, reach: 1.6, points: 12, push: 5 } } as const;
 
 export const stitcher: FoeKind = {
-  says: "Stand out of the lamplight, or she will hem your shadow to the boards.",
+  says: "Don't let her pin your shadow to the floor — break her lamp as she lunges to spin her shears.",
   tune: {
     ...PLAIN, tall: 2.2, radius: 0.42, weakRadius: 0.16, faces: 0, health: 110, speed: 4.3, rise: 1.1,
     near: 3.6, ring: 4.8, windup: 0.72, lunge: 0.42, lungeSpeed: 8, reach: 1.45, stops: 1.05, damage: 12, rest: 1.15, flinch: 0.17, stagger: 0.7, kick: 1.7,

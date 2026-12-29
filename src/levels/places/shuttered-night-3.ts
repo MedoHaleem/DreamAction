@@ -16,7 +16,7 @@ export const lungRound: readonly Placed<Beat>[] = [
     at: S.throat,
     after: "foundry-gauntlet",
     idea: "The third night: the breath is looking for him. In a brick duct with ribs it drags him back on the inhale, and on the exhale he runs with it.",
-    says: "Now it knows that you are here.",
+    says: "Now the house hunts you—hug the ribs on inhale, sprint on exhale.",
     until: { reach: S.drift + 2 },
   },
   {
@@ -24,7 +24,7 @@ export const lungRound: readonly Placed<Beat>[] = [
     at: S.drift + 3,
     after: "the-throat",
     idea: "A bedroom that drifts: wardrobes and beds slide across it with each breath and back, cover that travels, and one goes against the draught.",
-    says: "One of them moves the wrong way.",
+    says: "The furniture slides with every breath—watch the one piece drifting backward.",
     comes: [
       { who: "latchjaw", x: 40, y: F, z: -26.8 },
       { who: "tucked", x: 48, y: F, z: -13, after: 1 },
@@ -44,7 +44,7 @@ export const lungRound: readonly Placed<Beat>[] = [
     at: S.hung + 2,
     after: "drifting-room",
     idea: "Beds hang on chains over a black hall, too far apart for him. On the exhale the air at his back carries him from one to the next; on the inhale it holds him off the edge.",
-    says: "Jump when it lets go.",
+    says: "Ride the exhale wind across the chained beds—wait out the inhale.",
     comes: [
       { who: "eyewall", x: 72, y: F + 1.4, z: -12 },
       { who: "eyewall", x: 82, y: F + 1.4, z: -18, after: 6 },
@@ -56,7 +56,7 @@ export const lungRound: readonly Placed<Beat>[] = [
     at: S.breathing + 16,
     after: "leap-on-breath",
     idea: "An engine of leather and brass as high as a house pumps the draught. As it draws, everything slides towards its slats; as it blows, one of four amber bolts lies bare. The last one stops it.",
-    says: "Shoot the bolts while it breathes out.",
+    says: "Shoot each exposed amber bolt on the exhale to stop the engine.",
     comes: [
       { who: "wheezer", x: 84, y: ENGINE_Y, z: 24 },
       { who: "doorway", x: 70.6, y: ENGINE_Y, z: 28.6, heading: Math.PI / 2, after: 3, own: { brings: 4, atOnce: 2 } },
@@ -77,7 +77,7 @@ export const lungRound: readonly Placed<Beat>[] = [
     at: S.hush,
     after: "iron-lung",
     idea: "The breath stops. For the first time since the door there is no draught and no sound but his own steps. Then it goes on, close by, and it was never the machine.",
-    says: "It has stopped. Listen.",
+    says: "The engine stops—yet the house still breathes right behind you.",
     until: { seconds: 16 },
   },
   {
@@ -85,7 +85,7 @@ export const lungRound: readonly Placed<Beat>[] = [
     at: S.cinder + 4,
     after: "no-breath",
     idea: "A yard of cinders in which every step leaves a print. Prints appear that are not his, and lead to where somebody will stand.",
-    says: "Those are not your steps.",
+    says: "Fresh footprints press into the cinders—and none of them are yours.",
     comes: [
       { who: "clacker", x: 50, y: F, z: 66 },
       { who: "crone", x: 58, y: F, z: 51, after: 1.5 },
@@ -106,7 +106,7 @@ export const lungRound: readonly Placed<Beat>[] = [
     at: S.coal + 7,
     after: "behind-you",
     idea: "The foundry, changed: the fires are out, it snows ash, and what was fed to the six flues climbs out of them again, burnt, small and quick.",
-    says: "What it has eaten was not dead.",
+    says: "Falling ash fills the dead foundry—whatever the flues swallowed climbs back out.",
     comes: [
       { who: "sootling", x: 40, y: F, z: 41 },
       { who: "sootling", x: 40, y: F, z: 31, after: 1 },
@@ -132,7 +132,7 @@ export const bellRound: readonly Placed<Beat>[] = [
     at: S.nolift - 9,
     after: "dry-well-court",
     idea: "The way is broken: the landing is barred, and no platform comes. A plate says to ring three times at night, and a bell rope runs out by the south door.",
-    says: "Night bell. Ring three times.",
+    says: "The shaft is barred—ring all three night bells to summon the lift.",
     first: { removes: ["court-south"], adds: ["linen-bars"] },
     until: { reach: S.frames - 1 },
   },
@@ -141,7 +141,7 @@ export const bellRound: readonly Placed<Beat>[] = [
     at: S.frames,
     after: "no-lift",
     idea: "Bedsteads stand on end like railings: one sees through them and does not get through. What waits behind them walks along with him, and is on his side at the next corner.",
-    says: "They are on the other side. For now.",
+    says: "Iron bedframes separate you for now—they'll meet you at the turn.",
     comes: [
       { who: "queuer", x: -34, y: W, z: -29 },
       { who: "warder", x: -39, y: W, z: -19, after: 1.5 },
@@ -159,7 +159,7 @@ export const bellRound: readonly Placed<Beat>[] = [
     at: S.one + 3,
     after: "alley-of-frames",
     idea: "The first night bell hangs high in a chimney of bed frames, and rings only when it is hit three times within one breath. Its shroud answers.",
-    says: "Three times, within one breath.",
+    says: "Strike the high night bell three times within a single breath.",
     comes: [
       { who: "mourner", x: -70, y: W + 1.4, z: -30 },
       { who: "confessor", x: -56, y: W, z: -31, after: 4 },
@@ -173,7 +173,7 @@ export const bellRound: readonly Placed<Beat>[] = [
     at: S.asleep + 3,
     after: "first-night-bell",
     idea: "Forty beds, and somebody in each. Their snoring hides his steps, but in the held second everything hears: whoever moves then wakes the nearest one.",
-    says: "Stand still while it holds its breath.",
+    says: "Freeze during the held breath—any step then wakes the sleepers.",
     until: { reach: S.ring },
   },
   {
@@ -181,7 +181,7 @@ export const bellRound: readonly Placed<Beat>[] = [
     at: S.ring + 6,
     after: "forty-sleepers",
     idea: "The second night bell hangs in a ring of three Doorways that open by turns. A shut one is a wall to hide behind, and the bell is there between them.",
-    says: "They take turns. So can you.",
+    says: "Three doorways open in turn—use closed frames for cover and ring the bell.",
     comes: [
       ...[Math.PI, -Math.PI / 3, Math.PI / 3].map((a, i) => ({ who: "doorway" as const, x: RING.x + Math.sin(a) * RING.r, y: W, z: RING.z + Math.cos(a) * RING.r, heading: a, after: i * 0.6, own: { stays: true, turns: true, hollow: true, brings: 3, atOnce: 1 } })),
       { who: "queuer", x: -55, y: W, z: 39, after: 9, left: 2 },
@@ -200,7 +200,7 @@ export const bellRound: readonly Placed<Beat>[] = [
     at: S.madeup + 2,
     after: "nursery-of-doors",
     idea: "The vestibule, the last time. In the middle stands a bed, warm, turned back, with a hollow in the pillow in the shape of his hat. On the hook hangs the blue coat, finished.",
-    says: "It is still warm.",
+    says: "Your blue coat hangs finished—and the turned-down bed is still warm.",
     until: { reach: S.bones },
   },
   {
@@ -208,7 +208,7 @@ export const bellRound: readonly Placed<Beat>[] = [
     at: S.bones + 5,
     after: "made-up-bed",
     idea: "The ossuary: beds heaped to the vault like bones, each heap held by one wire. A shot at its amber knot brings it down on whoever stands there.",
-    says: "One wire holds each of them.",
+    says: "Shoot the amber knots to topple the stacked beds onto them.",
     comes: [
       { who: "tucked", x: -70, y: W, z: 80 },
       { who: "crone", x: -61, y: W, z: 84, after: 1.5 },
@@ -218,7 +218,7 @@ export const bellRound: readonly Placed<Beat>[] = [
       { who: "stitcher", x: -56, y: W, z: 99, after: 7, left: 3 },
       { who: "warder", x: -68, y: W, z: 86, after: 9, left: 3 },
       { who: "rocker", x: -51, y: W, z: 87, after: 8.5, left: 3 },
-      { who: "stitcher", x: -61, y: W, z: 84, after: 10, left: 3 },
+      { who: "chimekeeper", x: -61, y: W, z: 84, after: 10, left: 3 },
       { who: "latchjaw", x: -66, y: W, z: 95, after: 11, left: 3 },
       { who: "crone", x: -70, y: W, z: 80, after: 7, left: 3 },
     ],
@@ -230,7 +230,7 @@ export const bellRound: readonly Placed<Beat>[] = [
     at: S.heap + 1,
     after: "bone-stacks",
     idea: "Up over a slope of mattresses. The name plates on the bed ends are those of people from his street.",
-    says: "You know these names.",
+    says: "Every brass nameplate on these mattresses belongs to someone on your street.",
     until: { reach: S.three },
   },
   {
@@ -238,7 +238,7 @@ export const bellRound: readonly Placed<Beat>[] = [
     at: S.three + 6,
     after: "over-the-heap",
     idea: "The third night bell is as large as he is and hangs so low that it sweeps the floor. It rings itself, with the breath: get out of its way, and lead them into it.",
-    says: "It rings by itself. Keep out of its way.",
+    says: "The great bell swings with the breath—dodge it and lure nightmares under.",
     comes: [
       { who: "warder", x: BELLS[2]!.x + 8, y: W, z: 80 },
       { who: "mourner", x: -10, y: W + 1.4, z: 70, after: 1.5 },
@@ -259,7 +259,7 @@ export const bellRound: readonly Placed<Beat>[] = [
     at: S.bars,
     after: "third-night-bell",
     idea: "The landmark, eight metres below him behind bars: the red lamp, and the bed under it, with somebody in it again.",
-    says: "It has been made. Somebody is in it.",
+    says: "Below the bars, the red lamp glows—someone lies in the bed again.",
     until: { reach: S.bearers },
   },
   {
@@ -267,7 +267,7 @@ export const bellRound: readonly Placed<Beat>[] = [
     at: S.bearers + 1,
     after: "bars-above",
     idea: "A passage for bearers. With each exhale two stretchers roll down it, straight and fast, with something under the blanket; the third lane stays free.",
-    says: "Make way for the bearers.",
+    says: "Two covered stretchers charge down each exhale—step into the open lane.",
     until: { reach: S.choir - 4 },
   },
 ];

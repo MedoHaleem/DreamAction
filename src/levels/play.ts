@@ -1,11 +1,14 @@
 import { canSprint, DIVE, DIVE_BAR, diveOn, divePaceOf, dives, HERO, loads, runs, STEP, stepDiveBar, takes, trigger } from "../arena/banisher";
-import { paceOf, slowOf, SPELLS, UPGRADED_SPELLS } from "../arena/cards";
-import { rollUpgradeChoices, type UpgradeId, UPGRADES } from "../arena/upgrades";
+import { type Hand, isHand, paceOf, slowOf, type Spell, SPELL_NAMES, SPELLS, UPGRADED_SPELLS, withCard } from "../arena/cards";
+import { followHand, rollUpgradeChoices, type UpgradeId, UPGRADES } from "../arena/upgrades";
 import { WEAPON_NAMES, type WeaponName, weaponStats } from "../arena/weapons";
 import { createAiState, recordAttackEnd, recordAttackStart, stepCoordinator, stepPerception, traceTeleport } from "./ai";
 import { canTrickle, createDirector, stepDirector } from "./director";
 import { lodInterval, shapeMotion } from "./nav";
 import { cast, moveCards } from "./cards";
+import { fooledBy, meetsDouble, sleepsOn } from "./new-cards";
+import { dancesOn, dragOf, hangs } from "./third-cards";
+import { noNewCards } from "./new-cards-state";
 import { isBetween, kindOf, markBetween, takeForm, tuneOf } from "./bars";
 import { FOES } from "./foes";
 import { carry, castRay, footing, isClear, isSteady, pushOut, walk } from "./ground";
@@ -13,8 +16,8 @@ import { fell } from "./blows";
 import { detonateCluster, gain, isAloft, shoot } from "./hits";
 import { isMeeting, ordersIn, sceneOf, startMeeting, stepMeeting } from "./meet";
 import {
-  alongPath, type Arrival, type Banisher, type Beat, type Bolt, chance, type Change, clamp, type Cluster, flatGap, floorAt, type Foe, headingTo, heal, hurt, inZone, isSafe, type Level, moodOf, near, type Orders,
-  pathAt, PINNED, recordMoodTransition, shove, tell, turnTo, type World, type Zone,
+  alongPath, type Arrival, type Banisher, type Beat, type Bolt, chance, type Change, clamp, type Cluster, flatGap, floorAt, type Foe, headingTo, heal, hurt, inZone, isMark, isSafe, type Level, moodOf, near, type Orders,
+  pathAt, PINNED, recordMoodTransition, setBack, shove, tell, turnTo, type World, type Zone,
   type Spot,
 } from "./world";
 
@@ -46,13 +49,17 @@ export interface Start {
   meet?: boolean | "second";
   /** Upgrades already earned before this part (preserved across part retries). */
   upgrades?: Iterable<UpgradeId>;
+  /** Cards that were offered at the beginning of this part and not chosen from yet. */
+  choices?: readonly UpgradeId[];
+  /** The cards he holds; the first six when left out. */
+  hand?: Hand;
   /** Skip section-transition upgrade offers (for baseline un-upgraded pacing tests). */
   skipUpgradeOffer?: boolean;
   /** Disable dynamic intensity pacing in the director for deterministic trials. */
   directorStatic?: boolean;
 }
 /** A level from the start of one of its parts on: that is where he goes on when he falls. */
-export function createWorld<Own>(level: Level<Own>, { seed = 1, part: from = 0, met = false, returned = false, meet = false, upgrades, skipUpgradeOffer = false, directorStatic = false }: Start = {}): World<Own> {
+export function createWorld<Own>(level: Level<Own>, { seed = 1, part: from = 0, met = false, returned = false, meet = false, upgrades, choices, hand, skipUpgradeOffer = false, directorStatic = false }: Start = {}): World<Own> {
   const scene = meet === "second" ? level.second : meet ? level.meeting : undefined;
   const last = scene ? level.beats.findIndex(({ id }) => id === scene.beat) : -1;
   const part = last < 0 ? from : level.beats[last]!.part;
@@ -64,8 +71,8 @@ export function createWorld<Own>(level: Level<Own>, { seed = 1, part: from = 0, 
     level, floors: level.floors, walls: level.walls, off: new Set(level.off), movers: {},
     foes: [], bolts: [], zones: [], time: 0, dream: 0, s, most: s, part: -1, beats: {}, flags: new Set(), taken: new Set(),
     felled: 0, fired: 0, landed: 0, lostHealth: 0, over: false, won: null, events: [], luck: seed >>> 0, ids: 1,
-    sight: null, embrace: null, angel: null, stand: null, blanket: null, collapse: null,
-    upgrades: owned, pendingChoices: null, ...(skipUpgradeOffer ? { skipUpgradeOffer: true } : {}), sanctuary: null, clusters: [],
+    sight: null, embrace: null, angel: null, stand: null, blanket: null, collapse: null, ...noNewCards(), hand: [...(isHand(hand) ? hand : SPELL_NAMES)],
+    upgrades: owned, pendingChoices: choices?.length ? [...choices] : null, ...(skipUpgradeOffer ? { skipUpgradeOffer: true } : {}), sanctuary: null, clusters: [],
     meet: null, met, returned, ai: createAiState(), director: createDirector(directorStatic), own: undefined as Own,
     hero: {
       x: at.x, y: at.y, z: at.z, was: { x: at.x, y: at.y, z: at.z }, vx: 0, vz: 0, vy: 0, on: null, yaw: at.heading, pitch: 0, aiming: false, sprinting: false, diving: null, diveBar: DIVE_BAR.max, health: HERO.health,
@@ -117,6 +124,21 @@ export function chooseUpgrade(w: World, id: UpgradeId): boolean {
   if (!w.pendingChoices || !w.pendingChoices.includes(id)) return false;
   if (!grantUpgrade(w, id)) return false;
   w.pendingChoices = null;
+  return true;
+}
+
+/** When he may change his cards: before the first step, and while there is an upgrade to choose. */
+export const maySwap = (w: World): boolean => !w.over && w.won === null && (w.time === 0 || w.pendingChoices !== null);
+/** Lays a card in the place of the one on its key. It costs nothing, and an awakening stays with its card. What is offered follows the hand. */
+export function swapCard(w: World, spell: Spell): boolean {
+  if (!maySwap(w) || w.hand.includes(spell)) return false;
+  w.hand = withCard(w.hand, spell);
+  if (w.pendingChoices) {
+    w.pendingChoices = followHand(w.pendingChoices, spell, w.upgrades, w.hand);
+    // Nothing is left that he could choose.
+    if (w.pendingChoices.length === 0) w.pendingChoices = null;
+  }
+  w.events.push({ kind: "swap", spell });
   return true;
 }
 
@@ -256,17 +278,7 @@ function fallOn(w: World, aired: boolean, y: number, vy: number): void {
   if (!aired) hero.fellFrom = y;
   hero.aired += STEP;
   if (hero.fellFrom - hero.y < (w.level.abyss ?? RULES.hero.abyss)) return;
-  // The dream does not let him fall for ever: it sets him back, and that costs something.
-  const { steady } = hero;
-  Object.assign(hero, { x: steady.x, y: steady.y, z: steady.z, vx: 0, vz: 0, vy: 0, kx: 0, kz: 0, dodging: null, diving: null, sprinting: false, leap: null, aired: 0, fellFrom: steady.y, was: { x: steady.x, y: steady.y, z: steady.z } });
-  hero.on = footing(w, hero, 1)?.floor ?? null;
-  // Once the night is won nothing hurts him any more, not even the edge.
-  if (w.won === null) {
-    hero.health = Math.max(0, hero.health - RULES.hero.falls);
-    w.lostHealth += RULES.hero.falls;
-  }
-  hero.safe = 1.5;
-  w.events.push({ kind: "fell" });
+  setBack(w, hero.steady, RULES.hero.falls);
 }
 
 // ---------- Nightmares and what they throw ----------
@@ -298,7 +310,21 @@ export function settleRise(w: World, boss: Foe): void {
   if (boss.mood === "rise") moodOf(boss, "chase");
 }
 
+/** One step of a nightmare. For whoever is fooled the golden double is the banisher: that is all it takes to go for it, strike it and miss him. */
 export function moveFoe(w: World, foe: Foe, dt: number): void {
+  // The kite has it: its card moves it.
+  if (hangs(w, foe)) return;
+  const double = w.walker || foe.fooled ? fooledBy(w, foe) : null;
+  if (!double) return stepFoe(w, foe, dt);
+  const { hero } = w;
+  w.hero = double;
+  try {
+    stepFoe(w, foe, dt);
+  } finally {
+    w.hero = hero;
+  }
+}
+function stepFoe(w: World, foe: Foe, dt: number): void {
   const { think, boss, tune } = kindOf(foe);
   // A scene that moves the boss has said where he was.
   if (!(boss && w.meet?.plan.place)) foe.was = { x: foe.x, y: foe.y, z: foe.z };
@@ -319,7 +345,7 @@ export function moveFoe(w: World, foe: Foe, dt: number): void {
     }
   }
   const prevMood = foe.mood;
-  think(w, foe, dt);
+  if (!sleepsOn(foe, dt) && !dancesOn(w, foe, dt)) think(w, foe, dt);
   if (!w.foes.includes(foe)) return;
   if (foe.mood !== prevMood) {
     recordMoodTransition(w, foe, prevMood, foe.mood);
@@ -380,12 +406,13 @@ function moveBolt(w: World, bolt: Bolt, dt: number): boolean {
   const { hero } = w;
   bolt.was = { x: bolt.x, y: bolt.y, z: bolt.z };
   bolt.t += dt;
+  const seeks = bolt.homes ? (w.foes.find(({ id }) => id === bolt.by)?.fooled?.body ?? hero) : hero;
   if (bolt.homes) {
     const [flat, up] = [Math.hypot(bolt.vx, bolt.vz), Math.hypot(bolt.vx, bolt.vy, bolt.vz)];
     const way = Math.atan2(bolt.vx, bolt.vz);
-    const to = way + clamp(turnTo(way, headingTo(bolt, hero)), -bolt.homes * dt, bolt.homes * dt);
+    const to = way + clamp(turnTo(way, headingTo(bolt, seeks)), -bolt.homes * dt, bolt.homes * dt);
     [bolt.vx, bolt.vz] = [Math.sin(to) * flat, Math.cos(to) * flat];
-    bolt.vy = near(bolt.vy, clamp((hero.y + 1.1 - bolt.y) * 2, -up, up), 0.2, dt);
+    bolt.vy = near(bolt.vy, clamp((seeks.y + 1.1 - bolt.y) * 2, -up, up), 0.2, dt);
   }
   bolt.vy -= bolt.weight * dt;
   const far = Math.hypot(bolt.vx, bolt.vy, bolt.vz) * dt;
@@ -400,10 +427,11 @@ function moveBolt(w: World, bolt: Bolt, dt: number): boolean {
   }
   if (!ends) [bolt.x, bolt.y, bolt.z] = [bolt.x + bolt.vx * dt, bolt.y + bolt.vy * dt, bolt.z + bolt.vz * dt];
   const high = clamp(bolt.y, hero.y + 0.3, hero.y + 1.65);
-  if (Math.hypot(bolt.x - hero.x, bolt.y - high, bolt.z - hero.z) < bolt.r + 0.28 && !isSafe(hero)) {
+  if (Math.hypot(bolt.x - hero.x, bolt.y - high, bolt.z - hero.z) < bolt.r + 0.28 && !isSafe(hero) && !isMark(bolt)) {
     hurt(w, bolt.damage, bolt, bolt.push);
     ends = true;
   }
+  if (!ends && meetsDouble(w, bolt)) ends = true;
   if (!ends) return true;
   w.events.push({ kind: "bolt", bolt: bolt.kind, what: "burst", x: bolt.x, y: bolt.y, z: bolt.z });
   if (bolt.leaves) {
@@ -466,7 +494,7 @@ function moveBeats(w: World): void {
     w.hero.diveBar = DIVE_BAR.max;
     w.events.push({ kind: "part", part: w.part });
     if (!w.skipUpgradeOffer && !next.plain) {
-      const choices = rollUpgradeChoices(w.upgrades, () => chance(w), 3);
+      const choices = rollUpgradeChoices(w.upgrades, () => chance(w), 3, w.hand);
       if (choices.length > 0) {
         w.pendingChoices = choices;
         w.events.push({ kind: "upgrade-offer", choices, part: w.part });
@@ -570,7 +598,7 @@ export function advance(w: World, orders: Orders): void {
   moveCards(w);
   if (w.clusters.length > 0) w.clusters = w.clusters.filter((cluster) => moveCluster(w, cluster));
   stepCoordinator(w, dt);
-  for (const foe of [...w.foes]) if (w.foes.includes(foe)) moveFoe(w, foe, dt * slowOf(w, foe));
+  for (const foe of [...w.foes]) if (w.foes.includes(foe)) moveFoe(w, foe, dt * slowOf(w, foe) * dragOf(w, foe));
   w.bolts = w.bolts.filter((bolt) => moveBolt(w, bolt, dt));
   w.zones = w.zones.filter((zone) => moveZone(w, zone, dt));
   stepDirector(w, dt);

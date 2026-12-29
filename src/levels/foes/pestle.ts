@@ -112,7 +112,7 @@ function rests(foe: Bowl, seconds: number): void {
 }
 
 export const pestle: FoeKind = {
-  says: "Somebody is grinding your dose. Do not wait for it. Look it in the eye.",
+  says: "Marble dulls your shots — shoot its open eye as it grinds to spill the powder over its kin.",
   tune: {
     ...PLAIN, heavy: true, tall: 2, radius: 0.75, weakRadius: 0.19, faces: 1, health: 240, speed: 2.2, rise: 1.2,
     near: PESTLE.grind.far, ring: 4.2, windup: PESTLE.stamp.warn, lunge: PESTLE.stamp.lasts, lungeSpeed: 0, reach: PESTLE.ring.reach, stops: 1.2, damage: 13, rest: PESTLE.stamp.rest, flinch: 0.3, stagger: 0.95, kick: 0.5,

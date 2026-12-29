@@ -4,6 +4,7 @@ import { shapes } from "./drum-shapes";
 
 /** Once the mallets clap shut the axle locks straight, even if he steps aside. */
 export const drum: FoeKind = {
+  says: "Once its mallets lock, it cannot turn — dodge the charge and shred its drumhead as it skids.",
   tune: {
     ...PLAIN, tall: 1.8, radius: 0.7, weakRadius: 0.2, health: 140, speed: 2.9, heavy: true,
     near: 9.2, ring: 5, windup: 0.95, lunge: 0.9, lungeSpeed: 11.6, reach: 1.08, stops: 0,

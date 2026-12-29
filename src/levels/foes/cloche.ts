@@ -14,7 +14,7 @@ interface Dish extends Terror {
 const isLifted = (foe: Foe<Dish>): boolean => foe.own.down !== null || isOpen(foe, CLOCHE.lifts) || foe.mood === "lunge" || (foe.mood === "rest" && foe.t < 0.35);
 
 export const cloche: FoeKind = {
-  says: "Dinner was served cold. Do not ask what is under the lid.",
+  says: "Silver stops your shots while the lid sits shut — strike beneath it the instant it lifts to spit.",
   tune: {
     ...PLAIN, tall: 0.95, radius: 0.55, weakRadius: 0.17, faces: 1, health: 120, speed: 4.9, rise: 0.9,
     near: 7.2, ring: 5, windup: 0.68, lunge: 0.36, lungeSpeed: 9.5, reach: 1.2, stops: 0.95, damage: 10, rest: 1.05, flinch: 0.16, stagger: 0.7, kick: 1.4,

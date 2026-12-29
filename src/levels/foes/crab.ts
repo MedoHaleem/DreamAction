@@ -390,6 +390,7 @@ export function guards({ mood, own, t }: Crab): boolean {
 export const spent = ({ own }: Crab): boolean => own.down === null && own.lost >= CRAB.most;
 
 export const crab: FoeKind = {
+  says: "Wait for its claws to open, or lure its car-shell charge into a wall to flip its belly up.",
   tune: { ...PLAIN, radius: 1.05, weakRadius: 0.3, faces: 1, health: 160, speed: 2.3, rise: CRAB.rise.seconds, near: ram.to, ring: 6, windup: ram.warns, lungeSpeed: ram.fast, damage: ram.damage, stagger: 0.9, flinch: 0.3, kick: 0.5, tall: 1.75, heavy: true },
   shapes,
   starts(w, foe: Crab, own) {

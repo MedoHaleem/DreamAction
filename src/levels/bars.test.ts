@@ -57,6 +57,25 @@ describe.each(forms)("the %s in form %i", (who, form) => {
 });
 
 describe("boss lifecycle helpers", () => {
+  it("the Uncoupled Engine attacks, even if the Stoker's first bar ran out before his backdraft came", () => {
+    const { w, foe } = inForm("stoker", 0);
+    const { own } = foe as Foe<BossOwn & { draws: boolean }>;
+    Object.assign(own, { phase: 2 });
+    planOf(foe).changes!(w, foe as Foe<BossOwn>);
+    expect([own.only, own.draws]).toEqual(["backdraft", true]);
+    expect(isBetween(foe)).toBe(false);
+    breakBar(w, foe);
+    takeForm(w, foe, foe, "none");
+    expect([own.only, own.draws]).toEqual([null, false]);
+    // What somebody has put on trial by itself stays.
+    const { w: trial, foe: tried } = inForm("stoker", 0);
+    (tried.own as unknown as BossOwn).only = "railCharge";
+    breakBar(trial, tried);
+    takeForm(trial, tried, tried, "none");
+    expect((tried.own as unknown as BossOwn).only).toBe("railCharge");
+  });
+
+
   it("marks a boss between forms in rest mood", () => {
     const { foe } = inForm("stoker", 0);
     markBetween(foe as Foe<BossOwn>);

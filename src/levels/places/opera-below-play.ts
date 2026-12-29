@@ -2,7 +2,7 @@ import { kindOf } from "../bars";
 import { deal } from "../blows";
 import { LUSTRE, type LustreOwn } from "../foes/lustre";
 import { footing } from "../ground";
-import { clamp, flatGap, hurt, layZone, moodOf, pathAt, passes, sees, smooth, type Spot, tell, turnTo } from "../world";
+import { clamp, FETCHES, flatGap, hurt, isLeftBy, layZone, moodOf, pathAt, passes, sees, smooth, type Spot, tell, turnTo } from "../world";
 import { BARGES, BOLTS, CLAPS, HALL, LEAP, LOCK, LOCKS, PIVOTS, QUARTERS, RISE, STALLS, SWEEP, SWEEPS } from "./opera-below";
 import { S } from "./opera-plan";
 import { isDone, isLit, isOn, isShot, type Knot, type Opera, say, tie, watch } from "./opera-tools";
@@ -123,11 +123,14 @@ function sail(w: Opera, name: keyof typeof BARGES, free: boolean, dt: number): b
   }
   const before = own[name]!;
   if (before >= seconds) return false;
-  own[name] = before + dt;
+  // Whoever has leapt off again as it cast off is fetched.
+  const left = isLeftBy(w, [name], from, to);
+  own[name] = left ? Math.max(0, before - dt * FETCHES) : before + dt;
   const k = clamp(own[name]! / seconds, 0, 1);
   const way = k * 0.75 + smooth(0, 1, k) * 0.25;
   Object.assign(w.movers[name]!.now, { x: from.x + (to.x - from.x) * way, z: from.z + (to.z - from.z) * way });
-  if (k < 1) return false;
+  if (left && k === 0) own[name] = null;
+  if (left || k < 1) return false;
   say(w, "lands", to);
   return true;
 }
@@ -194,11 +197,16 @@ function raise(w: Opera, dt: number): void {
     own.rises = 0;
     say(w, "crown-rises", RISE as unknown as Spot);
   }
-  if (own.rises >= RISE.seconds) return;
-  own.rises += dt;
+  const { x, z } = RISE;
+  const left = isLeftBy(w, ["crown"], { x, y: RISE.low, z }, { x, y: RISE.high, z });
+  if (own.rises >= RISE.seconds && !(left && isOn(w, "crown"))) return;
+  if (left) w.off.add(LEAP.id);
+  // Whoever has stepped off again as it set off is fetched.
+  own.rises = left ? Math.max(0, Math.min(own.rises, RISE.seconds) - dt * FETCHES) : own.rises + dt;
   const k = clamp(own.rises / RISE.seconds, 0, 1);
   w.movers.crown!.now.y = RISE.low + (RISE.high - RISE.low) * (k * 0.4 + smooth(0, 1, k) * 0.6);
-  if (k < 1) return;
+  if (left && k === 0) own.rises = null;
+  if (left || k < 1) return;
   w.off.delete(LEAP.id);
   say(w, "crown-up", { x: RISE.x, y: RISE.high, z: RISE.z });
 }

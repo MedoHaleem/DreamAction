@@ -7,7 +7,7 @@ import { shapes } from "./warder-shapes";
 export const WARDER = { cuts: 0.12, half: 1.15, broken: 2.2, open: 1.5, mercury: { kind: "warder-mercury", r: 1.15, lasts: 3, slows: 0.55 } } as const;
 
 export const warder: FoeKind = {
-  says: "Do not ask for your chart. She reads it upside down.",
+  says: "Don't step in her spilled quicksilver — shatter her glass as she winds up to cleave.",
   tune: {
     ...PLAIN, tall: 2.5, radius: 0.42, weakRadius: 0.17, faces: 1, health: 120, speed: 3.9, rise: 1.1,
     near: 2.7, ring: 4.4, windup: 0.75, lunge: 0.36, lungeSpeed: 6, reach: 2.05, stops: 1.15, damage: 14, rest: 1.1, flinch: 0.17, stagger: 0.7, kick: 1.6,

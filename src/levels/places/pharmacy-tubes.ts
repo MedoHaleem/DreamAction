@@ -40,14 +40,14 @@ const gifts: readonly Gift[] = [{ what: "heart", x: 52.4, y, z: 68.8 }];
 
 const s = (x: number, z: number, high: number = y): number => metres("seeks", x, z, high);
 const beats: readonly Beat[] = [
-  { id: TUBES_BEAT.paper, part: PART.tubes, at: s(46, 72.6), idea: "His prescription lies in a lit capsule in a glass tube, runs a little way ahead, waits at a bend, and shows him the way.", says: "Yours has gone on ahead.", until: { reach: s(50.2, 64.6) } },
-  { id: TUBES_BEAT.sender, part: PART.tubes, at: s(50.4, 63), after: TUBES_BEAT.paper, idea: "The Ear-Horn stands at the end of the tubes: every shot he fires is heard, and comes back as a ring. Few shots, well aimed.", says: "Not so loud.", comes: [comes("earhorn", 45, 52.6, { y })] },
+  { id: TUBES_BEAT.paper, part: PART.tubes, at: s(46, 72.6), idea: "His prescription lies in a lit capsule in a glass tube, runs a little way ahead, waits at a bend, and shows him the way.", says: "Your prescription is racing through the glass tubes—follow it!", until: { reach: s(50.2, 64.6) } },
+  { id: TUBES_BEAT.sender, part: PART.tubes, at: s(50.4, 63), after: TUBES_BEAT.paper, idea: "The Ear-Horn stands at the end of the tubes: every shot he fires is heard, and comes back as a ring. Few shots, well aimed.", says: "Not so loud—every stray shot echoes back.", comes: [comes("earhorn", 45, 52.6, { y })] },
   {
     id: TUBES_BEAT.pressure, part: PART.tubes, after: TUBES_BEAT.sender, idea: "The Mouth-Bellows draws him in while Queuers come. A tube's amber valve, shot, fires a capsule across the hall, through everybody in its line.",
-    says: "Something is stuck in the pipes.", most: 6, then: { removes: ["slide hatch"] },
+    says: "Shoot an amber valve to blast a capsule across the room!", most: 6, then: { removes: ["slide hatch"] },
     comes: [comes("wheezer", 41, 60.6, { y, after: 0.5 }), comes("queuer", 40, 69, { y, after: 1.5 }), comes("queuer", 52.6, 51.6, { y, after: 3.5 }), comes("clacker", 40, 52, { y, after: 4.5 }), comes("queuer", 52.6, 69, { y, after: 6.5 }), comes("queuer", 40, 54, { y, after: 8.5 })],
   },
-  { id: TUBES_BEAT.slide, part: PART.tubes, at: s(46, 50.4), after: TUBES_BEAT.pressure, idea: "A chute full of loose pills runs down to the laboratory. He slides, and steers between the drums that stick out of it.", says: "Mind the step.", until: { reach: s(46, 37.4, 0) } },
+  { id: TUBES_BEAT.slide, part: PART.tubes, at: s(46, 50.4), after: TUBES_BEAT.pressure, idea: "A chute full of loose pills runs down to the laboratory. He slides, and steers between the drums that stick out of it.", says: "Steer between the drums down the pill chute!", until: { reach: s(46, 37.4, 0) } },
 ];
 
 const create = (w: World): Tubes => ({ paper: isDone(w, TUBES_BEAT.slide) ? 1 : 0, valves: VALVES.map(() => ({ amber: null, wait: 0, runs: null, met: [] })), slides: false });

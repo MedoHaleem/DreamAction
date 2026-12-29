@@ -6,7 +6,7 @@ import { castRay, footing, type Pose } from "../ground";
 import { fell } from "../blows";
 import { eyeOf } from "../pilot";
 import { bring } from "../play";
-import { clamp, flatGap, headingTo, hurt, inZone, isClear, layZone, type Level, moodOf, near, type Orders, passes, pathAt, type Spot, STEP, turnTo, type World } from "../world";
+import { clamp, FETCHES, flatGap, headingTo, hurt, inZone, isClear, isLeftBy, layZone, type Level, moodOf, near, type Orders, passes, pathAt, type Spot, STEP, turnTo, type World } from "../world";
 import { ABOVE, BAR, barAt, CLOUD, cloudAt } from "./midnight-above-plan";
 import { aboveOwn, abovePilot, stepAbove } from "./midnight-above";
 import { BEATS } from "./midnight-beats";
@@ -255,7 +255,16 @@ function stepHand(w: Midnight, dt: number): void {
     own.ride = 0;
     say(w, "hand-lifts", HAND.from);
   }
-  if (own.ride > HAND.seconds) return;
+  const left = isLeftBy(w, ["hand"], HAND.from, HAND.to);
+  if (own.ride > HAND.seconds && !(left && isOn(w, "b-hand"))) return;
+  if (left) {
+    // It has gone without him: it comes back, and waits.
+    own.ride = Math.min(own.ride, HAND.seconds) - dt * FETCHES;
+    Object.assign(movers.hand!.now, handAt(Math.max(0, own.ride)));
+    own.halt = 0;
+    if (own.ride <= 0) [own.ride, own.boards] = [null, 0];
+    return;
+  }
   if (passes(own.ride, dt, HAND.seconds)) say(w, "hand-lands", HAND.to);
   if ((own.halt = Math.max(0, own.halt - dt)) > 0) return;
   if (passes(own.ride, dt, HAND.seconds / 2)) {
@@ -301,25 +310,25 @@ function settled(part: number): Record<string, Pose> {
   };
 }
 const PARTS: readonly { name: string; line: string; plain?: boolean }[] = [
-  { name: "The Toy Theatre", line: "Somebody has hung the puppets away. Not all of them sleep." },
-  { name: "The Pendulum Walk", line: "There is the Great Clock. The way to it bends." },
-  { name: "The Toymaker’s Bench", line: "You are as small as his toys. Mind the boxes.", plain: true },
-  { name: "The Midnight Carousel", line: "Nobody rides at this hour." },
-  { name: "Unfinished Faces", line: "They wake as soon as they can look at you.", plain: true },
-  { name: "The Doll’s House", line: "At last a chair in your size." },
-  { name: "The Works", line: "Somebody has to wind it.", plain: true },
-  { name: "The Wrong Way Round", line: "You wound it. Now it plays." },
-  { name: "The Domino Fall", line: "One push, and there is a way.", plain: true },
-  { name: "The Paper Sea", line: "Every stage has a cellar." },
-  { name: "Under the Stage", line: "This is where the thunder lives.", plain: true },
-  { name: "The Empty Wings", line: "You have been here. One hook is free." },
-  { name: "The Crosses", line: "Look down. Nobody holds the strings.", plain: true },
-  { name: "Midnight", line: "Twelve strokes. The Marionette descends." },
+  { name: "The Toy Theatre", line: "Someone hung the puppets away for the night—not all of them sleep." },
+  { name: "The Pendulum Walk", line: "The Great Clock looms ahead, and the bridge bends beneath swinging brass." },
+  { name: "The Toymaker's Bench", line: "Everything here is built to toy scale—mind the jack-in-the-boxes.", plain: true },
+  { name: "The Midnight Carousel", line: "Nobody rides at this hour—yet the painted horses still wake." },
+  { name: "Unfinished Faces", line: "Blank wooden dolls glide down the line, waking as their eyes are painted.", plain: true },
+  { name: "The Doll's House", line: "At last, a table and chair built to your size—and that's the trap." },
+  { name: "The Works", line: "Every mechanism needs a hand to wind its key.", plain: true },
+  { name: "The Wrong Way Round", line: "You wound the works—now the carousel spins backward." },
+  { name: "The Domino Fall", line: "Topple the first stone, and the rest lay down a bridge.", plain: true },
+  { name: "The Paper Sea", line: "Cardboard waves roll on wooden spindles beneath the stage." },
+  { name: "Under the Stage", line: "Down in the cellar where stage thunder is rolled by hand.", plain: true },
+  { name: "The Empty Wings", line: "You've stood in these wings before—only one hook remains empty." },
+  { name: "The Crosses", line: "Look down over the stage—nobody is holding the strings.", plain: true },
+  { name: "Midnight", line: "Twelve strokes ring out, and the Marionette drops from the dial." },
 ];
 export const midnight: Level<MidnightOwn> = {
   name: "midnight",
   title: "The Puppet Causeway",
-  about: "Wind through a toy theatre that hangs in the night: under pendulums, past boxes that punch and horses that gallop, over the void on a wooden hand. At midnight the dial opens and the Marionette drops.",
+  about: "Cross a suspended toy theatre under the Great Clock's stare. Dodge pendulums, rogue horses, and punching jacks before midnight drops the Marionette.",
   parts: PARTS.map((part, i) => ({ ...part, at: PART_AT[i]! })),
   path: PATH, floors: ALL_FLOORS, walls: ALL_WALLS, off: ALL_OFF, leaps: ALL_LEAPS, movers: ALL_MOVERS, gifts: ALL_GIFTS,
   rides: { hand: RIDE, ...WEST.rides, ...UNDER.rides, ...ABOVE.rides }, beats: BEATS,

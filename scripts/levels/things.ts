@@ -88,6 +88,8 @@ export interface Kit {
   burst(at: V3, count: number, color: Rgb, fast: number, size: number, weight?: number): void;
   /** A sound of the arena (`scripts/arena/sound/effects`), from a place; a `pace` below 1 makes it deeper. */
   sound(name: string, at: { x: number; y?: number; z: number }, loud?: number, pace?: number): void;
+  /** The same for a tune that lasts some seconds: the answer breaks it off. Pages without sound have none. */
+  tune?(name: string, at: { x: number; y?: number; z: number }, loud?: number): () => void;
   /** A heavy sound that the others step back for. */
   thump?(name: string, loud?: number, pan?: number): void;
   /** Synced cutscene score (`scripts/arena/sound/effects`), or null to break off. */

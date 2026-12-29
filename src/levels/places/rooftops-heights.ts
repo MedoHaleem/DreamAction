@@ -99,17 +99,17 @@ export const off = ["foyer", "aerial", "slide", "leap-stair", "leap-loft"] as co
 // ---------- Beats ----------
 
 export const parts: readonly PartOf[] = [
-  { name: "Hanging garden", at: upTo(12.6, 2.2, 58.6, 0.2), plain: true, line: "Speak softly. The flowers are listening." },
-  { name: "Ridge roof", at: upTo(-12, 8.2, 77.6, 0.1), line: "It does not show where the wind comes from." },
-  { name: "Billboard and cinema", at: upTo(-4.4, 8.6, 109, 0.3), plain: true, line: "Tonight: the way you came." },
-  { name: "The wind turns", at: upTo(19.8, 2.6, 66.8, 0.1), line: "You have been here. It has not." },
+  { name: "Hanging Garden", at: upTo(12.6, 2.2, 58.6, 0.2), plain: true, line: "Speak softly—the flowers are listening." },
+  { name: "Ridge Roof", at: upTo(-12, 8.2, 77.6, 0.1), line: "No parapet left to show which way the wind blows." },
+  { name: "Billboard and Cinema", at: upTo(-4.4, 8.6, 109, 0.3), plain: true, line: "Tonight's feature: the way you came." },
+  { name: "The Turning Wind", at: upTo(19.8, 2.6, 66.8, 0.1), line: "You have been on this roof before. The wind has not." },
 ];
 /** The champion feels so much of each shot: it is worth one and a half of its kind. */
 export const CHAMPION = 0.65;
 export const beats: readonly Beat[] = [
-  { id: "mast", part: 2, after: "wind", idea: "The fallen aerial: a lattice mast over the gap that rolls in every gust; he waits for the calm, and then he runs.", says: "Wait until it is out of breath.", until: { reach: upTo(12.6, 2.2, 58.6, -0.2) } },
+  { id: "mast", part: 2, after: "wind", idea: "The fallen aerial: a lattice mast over the gap that rolls in every gust; he waits for the calm, and then he runs.", says: "The aerial rolls in every gust—sprint during the lull!", until: { reach: upTo(12.6, 2.2, 58.6, -0.2) } },
   {
-    id: "garden", part: 3, at: upTo(12.6, 2.2, 58.6, 1), idea: "Everything he says: a horn among the flower horns keeps each of his shots and plays it back; the planters take the echo.", says: "Every shot comes back. Make them count.",
+    id: "garden", part: 3, at: upTo(12.6, 2.2, 58.6, 1), idea: "Everything he says: a horn among the flower horns keeps each of his shots and plays it back; the planters take the echo.", says: "The ear-horns replay every shot—make each one count.",
     // Between two horns: many small ones ask for many shots, and both horns keep them.
     comes: [
       { who: "earhorn", x: 2.4, z: 59.8, y: GARDEN.y }, { who: "sootling", x: 10.4, z: 65.4, y: GARDEN.y, own: { hides: true }, after: 2 }, { who: "teeth", x: 11.4, z: 57.6, y: GARDEN.y, after: 3 }, { who: "teeth", x: 7, z: 65, y: GARDEN.y, after: 3.4 },
@@ -118,27 +118,27 @@ export const beats: readonly Beat[] = [
     ], most: 9,
     then: { adds: ["leap-stair"] },
   },
-  { id: "dovecote", part: 3, after: "garden", at: upTo(-5, 2.2, 64, -1), idea: "Round the outside: the wind keeps its way and he does not, so here it presses him to the wall and there it pulls him off.", says: "The holes in the wall are not only for pigeons.", until: { reach: upTo(-12, 8.2, 71, -0.6) } },
+  { id: "dovecote", part: 3, after: "garden", at: upTo(-5, 2.2, 64, -1), idea: "Round the outside: the wind keeps its way and he does not, so here it presses him to the wall and there it pulls him off.", says: "Hold steady against the wind around the dovecote wall.", until: { reach: upTo(-12, 8.2, 71, -0.6) } },
   { id: "crown", part: 3, after: "dovecote", idea: "The empty spike: the way he came and the way he has to go lie below him, and the cock is not in its place.", until: { seconds: 3 } },
   {
-    id: "cock", part: 4, at: upTo(-12, 8.2, 77.6, 1.5), idea: "Read the arrow: alone with him on a roof without a wall, it runs where its arrow points, and over the edge if nobody stands in its way.", says: "It runs where its arrow points. Be beside it.",
+    id: "cock", part: 4, at: upTo(-12, 8.2, 77.6, 1.5), idea: "Read the arrow: alone with him on a roof without a wall, it runs where its arrow points, and over the edge if nobody stands in its way.", says: "It charges where its vane points—sidestep near the edge!",
     // Whoever saw the first one go over by chance sees it done once more, and does it.
     comes: [{ who: "weathercock", x: -12, z: 91.5, y: RIDGE.y, heading: Math.PI, own: { wind: vane } }, { who: "weathercock", x: -10.4, z: 94, y: RIDGE.y, heading: Math.PI, own: { wind: vane }, after: 3, left: 0 }],
   },
   {
-    id: "ringing", part: 4, after: "cock", at: upTo(-12, 8.2, 96, -7), idea: "Two calls over the gap: a phone waits where each leap comes down, and in the air he cannot shoot.", says: "Hang up before you leap.",
+    id: "ringing", part: 4, after: "cock", at: upTo(-12, 8.2, 96, -7), idea: "Two calls over the gap: a phone waits where each leap comes down, and in the air he cannot shoot.", says: "Silence the ringing phones before you leap!",
     comes: [{ who: "phone", x: -12.4, z: 102.6, y: POTS[0]!.y }, { who: "phone", x: -9.4, z: 109.6, y: POTS[1]!.y, after: 1.5 }],
   },
   {
-    id: "poster", part: 5, at: upTo(-4.4, 8.6, 109, 0.5), idea: "Behind the billboard: something looks through the two eyes of the poster, and only sees him while the bulbs burn.", says: "Do not stare back. Wait for the dark.",
+    id: "poster", part: 5, at: upTo(-4.4, 8.6, 109, 0.5), idea: "Behind the billboard: something looks through the two eyes of the poster, and only sees him while the bulbs burn.", says: "Wait for the bulbs to flicker dark—don't meet its gaze!",
     comes: [
       ...EYES.map(({ x, z }, i): Arrival => ({ who: "eyewall", x, z, y: CATWALK.y + 0.4, heading: Math.PI, own: { hangs: true }, after: i * 0.5 })),
       ...[2.5, 3.1, 7, 7.6, 11].map((after): Arrival => ({ who: "teeth", x: 11.6, z: 109, y: CATWALK.y, after })),
     ],
   },
-  { id: "newsreel", part: 5, after: "poster", at: upTo(11.5, 6.5, 98, 0.4), idea: "Newsreel: an empty cinema shows the water tower from above, and in the last picture it is not where it was.", says: "In the last picture it has moved.", until: { seconds: 4 } },
+  { id: "newsreel", part: 5, after: "poster", at: upTo(11.5, 6.5, 98, 0.4), idea: "Newsreel: an empty cinema shows the water tower from above, and in the last picture it is not where it was.", says: "Watch the newsreel—the water tower isn't where it used to be.", until: { seconds: 4 } },
   {
-    id: "matinee", part: 5, after: "newsreel", at: upTo(11.5, 6.5, 98, 1.4), first: { adds: ["foyer"] }, idea: "The screen comes down: the projector throws the arrow large on the screen, and then the screen itself has eyes.", says: "Watch its shadow.",
+    id: "matinee", part: 5, after: "newsreel", at: upTo(11.5, 6.5, 98, 1.4), first: { adds: ["foyer"] }, idea: "The screen comes down: the projector throws the arrow large on the screen, and then the screen itself has eyes.", says: "Read the weathervane's shadow across the screen—and dodge!",
     comes: [
       { who: "weathercock", x: 8.4, z: 85, y: CINEMA.y, heading: 0, own: { wind: vane } },
       { who: "washing", x: 4.4, z: 83, y: CINEMA.y + 1.4, after: 2.7 }, { who: "washing", x: 11.8, z: 83, y: CINEMA.y + 1.4, after: 3.4 }, { who: "washing", x: 8, z: 83, y: CINEMA.y + 1.4, after: 5 }, { who: "weathercock", x: 12.6, z: 96, y: CINEMA.y, own: { wind: vane }, after: 4.6 }, { who: "washing", x: 2.6, z: 86.4, y: CINEMA.y + 1.4, after: 3.6 }, { who: "washing", x: 4.4, z: 83, y: CINEMA.y + 1.4, after: 7 }, { who: "teeth", x: 8.4, z: 90, y: CINEMA.y, after: 5.9 }, { who: "teeth", x: 8.4, z: 92, y: CINEMA.y, after: 6.2 }, { who: "washing", x: 11.8, z: 83, y: CINEMA.y + 1.4, after: 9 },
@@ -146,9 +146,9 @@ export const beats: readonly Beat[] = [
       { who: "rocker", x: 12.6, z: 88, y: CINEMA.y, after: 4 }, { who: "washing", x: 2.6, z: 86.4, y: CINEMA.y + 1.4, after: 8, left: 6 }, { who: "teeth", x: 8.4, z: 90, y: CINEMA.y, after: 9, left: 6 }, { who: "teeth", x: 8.4, z: 92, y: CINEMA.y, after: 9.3, left: 7 }], most: 9,
     then: { removes: ["screen"], adds: ["slide", "leap-loft"] },
   },
-  { id: "slide", part: 5, after: "matinee", idea: "Down the screen: it lies aslant to the roof where he began, and reels of film come rolling after him.", says: "Mind what rolls behind you.", until: { reach: upTo(19.8, 2.6, 66.8, -0.6) } },
+  { id: "slide", part: 5, after: "matinee", idea: "Down the screen: it lies aslant to the roof where he began, and reels of film come rolling after him.", says: "Slide down the fallen screen and dodge the rolling reels!", until: { reach: upTo(19.8, 2.6, 66.8, -0.6) } },
   {
-    id: "champion", part: 6, at: upTo(19.8, 2.6, 66.8, 0.6), idea: "The wind has turned: the same roof with the lee on the other side and no wall in the east, where the great cock breaks the rim off wherever it stops.", says: "The same roof. Another wind.",
+    id: "champion", part: 6, at: upTo(19.8, 2.6, 66.8, 0.6), idea: "The wind has turned: the same roof with the lee on the other side and no wall in the east, where the great cock breaks the rim off wherever it stops.", says: "The same roof, a fierce new wind—and it shatters the edge!",
     first: { removes: ["loft-east", "aerial"] }, then: { removes: ["loft-door", "pen-gate"] },
     comes: [{ who: "weathercock", x: 28.6, z: 59.4, y: LOFT.y, own: { wind: vane, holds: true } }, { who: "rocker", x: 24.5, z: 57.4, y: LOFT.y, after: 9999 }, { who: "teeth", x: 20, z: 63, y: LOFT.y, after: 9999 }, { who: "teeth", x: 20, z: 65, y: LOFT.y, after: 9999 }, { who: "washing", x: 22, z: 68.4, y: LOFT.y + 1.6, after: 9999 }],
   },

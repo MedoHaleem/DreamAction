@@ -3,6 +3,7 @@ import { weaponStats } from "../arena/weapons";
 import { kindOf, readyBoss } from "./bars";
 import { footing } from "./ground";
 import { fell } from "./blows";
+import { noNewCards } from "./new-cards-state";
 import { bring, settleRise } from "./play";
 import { type Foe, type Level, type Spot, STAND, STEP, type Orders, type World } from "./world";
 
@@ -64,6 +65,7 @@ export function startMeeting(w: World, plan: Meeting): void {
   if (w.sight) w.events.push({ kind: "sight-ends" });
   if (w.blanket) w.events.push({ kind: "blanket-ends" });
   [w.sight, w.embrace, w.angel, w.stand, w.blanket, w.collapse] = [null, null, null, null, null, null];
+  Object.assign(w, noNewCards());
   plan.begins?.(w);
   tellOf(w, "start");
   // The short one begins with both of them in their places.

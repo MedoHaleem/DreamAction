@@ -42,15 +42,15 @@ const gifts: readonly Gift[] = [{ what: "heart", x: -15.4, y: 0, z: 115.6 }, { w
 
 const s = (x: number, z: number): number => metres("collects", x, z);
 const beats: readonly Beat[] = [
-  { id: GARDEN_BEAT.frozen, part: PART.store, at: metres("store", -0.6, 129.2), after: "the press", idea: "The gate of the cold room is iced over; behind its window one drawer has a light on it, twelve metres off. A pipe with warm drops leads out at the side, under a small green cross.", says: "Frozen shut. Please use the garden.", until: { reach: metres("store", -11, 131.4) } },
-  { id: GARDEN_BEAT.glass, part: PART.glass, at: s(-14.6, 131), idea: "The only place with a sky: foxglove, poppy and henbane under glass, and over the roofs the green cross, as large as a house.", says: "Grown on the premises.", until: { reach: s(-21, 128.6) } },
+  { id: GARDEN_BEAT.frozen, part: PART.store, at: metres("store", -0.6, 129.2), after: "the press", idea: "The gate of the cold room is iced over; behind its window one drawer has a light on it, twelve metres off. A pipe with warm drops leads out at the side, under a small green cross.", says: "Frozen shut. Follow the warm pipe out through the garden.", until: { reach: metres("store", -11, 131.4) } },
+  { id: GARDEN_BEAT.glass, part: PART.glass, at: s(-14.6, 131), idea: "The only place with a sky: foxglove, poppy and henbane under glass, and over the roofs the green cross, as large as a house.", says: "Foxglove and poppy, grown under glass beneath the green cross.", until: { reach: s(-21, 128.6) } },
   {
     id: GARDEN_BEAT.watering, part: PART.glass, at: s(-21.4, 128), after: GARDEN_BEAT.glass, idea: "Pestle and Formalin among the beds: powder in the air and puddles on the ground. Shot, the amber taps let it rain, and the rain washes away both.",
-    says: "The beds are to be watered at night.", most: 6, then: { removes: ["poppy door"] }, comes: [comes("pestle", -30.6, 122.6, { own: { puffs: 2 } }), comes("formalin", -29.4, 118, { after: 1.5 }), comes("blister", -16.4, 119.4, { after: 3 }), comes("blister", -28.4, 134.4, { after: 6.5 }), comes("clacker", -16.4, 134, { after: 8 }), comes("clacker", -28.6, 119, { after: 12 })],
+    says: "Shoot the amber taps—rain washes away powder and acid.", most: 6, then: { removes: ["poppy door"] }, comes: [comes("pestle", -30.6, 122.6, { own: { puffs: 2 } }), comes("formalin", -29.4, 118, { after: 1.5 }), comes("blister", -16.4, 119.4, { after: 3 }), comes("blister", -28.4, 134.4, { after: 6.5 }), comes("clacker", -16.4, 134, { after: 8 }), comes("clacker", -28.6, 119, { after: 12 })],
   },
-  { id: GARDEN_BEAT.poppies, part: PART.glass, at: s(-39.4, 119.2), after: GARDEN_BEAT.watering, idea: "A round house full of poppies about a still pool. Bed after bed they open and let go a haze that makes his feet and his hands slow. Walk past those that are shut.", says: "Do not breathe in.", until: { reach: s(-46.8, 131.2) } },
+  { id: GARDEN_BEAT.poppies, part: PART.glass, at: s(-39.4, 119.2), after: GARDEN_BEAT.watering, idea: "A round house full of poppies about a still pool. Bed after bed they open and let go a haze that makes his feet and his hands slow. Walk past those that are shut.", says: "Don't breathe the haze—slip past only while the beds are shut.", until: { reach: s(-46.8, 131.2) } },
   {
-    id: GARDEN_BEAT.bundle, part: PART.glass, at: s(-46, 135.4), after: GARDEN_BEAT.poppies, idea: "Bundles hang from the rafters to dry. One of eleven has feet: the Attic-Swaddler lets itself down behind the third row and swings what it carries.", says: "Hang up to dry.", then: { removes: ["loft door"] },
+    id: GARDEN_BEAT.bundle, part: PART.glass, at: s(-46, 135.4), after: GARDEN_BEAT.poppies, idea: "Bundles hang from the rafters to dry. One of eleven has feet: the Attic-Swaddler lets itself down behind the third row and swings what it carries.", says: "Eleven drying bundles—and one of them has feet.", then: { removes: ["loft door"] },
     comes: [comes("swaddler", -49.8, 142.6), comes("queuer", -40.6, 136.2, { after: 1.5 }), comes("queuer", -51.6, 136, { after: 3.5 })],
   },
 ];

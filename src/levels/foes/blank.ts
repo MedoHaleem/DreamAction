@@ -117,6 +117,7 @@ function flick(w: World, foe: Foe<Blank>): Bolt {
 }
 
 export const blank: FoeKind = {
+  says: "Its white paint slows your boots and mends its flesh — keep it clear of its own canvas.",
   tune: {
     ...PLAIN, radius: 0.32, weakRadius: 0.17, faces: 1, health: 120, speed: 2.8, tall: 1.9,
     rise: 1.6, near: STROKE.near, ring: 3.6, windup: STROKE.windup, lunge: STROKE.lasts, lungeSpeed: STROKE.runs / STROKE.hits, reach: STROKE.out + STROKE.deep, damage: STROKE.damage, rest: STROKE.rest,
@@ -158,7 +159,8 @@ export const blank: FoeKind = {
         // Hurt, it thinks of its white first, unless he is nearer than that: so he can stand in its way, or lead it off.
         const drinks = white !== null && (white === foe || flatGap(foe, white) < gap);
         const strikes = !drinks && free && level && seen && gap < STROKE.near;
-        const flicks = !strikes && !drinks && free && own.waits === 0 && Math.abs(hero.y - foe.y) < 3 && gap > FLICK.near && gap < FLICK.far && foe.t > 0.4 && isOpenAbove(w, foe)
+        // Its first act is a stroke, however long it takes to get there; only whom no stroke can reach it splashes before that.
+        const flicks = !strikes && !drinks && (!own.fresh || !level) && free && own.waits === 0 && Math.abs(hero.y - foe.y) < 3 && gap > FLICK.near && gap < FLICK.far && foe.t > 0.4 && isOpenAbove(w, foe)
           && !w.foes.some((other) => other !== foe && other.who === "blank" && (other.own as Blank).does === "flick" && other.mood === "windup");
         if (strikes || flicks) {
           own.does = strikes ? "stroke" : "flick";

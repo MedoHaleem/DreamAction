@@ -51,16 +51,43 @@ function bed(at: Fitter, [x0, x1, z0, z1]: readonly [number, number, number, num
   at.mesh.box((x0 + x1) / 2, high + 0.05, (z0 + z1) / 2, x1 - x0 - 0.3, 0.03, z1 - z0 - 0.3, fine(EARTH));
 }
 /** What is seen through the panes: black backs of the pharmacy, a few windows still lit, and over them the sky. */
-function backs(at: Fitter, f: Frame, u0: number, u1: number, low = 5): void {
+function backs(at: Fitter, f: Frame, u0: number, u1: number, low = 5, deep = 1.2): void {
   for (let u = u0; u < u1; ) {
     const [wide, high] = [at.between(4, 7), at.between(low, low + 2.4)];
     const to = Math.min(u1, u + wide);
-    at.slab(f, [u, to], [0, high], [-1.2, at.between(-0.4, 0)], fine(shaded(hex("#27405a"), at.between(0.55, 0.85))), "u");
-    at.slab(f, [u - 0.1, to + 0.1], [high, high + 0.16], [-1.3, 0.12], fine(hex("#16263a")), "");
+    at.slab(f, [u, to], [0, high], [-deep, at.between(-0.4, 0)], fine(shaded(hex("#27405a"), at.between(0.55, 0.85))), "u");
+    at.slab(f, [u - 0.1, to + 0.1], [high, high + 0.16], [-deep - 0.1, 0.12], fine(hex("#16263a")), "");
     if (at.next() < 0.6) at.slab(f, [u + wide * 0.3, u + wide * 0.3 + 0.5], [high, high + 1.1], [-0.9, -0.4], fine(hex("#1d3046")), "u");
     for (let k = 0; k < 2; k++) if (at.next() < 0.4) at.panel(f, [u + 1 + k * 1.7, u + 1.8 + k * 1.7], [high - 2.2, high - 1.1], 0.02, fine(at.next() < 0.5 ? hex("#ffcf86") : TINT.tube, { glow: 1.1 }));
     u = to;
   }
+}
+const OUTER = hex("#1d3148");
+/** The outside of a passage that is seen through the panes: its two long walls, as far as `high`. The northern one may begin further east. */
+function outside(at: Fitter, [x0, x1, z0, z1]: readonly [number, number, number, number], alongX: boolean, high: number, north0 = x0): void {
+  const look = plain(at, OUTER);
+  const [x, z] = [(x0 + x1) / 2, (z0 + z1) / 2];
+  const half = (alongX ? x1 - x0 : z1 - z0) / 2;
+  const [one, other] = alongX ? [frame(x, z0 - 0.2, Math.PI), frame(x, z1 + 0.2, 0)] : [frame(x0 - 0.2, z, -HALF), frame(x1 + 0.2, z, HALF)];
+  at.panel(one, [-half, half], [0, high], 0, look);
+  at.panel(other, [-half + north0 - x0, half], [0, high], 0, look);
+}
+/** The outer walls of store, cold room, watched shelves and loft: without them one would look into those rooms from the house of glass. */
+function outerWalls(at: Fitter): void {
+  const look = plain(at, OUTER);
+  const store = frame(-9.45, 0, -HALF);
+  for (const [z, to, y0, y1] of [[92.6, 129.7, 0, 8.3], [129.7, 133.1, 3.6, 8.3], [133.1, 137.4, 0, 8.3], [137.4, 141.2, 0, 5.6]] as const) at.panel(store, [z, to], [y0, y1], 0, look);
+  // The cold room, further off, so that the great cross still stands over it; the duct of ice leads into it.
+  for (const [z, to, y0] of [[141.2, 143.7, 0], [143.7, 147.1, 3.05], [147.1, 147.9, 0]] as const) at.panel(frame(-5.15, 0, -HALF), [z, to], [y0, 5.6], 0, look);
+  at.panel(frame(0, 147.8, Math.PI), [5.15, 8.9], [0, 5.9], 0, look);
+  at.panel(frame(-8.9, 0, -HALF), [147.8, 165.3], [0, 5.9], 0, look);
+  // As high as the ceiling behind it, which is arched.
+  const [from, long, steps] = [-36.3, 19.6, 8];
+  const top = (i: number): number => 5.62 + 0.8 * Math.sin((i / steps) * Math.PI);
+  const x = (i: number): number => from + (long * i) / steps;
+  for (let i = 0; i < steps; i++) at.mesh.quad([x(i + 1), 0, 139.75], [x(i), 0, 139.75], [x(i), top(i), 139.75], [x(i + 1), top(i + 1), 139.75], look);
+  at.panel(frame(-38.7, 0, HALF), [-141, -134.6], [0, 5.3], 0, look);
+  at.panel(frame(-37.5, 140.8, Math.PI), [-1.2, 1.2], [0, 5.3], 0, look);
 }
 /** Streaks where light runs over panes that cannot be painted. */
 function glints(at: Fitter, f: Frame, u: Range, y: Range): void {
@@ -76,6 +103,8 @@ export function glassHouse(at: Fitter): void {
   const { x0, x1, z0, z1, high, high0, stove, beds, taps } = GLASS;
   // From the store he comes through a short passage of brick.
   shell(at, [-14, -9.1, 129.9, 132.9], { x0: [[129.9, 132.9]], x1: [[129.9, 132.9]] }, { high: 3.6, paint: hex("#5d8070"), without: ["x0", "x1"] });
+  outside(at, [-14, -9.45, 129.9, 132.9], true, 3.62);
+  outerWalls(at);
   at.pipe([[-9.2, 2.9, 130.1], [-14.6, 2.9, 130.1], [-14.6, 2.9, 135.6]], 0.11, hex("#b0603c"));
   const inside = [x0, x1, z0, z1] as const;
   const eaves = 4.1;
@@ -156,7 +185,7 @@ export function glassHouse(at: Fitter): void {
   // Its light over leaves and paths: the great cross is not far.
   for (const [x, z, power] of [[-17.4, 133.4, 0.9], [-23, 129.4, 1], [-28, 121.6, 0.9], [-31, 130, 0.8], [-18, 118, 0.7]] as const) at.lamps.push(glim(x, 4, z, "#7dedbb", power, 9));
   // Backs of houses all round.
-  backs(at, frame(-9.8, 114, -HALF), -14, 14.6, 4.2);
+  backs(at, frame(-10.5, 114, -HALF), -14, 14.6, 4.2, 1);
   // Low towards the north-east: over these the great cross stands.
   backs(at, frame(-24, 139.4, Math.PI), -14, 3, 2.2);
   backs(at, frame(-24, 139.4, Math.PI), 3, 14, 4.6);
@@ -200,10 +229,30 @@ export function outlooks(at: Fitter): void {
   for (const x of [-1, 0, 1]) mesh.box(x * roof.wide, roof.y - 0.1, (z0 + z1) / 2, 0.1, 0.12, z1 - z0, steel, "");
   for (let i = 0; i < 9; i++) mesh.box(at.between(-3, 3), roof.y - 0.02, at.between(z0 + 0.5, z1 - 0.5), 0.12, 0.02, 0.4, star, "");
 }
+const POPPY_ROOF = 3.55;
 export function poppyHouse(at: Fitter): void {
   const { mesh } = at;
   const { x, z, r, pool } = POPPIES;
-  shell(at, [-38, -34.3, 117.4, 120.6], { x0: [[117.4, 120.6]], x1: [[117.4, 120.6]] }, { high: 3.6, paint: hex("#5d8070"), without: ["x0", "x1"] });
+  // The way from the house of glass. It meets the round wall at a slant, so one of its sides is longer than the other.
+  const paint = hex("#5d8070");
+  const passage = [-39.5, -34.3, 117.4, 120.6] as const;
+  const [south, north] = [sideOf(passage, "z0"), sideOf(passage, "z1")];
+  const corner = (a: number): Vec3 => [x + Math.sin(a) * (r + 0.195), POPPY_ROOF, z + Math.cos(a) * (r + 0.195)];
+  const [near, middle, far] = [corner(2.0071), corner(2.1817), corner(2.3562)];
+  const turn = -37.42;
+  at.wall(south.f, south.range(-39.5, -34.3), [0, 3.6], { dado: 1.3, paint });
+  at.wall(north.f, north.range(turn, -34.3), [0, 3.6], { dado: 1.3, paint });
+  const long = Math.hypot(turn - near[0], 120.6 - near[2]);
+  at.wall(frame((turn + near[0]) / 2, (120.6 + near[2]) / 2, Math.atan2(120.6 - near[2], near[0] - turn)), [-long / 2, long / 2], [0, 3.6], { dado: 1.3, paint });
+  outside(at, [-39.5, -34.3, 117.4, 120.6], true, 3.62, turn + 0.04);
+  at.shade([-39.5, -34.3], [117.1, 117.4]);
+  at.shade([turn, -34.3], [120.6, 120.9]);
+  // Its ceiling from where the roof ends, and what is over the opening, up to the eaves.
+  const over = plain(at, shaded(paint, 0.6));
+  for (const [a, b] of [[near, middle], [middle, far]] as const) {
+    mesh.quad(b, a, [-37.6, POPPY_ROOF, a[2]], [-37.6, POPPY_ROOF, b[2]], over, [0, -1, 0]);
+    mesh.quad(b, a, [a[0], 4.02, a[2]], [b[0], 4.02, b[2]], over);
+  }
   at.lamps.push(glim(-36.2, 2.4, 119, "#e89a86", 0.8, 5));
   const pieces = 36;
   const doors = [2.18, 0];
@@ -270,6 +319,15 @@ export function poppyHouse(at: Fitter): void {
   // Cypresses outside, black against the sky.
   for (const a of [0.9, 3.2, 3.62, 4.62, 5.2, 5.6]) mesh.lathe(x + Math.sin(a) * 12.6, 0, z + Math.cos(a) * 12.6, [[0.9, 0], [1.25, 1.6], [0.95, 4.4], [0.4, 7], [0, 8.4 + Math.sin(a * 9)]], fine(hex("#16302f")), 9);
   shell(at, [-47.6, -44.4, 132.9, 134.6], { z0: [[-47.6, -44.4]], z1: [[-47.6, -44.4]] }, { high: 3.6, paint: hex("#5d8070"), without: ["z0", "z1"] });
+  outside(at, [-47.6, -44.4, 132.9, 134.4], false, 3.62);
+  // The round wall leaves more open than this passage is wide.
+  const front = frame(-46, 132.9, Math.PI);
+  for (const s of [-1, 1] as const) {
+    at.wall(front, s < 0 ? [-2.42, -1.6] : [1.6, 2.42], [0, 4.02], { dado: 1.1, tile: BRICK, paint });
+    at.shade(s < 0 ? [-48.42, -47.6] : [-44.4, -43.58], [132.9, 133.2]);
+  }
+  at.panel(front, [-1.6, 1.6], [3.5, 4.02], 0, plain(at, paint));
+  at.border(front, [-1.6, 1.6], [0, 3.5], [0, 0.09], 0.13, fine(TINT.steelPale), false);
   cross(at, frame(-46, 132.75, Math.PI), 4.3, 0.36, 0.12);
 }
 

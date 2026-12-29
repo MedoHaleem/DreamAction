@@ -14,7 +14,7 @@ import { type AiDiagnostics, type Foe, type FoeName, type Level, moodOf, STAND, 
 /** Every kind of blow against every kind of nightmare. What a blow does is one table, and here it is read back from the outside. */
 
 const NAMES = Object.keys(BLOWS) as BlowName[];
-const CARDS: BlowName[] = ["stand", "slam", "lightning", "shock", "pulse", "nova"];
+const CARDS: BlowName[] = ["stand", "slam", "lightning", "shock", "pulse", "nova", "double", "moon", "light", "web", "flung", "wool", "bell", "crane", "star", "kite", "chime"];
 
 /** One nightmare alone in a room, coming on. */
 function meet(who: FoeName): { w: World; foe: Foe } {
@@ -61,7 +61,7 @@ describe("a blow", () => {
   test("makes it reel as its row says", () => {
     const mood = (who: FoeName, name: BlowName, was: Foe["mood"], hit = {}): string => after(who, name, hit, { mood: was }).foe.mood;
     const always = NAMES.filter((name) => BLOWS[name].reels === "always");
-    expect(always).toEqual(["stand", "slam", "lightning", "shock", "nova", "mass"]);
+    expect(always).toEqual(["stand", "slam", "lightning", "shock", "nova", "double", "moon", "web", "wool", "jolt", "bell", "crane", "star", "kite", "chime", "mass"]);
     for (const name of always) expect([mood("intruder", name, "lunge"), mood("pursuer", name, "chase")], name).toEqual(["stagger", "stagger"]);
     expect([mood("intruder", "pulse", "lunge"), mood("pursuer", "pulse", "chase")]).toEqual(["stagger", "chase"]);
     expect([mood("intruder", "burst", "windup"), mood("intruder", "burst", "lunge"), mood("pursuer", "burst", "chase")]).toEqual(["stagger", "lunge", "chase"]);

@@ -3,6 +3,7 @@ import { bell } from "./bell";
 import { blank } from "./blank";
 import { blister } from "./blister";
 import { chair } from "./chair";
+import { chimekeeper } from "./chimekeeper";
 import { cistern } from "./cistern";
 import { conductor } from "./conductor";
 import { crab } from "./crab";
@@ -64,7 +65,7 @@ export const FOES: Readonly<Record<FoeName, FoeKind>> = {
   conductor, trunk, blank, hound, queuer, blister, washing, dish, cuckoo, winder, crab, lampeel, tin_hussar,
   stoker, chair, wrongname, cistern, bell, leviathan, marionette,
   metronome, horn, harp, drum, masque, organ, scream,
-  sleeper,
+  sleeper, chimekeeper,
   porter, kite, pestle, weathercock, sandglass, diver, nestdoll, lustre, doorway,
   tucked, warder, tallow, eyewall, latchjaw, rocker, wheezer, stitcher, wellwalker, mourner,
   phoropter, sootling, earhorn, locket, clacker, swaddler, cloche, formalin, confessor, crone,

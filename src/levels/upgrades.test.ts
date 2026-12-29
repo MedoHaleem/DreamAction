@@ -50,13 +50,13 @@ const arm = (w: World, weapon: (typeof WEAPON_NAMES)[number]): void => {
 };
 
 describe("upgrade definitions and rolling", () => {
-  test("defines all 12 upgrades (6 weapons + 6 spells) with existing art files", () => {
-    expect(UPGRADE_IDS).toHaveLength(12);
-    expect(new Set(UPGRADE_IDS).size).toBe(12);
+  test("defines all 24 upgrades (6 weapons + 18 cards) with existing art files", () => {
+    expect(UPGRADE_IDS).toHaveLength(24);
+    expect(new Set(UPGRADE_IDS).size).toBe(24);
     const weapons = UPGRADE_IDS.filter((id) => UPGRADES[id].kind === "weapon");
     const spells = UPGRADE_IDS.filter((id) => UPGRADES[id].kind === "spell");
     expect(weapons).toHaveLength(6);
-    expect(spells).toHaveLength(6);
+    expect(spells).toHaveLength(18);
     for (const id of UPGRADE_IDS) {
       const def = UPGRADES[id];
       expect(def.id).toBe(id);
@@ -127,6 +127,17 @@ describe("section transition 3-card picker and retry preservation", () => {
 
     advance(w, press({ ahead: 1 }));
     expect(w.time).toBeGreaterThan(pausedTime);
+  });
+
+  test("createWorld lays the cards out again that a closed page left on the table", () => {
+    const w = createWorld(plain(), { part: 1, upgrades: ["lamplighter"], choices: ["sight", "toy"] });
+    run(w, { ahead: 1 }, 1);
+    expect([w.time, w.pendingChoices]).toEqual([0, ["sight", "toy"]]);
+    expect(chooseUpgrade(w, "toy")).toBe(true);
+    run(w, { ahead: 1 }, 1);
+    expect(w.time).toBeGreaterThan(0);
+    expect([...w.upgrades]).toEqual(["lamplighter", "toy"]);
+    expect(createWorld(plain(), { part: 1, choices: [] }).pendingChoices).toBeNull();
   });
 
   test("createWorld accepts upgrades for part retries and grantUpgrade refills held weapon mag", () => {

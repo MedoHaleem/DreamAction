@@ -3,11 +3,11 @@ import { kindOf } from "../bars";
 import { deal, fell } from "../blows";
 import { hurries, type Sandglass } from "../foes/sandglass";
 import { into } from "../ground";
-import { type Bolt, clamp, type Foe, headingTo, hurt, inZone, layZone, moodOf, type Pose, smooth, type Spot, turnTo, type World } from "../world";
+import { type Bolt, clamp, FETCHES, type Foe, headingTo, hurt, inZone, isLeftBy, layZone, moodOf, type Pose, smooth, type Spot, turnTo, type World } from "../world";
 import { HURRY, isDone, isOn, say, ticked } from "./stairwell-beat";
 import { target } from "./stairwell-behind-rules";
 import { at, DEG } from "./stairwell-plan";
-import { BUTTRESS, BUTTRESSES, CLAW, CLAWS, CRADLE, cradleAt, ESCAPEMENT, GUST, LIFT, OUT, PIN, PINS, QUICK, SISTER, SPOKES } from "./stairwell-under-plan";
+import { BUTTRESS, BUTTRESSES, CLAW, CLAWS, CRADLE, cradleAt, ESCAPEMENT, GUST, LIFT, OUT, PIN, PINS, QUICK, SISTER, SPOKES, TOP_SILL } from "./stairwell-under-plan";
 import { S } from "./stairwell-way";
 
 /** What moves outside the tower and under its dial: the wind, the long hand, bars of shadow, the little sister, the anchor and its wheel, and the last lift. */
@@ -70,6 +70,8 @@ export function placeUnder(w: World, under: Under): void {
   set("cradle", cradleAt(Math.min(CRADLE.beats, ticked(under.cradle ?? 0)) * CRADLE.step));
   set("sister", { ...sisterAt(under.out), turn: SISTER.deg * DEG });
   set("escapement", { turn: under.wheel * DEG });
+  if (under.lift >= 1) w.off.delete(TOP_SILL);
+  else w.off.add(TOP_SILL);
   set("lift", { y: LIFT.y + (LIFT.top - LIFT.y) * smooth(0, 1, under.lift) });
 }
 
@@ -240,6 +242,8 @@ function lift(w: World, under: Under, dt: number): void {
     if (w.hero.on?.mover !== "lift" || Math.hypot(w.hero.x - LIFT.x, w.hero.z - LIFT.z) > 1.1) return;
     say(w, "lift-starts", LIFT, 1.2);
   }
+  // Whoever has stepped off again as it set off is fetched.
+  if (isLeftBy(w, ["lift"], LIFT, { ...LIFT, y: LIFT.top })) return void (under.lift = Math.max(0, under.lift - (dt / LIFT.seconds) * FETCHES));
   under.lift = Math.min(1, under.lift + dt / LIFT.seconds);
   if (under.lift < 1) return;
   say(w, "lift-stops", { ...LIFT, y: LIFT.top }, 1.1);

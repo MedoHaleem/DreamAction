@@ -112,6 +112,114 @@
       "baseName": "Collapse",
       "aspect_ratio": "3:4",
       "prompt": "Museum-grade thick impasto oil painting on canvas in Van Gogh's Starry Night dream aesthetic, expressive swirling directional oil brushstrokes with luminous sculptural paint ridges, rich palette of Prussian blue, ultramarine, deep abyssal indigo, blazing cadmium yellow, luminous hammered gold, radiant royal violet, and incandescent starlight white with no flat black except the dramatic singularity core itself. Vertical 3:4 full-bleed portrait composition with the colossal focal singularity filling the upper-middle 70 percent and calmer swirling indigo-violet brushwork near the bottom edge. Subject: a dramatic pitch-black celestial singularity black-hole sphere suspended in the starry sky, encircled by a tilted blazing Van Gogh golden-and-violet starry accretion disk and luminous double-ring supernova shockwave; immense swirling gravitational eddies violently pull glowing cosmic stardust, painted debris shards, and small shadowy nightmare silhouettes inward toward the horizon as a brilliant golden double-ring explosion erupts around it. Full-bleed edge to edge, no text, no letters, no numbers, no logos, no UI, no card frames, no borders, no watermarks."
+    },
+    {
+      "id": "walker",
+      "stem": "upgrade_walker",
+      "kind": "spell",
+      "name": "Company of Sleepers",
+      "baseName": "Sleepwalker",
+      "aspect_ratio": "3:4",
+      "prompt": "Museum-grade thick impasto oil painting on canvas in Van Gogh's Starry Night dream aesthetic, expressive swirling directional oil brushstrokes with luminous sculptural paint ridges, rich palette of Prussian blue, ultramarine, deep cobalt night sky, luminous cadmium yellow, hammered antique gold, soft moonlit silver accents, with no flat black. Vertical 3:4 full-bleed portrait composition with the bold focal subject filling the upper-middle 70 percent and calmer swirling dark cobalt brushwork near the bottom edge. Subject: TWO sleepwalking doubles made entirely of blazing golden starlight, in long coats and fedoras, arms stretched out before them, walk away from each other to the left and to the right through a swirling night; crowds of hooded violet shadow nightmares without legs, with small ember-red eyes chase after both of them; the left double is just bursting into a huge radiant golden star nova that throws them back. Small between the two doubles, unseen, the Banisher, a man in a long belted deep-blue trench coat and navy fedora with a gold band, face hidden in shadow, stands calm in dark blue shadow. Gold light belongs only to the hero's magic, ember red only to the threats. Full-bleed edge to edge, no text, no letters, no numbers, no logos, no UI, no card frames, no borders, no watermarks."
+    },
+    {
+      "id": "moon",
+      "stem": "upgrade_moon",
+      "kind": "spell",
+      "name": "Full Moon",
+      "baseName": "Moonstep",
+      "aspect_ratio": "3:4",
+      "prompt": "Museum-grade thick impasto oil painting on canvas in Van Gogh's Starry Night dream aesthetic, expressive swirling directional oil brushstrokes with luminous sculptural paint ridges, rich palette of Prussian blue, ultramarine, deep cobalt night sky, luminous cadmium yellow, hammered antique gold, tarnished lunar silver accents, with no flat black. Vertical 3:4 full-bleed portrait composition with the bold focal subject filling the upper-middle 70 percent and calmer swirling dark cobalt brushwork near the bottom edge. Subject: one colossal glowing silver-gold full moon stands upright on the ground like a round open gate, ringed by blazing halos, and the Banisher, a man in a long belted deep-blue trench coat and navy fedora with a gold band, face hidden in shadow, leaps out of it towards the viewer with his coat flying; a wide ring of moonlight bursts from under his boots and flings several hooded violet shadow nightmares without legs, with small ember-red eyes away; far behind him a second, smaller round moon gate still stands open, joined to the first by two crossing ribbons of golden light. Gold light belongs only to the hero's magic, ember red only to the threats. Full-bleed edge to edge, no text, no letters, no numbers, no logos, no UI, no card frames, no borders, no watermarks."
+    },
+    {
+      "id": "thread",
+      "stem": "upgrade_thread",
+      "kind": "spell",
+      "name": "Woven Fate",
+      "baseName": "Golden Thread",
+      "aspect_ratio": "3:4",
+      "prompt": "Museum-grade thick impasto oil painting on canvas in Van Gogh's Starry Night dream aesthetic, expressive swirling directional oil brushstrokes with luminous sculptural paint ridges, rich palette of Prussian blue, ultramarine, deep cobalt night sky, luminous cadmium yellow, hammered antique gold, brilliant glowing golden threads, with no flat black. Vertical 3:4 full-bleed portrait composition with the bold focal subject filling the upper-middle 70 percent and calmer swirling dark cobalt brushwork near the bottom edge. Subject: a whole great tapestry of blazing golden threads fills the night sky, woven through seven hooded violet shadow nightmares without legs, with small ember-red eyes and binding them all into one shining star-shaped web; one of them bursts into gold light and a bright shock runs along every thread to all the others, their chests flashing. In the lower middle, seen from behind, the Banisher, a man in a long belted deep-blue trench coat and navy fedora with a gold band, face hidden in shadow, pulls the threads tight with both raised hands. Gold light belongs only to the hero's magic, ember red only to the threats. Full-bleed edge to edge, no text, no letters, no numbers, no logos, no UI, no card frames, no borders, no watermarks."
+    },
+    {
+      "id": "catcher",
+      "stem": "upgrade_catcher",
+      "kind": "spell",
+      "name": "Web of Dawn",
+      "baseName": "Dreamcatcher",
+      "aspect_ratio": "3:4",
+      "prompt": "Museum-grade thick impasto oil painting on canvas in Van Gogh's Starry Night dream aesthetic, expressive swirling directional oil brushstrokes with luminous sculptural paint ridges, rich palette of Prussian blue, ultramarine, deep cobalt night sky, luminous cadmium yellow, hammered antique gold, dawn rose, pale feather white and turquoise accents, with no flat black. Vertical 3:4 full-bleed portrait composition with the bold focal subject filling the upper-middle 70 percent and calmer swirling dark cobalt brushwork near the bottom edge. Subject: a gigantic dreamcatcher as wide as the sky, a triple hoop of blazing gold with a dense web of shining strings and star knots, long white and turquoise feathers streaming, with a rose-gold sunrise glowing through its middle; a storm of ember-red bolts breaks on it and flies back outwards as a fan of many golden comets; two hooded violet shadow nightmares without legs, with small ember-red eyes are flung back by it. Below it, seen from behind and small, stands the Banisher, a man in a long belted deep-blue trench coat and navy fedora with a gold band, face hidden in shadow, with his left hand held up. Gold light belongs only to the hero's magic, ember red only to the threats. Full-bleed edge to edge, no text, no letters, no numbers, no logos, no UI, no card frames, no borders, no watermarks."
+    },
+    {
+      "id": "lamp",
+      "stem": "upgrade_lamp",
+      "kind": "spell",
+      "name": "Every Light On",
+      "baseName": "Leave the Light On",
+      "aspect_ratio": "3:4",
+      "prompt": "Museum-grade thick impasto oil painting on canvas in Van Gogh's Starry Night dream aesthetic, expressive swirling directional oil brushstrokes with luminous sculptural paint ridges, rich palette of Prussian blue, ultramarine, deep cobalt night sky, luminous cadmium yellow, hammered antique gold, warm honey-amber lamplight, with no flat black. Vertical 3:4 full-bleed portrait composition with the bold focal subject filling the upper-middle 70 percent and calmer swirling dark cobalt brushwork near the bottom edge. Subject: one magnificent tall old cast-iron street lamp with a crown of three blazing lanterns stands in the middle of a dark square and throws TWO mighty solid beams of golden light in opposite directions, left and right, like a lighthouse; hooded violet shadow nightmares without legs, with small ember-red eyes dissolve into smoke in both beams with bright amber cracks on their chests; all around the square the windows of dark houses light up warm gold one after another. At the foot of the lamp, in a circle of healing golden light, stands the Banisher, a man in a long belted deep-blue trench coat and navy fedora with a gold band, face hidden in shadow, at rest. Gold light belongs only to the hero's magic, ember red only to the threats. Full-bleed edge to edge, no text, no letters, no numbers, no logos, no UI, no card frames, no borders, no watermarks."
+    },
+    {
+      "id": "sheep",
+      "stem": "upgrade_sheep",
+      "kind": "spell",
+      "name": "The Endless Flock",
+      "baseName": "Counting Sheep",
+      "aspect_ratio": "3:4",
+      "prompt": "Museum-grade thick impasto oil painting on canvas in Van Gogh's Starry Night dream aesthetic, expressive swirling directional oil brushstrokes with luminous sculptural paint ridges, rich palette of Prussian blue, ultramarine, deep cobalt night sky, luminous cadmium yellow, hammered antique gold, creamy moonlit white wool, with no flat black. Vertical 3:4 full-bleed portrait composition with the bold focal subject filling the upper-middle 70 percent and calmer swirling dark cobalt brushwork near the bottom edge. Subject: one gigantic majestic ram made of thick swirling white and gold cloud, with huge curled golden horns, a dark face and a great golden bell, charges straight at the viewer at the head of an endless river of cloud sheep that pours down out of the starry sky; hooded violet shadow nightmares without legs, with small ember-red eyes are bowled over on both sides and sink down asleep; golden stars and shockwaves fly from the ram's hooves. Playful, powerful and dreamlike. Gold light belongs only to the hero's magic, ember red only to the threats. Full-bleed edge to edge, no text, no letters, no numbers, no logos, no UI, no card frames, no borders, no watermarks."
+    },
+    {
+      "id": "minutes",
+      "stem": "upgrade_minutes",
+      "kind": "spell",
+      "name": "Another Hour",
+      "baseName": "Five More Minutes",
+      "aspect_ratio": "3:4",
+      "prompt": "Museum-grade thick impasto oil painting on canvas in Van Gogh's Starry Night dream aesthetic, expressive swirling directional oil brushstrokes with luminous sculptural paint ridges, rich palette of Prussian blue, ultramarine, deep cobalt night sky, luminous cadmium yellow, hammered antique gold, old brass and pale moonlight accents, with no flat black. Vertical 3:4 full-bleed portrait composition with the bold focal subject filling the upper-middle 70 percent and calmer swirling dark cobalt brushwork near the bottom edge. Subject: a colossal old brass alarm clock with two ringing bells fills the night sky, its hands racing backwards so fast that they drag a whole whirlpool of glowing gold brushstrokes; out of the whirlpool steps the Banisher, a man in a long belted deep-blue trench coat and navy fedora with a gold band, face hidden in shadow, strong and whole, two loaded brass revolvers shining in his hands, followed by a long row of transparent golden after-images of himself; where he stood a moment ago, on the right, a round burst of golden light throws two hooded violet shadow nightmares without legs, with small ember-red eyes backwards. The clock face has plain strokes in place of numerals. Gold light belongs only to the hero's magic, ember red only to the threats. Full-bleed edge to edge, no text, no letters, no numbers, no logos, no UI, no card frames, no borders, no watermarks."
+    },
+    {
+      "id": "cranes",
+      "stem": "upgrade_cranes",
+      "kind": "spell",
+      "name": "A Thousand Cranes",
+      "baseName": "Paper Cranes",
+      "aspect_ratio": "3:4",
+      "prompt": "Museum-grade thick impasto oil painting on canvas in Van Gogh's Starry Night dream aesthetic, expressive swirling directional oil brushstrokes with luminous sculptural paint ridges, rich palette of Prussian blue, ultramarine, deep cobalt night sky, luminous cadmium yellow, hammered antique gold, crisp folded cream paper white, with no flat black. Vertical 3:4 full-bleed portrait composition with the bold focal subject filling the upper-middle 70 percent and calmer swirling dark cobalt brushwork near the bottom edge. Subject: an enormous storm of glowing origami paper cranes folded from golden and cream paper spirals up around the Banisher, a man in a long belted deep-blue trench coat and navy fedora with a gold band, face hidden in shadow, who stands small in the middle seen from behind with both arms spread; the cranes form two crossing rings of light, and some dive down and strike hooded violet shadow nightmares without legs, with small ember-red eyes on all sides with golden bursts, while others already curve back to the ring. Gold light belongs only to the hero's magic, ember red only to the threats. Full-bleed edge to edge, no text, no letters, no numbers, no logos, no UI, no card frames, no borders, no watermarks."
+    },
+    {
+      "id": "wish",
+      "stem": "upgrade_wish",
+      "kind": "spell",
+      "name": "Three Wishes",
+      "baseName": "Make a Wish",
+      "aspect_ratio": "3:4",
+      "prompt": "Museum-grade thick impasto oil painting on canvas in Van Gogh's Starry Night dream aesthetic, expressive swirling directional oil brushstrokes with luminous sculptural paint ridges, rich palette of Prussian blue, ultramarine, deep cobalt night sky, luminous cadmium yellow, hammered antique gold, white-hot starlight and pale silver accents, with no flat black. Vertical 3:4 full-bleed portrait composition with the bold focal subject filling the upper-middle 70 percent and calmer swirling dark cobalt brushwork near the bottom edge. Subject: three blazing shooting stars fall side by side from the swirling night sky, one enormous in the middle and two smaller beside it, with long thick tails of gold and white strokes that sweep across the whole picture; they crash into a towering hooded violet shadow giant without legs, with ember-red eyes, that bursts open with amber light; far below, seen from behind, stands the Banisher, a man in a long belted deep-blue trench coat and navy fedora with a gold band, face hidden in shadow, tiny, his left arm pointing up. Gold light belongs only to the hero's magic, ember red only to the threats. Full-bleed edge to edge, no text, no letters, no numbers, no logos, no UI, no card frames, no borders, no watermarks."
+    },
+    {
+      "id": "kite",
+      "stem": "upgrade_kite",
+      "kind": "spell",
+      "name": "The Dragon Kite",
+      "baseName": "The Kite",
+      "aspect_ratio": "3:4",
+      "prompt": "Museum-grade thick impasto oil painting on canvas in Van Gogh's Starry Night dream aesthetic, expressive swirling directional oil brushstrokes with luminous sculptural paint ridges, rich palette of Prussian blue, ultramarine, deep cobalt night sky, luminous cadmium yellow, hammered antique gold, bright ribbon turquoise accents, with no flat black. Vertical 3:4 full-bleed portrait composition with the bold focal subject filling the upper-middle 70 percent and calmer swirling dark cobalt brushwork near the bottom edge. Subject: a magnificent long dragon kite of golden and turquoise silk with a friendly painted dragon head and a tail of many ribbons winds through the swirling night sky; three hooded violet shadow nightmares without legs, with small ember-red eyes dangle helplessly from the ribbons of its tail, high above the ground, with bright amber cracks on their chests; far below the Banisher, a man in a long belted deep-blue trench coat and navy fedora with a gold band, face hidden in shadow leans back and holds the one taut glowing golden string with both hands. Gold light belongs only to the hero's magic, ember red only to the threats. Full-bleed edge to edge, no text, no letters, no numbers, no logos, no UI, no card frames, no borders, no watermarks."
+    },
+    {
+      "id": "milk",
+      "stem": "upgrade_milk",
+      "kind": "spell",
+      "name": "Milk and Honey",
+      "baseName": "Warm Milk",
+      "aspect_ratio": "3:4",
+      "prompt": "Museum-grade thick impasto oil painting on canvas in Van Gogh's Starry Night dream aesthetic, expressive swirling directional oil brushstrokes with luminous sculptural paint ridges, rich palette of Prussian blue, ultramarine, deep cobalt night sky, luminous cadmium yellow, hammered antique gold, creamy warm white and honey accents, with no flat black. Vertical 3:4 full-bleed portrait composition with the bold focal subject filling the upper-middle 70 percent and calmer swirling dark cobalt brushwork near the bottom edge. Subject: a huge old enamel milk jug of light pours a glowing stream of warm milk and golden honey into a big steaming cup that shines like a full moon on the stone floor; its thick swirling steam rises on all sides and closes into a great protective dome of white and gold strokes; inside the dome stands the Banisher, a man in a long belted deep-blue trench coat and navy fedora with a gold band, face hidden in shadow, at rest, wrapped in a shining second coat of golden light; outside it hooded violet shadow nightmares without legs, with small ember-red eyes shrink back into the blue dark. Tender, safe and mighty. Gold light belongs only to the hero's magic, ember red only to the threats. Full-bleed edge to edge, no text, no letters, no numbers, no logos, no UI, no card frames, no borders, no watermarks."
+    },
+    {
+      "id": "musicbox",
+      "stem": "upgrade_musicbox",
+      "kind": "spell",
+      "name": "The Last Waltz",
+      "baseName": "Music Box",
+      "aspect_ratio": "3:4",
+      "prompt": "Museum-grade thick impasto oil painting on canvas in Van Gogh's Starry Night dream aesthetic, expressive swirling directional oil brushstrokes with luminous sculptural paint ridges, rich palette of Prussian blue, ultramarine, deep cobalt night sky, luminous cadmium yellow, hammered antique gold, soft rose and mother-of-pearl accents, with no flat black. Vertical 3:4 full-bleed portrait composition with the bold focal subject filling the upper-middle 70 percent and calmer swirling dark cobalt brushwork near the bottom edge. Subject: a grand open music box as big as a carousel stands glowing in the night, and on it a couple of dancers made of golden light waltz with flying skirts; wide spiralling ribbons of gold light run out from it like music over a whole ballroom floor, where many hooded violet shadow nightmares without legs, with small ember-red eyes whirl helplessly in pairs with raised arms and swirling robes; a great ring of golden light bursts outwards under them all. In the background the Banisher, a man in a long belted deep-blue trench coat and navy fedora with a gold band, face hidden in shadow tips his hat. Eerie, graceful and grand. Gold light belongs only to the hero's magic, ember red only to the threats. Full-bleed edge to edge, no text, no letters, no numbers, no logos, no UI, no card frames, no borders, no watermarks."
     }
   ]
 }

@@ -1,5 +1,5 @@
 import { fell } from "../blows";
-import { drawIn, flatGap, headingTo, hurt, type Orders, passes } from "../world";
+import { drawIn, FETCHES, flatGap, headingTo, hurt, isLeftBy, type Orders, passes } from "../world";
 import { BAR, barAt, CLOUD, cloudAt, cloudComes, HIGH, KNOT, SPOOL } from "./midnight-above-plan";
 import { isOn, type Midnight, say, stepTarget, type Target } from "./midnight-own";
 import { P } from "./midnight-way";
@@ -33,7 +33,15 @@ function stepCloud(w: Midnight, dt: number): void {
     above.rises = 0;
     say(w, "cloud-rises", CLOUD.way[0]);
   }
-  if (above.rises > CLOUD.seconds) return;
+  const left = isLeftBy(w, ["cloud"], cloudAt(0), cloudAt(CLOUD.seconds));
+  if (above.rises > CLOUD.seconds && !(left && isOn(w, "b-cloud"))) return;
+  if (left) {
+    // It has gone without him: it comes back, and waits.
+    above.rises = Math.min(above.rises, CLOUD.seconds) - dt * FETCHES;
+    Object.assign(movers.cloud!.now, cloudAt(Math.max(0, above.rises)));
+    if (above.rises <= 0) [above.rises, above.boards] = [null, 0];
+    return;
+  }
   above.rises += dt;
   Object.assign(movers.cloud!.now, cloudAt(above.rises));
 }
@@ -87,7 +95,15 @@ function stepBar(w: Midnight, dt: number): void {
     above.lowers = 0;
     say(w, "string-lowers", movers.bar!.now);
   }
-  if (above.lowers > BAR.seconds) return;
+  const left = isLeftBy(w, ["bar"], barAt(0), barAt(BAR.seconds));
+  if (above.lowers > BAR.seconds && !(left && isOn(w, "b-last-string"))) return;
+  if (left) {
+    // It has gone without him: it comes back, and waits.
+    above.lowers = Math.min(above.lowers, BAR.seconds) - dt * FETCHES;
+    Object.assign(movers.bar!.now, barAt(Math.max(0, above.lowers)));
+    if (above.lowers <= 0) [above.lowers, above.holds] = [null, 0];
+    return;
+  }
   if (passes(above.lowers, dt, BAR.seconds)) say(w, "string-lands", movers.bar!.now);
   above.lowers += dt;
   Object.assign(movers.bar!.now, barAt(above.lowers));

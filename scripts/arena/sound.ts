@@ -1,6 +1,6 @@
 import { createNoise, type Sound } from "./noise";
 
-/** The arena's sounds and music. `sound/effects` holds one file per sound, or several with a number, taken in turn at random. */
+/** The arena's sounds and music. `sound/effects` holds one file per sound, or several with a number: taken in turn at random by their name, and one alone by its number. */
 
 const FILES = import.meta.glob<string>("./sound/{effects,music}/*.{mp3,ogg,wav}", { query: "?url", import: "default", eager: true });
 export type Song = "calm" | "fight" | "boss" | "puppet" | "under";
@@ -35,8 +35,8 @@ const STAND_IN: Record<string, Sound> = {
   shot: "shot", hit: "hit", weak: "weak", fall: "fall", stone: "stone", empty: "empty", reload: "reload", dodge: "dodge", windup: "windup", hurt: "hurt", over: "over", loaded: "loaded",
 };
 
-/** Their beats fall together with the picture: they are played exactly as fast as they were made. */
-const STEADY = new Set(["boss-rise"]);
+/** Their beats fall together with the picture, or they are a tune: they are played exactly as fast as they were made. */
+const STEADY = new Set(["boss-rise", "music-box", "music-box-waltz"]);
 /** Seconds that a scene's music may be away from its picture. */
 const PARTS = 0.12;
 
@@ -194,42 +194,6 @@ export function createSounds(tunes?: Partial<Record<Song, Tune>>): Sounds {
         burstNoise(3600, 3.2, 0.075, 0.16, 0);
         return true;
       }
-      case "boss-tell-sweep": {
-        tone("sawtooth", 145, 340, 0.34, 0.11, 0, 0.025);
-        tone("triangle", 290, 580, 0.28, 0.12, 0.02, 0.02);
-        burstNoise(1350, 2.4, 0.28, 0.14, 0.01);
-        return true;
-      }
-      case "boss-tell-leap": {
-        tone("triangle", 320, 155, 0.16, 0.14, 0, 0.012);
-        tone("sine", 240, 720, 0.26, 0.13, 0.12, 0.018);
-        burstNoise(2200, 2.8, 0.22, 0.11, 0.11);
-        return true;
-      }
-      case "boss-tell-cast": {
-        tone("sine", 220, 216, 0.48, 0.14, 0, 0.03);
-        tone("sine", 554.37, 560, 0.44, 0.09, 0.02, 0.025);
-        tone("triangle", 830.61, 822, 0.38, 0.06, 0.04, 0.02);
-        return true;
-      }
-      case "foe-bark-alert": {
-        tone("sawtooth", 210, 130, 0.12, 0.11, 0, 0.008);
-        tone("triangle", 315, 240, 0.1, 0.09, 0.015, 0.006);
-        burstNoise(1600, 2.6, 0.09, 0.1, 0);
-        return true;
-      }
-      case "foe-bark-answer": {
-        tone("triangle", 260, 195, 0.11, 0.1, 0, 0.008);
-        tone("sine", 390, 310, 0.09, 0.07, 0.02, 0.005);
-        burstNoise(1950, 2.4, 0.07, 0.08, 0.01);
-        return true;
-      }
-      case "foe-bark-flank": {
-        burstNoise(2600, 1.9, 0.08, 0.14, 0);
-        burstNoise(1800, 2.2, 0.07, 0.1, 0.045);
-        tone("triangle", 190, 110, 0.06, 0.08, 0.01, 0.004);
-        return true;
-      }
       default:
         return false;
     }
@@ -249,6 +213,8 @@ export function createSounds(tunes?: Partial<Record<Song, Tune>>): Sounds {
         else {
           const name = file.replace(/-\d+$/, "");
           takes.set(name, [...(takes.get(name) ?? []), sound]);
+          // Under its number one take can be asked for alone.
+          if (file !== name) takes.set(file, [sound]);
         }
       } catch (error) {
         console.warn(`${file} cannot be played`, error);

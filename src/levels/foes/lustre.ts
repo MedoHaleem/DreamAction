@@ -438,5 +438,5 @@ export const lustre: FoeKind = {
     if (foe.mood === "lunge") return { act: "volley", t: foe.t };
     return { act: foe.mood !== "held" && isMoving(foe) ? "creep" : "idle", t: null };
   },
-  says: "Do not stand in its light. The chain holds, until somebody shoots the amber.",
+  says: "Keep moving out of its spotlight — shoot the hanging amber crystal to bring the chandelier crashing down.",
 };

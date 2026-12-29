@@ -70,7 +70,7 @@ export class Conversation {
       '<button type="button" class="ghost" data-action="leave"></button></div>' +
       '<p class="talk__line" aria-hidden="true"><span></span><span class="talk__unwritten"></span></p>' +
       '<p class="talk__spoken" role="status"></p>' +
-      '<div class="talk__choices" role="group" aria-label="What to say"></div>' +
+      '<div class="talk__choices" role="group" aria-label="Dialogue choices"></div>' +
       '<button type="button" class="talk__next" data-action="next">Next</button>' +
       "</div>";
     const part = <T extends HTMLElement>(selector: string): T => element.querySelector<T>(selector)!;

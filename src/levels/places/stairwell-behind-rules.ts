@@ -5,9 +5,9 @@ import type { Winder } from "../foes/winder";
 import { kindOf } from "../bars";
 import { isClear, outOf } from "../ground";
 import { isAloft } from "../hits";
-import { type Bolt, clamp, type Foe, headingTo, inZone, layZone, moodOf, type Pose, smooth, type Spot, type World } from "../world";
+import { type Bolt, clamp, FETCHES, type Foe, headingTo, inZone, isLeftBy, layZone, moodOf, type Pose, smooth, type Spot, type World } from "../world";
 import { hasBegun, isDone, isOn, marched, say, ticked } from "./stairwell-beat";
-import { FOUNDRY, GUTTERS, HOURS, LEADS, LOWER, PARADE, placeOf, SACK, STREAM, TUBE, TUBES, TUNE, UPPER } from "./stairwell-behind-plan";
+import { FOUNDRY, GUTTERS, HOURS, LEADS, LOWER, NECK, PARADE, placeOf, SACK, STREAM, TUBE, TUBES, TUNE, UPPER } from "./stairwell-behind-plan";
 import { off, WHEELS } from "./stairwell-plan";
 import { S } from "./stairwell-way";
 
@@ -31,6 +31,8 @@ export interface Works {
   runs: [number, number];
   /** Beats for which the floor of either glass has moved, or null; and who is still buried, and up to when on the clock of the tower. */
   sand: [number | null, number | null];
+  /** The lower one has begun to rise without him, and sinks back until he stands on it. */
+  waits: boolean;
   buried: Map<number, { x: number; z: number; from: number }>;
   /** Degrees of the hands of the lost clock, and how fast they go: 1 is its own pace. */
   lost: number;
@@ -59,7 +61,7 @@ export function createWorks(w: World): Works {
   const past = (beat: string): boolean => isDone(w, beat);
   return {
     next: 0, rung: TUBES.map(() => 99), hearts: TUBES.map(() => null), pair: 0, runs: [99, 99],
-    sand: [past("sinks") ? UPPER.beats : null, past("rises") ? LOWER.beats : null], buried: new Map(), lost: 300, mad: 1,
+    sand: [past("sinks") ? UPPER.beats : null, past("rises") ? LOWER.beats : null], waits: false, buried: new Map(), lost: 300, mad: 1,
     leads: LEADS.map(() => ({ sacks: [], hung: past("weights"), up: past("weights") ? 1 : 0 })), third: 0, blows: 0, struck: null,
   };
 }
@@ -149,12 +151,20 @@ function gutters(w: World, works: Works, beat: boolean, dt: number): void {
   for (const { x, z, hw, hd, pair } of GUTTERS) if (pair === works.pair) layZone(w, null, { x, y: FOUNDRY.y, z }, { kind: "molten", hw: hw - 0.1, hd, turn: 0, warn: MOLTEN.warn, lasts: MOLTEN.lasts, damage: MOLTEN.damage, tall: 0.5 });
 }
 
+/** Whether he stands on the lower sand, but still in the door that he came in by: its lintel would hold him there as the sand rises. */
+const isInDoor = ({ hero }: World): boolean => hero.on?.mover === "sand-b" && hero.x > LOWER.x && Math.abs(hero.z - NECK.to.z) < NECK.hw + 0.3 && Math.hypot(hero.x - LOWER.x, hero.z - LOWER.z) > LOWER.r - 0.4;
 /** The floor of the upper glass sinks, and then that of the lower one rises. What was buried in the first comes out of it. */
 function sands(w: World, works: Works, t: number, on: number): void {
   // The gallery goes round over his head, and is nearer to him at the edge of the sunken sand than the way out: but he is in the glass, and past it.
   if (hasBegun(w, "sinks") && w.hero.y < UPPER.from + 1 && Math.hypot(w.hero.x - UPPER.x, w.hero.z - UPPER.z) < UPPER.r) w.s = Math.max(w.s, S.sinks);
   for (const [i, beat] of (["sinks", "rises"] as const).entries()) {
     if (!hasBegun(w, beat) || works.sand[i] === LOWER.beats + 1) continue;
+    // Whoever is not on the lower sand as it rises could never get on to it again: it sinks back, and waits for him and for the next beat.
+    if (i === 1 && (works.waits ||= works.sand[1] !== null && works.sand[1] < LOWER.beats && (isInDoor(w) || isLeftBy(w, ["sand-b"], { ...LOWER, y: LOWER.from }, { ...LOWER, y: LOWER.to })))) {
+      works.sand[1] = Math.max(0, works.sand[1]! - on * FETCHES);
+      if (works.sand[1] > 0 || w.hero.on?.mover !== "sand-b" || isInDoor(w) || Math.floor(t) === Math.floor(t - on)) continue;
+      works.waits = false;
+    }
     if (works.sand[i] === null) say(w, `sand-${beat}`, w.hero, 1.2);
     // It moves with the beats of the tower.
     works.sand[i] = works.sand[i] === null ? t - Math.floor(t) : Math.min(LOWER.beats + 1, works.sand[i]! + on);
@@ -202,6 +212,12 @@ function weights(w: World, works: Works, dt: number): void {
       lead.sacks = LEADS[i]!.sacks.map((at) => target(w, "sack", at, SACK.r, SACK.health));
     }
     lead.sacks = lead.sacks.filter((sack) => w.bolts.includes(sack) || (say(w, "sack-falls", sack), false));
+    const { x, y, z, lifts } = LEADS[i]!;
+    if (lead.up > 0 && (lead.up < 1 || isOn(w, "weights")) && isLeftBy(w, [`lead-${i}`], { x, y, z }, { x, y: y + lifts, z })) {
+      // It has gone up without him: it comes down again, and waits.
+      lead.up = Math.max(0, lead.up - (dt / 2.6) * FETCHES);
+      continue;
+    }
     if (!lead.hung || lead.sacks.length > 0 || lead.up >= 1 || (lead.up === 0 && w.hero.on?.mover !== `lead-${i}`)) continue;
     if (lead.up === 0) say(w, "lead-rises", LEADS[i]!, 1.2);
     lead.up = Math.min(1, lead.up + dt / 2.6);

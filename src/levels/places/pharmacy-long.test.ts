@@ -1,5 +1,6 @@
 import { describe, expect, test } from "vitest";
 import { footing, isThere } from "../ground";
+import { createPilot, SKILLS, steer } from "../pilot";
 import { advance, createWorld } from "../play";
 import { type Foe, STAND, STEP, type World } from "../world";
 import { pharmacy } from "./pharmacy";
@@ -203,4 +204,12 @@ test("a pan that falls strikes the champion hard, and then the catch rests", () 
   wait(w, 0.05);
   expect(before - foe.health).toBeGreaterThan(CHAMPION.points * 0.45);
   expect(w.own.scales.wait).toBeGreaterThan(CHAMPION.again - 1);
+});
+
+test("the machine that plays finds the slope again when it has come down from the gallery", () => {
+  const w = empty(PART.tops);
+  Object.assign(w.hero, { x: -7.6, y: 0, z: 34.8, was: { x: -7.6, y: 0, z: 34.8 } });
+  const pilot = createPilot(w, SKILLS.good, 1);
+  for (let i = 0; i < 40 * 60 && w.hero.y < RAMP.y - 0.5; i++) advance(w, steer(w, pilot));
+  expect(w.hero.y).toBeGreaterThanOrEqual(RAMP.y - 0.5);
 });

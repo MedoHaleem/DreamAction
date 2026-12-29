@@ -1,12 +1,14 @@
 import { HERO, lookOf, type Orders, type V3 } from "../arena/banisher";
-import { type Spell, SPELLS, UPGRADED_SPELLS } from "../arena/cards";
+import { isNew, isThird, type Spell, SPELLS, UPGRADED_SPELLS } from "../arena/cards";
 import { kindOf, tuneOf } from "./bars";
 import { deal } from "./blows";
 import { castRay, footing, pushOut, walk } from "./ground";
 import { clearBolts, foesInReach, gain } from "./hits";
+import { moveNew, playNew } from "./new-cards";
+import { moveThird, playThird } from "./third-cards";
 import { type AngelUp, type ChainArc, clamp, type CollapseUp, flatGap, type Foe, heal, moodOf, passes, sees, smooth, type Spot, STEP, turnTo, type World } from "./world";
 
-/** The arena's six cards on a ground with heights. Costs and seconds are the arena's. */
+/** The arena's six cards on a ground with heights. Costs and seconds are the arena's. Those that can take their places are in `new-cards.ts` and `third-cards.ts`. */
 
 /** What Embrace costs a boss, which it does not finish unless so little is left. */
 export const BOSS_HUG = 120;
@@ -45,16 +47,28 @@ export function landing(w: World, { yaw, pitch, eye }: Pick<Orders, "yaw" | "pit
 /** Plays a card, if he can pay for it and it has something to do. */
 export function cast(w: World, spell: Spell, orders: Orders): boolean {
   const { hero } = w;
-  if (hero.casting || hero.dodging !== null || hero.leap) return false;
+  if (hero.casting || hero.dodging !== null || hero.leap || !w.hand.includes(spell)) return false;
   const no = (why: "lucidity" | "target" | "busy" | "bound"): boolean => {
     w.events.push({ kind: "fizzle", spell, why });
     return false;
   };
   if (hero.bound > 0 && spell !== "blanket") return no("bound");
-  if (w[spell]) return no("busy");
-  if (hero.lucidity < SPELLS[spell].cost - 1e-6) return no("lucidity");
+  // Through the Full Moon he may also go back, and that is paid for.
+  const back = spell === "moon" && w.moon?.open === true && w.moon.landed;
+  if (w[spell] && !back) return no("busy");
+  if (!back && hero.lucidity < SPELLS[spell].cost - 1e-6) return no("lucidity");
   const own = { t: 0, x: hero.x, y: hero.y, z: hero.z, heading: orders.yaw };
   const up = w.upgrades.has(spell);
+  if (isNew(spell)) {
+    const lands = (): Spot => landing(w, orders);
+    const plays = isThird(spell) ? playThird(w, spell, orders, { lands, wants: (reach, wide) => wanted(w, orders.yaw, reach, wide) }) : playNew(w, spell, orders, lands);
+    if (!plays) return no("target");
+    if (plays !== "free") hero.lucidity = Math.max(0, hero.lucidity - SPELLS[spell].cost);
+    hero.casting = { spell, t: 0 };
+    const { x, y, z } = w[spell]!;
+    w.events.push({ kind: "cast", spell, x, y, z });
+    return true;
+  }
   if (spell === "sight") {
     w.sight = {
       ...own,
@@ -270,6 +284,8 @@ export function moveCards(w: World): void {
     clearBolts(w, s, s.radius, { announce: true, height: 3.5, includeRadius: true });
     if ((s.t += STEP) >= s.lasts) w.sanctuary = null;
   }
+  moveNew(w);
+  moveThird(w);
   const { sight, embrace, angel, stand, blanket, collapse } = w;
   if (sight) {
     const lasts = sight.lasts ?? SPELLS.sight.lasts;

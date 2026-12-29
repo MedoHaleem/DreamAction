@@ -23,6 +23,7 @@ const volley: Plain = {
 };
 
 export const organ: FoeKind = {
+  says: "Five pipes rake across your path — dash forward or back through the chord, then strike its rose.",
   tune: {
     ...PLAIN, heavy: true, ranged: true, tall: 2.8, radius: 0.65, weakRadius: 0.195, health: 180, speed: 1.35,
     rise: 1.22, near: 19, ring: 11, windup: 1.24, lunge: 0.5, lungeSpeed: 0, stops: 0, damage: 13, rest: 2.3, kick: 0.28,

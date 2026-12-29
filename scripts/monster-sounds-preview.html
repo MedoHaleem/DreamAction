@@ -1,0 +1,482 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>DreamAction — Horror Monster Sounds Preview</title>
+    <style>
+      :root {
+        --bg: #08090f;
+        --panel: #11131e;
+        --panel-hi: #181b2a;
+        --border: #262a3f;
+        --text: #ece4d2;
+        --muted: #8f95ae;
+        --crimson: #d63a2f;
+        --crimson-glow: #ff4e3a55;
+        --amber: #e2a44a;
+      }
+      * { box-sizing: border-box; }
+      html, body {
+        margin: 0;
+        min-height: 100%;
+        background: radial-gradient(circle at 50% 0%, #19121a 0%, var(--bg) 55%);
+        color: var(--text);
+        font: 400 14px/1.45 system-ui, -apple-system, Segoe UI, sans-serif;
+      }
+      header {
+        position: sticky;
+        top: 0;
+        z-index: 10;
+        background: #0b0c14e8;
+        backdrop-filter: blur(8px);
+        border-bottom: 1px solid var(--border);
+        padding: 14px 22px;
+        display: flex;
+        flex-wrap: wrap;
+        gap: 14px 22px;
+        align-items: center;
+        justify-content: space-between;
+      }
+      h1 {
+        margin: 0;
+        font-size: 18px;
+        letter-spacing: 0.04em;
+        font-weight: 700;
+      }
+      h1 span {
+        color: var(--muted);
+        font-weight: 400;
+        font-size: 13px;
+        margin-left: 8px;
+      }
+      .controls {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 12px 16px;
+        align-items: center;
+      }
+      .ctrl {
+        display: inline-flex;
+        align-items: center;
+        gap: 7px;
+        font-size: 12px;
+        color: var(--muted);
+      }
+      input[type="range"] {
+        accent-color: var(--crimson);
+        width: 90px;
+      }
+      button {
+        font: inherit;
+        cursor: pointer;
+        border: 1px solid var(--border);
+        border-radius: 6px;
+        background: var(--panel-hi);
+        color: var(--text);
+        padding: 6px 11px;
+        transition: border-color 110ms, background 110ms, transform 70ms, box-shadow 110ms;
+      }
+      button:hover { border-color: #4b5274; background: #202438; }
+      button:active { transform: translateY(1px); }
+      button.primary {
+        background: #3a1418;
+        border-color: #7c282b;
+        color: #ffdcd8;
+      }
+      button.primary:hover { background: #521a20; border-color: var(--crimson); }
+      button.stop { background: #1e1c28; }
+      main {
+        max-width: 1180px;
+        margin: 0 auto;
+        padding: 20px 22px 60px;
+        display: grid;
+        gap: 24px;
+      }
+      .combos {
+        background: var(--panel);
+        border: 1px solid var(--border);
+        border-radius: 10px;
+        padding: 14px 16px;
+      }
+      .combos-head {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        margin-bottom: 10px;
+      }
+      .combos h2, section > h2 {
+        margin: 0;
+        font-size: 13px;
+        text-transform: uppercase;
+        letter-spacing: 0.12em;
+        color: var(--amber);
+      }
+      .combo-row {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 8px;
+      }
+      .section-head {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        margin-bottom: 10px;
+        padding-bottom: 6px;
+        border-bottom: 1px solid var(--border);
+      }
+      .grid {
+        display: grid;
+        grid-template-columns: repeat(auto-fill, minmax(310px, 1fr));
+        gap: 12px;
+      }
+      .card {
+        background: var(--panel);
+        border: 1px solid var(--border);
+        border-radius: 10px;
+        padding: 12px 14px;
+        display: grid;
+        gap: 10px;
+      }
+      .card-top {
+        display: flex;
+        align-items: baseline;
+        justify-content: space-between;
+        gap: 10px;
+      }
+      .family {
+        font-weight: 700;
+        font-size: 15px;
+        font-family: ui-monospace, SFMono-Regular, Consolas, monospace;
+      }
+      .desc {
+        font-size: 12px;
+        color: var(--muted);
+        margin-top: -6px;
+      }
+      .takes {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 7px;
+      }
+      .take {
+        position: relative;
+        overflow: hidden;
+        padding: 6px 12px;
+        font-family: ui-monospace, SFMono-Regular, Consolas, monospace;
+        font-size: 12px;
+        min-width: 72px;
+        text-align: left;
+      }
+      .take .bar {
+        position: absolute;
+        left: 0;
+        bottom: 0;
+        height: 2px;
+        width: 0%;
+        background: var(--crimson);
+        pointer-events: none;
+      }
+      .take.playing {
+        border-color: var(--crimson);
+        background: #2b1318;
+        box-shadow: 0 0 12px var(--crimson-glow);
+      }
+      .take.error {
+        border-color: #ff9c2a;
+        color: #ffcf8a;
+      }
+      .rand {
+        font-size: 11px;
+        padding: 3px 8px;
+        color: var(--amber);
+        border-color: #493822;
+        background: #1b1712;
+      }
+      .rand:hover { border-color: var(--amber); background: #292014; }
+      #status {
+        font-size: 12px;
+        color: var(--muted);
+        font-family: ui-monospace, SFMono-Regular, Consolas, monospace;
+      }
+      #status strong { color: var(--text); }
+    </style>
+  </head>
+  <body>
+    <header>
+      <div>
+        <h1>Horror Monster Sounds <span>45 takes · 17 families</span></h1>
+        <div id="status">Ready · Space replays last sound · Esc stops all</div>
+      </div>
+      <div class="controls">
+        <label class="ctrl">Vol <input id="vol" type="range" min="0" max="1" step="0.02" value="0.9" /><span id="volVal">90%</span></label>
+        <label class="ctrl">Rate <input id="rate" type="range" min="0.6" max="1.2" step="0.02" value="1" /><span id="rateVal">1.00x</span></label>
+        <label class="ctrl"><input id="jitter" type="checkbox" checked /> ±2.5% jitter</label>
+        <button id="playAll" class="primary">Play All (45)</button>
+        <button id="stopAll" class="stop">Stop</button>
+      </div>
+    </header>
+
+    <main>
+      <div class="combos">
+        <div class="combos-head">
+          <h2>In-Combat Stacks (with gunfire &amp; impacts)</h2>
+        </div>
+        <div class="combo-row" id="combos"></div>
+      </div>
+      <div id="sections"></div>
+    </main>
+
+    <script>
+      const BASE = "./arena/sound/effects/";
+
+      const GROUPS = [
+        {
+          title: "Death Screams",
+          families: [
+            { name: "fall", desc: "Monster death screams + wet collapsing carcass (replaces old sparkle chimes)", takes: ["fall-1", "fall-2", "fall-3", "fall-4"] },
+          ],
+        },
+        {
+          title: "Monster Pain (New)",
+          families: [
+            { name: "foe-pain", desc: "Grotesque CC0 inhuman monster pain grunts & recoils (0.34 s cooldown)", takes: ["foe-pain-1", "foe-pain-2", "foe-pain-3", "foe-pain-4"] },
+            { name: "foe-pain-weak", desc: "Hybrid CC0 bone-crack + flesh-rip + recoil into inhuman shriek (0.18 s cooldown)", takes: ["foe-pain-weak-1", "foe-pain-weak-2", "foe-pain-weak-3"] },
+            { name: "boss-pain", desc: "Cavernous boss pain bellows on weak hits, staggers, and piece/bar breaks", takes: ["boss-pain-1", "boss-pain-2", "boss-pain-3"] },
+          ],
+        },
+        {
+          title: "Grunts & Pack Barks (Replaces WebAudio Oscillator Beeps)",
+          families: [
+            { name: "foe-bark-alert", desc: "CC0 wet undead snarls & deep predator threat calls", takes: ["foe-bark-alert-1", "foe-bark-alert-2", "foe-bark-alert-3"] },
+            { name: "foe-bark-answer", desc: "CC0 guttural pack grunts & echoing undead croaks", takes: ["foe-bark-answer-1", "foe-bark-answer-2", "foe-bark-answer-3"] },
+            { name: "foe-bark-flank", desc: "CC0 Alien-style chilling predator hisses + stalking jaw clicks", takes: ["foe-bark-flank-1", "foe-bark-flank-2", "foe-bark-flank-3"] },
+          ],
+        },
+        {
+          title: "Telegraphs, Emergence & Attacks",
+          families: [
+            { name: "windup", desc: "Creepy inhale rising into CC0 monster hiss & undead snarl", takes: ["windup-1", "windup-2", "windup-3"] },
+            { name: "rise", desc: "Shadow emergence: wheezing groan, throat rattle, and bone crack", takes: ["rise-1", "rise-2", "rise-3"] },
+            { name: "slash", desc: "CC0 wet flesh-tearing claw rip + feral predator hiss", takes: ["slash-1", "slash-2", "slash-3"] },
+            { name: "pursuer-charge", desc: "Colossal demonic charge bellow + rattling sub-throat", takes: ["pursuer-charge-1", "pursuer-charge-2"] },
+            { name: "teeth-chatter", desc: "Real CC0 rapid eerie chattering teeth & jaw clacking", takes: ["teeth-chatter-1", "teeth-chatter-2"] },
+            { name: "teeth-bite", desc: "Visceral bone-snapping jaw chomp (real CC0 bone-cracking & fracture foley)", takes: ["teeth-bite-1", "teeth-bite-2"] },
+            { name: "phone-blast", desc: "Telephone-filtered phantom shriek + rotary slam shockwave", takes: ["phone-blast"] },
+          ],
+        },
+        {
+          title: "Boss Attack Tells (Replaces WebAudio Oscillator Sweeps)",
+          families: [
+            { name: "boss-tell-sweep", desc: "Monstrous sweeping snarl + tearing air surge", takes: ["boss-tell-sweep-1", "boss-tell-sweep-2"] },
+            { name: "boss-tell-leap", desc: "Deep crouch-inhale & cavernous threat bellow", takes: ["boss-tell-leap-1", "boss-tell-leap-2"] },
+            { name: "boss-tell-cast", desc: "Eerie ghostly tritone-clustered shriek-wail swell", takes: ["boss-tell-cast-1", "boss-tell-cast-2"] },
+          ],
+        },
+      ];
+
+      const COMBOS = [
+        { label: "Revolver → Flesh Hit → Pain", steps: [["shot-1", 0, 0.9], ["hit-1", 35, 0.95], ["foe-pain", 55, 0.95]] },
+        { label: "Revolver → Weak Shatter → Weak Shriek", steps: [["shot-2", 0, 0.9], ["weak-1", 35, 1.0], ["foe-pain-weak", 65, 1.0]] },
+        { label: "Shotgun → Death Scream", steps: [["crescent-shot-1", 0, 0.9], ["hit-2", 35, 0.9], ["fall", 70, 1.0]] },
+        { label: "Rifle → Weak → Boss Pain Bellow", steps: [["telescope-shot-1", 0, 0.9], ["weak-2", 40, 1.0], ["boss-pain", 80, 1.0]] },
+        { label: "Windup → Slash", steps: [["windup", 0, 1.0], ["slash", 580, 1.0]] },
+        { label: "Teeth Chatter → Bite", steps: [["teeth-chatter", 0, 1.0], ["teeth-bite", 560, 1.0]] },
+        { label: "Alert → Pack Answer → Flank", steps: [["foe-bark-alert", 0, 1.0], ["foe-bark-answer", 460, 0.9], ["foe-bark-flank", 920, 0.85]] },
+        { label: "Boss Leap Tell → Slam", steps: [["boss-tell-leap", 0, 1.0], ["pursuer-slam", 620, 0.95]] },
+      ];
+
+      const volEl = document.getElementById("vol");
+      const volVal = document.getElementById("volVal");
+      const rateEl = document.getElementById("rate");
+      const rateVal = document.getElementById("rateVal");
+      const jitterEl = document.getElementById("jitter");
+      const statusEl = document.getElementById("status");
+
+      const active = new Set();
+      const timers = new Set();
+      const lastTake = new Map();
+      const familyMap = new Map();
+      const buttons = new Map();
+      let lastPlayed = null;
+      let seqAbort = null;
+
+      volEl.oninput = () => { volVal.textContent = `${Math.round(volEl.value * 100)}%`; };
+      rateEl.oninput = () => { rateVal.textContent = `${Number(rateEl.value).toFixed(2)}x`; };
+
+      function pick(name) {
+        const fam = familyMap.get(name);
+        if (!fam) return name;
+        const takes = fam.takes;
+        if (takes.length === 1) return takes[0];
+        const prev = lastTake.get(name) ?? -1;
+        const idx = (prev + 1 + Math.floor(Math.random() * (takes.length - 1))) % takes.length;
+        lastTake.set(name, idx);
+        return takes[idx];
+      }
+
+      function stopAll() {
+        if (seqAbort) { seqAbort.cancelled = true; seqAbort = null; }
+        for (const t of timers) clearTimeout(t);
+        timers.clear();
+        for (const a of active) {
+          a.pause();
+          a.currentTime = 0;
+        }
+        active.clear();
+        for (const btn of buttons.values()) {
+          btn.classList.remove("playing");
+          btn.querySelector(".bar").style.width = "0%";
+        }
+        statusEl.textContent = "Stopped";
+      }
+
+      function playFile(file, gain = 1) {
+        return new Promise((resolve) => {
+          const audio = new Audio(`${BASE}${file}.mp3`);
+          audio.volume = Math.max(0, Math.min(1, Number(volEl.value) * gain));
+          const j = jitterEl.checked ? 1 + (Math.random() - 0.5) * 0.05 : 1;
+          audio.playbackRate = Math.max(0.5, Math.min(2, Number(rateEl.value) * j));
+          active.add(audio);
+          lastPlayed = file;
+
+          const btn = buttons.get(file);
+          const bar = btn?.querySelector(".bar");
+          if (btn) btn.classList.add("playing");
+          statusEl.innerHTML = `Playing <strong>${file}.mp3</strong> (${audio.playbackRate.toFixed(2)}x)`;
+
+          let raf = 0;
+          const tick = () => {
+            if (!active.has(audio)) return;
+            if (bar && audio.duration) bar.style.width = `${Math.min(100, (audio.currentTime / audio.duration) * 100)}%`;
+            raf = requestAnimationFrame(tick);
+          };
+          raf = requestAnimationFrame(tick);
+
+          const done = (err) => {
+            cancelAnimationFrame(raf);
+            active.delete(audio);
+            if (btn) {
+              btn.classList.remove("playing");
+              if (bar) bar.style.width = "0%";
+              if (err) btn.classList.add("error");
+            }
+            resolve();
+          };
+          audio.addEventListener("ended", () => done(false), { once: true });
+          audio.addEventListener("error", () => {
+            statusEl.innerHTML = `Failed to load <strong>${file}.mp3</strong>`;
+            done(true);
+          }, { once: true });
+          audio.play().catch(() => done(true));
+        });
+      }
+
+      async function playSequence(files) {
+        stopAll();
+        const token = { cancelled: false };
+        seqAbort = token;
+        for (const file of files) {
+          if (token.cancelled) break;
+          await playFile(file);
+          if (token.cancelled) break;
+          await new Promise((r) => {
+            const id = setTimeout(() => { timers.delete(id); r(); }, 260);
+            timers.add(id);
+          });
+        }
+        if (seqAbort === token) {
+          seqAbort = null;
+          statusEl.textContent = `Finished sequence (${files.length} files)`;
+        }
+      }
+
+      // Render combos
+      const combosEl = document.getElementById("combos");
+      for (const combo of COMBOS) {
+        const b = document.createElement("button");
+        b.textContent = combo.label;
+        b.onclick = () => {
+          for (const [name, delay, gain] of combo.steps) {
+            const id = setTimeout(() => {
+              timers.delete(id);
+              void playFile(pick(name), gain);
+            }, delay);
+            timers.add(id);
+          }
+        };
+        combosEl.appendChild(b);
+      }
+
+      // Render groups & cards
+      const sectionsEl = document.getElementById("sections");
+      const allFiles = [];
+      for (const group of GROUPS) {
+        const sec = document.createElement("section");
+        const head = document.createElement("div");
+        head.className = "section-head";
+        const h2 = document.createElement("h2");
+        const groupFiles = group.families.flatMap((f) => f.takes);
+        allFiles.push(...groupFiles);
+        h2.textContent = `${group.title} (${groupFiles.length})`;
+        const playGrp = document.createElement("button");
+        playGrp.textContent = "Play Group";
+        playGrp.onclick = () => void playSequence(groupFiles);
+        head.append(h2, playGrp);
+
+        const grid = document.createElement("div");
+        grid.className = "grid";
+
+        for (const fam of group.families) {
+          familyMap.set(fam.name, fam);
+          const card = document.createElement("div");
+          card.className = "card";
+
+          const top = document.createElement("div");
+          top.className = "card-top";
+          const title = document.createElement("div");
+          title.className = "family";
+          title.textContent = fam.name;
+          const rand = document.createElement("button");
+          rand.className = "rand";
+          rand.textContent = fam.takes.length > 1 ? "Random" : "Play";
+          rand.onclick = () => void playFile(pick(fam.name));
+          top.append(title, rand);
+
+          const desc = document.createElement("div");
+          desc.className = "desc";
+          desc.textContent = fam.desc;
+
+          const takes = document.createElement("div");
+          takes.className = "takes";
+          for (const file of fam.takes) {
+            const btn = document.createElement("button");
+            btn.className = "take";
+            btn.innerHTML = `${file.replace(`${fam.name}-`, "#")}<span class="bar"></span>`;
+            if (file === fam.name) btn.innerHTML = `play<span class="bar"></span>`;
+            btn.title = `${file}.mp3`;
+            btn.onclick = () => void playFile(file);
+            buttons.set(file, btn);
+            takes.appendChild(btn);
+          }
+
+          card.append(top, desc, takes);
+          grid.appendChild(card);
+        }
+
+        sec.append(head, grid);
+        sectionsEl.appendChild(sec);
+      }
+
+      document.getElementById("playAll").onclick = () => void playSequence(allFiles);
+      document.getElementById("stopAll").onclick = stopAll;
+      window.addEventListener("keydown", (e) => {
+        if (e.code === "Escape") stopAll();
+        if (e.code === "Space" && lastPlayed && document.activeElement?.tagName !== "BUTTON") {
+          e.preventDefault();
+          void playFile(lastPlayed);
+        }
+      });
+    </script>
+  </body>
+</html>

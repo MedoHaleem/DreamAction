@@ -298,25 +298,12 @@ def effect(name, loud, count=1, rate=128, top=-1.6):
     return add
 
 
-# Gun & bullet-impact effects (shot, crescent-shot, telescope-shot, nightlight-shot,
-# toy-shot, toy-burst, cluster-pop, mirror-shot, mirror-bounce, constellation-arc,
-# hit, weak, stone, armor-deflect, empty, weapon-switch, and all weapon reloads)
-# live in guns_ballistic.py, guns_arcane.py, and impacts.py and are registered below.
-
-
-@effect("fall", -15.5, 2)
-def fall(i, rng):
-    dur = 1.4
-    p = (1, 0.9)[i]
-    boom = lp(hit("drums", (29.96, 50.53)[i], 1.0, 0.8 * p), 420)
-    sub = drop(0.7, 95 * p, 38 * p, 0.35) * decay(0.7, 0.2, 0.002)
-    breath = sweep(noise(rng, dur), curve(dur, (0, 1500), (0.25, 900), (dur, 260)), 0.9)
-    breath *= curve(dur, (0, 0.1), (0.09, 1), (0.35, 0.5), (0.9, 0.08), (dur, 0))
-    low = sat(mix(dur, (0.8, boom), (0.7, along(sub, boom))), 1.6) * decay(dur, 0.35)
-    burst = bp(noise(rng, 0.12), 700, 5000) * decay(0.12, 0.02)
-    gold = sparkle(rng, dur, 34, 0.03, 0.85, 1900, 7000, 0.16)
-    chord = sum(ring(dur, f * (1, 1.122)[i], 0.35) for f in (1174.7, 1480, 1760, 2349.3))
-    return mix(dur, (0.7, low), (0.3, small(low, 4) * decay(dur, 0.12)), (0.55, unit(breath)), (0.4, unit(burst)), (0.45, gold), (0.2, unit(chord), 0.03))
+# Gun, bullet-impact & horror-monster effects (shot, crescent-shot, telescope-shot,
+# nightlight-shot, toy-shot, toy-burst, cluster-pop, mirror-shot, mirror-bounce,
+# constellation-arc, hit, weak, stone, armor-deflect, empty, weapon-switch, reloads,
+# fall, foe-pain, foe-pain-weak, boss-pain, foe-bark-*, windup, rise, slash,
+# pursuer-charge, teeth-chatter, teeth-bite, phone-blast, boss-tell-*)
+# live in guns_ballistic.py, guns_arcane.py, impacts.py, and monsters.py and are registered below.
 
 
 def click(rng, f, dur=0.06, tau=0.004):
@@ -348,46 +335,6 @@ def hurt(i, rng):
     return mix(dur, (0.8, y), (0.7, small(y, 4) * decay(dur, 0.12)), (0.03, ear)) * out_fade(int(dur * SR), 0.25)
 
 
-@effect("windup", -18)
-def windup(i, rng):
-    dur = 0.6
-    up = np.linspace(0, 1, int(dur * SR))
-    f = 95 * 2 ** (1.9 * up**1.4)
-    # Two rough tones a tritone apart, trembling faster and faster.
-    voice = np.tanh(3 * tone(f)) + 0.7 * np.tanh(3 * tone(f * 1.414))
-    shake = 0.6 + 0.4 * tone(9 + 22 * up)
-    hiss = sweep(noise(rng, dur), 400 * 2 ** (3.2 * up), 2.2)
-    beast = span("growl", 47.5, dur, 1.2)
-    grow = curve(dur, (0, 0), (0.003, 0.13), (0.3, 0.42), (0.55, 1), (0.585, 1), (dur, 0))
-    return sat((0.4 * lp(voice, 2200) * shake + 0.5 * unit(hiss) + 0.35 * beast) * grow, 1.5)
-
-
-@effect("slash", -17)
-def slash(i, rng):
-    dur = 0.3
-    y = np.zeros(int(dur * SR))
-    # Four claws, one just behind the other.
-    for n in range(4):
-        d = 0.21
-        air = sweep(noise(rng, d), curve(d, (0, 900 + 250 * n), (0.07, 3600 + 500 * n), (d, 800)), 2.4)
-        rag = 0.45 + 0.55 * (lp(noise(rng, d), 70 + 20 * n) > 0)
-        y += mix(dur, (0.8, unit(air * lp(rag, 400) * curve(d, (0, 0), (0.003, 0.2), (0.055, 1), (0.11, 0.45), (d, 0))), 0.022 * n))
-    low = sweep(noise(rng, dur), curve(dur, (0, 250), (0.1, 700), (dur, 180)), 1.2) * curve(dur, (0, 0), (0.08, 1), (dur, 0))
-    return sat(unit(y) + 0.6 * unit(low), 1.6)
-
-
-@effect("rise", -18.5)
-def rise(i, rng):
-    dur = 1.0
-    env = curve(dur, (0, 0), (0.003, 0.15), (0.45, 0.6), (0.72, 1), (0.82, 0.6), (dur, 0))
-    ground = lp(noise(rng, dur), 130, 2)
-    beast = lp(span("growl", 2.2, dur, 0.8), 900)
-    moan = np.tanh(2 * tone(curve(dur, (0, 48), (0.75, 98), (dur, 88))))
-    breath = sweep(noise(rng, dur), curve(dur, (0, 220), (0.75, 1300), (dur, 600)), 1.5)
-    stones = rubble(rng, dur, 46, 0.02, 0.85)
-    return sat(mix(dur, (0.6, unit(ground)), (0.5, beast), (0.35, moan), (0.7, unit(breath))) * env + 0.6 * stones * (0.35 + 0.65 * env), 1.4) * out_fade(int(dur * SR), 0.15)
-
-
 @effect("step", -30, 4)
 def step(i, rng):
     dur = 0.17
@@ -416,49 +363,6 @@ def phone_ring(i, rng):
     return sat(0.8 * unit(y) + 0.35 * unit(body), 1.8) * curve(dur, (0, 0.7), (0.6, 1), (0.8, 1), (dur, 0))
 
 
-@effect("phone-blast", -13)
-def phone_blast(i, rng):
-    dur = 1.3
-    boom = hit("drums", 2.89, 1.0, 0.95)
-    sub = drop(0.8, 140, 36, 0.4) * decay(0.8, 0.22, 0.002)
-    bells = ring(dur, 740, 0.35, GONG) + ring(dur, 1046, 0.3, GONG)
-    tremble = 0.65 + 0.35 * np.sin(2 * np.pi * 21 * T(dur))
-    wave = sweep(noise(rng, dur), curve(dur, (0, 4200), (0.25, 1500), (dur, 220)), 1.6) * curve(dur, (0, 0.3), (0.05, 1), (0.5, 0.3), (dur, 0))
-    slam = hit("phone", 81.87, 0.3, 0.8)
-    return sat(mix(dur, (0.7, boom), (0.7, along(sub, boom)), (0.4, unit(bells) * tremble), (0.55, unit(wave)), (0.3, slam)), 2.0) * out_fade(int(dur * SR), 0.5)
-
-
-CLACKS = (57.99, 53.99, 66.24, 107.62, 107.87, 58.49)
-
-
-def tooth(rng, n, p=1.0):
-    bone = hit("growl", CLACKS[n % 6], 0.07, 1.5 * p)
-    return unit(hp(bone, 500) * decay(0.07, 0.016, 0.0002) + 0.6 * click(rng, 1500 * p, 0.07, 0.0035))
-
-
-@effect("teeth-chatter", -21)
-def teeth_chatter(i, rng):
-    dur = 0.6
-    y = np.zeros(int(dur * SR))
-    at = 0.0
-    n = 0
-    while at < 0.52:
-        y += mix(dur, (rng.uniform(0.55, 1), tooth(rng, n, rng.uniform(0.85, 1.2)), at), (0.25, tooth(rng, n + 3, 1.5), at + 0.009))
-        at += rng.uniform(0.026, 0.05)
-        n += 1
-    return y
-
-
-@effect("teeth-bite", -16)
-def teeth_bite(i, rng):
-    dur = 0.4
-    jaw = lp(hit("punch", 24.77, 0.3, 0.8), 1500)
-    thump = drop(0.25, 150, 55, 0.12) * decay(0.25, 0.06, 0.001)
-    y = mix(dur, (0.8, tooth(rng, 0, 0.75)), (0.6, tooth(rng, 2, 0.95), 0.007), (0.5, tooth(rng, 3, 0.6), 0.016), (0.7, jaw), (0.6, thump))
-    crunch = rubble(rng, dur, 26, 0.01, 0.17, 900, 4200)
-    return sat(y + 0.4 * crunch, 2.0)
-
-
 @effect("pursuer-step", -17, 2)
 def pursuer_step(i, rng):
     dur = 0.8
@@ -468,19 +372,6 @@ def pursuer_step(i, rng):
     weight = lp(hit("metal", (13.65, 31.65)[i], 0.6, 0.8 * p), 900)
     low = mix(dur, (0.8, foot * decay(dur, 0.25)), (0.6, along(sub, foot)))
     return sat(mix(dur, (0.8, low), (0.7, small(low) * decay(dur, 0.16)), (0.35, weight), (0.35, rubble(rng, dur, 26, 0.02, 0.45, 250, 1800))), 1.8) * out_fade(int(dur * SR), 0.35)
-
-
-@effect("pursuer-charge", -13.5)
-def pursuer_charge(i, rng):
-    dur = 1.0
-    t = T(dur)
-    beast = span("growl", 84, dur, 0.62) + 0.7 * span("growl", 93, dur, 0.45)
-    f = curve(dur, (0, 55), (0.35, 92), (0.75, 84), (dur, 50)) * (1 + 0.03 * lp(rng.normal(size=len(t)) * 6, 25))
-    chest = np.tanh(4 * tone(f)) + 0.6 * np.tanh(4 * tone(f * 1.335))
-    rasp = sweep(noise(rng, dur), curve(dur, (0, 350), (0.35, 1300), (dur, 380)), 1.4)
-    rattle = 0.55 + 0.45 * np.sign(tone(curve(dur, (0, 24), (0.4, 38), (dur, 22))))
-    y = 0.5 * unit(beast) + 0.4 * lp(chest, 1600) * lp(rattle, 250) + 0.4 * small(chest, 3, 250, 1500) * lp(rattle, 250) + 0.9 * unit(rasp) * lp(rattle, 300)
-    return sat(y * curve(dur, (0, 0), (0.003, 0.3), (0.28, 1), (0.7, 0.85), (dur, 0)), 2.4)
 
 
 @effect("pursuer-slam", -9.5, rate=160)
@@ -1625,8 +1516,10 @@ def _register_plugins():
     import guns_arcane
     import guns_ballistic
     import impacts
+    import monsters
+    import musicbox
 
-    for mod in (guns_ballistic, guns_arcane, impacts):
+    for mod in (guns_ballistic, guns_arcane, impacts, monsters, musicbox):
         mod.register(api)
 
 

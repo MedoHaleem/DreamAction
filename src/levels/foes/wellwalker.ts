@@ -28,7 +28,7 @@ function swallow(w: World, foe: Foe<Pit>, dt: number): void {
 }
 
 export const wellwalker: FoeKind = {
-  says: "The bucket went down dry. What pulled the rope back up was not water.",
+  says: "Keep clear of its dragging ropes — or knock other nightmares straight into its hungry rim.",
   tune: {
     ...PLAIN, heavy: true, tall: 0.9, radius: 1.05, weakRadius: 0.2, faces: 0, health: 170, speed: 2.5, rise: 1.4,
     near: 3.3, ring: 4.2, windup: 0.9, lunge: 0.5, lungeSpeed: 0, reach: WELL.reach, stops: 0, damage: 12, rest: 1.45, flinch: 0.18, stagger: 0.9, kick: 0.3,

@@ -318,7 +318,7 @@ function strikes(w: World, foe: Doll): void {
 }
 
 export const nestdoll: FoeKind = {
-  says: "There is always one more inside. Keep something ready for what comes out.",
+  says: "Each shell hides two more — shoot the amber knob on its belly to spill them out dazed.",
   tune: shared,
   shapes,
   swells: (foe: Doll) => sizeOf(foe).scale,

@@ -60,7 +60,7 @@ export const sluiceWalls: readonly Wall[] = [
 export const sluiceGifts: readonly Gift[] = [{ what: "heart", x: 60.6, y: DEEP, z: 135.4 }, { what: "star", x: 63.7, y: DEEP, z: PANES[2]! }, { what: "heart", x: 46, y: DEEP, z: 107.8 }];
 export const sluiceBeats: readonly Beat[] = [
   {
-    id: "sluices", part: PART.wheels, at: at("door", 0.6), idea: "Now he is the one who lets the river go: three wheels in the corners of the hall, four seconds each with his back to the room. After each the hall is flooded once, up to the plinth of the pumps.", says: "Three wheels. Hold each one; then up onto the pumps.", most: 6,
+    id: "sluices", part: PART.wheels, at: at("door", 0.6), idea: "Now he is the one who lets the river go: three wheels in the corners of the hall, four seconds each with his back to the room. After each the hall is flooded once, up to the plinth of the pumps.", says: "Turn all three corner wheels—climb the pump plinth before each flush.", most: 6,
     comes: [
       { who: "diver", x: 66.6, y: DEEP, z: 142.6, after: 0.6 }, { who: "wellwalker", x: DRAINS[1]!.x, y: DEEP, z: DRAINS[1]!.z, after: 3 }, { who: "cloche", x: 57.6, y: DEEP, z: 152.4, after: 7 },
       { who: "cloche", x: 68, y: DEEP, z: 145, after: 12 }, { who: "lampeel", x: DRAINS[3]!.x, y: DEEP, z: DRAINS[3]!.z, after: 17, own: { spots: DRAINS.map(({ x, z }) => ({ x, y: DEEP, z })) } },
@@ -68,8 +68,8 @@ export const sluiceBeats: readonly Beat[] = [
     ],
     until: { flag: "sluiced" }, then: { removes: ["sluice-door", "yard-gate", "south-gate"] },
   },
-  { id: "one-pane", part: PART.wheels, after: "sluices", at: at("panes", -1), idea: "A passage with five thick round panes, and behind them, slowly, scale by scale, all of it. At the last pane is the eye.", says: "Only glass between you. Do not run.", until: { reach: at("up", -4) } },
-  { id: "river-falls", part: PART.wheels, after: "one-pane", at: at("up", -1.5), idea: "Up towards the rain: with each landing the walls are wetter and higher than the river. On top he stands beside the hut again, and where water was there is a road with a bus on it.", says: "The river has fallen. The road is back.", until: { reach: at("slope", -3) } },
+  { id: "one-pane", part: PART.wheels, after: "sluices", at: at("panes", -1), idea: "A passage with five thick round panes, and behind them, slowly, scale by scale, all of it. At the last pane is the eye.", says: "Only thick porthole glass separates you from what drifts outside.", until: { reach: at("up", -4) } },
+  { id: "river-falls", part: PART.wheels, after: "one-pane", at: at("up", -1.5), idea: "Up towards the rain: with each landing the walls are wetter and higher than the river. On top he stands beside the hut again, and where water was there is a road with a bus on it.", says: "The floodwaters have dropped—the bridge deck lies bare again.", until: { reach: at("slope", -3) } },
 ];
 
 export interface HallOwn {

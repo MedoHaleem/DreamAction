@@ -13,7 +13,7 @@ interface Box extends Terror {
 const isParted = (foe: Foe<Box>): boolean => foe.own.down !== null || isOpen(foe, CONFESSOR.parts) || foe.mood === "lunge";
 
 export const confessor: FoeKind = {
-  says: "Kneel elsewhere. Whatever waits behind the grate does not forgive.",
+  says: "Its lattice softens lead until it parts to drain your light — break the lamp to reclaim your Candles.",
   tune: {
     ...PLAIN, heavy: true, ranged: true, tall: 2, radius: 0.62, weakRadius: 0.18, faces: 1, health: 155, speed: 2.7, rise: 1.3,
     near: 11, ring: 6.8, windup: 1, lunge: 0.45, lungeSpeed: 0, reach: 0, stops: 0, damage: 11, rest: 1.55, flinch: 0.2, stagger: 0.9, kick: 0.4,

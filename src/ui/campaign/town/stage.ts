@@ -105,8 +105,8 @@ export const createTownStage: TownStageFactory = async ({ root, onTalk, onLost, 
   const hint = document.createElement("p");
   hint.className = "street__hint";
   hint.innerHTML =
-    '<span class="street__keys"><kbd>W</kbd><kbd>A</kbd><kbd>S</kbd><kbd>D</kbd>, arrow keys or gamepad stick walk · <kbd>Shift</kbd> hurry · drag to look</span>' +
-    '<span class="street__thumbs">Left thumb walks, right thumb looks. Dreams are played with a keyboard; here you can hear them told</span>';
+    '<span class="street__keys"><kbd>W</kbd><kbd>A</kbd><kbd>S</kbd><kbd>D</kbd>, arrow keys, or left stick to walk · <kbd>Shift</kbd> to hurry · Drag to look around</span>' +
+    '<span class="street__thumbs">Left thumb walks · Right thumb looks. Dreams require a keyboard to play; here you can hear every story told.</span>';
   element.append(canvas, markers, prompt, hint);
   root.append(element);
 

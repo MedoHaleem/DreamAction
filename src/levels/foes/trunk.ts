@@ -220,6 +220,7 @@ function stalk(w: World, foe: Case, dt: number): void {
 }
 
 export const trunk: FoeKind = {
+  says: "Its lid shrugs off lead — wait for the jaws to gape, then shoot the glowing lock inside.",
   tune: {
     ...PLAIN, radius: 0.46, weakRadius: 0.15, faces: 1, health: 80, speed: 6.8, tall: 0.95, rise: 1.15, near: 4.2, ring: 4.2,
     windup: 0.65, lunge: 0.42, lungeSpeed: 8, reach: 0.85, damage: 11, rest: TRUNK.sprawl, flinch: 0.24, stagger: 0.95, kick: 1.6, stops: 0,

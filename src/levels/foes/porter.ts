@@ -167,7 +167,7 @@ function isDown(w: World, foe: Man, dt: number): boolean {
 }
 
 export const porter: FoeKind = {
-  says: "He carries what nobody came back for. While he lifts it, nothing covers his badge.",
+  says: "His tower of luggage stops every bullet — strike the badge on his chest when he lifts a case.",
   tune: {
     ...PLAIN, tall: 2.4, radius: 0.6, weakRadius: 0.17, faces: 1, health: 170, speed: 2.1, rise: 1.2, heavy: true,
     near: 5, ring: 4.4, windup: PORTER.windup, lunge: PORTER.ram, lungeSpeed: 7.6, reach: reachOf(PORTER.cases), stops: 1.1, damage: RAM.damage, rest: PORTER.spent, flinch: 0.3, stagger: 1, kick: 0.7,

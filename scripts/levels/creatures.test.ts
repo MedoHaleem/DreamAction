@@ -4,14 +4,14 @@ import { createPilot, SKILLS, steer } from "../../src/levels/pilot";
 import { advance, createWorld } from "../../src/levels/play";
 import { trialOf } from "../../src/levels/trial";
 import { NEW_FOES, type NewFoe } from "../../src/levels/world";
-import { cornersOf, Rig, strike } from "../arena/creatures/rig";
+import { cornersOf, fetched, Rig, strike } from "../arena/creatures/rig";
 import { CREATURES } from "./creatures";
 
 /** What every nightmare of the levels must keep to. FOE=<name> tests one alone. */
 
 const NAMES = NEW_FOES.filter((who) => (process.env.FOE ?? who).split(",").includes(who));
 
-for (const who of NAMES) await CREATURES[who].skin?.load();
+for (const who of NAMES) await fetched(CREATURES[who]);
 
 /** Lets one fight the machine, and notes its acts, how long each lasted at most, its attacks, and how the fight went. */
 function watch(who: NewFoe, seed: number, count: number): { acts: Map<string, number>; attacks: Set<string>; seconds: number; won: boolean; lost: number } {

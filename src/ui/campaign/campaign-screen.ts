@@ -16,6 +16,7 @@ import {
   openAct,
   prologueSeen,
   restart,
+  resumed,
   saveJourney,
   told,
   woke,
@@ -55,7 +56,7 @@ const LONGEST_WAIT = 15_000;
 const LATEST_NIGHT = 0.35;
 /** Share of the windows across the river that are still lit, besides his own. The boatman who opens act three counts one. */
 const STILL_LIT: Record<Act, number> = { 1: 1, 2: 0.5, 3: 0, 4: 0 };
-const ACT_NAMES: Record<Act, string> = { 1: "Act one", 2: "Act two", 3: "Act three", 4: "Act four" };
+const ACT_NAMES: Record<Act, string> = { 1: "Act One", 2: "Act Two", 3: "Act Three", 4: "Act Four" };
 
 /** A scene that is played: its lines hold a painting or a shot by the river until another line names one. */
 interface Playing {
@@ -66,8 +67,8 @@ interface Playing {
   begun: boolean;
 }
 
-/** What he goes into a dream with, or that the night is to be told instead of played. */
-type WayIn = UpgradeId | "told";
+/** What he goes into a new dream with, that he goes on with the one still open, or that the night is to be told instead of played. */
+type WayIn = UpgradeId | "continue" | "told";
 
 /** Every painting that these lines may put on the screen. */
 const paintingsOf = (lines: readonly PaintedLine[]): string[] => lines.flatMap(({ picture }) => (picture && campaignArtUrl(picture)) ?? []);
@@ -189,7 +190,7 @@ export class CampaignScreen {
   /** Plays whatever is owed; `who` is the person he stands beside. */
   private async goOn(who: NeighbourId | null): Promise<void> {
     if (!this.journey.prologueSeen) {
-      if (!(await this.playScene("prologue", "Before the first night", SCENES.prologue, null))) return;
+      if (!(await this.playScene("prologue", "Before the First Night", SCENES.prologue, null))) return;
       this.keep(prologueSeen);
       this.refresh();
     }
@@ -251,7 +252,7 @@ export class CampaignScreen {
       });
     } catch (error) {
       failed = true;
-      console.warn("The town could not be loaded; showing the notebook instead.", error);
+      console.warn("The town could not be loaded; falling back to the notebook.", error);
     }
     if (visit !== this.visit) {
       stage?.dispose();
@@ -364,9 +365,9 @@ export class CampaignScreen {
           { id: "later", label: "Good night", primary: true },
           { id: "enter", label: "Walk the dream again" },
         ]);
-        return chosen === "enter" ? this.offerDream(talk, story) : null;
+        return chosen === "enter" ? this.wayIn(talk, story) : null;
       }
-      if (status === "agreed") return (await talk.say(story.again)) ? this.offerDream(talk, story) : null;
+      if (status === "agreed") return (await talk.say(story.again)) ? this.wayIn(talk, story) : null;
       return (await talk.say(story.opening)) && (await this.askAround(talk, story)) && (await talk.say(story.consent))
         ? this.offerDream(talk, story)
         : null;
@@ -414,7 +415,7 @@ export class CampaignScreen {
         if (visit !== this.visit) return null;
         this.keep(heard({ level, how }));
         this.rising = false;
-        return listened && how === "left" ? this.offerDream(talk, story) : null;
+        return listened && how === "left" ? this.wayIn(talk, story) : null;
       },
       how,
     );
@@ -485,6 +486,22 @@ export class CampaignScreen {
     }
   }
 
+  /** Back into the dream that is still open, or into a new one; without one still open, straight to the memories. */
+  private async wayIn(talk: Conversation, story: NightStory): Promise<WayIn | null> {
+    if (!this.isStillOpen(story.level)) return this.offerDream(talk, story);
+    const chosen = await talk.choose([
+      { id: "continue", label: "Continue Dream", detail: `Resume from Section ${this.journey.nights[story.level].reached!.part + 1} with your awakened gifts.`, primary: true },
+      { id: "new", label: "Start a New Dream", detail: "Abandons your current progress in this dream." },
+      { id: "later", label: "Not right now" },
+    ]);
+    return chosen === "continue" ? chosen : chosen === "new" ? this.offerDream(talk, story) : null;
+  }
+
+  /** He can go on with their dream where he woke. Fingers cannot play it, so they are not asked. */
+  private isStillOpen(level: LevelName): boolean {
+    return this.journey.nights[level].reached !== undefined && !hasOnlyTouch();
+  }
+
   /** The way in: with one of their two memories, or not now. Fingers cannot play a level, so there the night can also be told. */
   private async offerDream(talk: Conversation, { level, who, offer, gifts }: NightStory): Promise<WayIn | null> {
     this.keep((now) => agreed(now, level));
@@ -501,7 +518,7 @@ export class CampaignScreen {
         primary: true,
       })),
       // Four answers would cover the face on a phone, so there the button at the top is the way out.
-      canBeTold ? { id: "told", label: "No keyboard here: hear how it goes" } : { id: "later", label: "Not right now" },
+      canBeTold ? { id: "told", label: "No keyboard — hear how the night unfolds" } : { id: "later", label: "Not right now" },
     ], canBeTold);
     if (chosen === "told") return chosen;
     return gifts.find(({ upgrade }) => upgrade === chosen)?.upgrade ?? null;
@@ -516,7 +533,7 @@ export class CampaignScreen {
     const { visit, stage, onStreet, journey } = this;
     const { who } = nightAt(level);
     if (gift === "told") return this.passOver(level);
-    this.keep((now) => entered(now, level, gift));
+    this.keep((now) => (gift === "continue" ? resumed(now, level) : entered(now, level, gift)));
     if (!this.kept) {
       // The level is another page and would not know him, nor the town how it ended. He stays, and the notebook says why.
       this.journey = journey;
@@ -536,7 +553,7 @@ export class CampaignScreen {
     if (stage && onStreet && !this.painted && !this.reducedMotion) await stage.fallAsleep();
     if (visit !== this.visit) return;
     this.updateStage();
-    this.options.onDream(level, gift);
+    this.options.onDream(level, this.journey.nights[level].gift!);
   }
 
   /** A night that is told and not played: he is beside them again, as if he came out of it. */
@@ -582,14 +599,14 @@ export class CampaignScreen {
 
   private async playEnding(who: NeighbourId | null): Promise<void> {
     let again = false;
-    const closed = await this.playScene("ending", "First light", SCENES.ending, who ?? NIGHTS.at(-1)!.who, async (talk, read) => {
+    const closed = await this.playScene("ending", "First Light", SCENES.ending, who ?? NIGHTS.at(-1)!.who, async (talk, read) => {
       this.keep(endingSeen);
       // Nobody is left to talk to, so he walks from where the first night began.
       this.place = { beside: null, hold: false };
       if (!read) return;
       const card = this.part(".town__close");
       card.hidden = false;
-      again = (await talk.choose([{ id: "walk", label: "Walk the street", primary: true }, { id: "again", label: "Begin again" }])) === "again";
+      again = (await talk.choose([{ id: "walk", label: "Walk the street", primary: true }, { id: "again", label: "Begin Again" }])) === "again";
       card.hidden = true;
     });
     if (closed && again) await this.beginAgain();
@@ -668,23 +685,23 @@ export class CampaignScreen {
       '<div class="town__stage"></div>' +
       '<div class="town__backdrop" aria-hidden="true"></div>' +
       '<div class="town__painting" aria-hidden="true"></div>' +
-      '<div class="town__close" role="status" hidden><strong>The Ninth Bed</strong><span>Everybody sleeps tonight</span></div>' +
+      '<div class="town__close" role="status" hidden><strong>The Ninth Bed</strong><span>Everyone sleeps tonight</span></div>' +
       '<header class="town__hud">' +
       '<div class="town__heading"><h1>The Ninth Bed</h1><p class="town__progress"></p></div>' +
       '<div class="town__controls">' +
       '<button type="button" data-action="notebook"></button>' +
       '<button type="button" data-action="mute"></button>' +
-      '<a class="ghost" href="levels.html">All nights</a>' +
-      '<button type="button" class="ghost" data-action="begin-again">Begin again</button>' +
+      '<a class="ghost" href="levels.html">All Nights</a>' +
+      '<button type="button" class="ghost" data-action="begin-again">Begin Again</button>' +
       "</div></header>" +
       '<p class="town__loading" role="status"></p>' +
       '<div class="town__list">' +
       '<p class="town__notice" role="status"></p>' +
-      '<button type="button" data-action="retry" hidden>Try the street again</button>' +
+      '<button type="button" data-action="retry" hidden>Reload Nile Street</button>' +
       '<h2 tabindex="-1"></h2>' +
-      '<p class="town__intro">You step into other people\'s nightmares, and only with their clear yes. Hear what keeps them awake, then meet it in their place.</p>' +
+      '<p class="town__intro">You step into other people\'s nightmares—only when they invite you in. Listen to what keeps them awake, then face it in their place.</p>' +
       '<div class="town__acts"></div>' +
-      '<button type="button" class="ghost" data-action="ending" hidden>Watch the ending again</button></div>';
+      '<button type="button" class="ghost" data-action="ending" hidden>Watch the Ending Again</button></div>';
     const night = campaignArtUrl("town_night");
     if (night) root.querySelector<HTMLElement>(".town__backdrop")!.style.backgroundImage = `url("${night}")`;
     root.addEventListener("click", this.onClick);
@@ -716,15 +733,15 @@ export class CampaignScreen {
   private refreshNotice(): void {
     if (!this.root) return;
     this.part(".town__notice").textContent = !this.kept
-      ? "This browser does not let the game keep anything, so no dream can be entered from here: the town would never learn how it ended. All nights has every one of them to play by itself."
+      ? "Storage is disabled in this browser, so progress cannot be saved and dreams cannot be entered from here. You can still play any night on its own via All Nights."
       : this.missing === "never"
-        ? "This device could not draw the town. Everything can still be played from this notebook."
+        ? "This device cannot render the 3D street. You can still play the full campaign from this notebook."
         : this.missing === "failed"
-          ? "The town could not be loaded. Everything can still be played from this notebook."
+          ? "Nile Street failed to load. You can still play the full campaign from this notebook."
           : this.missing === "lost"
-            ? "The picture of the town was lost. Everything can still be played from this notebook."
+            ? "The 3D street lost its graphics context. You can still play the full campaign from this notebook."
             : hasOnlyTouch()
-              ? "The dreams are played with a keyboard and a mouse. On this screen every night can be heard to its end without them."
+              ? "Dreams require a keyboard and mouse to play. On touch screens, you can listen to each night's story all the way to its end."
               : "";
     this.part('[data-action="retry"]').hidden = this.missing !== "lost" && this.missing !== "failed";
   }
@@ -741,11 +758,11 @@ export class CampaignScreen {
     this.showPainting(this.painting);
     this.part(".town__stage").inert = !this.onStreet || talking;
     this.part(".town__progress").textContent = `${wonCount(this.journey)}/${NIGHTS.length} at peace`;
-    this.part(".town__loading").textContent = !waiting ? "" : this.rising ? "Waking up…" : "Walking into town…";
+    this.part(".town__loading").textContent = !waiting ? "" : this.rising ? "Waking up…" : "Stepping onto Nile Street…";
 
     const notebook = this.part('[data-action="notebook"]');
     notebook.hidden = this.busy || !(this.stage || this.loading);
-    notebook.textContent = this.listOpen ? "The street" : "Notebook";
+    notebook.textContent = this.listOpen ? "Return to Street" : "Notebook";
     this.part('[data-action="begin-again"]').hidden = this.busy || !hasStarted(this.journey);
     this.showSound(this.options.isMuted());
   }
@@ -783,7 +800,7 @@ export class CampaignScreen {
     const allAsleep = wonCount(this.journey) === NIGHTS.length;
     const list = this.part(".town__list");
     list.hidden = (this.talk?.isOpen ?? false) || this.scene !== null || !this.listOpen;
-    list.querySelector("h2")!.textContent = allAsleep ? "Everybody sleeps tonight" : "Who cannot sleep tonight";
+    list.querySelector("h2")!.textContent = allAsleep ? "Everyone Sleeps Tonight" : "Still Awake Tonight";
     this.part(".town__intro").hidden = allAsleep;
     this.part('[data-action="ending"]').hidden = !(allAsleep && this.journey.endingSeen);
     this.part(".town__acts").innerHTML = ([1, 2, 3, 4] as const)
@@ -797,18 +814,20 @@ export class CampaignScreen {
   /** One page of the notebook. */
   private nightMarkup(level: LevelName): string {
     if (!isOpen(this.journey, level)) {
-      return '<li class="night" data-status="closed"><div class="night__body"><h4>Somebody still awake</h4><p class="night__state">Their night comes later.</p></div></li>';
+      return '<li class="night" data-status="closed"><div class="night__body"><h4>A Sleepless Neighbour</h4><p class="night__state">Their night awaits in a later act.</p></div></li>';
     }
     const { who, name, dreamName, role, place, rumour, keepsake } = NIGHT_STORIES[level];
     const dream = escapeHtml(dreamOf({ name, dreamName }));
-    const { status, tries } = this.journey.nights[level];
+    const { status, tries, reached } = this.journey.nights[level];
+    const stillOpen = this.isStillOpen(level);
     const gift = this.carried(level);
     const picture = campaignArtUrl(`portrait_${who}`) ?? campaignArtUrl(`entry_${who}`) ?? dreamArtUrl(level);
     const state =
       status === "won" ? "At peace"
       : status === "new" ? "Not met yet"
-      : tries > 0 ? `You woke too early. ${dreamName ? "Your own" : "Their"} dream is still open.`
-      : `Trusted you with ${keepsake}`;
+      : stillOpen ? `Woke in Section ${reached!.part + 1} — ${dreamName ? "your own" : "their"} dream remains open.`
+      : tries > 0 ? `Woke too soon — ${dreamName ? "your own" : "their"} dream remains open.`
+      : `Entrusted you with ${keepsake}`;
     const talkFirst = status === "new";
     return (
       `<li class="night" data-level="${level}" data-status="${status}">` +
@@ -821,13 +840,15 @@ export class CampaignScreen {
       (talkFirst
         ? ""
         : `<p class="night__carry">${escapeHtml(
-            gift ? `You carry ${gift.memory}: ${UPGRADES[gift.upgrade].name}. Talk to change it.` : "You carry no memory in yet. Talk to choose one.",
+            gift ? `Carrying ${gift.memory} (${UPGRADES[gift.upgrade].name}). Talk to ${stillOpen ? "start a new dream" : "choose another"}.` : "No memory chosen yet. Talk to select one.",
           )}</p>`) +
       '<div class="row">' +
       `<button type="button"${talkFirst ? ' class="go"' : ""} data-action="talk" aria-label="Talk to ${escapeHtml(name)}">Talk</button>` +
-      (status === "won"
-        ? `<button type="button" class="ghost" data-action="dream" aria-label="Walk ${dream} again">Dream again</button>`
-        : `<button type="button" data-action="dream" aria-label="Enter ${dream}"${talkFirst ? ' disabled title="Talk first"' : ' class="go"'}>Enter dream</button>`) +
+      (stillOpen
+        ? `<button type="button" class="${status === "won" ? "ghost" : "go"}" data-action="dream" aria-label="Continue ${dream}">Continue Dream</button>`
+        : status === "won"
+        ? `<button type="button" class="ghost" data-action="dream" aria-label="Walk ${dream} again">Dream Again</button>`
+        : `<button type="button" data-action="dream" aria-label="Enter ${dream}"${talkFirst ? ' disabled title="Talk first"' : ' class="go"'}>Enter Dream</button>`) +
       "</div></div></li>"
     );
   }
@@ -885,11 +906,11 @@ export class CampaignScreen {
     }
   };
 
-  /** From the notebook, with the memory he carried last; somebody who never lent one is asked for it, and so is whoever has no keyboard. */
+  /** From the notebook, on with a dream that is still open, or with the memory he carried last; somebody who never lent one is asked for it, and so is whoever has no keyboard. */
   private async goBackIn(level: LevelName): Promise<void> {
     const { visit } = this;
     const story = NIGHT_STORIES[level];
-    const gift = (hasOnlyTouch() ? null : this.carried(level)?.upgrade) ?? (await this.converse(story, (talk) => this.offerDream(talk, story)));
+    const gift = (this.isStillOpen(level) ? "continue" : hasOnlyTouch() ? null : this.carried(level)?.upgrade) ?? (await this.converse(story, (talk) => this.offerDream(talk, story)));
     await this.goFrom(level, gift, visit);
   }
 
@@ -931,10 +952,10 @@ export class CampaignScreen {
   private async beginAgain(): Promise<void> {
     const { visit } = this;
     const sure = await confirmChoice({
-      title: "Begin again?",
-      text: "Nobody will have met you, and whoever is at peace will lie awake again.",
-      yes: "Forget these nights",
-      no: "Keep them",
+      title: "Begin Again?",
+      text: "All progress will be erased. No one will remember you, and those at peace will lie awake once more.",
+      yes: "Forget These Nights",
+      no: "Keep Progress",
     });
     if (!sure || visit !== this.visit) return;
     this.keep(restart);

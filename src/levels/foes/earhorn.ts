@@ -17,7 +17,7 @@ interface Horn extends Terror {
 }
 
 export const earhorn: FoeKind = {
-  says: "It remembers every shot in the room, and gives them back louder.",
+  says: "Every wasted shot speeds up its rings — make your aim count and crack it mid-cast to stun the room.",
   tune: {
     ...PLAIN, ranged: true, tall: 2, radius: 0.45, weakRadius: 0.18, faces: 1, health: 115, speed: 2.5, rise: 1.2,
     near: 12.5, ring: 7.5, windup: 0.92, lunge: 0.55, lungeSpeed: 0, reach: 0, stops: 0, damage: 13, rest: 1.5, flinch: 0.2, stagger: 0.8, kick: 1.4,

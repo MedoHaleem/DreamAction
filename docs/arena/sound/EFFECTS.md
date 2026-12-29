@@ -1,17 +1,19 @@
 # Arena sound effects
 
-106 mono mp3 files at 44.1 kHz in `scripts/arena/sound/effects/`, built by `scripts/arena/sound/build-effects.py` together with its three dark-fantasy gun & impact plug-in modules (`guns_ballistic.py`, `guns_arcane.py`, and `impacts.py`).
-The 45 redone/new weapon, reload, and bullet-impact files (all 6 weapons, gun mechanics, and flesh/weak/stone/armor impacts) were ear-auditioned solo, A/B against the previous versions, and in rapid-fire and gun+impact combat stacks alongside measurement. The older enemy, Marionette, spell, and midnight cues remain measurement-verified from the earlier pass.
+Mono mp3 files at 44.1 kHz in `scripts/arena/sound/effects/`, built by `scripts/arena/sound/build-effects.py` together with its four dark-fantasy plug-in modules (`guns_ballistic.py`, `guns_arcane.py`, `impacts.py`, and `monsters.py`).
+The 45 redone/new weapon, reload, and bullet-impact files (all 6 weapons, gun mechanics, and flesh/weak/stone/armor impacts) were ear-auditioned solo, A/B against the previous versions, and in rapid-fire and gun+impact combat stacks alongside measurement. The monster vocalizations, barks, death screams, and boss tells are redesigned in `monsters.py` (with WebAudio oscillator fallbacks removed from `scripts/arena/sound.ts` for `foe-bark-*` and `boss-tell-*`, and per-entity throttled pain cries wired in `scripts/arena/page.ts` and `scripts/levels/page.ts`). The older Marionette, spell, and midnight cues remain measurement-verified from the earlier pass.
 
 ## Rebuilding
 
 ```
-python scripts/arena/sound/build-effects.py              all 106 effects
+python scripts/arena/sound/build-effects.py              all effects (core + plug-ins)
 python scripts/arena/sound/build-effects.py shot fall    only names that start so
 python scripts/arena/sound/build-effects.py --check      only measure
 python scripts/arena/sound/guns_ballistic.py             rebuild only the 15 ballistic gun & mechanic files
 python scripts/arena/sound/guns_arcane.py                rebuild only the 18 arcane/ordnance files
 python scripts/arena/sound/impacts.py                    rebuild only the 12 bullet-impact files
+python scripts/arena/sound/monsters.py                   rebuild and measure the horror monster files
+python scripts/arena/sound/musicbox.py                   rebuild and measure the two tunes of the Music Box card
 ```
 
 It needs python with numpy, ffmpeg and, for missing raw material, a signed in `fmusic`.
@@ -54,6 +56,48 @@ Mean level in dB, of the finished files:
 - The first 50 ms of every weapon hits hard, while class weight separates cleanly in the 150 to 400 ms sustain window: Nightlight drops off immediately (-46.2 dB, `e90` 66–72 ms) so 0.075–0.09 s rapid bursts stay razor-clean; Revolver and Mirror decay sharply (-16.5..-16.7 dB); Crescent roars wider (-11.4..-11.8 dB); Telescope and Toy Cannon/Burst hold cannon-grade sustain (-8.1..-8.5 dB).
 - Heavy dry cracks gain 1.5–2.5 dB across LAME MP3 encoding, so the firearms use `top` ceilings of `-3.2` to `-4.3 dB` to keep decoded peaks cleanly below `-1.0 dB` with zero clipping.
 - Simply added, two crescent shots 0.38 s apart peak at 0.90 of full scale, `angel-call` + `angel-land` at 0.85, and gun + impact stacks at 25 ms offset stay clean under `scripts/arena/sound.ts`'s bus compression and soft limiter.
+
+## The monsters (dark horror redesign)
+
+All arcadey monster vocalizations, death cues, and procedural WebAudio synth barks/tells are replaced by `scripts/arena/sound/monsters.py` (45 files across 17 families), built from 11 ear-verified Flow Music (Lyria 4) horror raw clips (`horror_*` / `mon_*`, listed in Raw material below) and ear-auditioned across all 17 families alongside measurement.
+
+| Family | Takes | Role & wiring |
+|---|---|---|
+| `fall-1..4` | 4 | Monster death screams + collapsing body (replaces old `fall-1..2`) |
+| `foe-pain-1..4` | 4 | Normal monster pain grunts/yelps/gasps on non-lethal body hit (`0.34 s` per-entity cooldown, `0.95` loud) |
+| `foe-pain-weak-1..3` | 3 | Agonized horror shrieks on non-lethal weak-spot hit (`0.18 s` per-entity cooldown, `1.15` loud) |
+| `boss-pain-1..3` | 3 | Cavernous boss pain bellows on weak-spot hit (`0.55 s` cooldown, `1.35` loud), normal boss hit (`1.1 s` cooldown, `0.85` loud), Marionette `tangled`/`slump`/`snap`, and level boss `piece`/`bar` breaks (`1.35` loud) |
+| `foe-bark-alert-1..3` | 3 | Monster alert vocalization (MP3 replaces removed WebAudio synth in `scripts/arena/sound.ts`) |
+| `foe-bark-answer-1..3` | 3 | Monster pack answer vocalization (MP3 replaces removed WebAudio synth) |
+| `foe-bark-flank-1..3` | 3 | Monster flank vocalization (MP3 replaces removed WebAudio synth) |
+| `boss-tell-sweep-1..2` | 2 | Boss sweep attack telegraph (MP3 replaces removed WebAudio synth) |
+| `boss-tell-leap-1..2` | 2 | Boss leap/charge attack telegraph (MP3 replaces removed WebAudio synth) |
+| `boss-tell-cast-1..2` | 2 | Boss cast/toll/wave telegraph (MP3 replaces removed WebAudio synth) |
+| `windup-1..3` | 3 | Dark horror attack windup (replaces old single-take `windup`) |
+| `rise-1..3` | 3 | Dark horror monster emergence (replaces old single-take `rise`) |
+| `slash-1..3` | 3 | Dark horror claw/blade slash (replaces old single-take `slash`) |
+| `pursuer-charge-1..2` | 2 | Pursuer charge roar (replaces old single-take `pursuer-charge`) |
+| `teeth-chatter-1..2` | 2 | Teeth clacking horror tell (replaces old single-take `teeth-chatter`) |
+| `teeth-bite-1..2` | 2 | Visceral bone-snapping jaw chomp built from real CC0 bone-cracking/snapping foley (replaces old single-take `teeth-bite`) |
+| `phone-blast` | 1 | Dark horror rotary-phone sonic blast (replaces old `phone-blast`) |
+
+- Pain cries are skipped for stone `"block"` enemies in the arena and for enemies already removed on a killing blow so the `fall` death scream plays cleanly without overlapping pain + death.
+- `scripts/arena/sound.test.ts` asserts that every family above resolves to decoded `.mp3` buffers (never a synth oscillator fallback) and rotates across all takes.
+- Run `python scripts/arena/sound/monsters.py` to rebuild and re-measure all 45 monster files.
+
+## The Music Box card
+
+Two tunes of one real music box, built by `scripts/arena/sound/musicbox.py` and only measured: nobody has listened to them yet.
+
+| File | Length | What happens when |
+|---|---|---|
+| music-box | 6.5 s | ten beats of 0.495 s; **the last chord is struck from 4.8 to 5.1 s**, as the card ends, and rings out |
+| music-box-waltz | 8.5 s | the whole phrase of fourteen beats, for The Last Waltz; **the last chord from 6.8 to 7.1 s** |
+
+- Clip "Antique Music Box" (`d856f38c-1039-4746-8d02-6b601eb6bc0c`, Lyria 4, `--direct`, 29 December 2026), 3.23 to 10.85 s, then the chord on which the clip ends, from 91.97 s. Played two semitones higher: D major instead of C, and faster by as much.
+- The prompt is in the script. It asked for a waltz; the clip counts in twos.
+- Take 2 was not used: `8082e3fc-e9b1-4fbb-a8ca-ec8f529d0489`. Two takes cost 10 credits.
+- The levels start the tune with the box and let its last chord ring. When a level starts anew, or another box is played, it breaks off (`tune` in `scripts/levels/things.ts`).
 
 ## The Marionette
 
@@ -134,7 +178,10 @@ Names in brackets are raw performances, see the next section. "Synth" is made in
 | shot-1..4 | (gun_powder_bark) dry muzzle snap & gritty bark, (gun_blast_layer) whip-crack & mortar thump, (gun_revolver) blast & iron breech bite, (gun_shotgun) dark chamber tail; phase-locked sub anchor, asymmetric grit saturation |
 | hit-1..4 | (imp_flesh) wet leather/clay heavy thwack & hide entry-snap, (imp_shatter) cartilage/hide micro-crunch; swept wet squelch & phase-locked body thump |
 | weak-1..3 | (imp_flesh) opening crack, (imp_stone) double-stage bone/mineral fracture, (imp_shatter) stoneware/obsidian rupture & shard spray, (imp_iron) dark dissonant core snap; deep visceral sub-rupture |
-| fall-1..2 | (drums) taiko, synth sub drop, breath out, glass grains and a soft chord |
+| fall-1..4 | Replaced by `monsters.py` horror death screams + collapsing body (formerly `(drums)` taiko + synth drop) |
+| foe-pain-1..4, foe-pain-weak-1..3, boss-pain-1..3 | Built by `monsters.py` from Flow Music horror vocal clips (per-entity throttled in `scripts/arena/page.ts` and `scripts/levels/page.ts`) |
+| foe-bark-alert-1..3, foe-bark-answer-1..3, foe-bark-flank-1..3 | Built by `monsters.py` (replaced removed WebAudio oscillator synths in `scripts/arena/sound.ts`) |
+| boss-tell-sweep-1..2, boss-tell-leap-1..2, boss-tell-cast-1..2 | Built by `monsters.py` (replaced removed WebAudio oscillator synths in `scripts/arena/sound.ts`) |
 | stone-1..3 | (imp_stone) heavy granite/concrete smash & tumbling rock chips, (imp_ricochet) glided steel-on-stone ricochet zip; rubble debris |
 | armor-deflect-1..2 | (imp_iron) cast-iron armor plate clang & ring-down, (imp_ricochet) glancing steel bite & pitch-glided metallic ricochet sting; hot spark burst |
 | empty | (bolt) steel trigger sear & pin, (gun_revolver) oiled steel hammer strike on empty cylinder; damped cast-iron frame knock |
@@ -157,15 +204,15 @@ Names in brackets are raw performances, see the next section. "Synth" is made in
 | stand-cast, blanket-cast, blanket-end, collapse-cast, collapse-burst | D-centered spell synthesis (warm brass horn swell, woven harp & sanctuary pad, gravity-rift vortex & starlit implosion) |
 | dodge | (whoosh) swing; synth air with a cloth flutter |
 | hurt-1..2 | (punch) and (crack) low hits; synth sub, faint tone in the ear |
-| windup | (growl) swell; two rough tones a tritone apart that rise and tremble faster, rising air, sudden end |
-| slash | four synth claws 22 ms apart, ragged |
-| rise | (growl) swell; synth rumble, moan, air and rubble |
+| windup-1..3 | Replaced by `monsters.py` dark horror windup (formerly `(growl)` swell + tritone tones) |
+| slash-1..3 | Replaced by `monsters.py` dark horror claw/blade slash (formerly synth claws) |
+| rise-1..3 | Replaced by `monsters.py` dark horror emergence (formerly `(growl)` swell + synth rumble) |
 | step-1..4 | (punch) kick; synth sole and grit, heel and then toe |
 | phone-ring | (ringer) and (phone) bells struck by turns at about 21 a second; the tape speeds up and staggers |
-| phone-blast | (drums) taiko, (phone) handset; synth sub, trembling gongs, a wave of air falling from 4 kHz |
-| teeth-chatter, teeth-bite | (growl) wood clacks, played faster; synth clicks; the bite adds (punch) crate, thump and crunch |
+| phone-blast | Replaced by `monsters.py` dark horror rotary-phone blast (formerly `(drums)` + `(phone)` + synth) |
+| teeth-chatter-1..2, teeth-bite-1..2 | Replaced by `monsters.py` dark horror chattering and snap (formerly `(growl)` wood clacks + synth) |
 | pursuer-step-1..2 | (drums) taiko and (metal) slam, slower; synth sub, rubble |
-| pursuer-charge | (growl) roars at half speed; synth rough chest tones and a rattling rasp |
+| pursuer-charge-1..2 | Replaced by `monsters.py` dark horror charge roar (formerly `(growl)` at half speed + synth) |
 | pursuer-slam | (drums), (metal), (crack), all slower; synth sub 92 to 27 Hz, dust, rubble |
 | clock-tick | (clock) gear, (growl) wood; synth clicks |
 | clock-bell | (bell) tower bell; synth strike and hum |
@@ -218,6 +265,8 @@ For the great clock and midnight, the same day: nine with `--direct`, one take e
 Most came out as whole pieces of music and in other keys than asked. Used are only the stretches that are in D minor, or single notes and hits. Wail, tutti and cables are not used: no chord of D minor that lasts, and no single string.
 
 For the dark-fantasy gun and bullet-impact redesign, 2026-12-27: 17 fresh `--direct --instrumental --format wav` Lyria 4 foley clips were kept across `guns_ballistic.py` (`gun_*`, 6 clips), `guns_arcane.py` (`ord_*`, 6 clips), and `impacts.py` (`imp_*`, 5 clips). Every clip was ear-auditioned before slicing; only isolated zero-music hits and clean foley windows are referenced.
+
+For the dark horror monster redesign (`scripts/arena/sound/monsters.py`), 2026-12-29: 11 Flow Music (Lyria 4) horror raw clips and 12 Freesound CC0 Public Domain horror foley/creature recordings power the 45 ear-auditioned monster effects; all clip IDs/CC0 sources and final decoded measurements are recorded below.
 
 [C] stands for: *Instrumental, no vocals, no melody, no chords, no pad, no background ambience. Dry close-miked studio recording.*
 [F] stands for: *Foley sample library recording, not a song: no melody, no drums, no beat, no background ambience.*
@@ -276,6 +325,29 @@ For the dark-fantasy gun and bullet-impact redesign, 2026-12-27: 17 fresh `--dir
 | imp_shatter | `e2d72187-0ac4-476b-9601-9130ddd1380f` | Foley sample library recording, not a song: no music, no melody, no chords, no pad, no drone, no beat, no drums, no reverb wash. Close-miked studio foley: one heavy iron hammer smashing a thick dark stoneware ceramic pot, dry hollow oak branches, and thick obsidian slate slab on a wooden table, single violent brittle crack and deep heavy crunch followed by dark sharp shards clattering, each single smash alone with two seconds of total silence between hits. Dry close-miked studio recording. |
 | imp_iron | `88f1240c-4e3e-4133-b0a5-0a93e129d0f0` | Foley sample library recording, not a song: no music, no melody, no chords, no pad, no drone, no beat, no drums, no reverb wash. Close-miked studio foley: one heavy steel bolt striking a thick cast-iron plate and blacksmith anvil at a sharp glancing angle, harsh iron-on-iron clang, stinging metallic ring, sharp steel scrape and metallic ricochet twang, each single strike alone with two seconds of total silence between strikes. Dry close-miked studio recording. |
 | imp_ricochet | `65ec613e-e94d-46f9-aa71-1e75d71b2866` | Foley sample library recording, not a song: no music, no melody, no chords, no pad, no drone, no beat, no drums, no percussion, no reverb wash. Close-miked studio foley: single glancing steel bolt and heavy iron chisel strikes against a thick cast-iron armor plate and blacksmith anvil, sharp harsh metallic clang, high stinging dissonant steel scrape, and fast taut steel ricochet zip twang. Six separate isolated single metallic strikes, each followed by three seconds of total silence. Dry close-miked studio recording. |
+| horror_screams | `e8d62e82-fa11-41ec-b2eb-4e955d46c063` | Horror creature vocal performance (a cappella, dry close field recording, not music): agonizing blood-curdling monster death screams, jagged feral shrieks tearing into wet death rattles, and hollow phantom sighs. Clean slices only (`1.84–8.65 s`, `46.07–47.40 s`). |
+| mon_shrieks | `eaba4fc0-bab3-4c66-b151-0c502f4c64ba` | Horror vocal performance (a cappella, dry close field recording): wordless inhuman death shrieks, agony screams, breathy wails, deep guttural groans, and feral screeches. Clean wordless slices only (`35.10–37.90 s`, `41.25–44.70 s`, `46.40–49.05 s`, `51.95–55.45 s`, `56.75–60.85 s`, `71.10–72.30 s`). |
+| mon_agony | `baebb96f-4e79-4c92-b300-b8f62295119f` | Theatrical horror creature voice acting (a cappella, dry close field recording): short sharp recoiling pain gasps, choked whimpers, shuddering sighs, and deep vibrating monster groan (`11.68–16.70 s`, `52.05–55.35 s`). |
+| mon_guttural | `1f7a433f-c5af-4cd9-88df-9503a27a18c5` | Horror vocal performance (a cappella, dry close field recording): low guttural grunts, wet choking chuckles, deep sub-bass growls, predatory spitting hiss, and rattling snarls (`12.95–17.06 s`, `21.92–26.68 s`, `30.76–34.40 s`, `39.42–42.80 s`, `57.02–59.95 s`). |
+| horror_pain | `5bf01d09-26b5-461d-b95f-d567dff77813` | Horror creature vocal performance (a cappella, dry close field recording): sharp visceral pain grunts, harsh wounded monster yelp, and piercing agonized screams (`2.06–2.42 s`, `12.04–12.43 s`, `16.95–18.12 s`, `20.00–23.00 s`, `84.60–91.20 s`). |
+| horror_roars | `9b7f6cc9-6aa3-488b-a093-bb4edb12820b` | Colossal horror monster vocal performance: colossal dry cavernous demonic roar (`2.08–6.25 s` solo vocal only, before beat entry). |
+| mon_screams | `975e7563-75ce-43ec-aff1-5d5fc405dea1` | Horror creature vocal performance (`--direct`): raw torn-throat agonizing death scream (`1.80–5.45 s` solo vocal only). |
+| mon_grunts | `a9614494-686d-4107-ad8a-33734f2384aa` | Horror monster vocal performance (`--direct`): creepy dry monster grunts, gasps, and low guttural croaks (`0.44–6.90 s` solo vocal only). |
+| mon_whispers | `da037f44-2acd-4129-bc5c-34d65feac40c` | Unsettling horror creature vocal performance (`--direct`): sinister wet wheezing groans, rapid clicking bone-insect chitter, and cold rasping hisses (`2.04–21.65 s` clean dry section only). |
+| mon_chitter | `724f7c86-7c0d-4e9a-93b5-0b6eb2d3b8e5` | Nightmare horror creature vocal performance (`--direct`): pure dry frantic wet teeth-clicking and chattering (`1.01–9.20 s` clean dry section only). |
+| horror_gore | `0bdbb38d-49f7-47ef-ae09-095f0fad07d8` | Horror film creature foley (`--instrumental`): dry cinematic wet gore, bone-snap crunches, and heavy collapsing carcass impacts (`12.20–51.10 s`). |
+| bone_crack_cc0 | `freesound:414505` | CC0 Public Domain — *Bone cracking(sound effect).wav* by renspiep (`https://freesound.org/people/renspiep/sounds/414505/`), auto-cached in `ARENA_SOUND_RAW/web_bones/cc0_414505.mp3`. |
+| bone_snap_cc0 | `freesound:181107` | CC0 Public Domain — *Carrot Snaps and Crunches.wav* by lolamadeus (`https://freesound.org/people/lolamadeus/sounds/181107/`), auto-cached in `ARENA_SOUND_RAW/web_bones/cc0_181107.mp3`. |
+| flesh_rip_cc0 | `freesound:30931` | CC0 Public Domain — *rip_tear FLESH!.wav* by aust_paul (`https://freesound.org/people/aust_paul/sounds/30931/`). |
+| gut_rip_cc0 | `freesound:530919` | CC0 Public Domain — *Gut Rip (Unbladed)* by magnuswaker (`https://freesound.org/people/magnuswaker/sounds/530919/`). |
+| teeth_chatter_a_cc0 | `freesound:641217` | CC0 Public Domain — *Teeth Chattering.wav* by Vanalosswen (`https://freesound.org/people/Vanalosswen/sounds/641217/`). |
+| teeth_chatter_b_cc0 | `freesound:182867` | CC0 Public Domain — *Chattering Teeth (foley)* by FableVision_Studios (`https://freesound.org/people/FableVision_Studios/sounds/182867/`). |
+| monster_hiss_cc0 | `freesound:673425` | CC0 Public Domain — *Monster Hiss* by courtneyeck (`https://freesound.org/people/courtneyeck/sounds/673425/`). |
+| zombie_growl_cc0 | `freesound:555417` | CC0 Public Domain — *Zombie Growl 5.wav* by tonsil5 (`https://freesound.org/people/tonsil5/sounds/555417/`). |
+| monster_growls_cc0 | `freesound:869056` | CC0 Public Domain — *Monster_Growls_Grunts_10* by SignatureSoundsOrg (`https://freesound.org/people/SignatureSoundsOrg/sounds/869056/`). |
+| beast_grunts_cc0 | `freesound:868444` | CC0 Public Domain — *Various growls & roars for monster or beast enemies* (`https://freesound.org/people/16968183/sounds/868444/`). |
+| monster_pain_cc0 | `freesound:567998` | CC0 Public Domain — *monster_sound_medium_pain.wav* by Leadstarson (`https://freesound.org/people/Leadstarson/sounds/567998/`). |
+| shadow_hit_cc0 | `freesound:570857` | CC0 Public Domain — *shadowBoss_hit.wav* by rafaelzimrp (`https://freesound.org/people/rafaelzimrp/sounds/570857/`). |
 
 ## Measurements
 
@@ -284,25 +356,16 @@ The files carry the LAME gapless header. ffmpeg and Chrome (headless, `decodeAud
 
 | File | Length s | Peak dB | Loudest 400 ms LUFS | The same above 250 Hz | Onset ms | 90% of energy by ms | DC | Last ms dB | Energy % <150 / 150-400 / 400-2k / 2-6k / >6k | kB |
 |---|---|---|---|---|---|---|---|---|---|---|
-| fall-1 | 1.40 | -2.7 | -16.0 | -19.2 | 0.1 | 533 | 0.0000 | -95 | 67 / 3 / 9 / 15 / 6 | 23 |
-| fall-2 | 1.40 | -3.0 | -15.9 | -18.6 | 0.0 | 488 | 0.0001 | -102 | 65 / 2 / 11 / 16 / 5 | 23 |
 | dodge | 0.28 | -4.3 | -21.4 | -21.6 | 0.7 | 156 | 0.0000 | -82 | 0 / 7 / 45 / 40 / 8 | 5 |
 | hurt-1 | 0.60 | -2.2 | -15.4 | -25.8 | 0.1 | 262 | 0.0000 | -132 | 88 / 8 / 4 / 0 / 0 | 10 |
 | hurt-2 | 0.60 | -2.2 | -15.4 | -27.1 | 0.2 | 271 | 0.0000 | -131 | 92 / 6 / 2 / 0 / 0 | 10 |
-| windup | 0.60 | -7.9 | -18.5 | -21.2 | 0.4 | 567 | 0.0000 | -54 | 10 / 67 / 15 / 7 / 1 | 10 |
-| slash | 0.30 | -6.6 | -17.4 | -17.5 | 2.0 | 170 | 0.0000 | -87 | 0 / 5 / 33 / 53 / 9 | 6 |
-| rise | 1.00 | -8.6 | -19.0 | -23.9 | 0.9 | 771 | 0.0001 | -131 | 75 / 9 / 12 / 3 / 1 | 17 |
 | step-1 | 0.17 | -6.7 | -30.4 | -33.7 | 0.1 | 20 | 0.0000 | -156 | 46 / 27 / 17 / 9 / 1 | 4 |
 | step-2 | 0.17 | -7.4 | -30.5 | -33.2 | 0.0 | 21 | 0.0000 | -154 | 41 / 26 / 17 / 14 / 2 | 4 |
 | step-3 | 0.17 | -6.4 | -30.5 | -32.4 | 0.0 | 18 | 0.0001 | -156 | 35 / 21 / 22 / 19 / 2 | 4 |
 | step-4 | 0.17 | -8.0 | -30.5 | -33.7 | 0.0 | 20 | 0.0000 | -150 | 49 / 21 / 18 / 10 / 1 | 4 |
 | phone-ring | 0.90 | -11.2 | -18.5 | -18.5 | 0.7 | 764 | 0.0000 | -78 | 0 / 0 / 46 / 52 / 2 | 15 |
-| phone-blast | 1.30 | -4.4 | -13.4 | -17.5 | 0.0 | 406 | 0.0000 | -154 | 71 / 11 / 8 / 9 / 2 | 21 |
-| teeth-chatter | 0.60 | -8.0 | -21.4 | -21.5 | 0.0 | 461 | 0.0000 | -165 | 0 / 0 / 76 / 22 / 2 | 10 |
-| teeth-bite | 0.40 | -2.3 | -16.4 | -19.5 | 0.0 | 102 | 0.0001 | -144 | 58 / 8 / 29 / 6 / 0 | 7 |
 | pursuer-step-1 | 0.80 | -3.8 | -17.4 | -24.2 | 0.2 | 303 | 0.0000 | -162 | 74 / 18 / 8 / 0 / 0 | 13 |
 | pursuer-step-2 | 0.80 | -2.8 | -17.4 | -24.8 | 0.3 | 318 | 0.0000 | -160 | 81 / 12 / 7 / 0 / 0 | 13 |
-| pursuer-charge | 1.00 | -3.6 | -14.0 | -17.7 | 0.5 | 729 | 0.0000 | -89 | 70 / 7 / 19 / 3 / 1 | 17 |
 | pursuer-slam | 1.90 | -2.1 | -10.0 | -19.3 | 0.1 | 937 | 0.0000 | -154 | 85 / 10 / 5 / 0 / 0 | 38 |
 | clock-tick | 0.30 | -2.5 | -20.4 | -22.3 | 0.0 | 42 | 0.0000 | -151 | 7 / 49 / 37 / 7 / 0 | 6 |
 | clock-bell | 3.20 | -2.5 | -13.0 | -18.1 | 0.0 | 1714 | 0.0000 | -164 | 71 / 16 / 13 / 0 / 0 | 51 |
@@ -390,3 +453,48 @@ The files carry the LAME gapless header. ffmpeg and Chrome (headless, `decodeAud
 | stone-3 | 0.42 | -2.0 | -16.5 | -17.4 | 0.0 | 115 | 0.0000 | -148 | 13 / 25 / 28 / 31 / 3 | 10 |
 | armor-deflect-1 | 0.45 | -3.1 | -14.5 | -15.1 | 0.0 | 122 | 0.0000 | -144 | 12 / 15 / 26 / 40 / 6 | 10 |
 | armor-deflect-2 | 0.44 | -2.3 | -14.6 | -15.2 | 0.1 | 125 | 0.0000 | -149 | 17 / 13 / 26 / 40 / 5 | 10 |
+| fall-1 | 1.50 | -7.5 | -15.0 | -15.1 | 0.2 | 868 | 0.0000 | -156 | 21 / 7 / 49 / 23 / 0 | 31 |
+| fall-2 | 1.44 | -8.1 | -15.0 | -15.6 | 0.3 | 914 | 0.0000 | -148 | 22 / 26 / 32 / 20 / 1 | 30 |
+| fall-3 | 1.38 | -6.2 | -15.0 | -17.0 | 0.3 | 724 | 0.0000 | -154 | 23 / 34 / 38 / 5 / 0 | 28 |
+| fall-4 | 1.32 | -6.4 | -15.1 | -15.7 | 0.3 | 817 | 0.0000 | -148 | 28 / 26 / 40 / 5 / 0 | 27 |
+| foe-pain-1 | 0.36 | -6.1 | -16.9 | -18.3 | 0.1 | 219 | 0.0000 | -118 | 11 / 32 / 55 / 2 / 0 | 7 |
+| foe-pain-2 | 0.40 | -8.3 | -17.0 | -17.1 | 0.2 | 251 | 0.0000 | -125 | 0 / 2 / 87 / 10 / 0 | 7 |
+| foe-pain-3 | 0.36 | -7.3 | -16.9 | -19.0 | 0.1 | 201 | 0.0000 | -127 | 1 / 74 / 24 / 1 / 0 | 7 |
+| foe-pain-4 | 0.42 | -7.3 | -16.9 | -20.1 | 0.1 | 213 | 0.0000 | -125 | 1 / 86 / 12 / 0 / 0 | 8 |
+| foe-pain-weak-1 | 0.62 | -6.8 | -14.7 | -15.7 | 0.1 | 387 | 0.0000 | -133 | 13 / 26 / 40 / 20 / 1 | 13 |
+| foe-pain-weak-2 | 0.68 | -6.6 | -14.7 | -15.9 | 0.1 | 432 | 0.0000 | -124 | 4 / 37 / 43 / 14 / 2 | 15 |
+| foe-pain-weak-3 | 0.60 | -8.4 | -14.7 | -14.7 | 0.1 | 372 | 0.0000 | -126 | 0 / 1 / 54 / 41 / 4 | 13 |
+| boss-pain-1 | 1.08 | -5.1 | -13.3 | -15.4 | 0.1 | 674 | 0.0000 | -150 | 10 / 51 / 37 / 2 / 0 | 22 |
+| boss-pain-2 | 1.18 | -3.2 | -13.3 | -14.9 | 0.1 | 768 | 0.0001 | -142 | 45 / 13 / 40 / 2 / 0 | 25 |
+| boss-pain-3 | 0.96 | -4.7 | -13.3 | -15.4 | 0.1 | 572 | 0.0000 | -143 | 19 / 38 / 42 / 1 / 0 | 20 |
+| foe-bark-alert-1 | 0.50 | -8.2 | -17.9 | -19.0 | 0.1 | 275 | 0.0000 | -115 | 4 / 24 / 68 / 3 / 0 | 9 |
+| foe-bark-alert-2 | 0.54 | -8.5 | -18.0 | -22.7 | 0.1 | 347 | 0.0000 | -135 | 32 / 50 / 14 / 4 / 0 | 9 |
+| foe-bark-alert-3 | 0.48 | -8.4 | -17.9 | -21.9 | 0.1 | 262 | 0.0001 | -143 | 5 / 75 / 18 / 2 / 0 | 9 |
+| foe-bark-answer-1 | 0.42 | -9.3 | -18.9 | -21.7 | 0.1 | 233 | 0.0000 | -139 | 3 / 70 / 25 / 1 / 0 | 8 |
+| foe-bark-answer-2 | 0.46 | -9.1 | -18.9 | -24.9 | 0.1 | 283 | 0.0000 | -126 | 8 / 83 / 8 / 0 / 0 | 8 |
+| foe-bark-answer-3 | 0.44 | -10.1 | -18.9 | -19.3 | 0.2 | 285 | 0.0000 | -136 | 0 / 6 / 89 / 5 / 0 | 8 |
+| foe-bark-flank-1 | 0.38 | -7.8 | -18.9 | -18.9 | 0.1 | 250 | 0.0000 | -98 | 0 / 0 / 42 / 38 / 19 | 7 |
+| foe-bark-flank-2 | 0.44 | -8.6 | -18.9 | -18.9 | 0.0 | 263 | 0.0000 | -111 | 0 / 0 / 58 / 31 / 11 | 8 |
+| foe-bark-flank-3 | 0.42 | -9.0 | -18.9 | -19.0 | 0.0 | 240 | 0.0000 | -103 | 0 / 4 / 55 / 32 / 9 | 8 |
+| windup-1 | 0.60 | -10.3 | -17.1 | -17.1 | 0.2 | 518 | 0.0000 | -82 | 0 / 4 / 69 / 25 / 2 | 10 |
+| windup-2 | 0.64 | -7.6 | -17.0 | -17.9 | 0.2 | 543 | 0.0000 | -73 | 9 / 19 / 65 / 6 / 1 | 11 |
+| windup-3 | 0.62 | -11.4 | -17.0 | -17.0 | 0.1 | 538 | 0.0000 | -80 | 0 / 1 / 81 / 17 / 1 | 11 |
+| rise-1 | 1.08 | -8.2 | -17.5 | -19.4 | 0.1 | 651 | 0.0000 | -149 | 46 / 9 / 33 / 13 / 0 | 22 |
+| rise-2 | 1.00 | -9.5 | -17.5 | -20.5 | 0.2 | 699 | 0.0000 | -145 | 28 / 41 / 24 / 7 / 0 | 21 |
+| rise-3 | 1.12 | -8.6 | -17.5 | -19.3 | 0.1 | 730 | 0.0000 | -148 | 48 / 12 / 31 / 9 / 0 | 23 |
+| slash-1 | 0.34 | -5.6 | -16.4 | -16.4 | 0.0 | 247 | 0.0000 | -78 | 0 / 1 / 15 / 58 / 26 | 7 |
+| slash-2 | 0.38 | -7.7 | -16.4 | -16.4 | 0.0 | 266 | 0.0000 | -82 | 0 / 1 / 31 / 50 / 17 | 7 |
+| slash-3 | 0.34 | -7.0 | -16.4 | -16.4 | 0.0 | 225 | 0.0000 | -78 | 0 / 2 / 16 / 63 / 20 | 7 |
+| pursuer-charge-1 | 1.12 | -6.3 | -13.5 | -16.1 | 0.1 | 799 | 0.0000 | -148 | 6 / 58 / 34 / 1 / 0 | 23 |
+| pursuer-charge-2 | 1.06 | -5.5 | -13.6 | -17.2 | 0.1 | 738 | 0.0000 | -138 | 26 / 53 / 20 / 1 / 0 | 22 |
+| teeth-chatter-1 | 0.62 | -2.0 | -19.0 | -19.1 | 0.0 | 416 | 0.0000 | -125 | 0 / 8 / 47 / 26 / 19 | 11 |
+| teeth-chatter-2 | 0.66 | -1.9 | -18.9 | -19.0 | 0.0 | 470 | 0.0000 | -119 | 0 / 6 / 33 / 23 / 37 | 11 |
+| teeth-bite-1 | 0.36 | -1.4 | -15.4 | -15.9 | 0.0 | 178 | 0.0000 | -136 | 23 / 3 / 6 / 39 / 28 | 7 |
+| teeth-bite-2 | 0.38 | -1.8 | -15.4 | -16.1 | 0.0 | 179 | 0.0001 | -133 | 32 / 3 / 13 / 33 / 19 | 7 |
+| phone-blast | 1.22 | -4.8 | -13.5 | -13.7 | 0.0 | 754 | 0.0000 | -146 | 20 / 2 / 63 / 15 / 0 | 25 |
+| boss-tell-sweep-1 | 0.62 | -6.6 | -15.1 | -17.4 | 0.1 | 432 | 0.0000 | -129 | 30 / 27 / 39 / 4 / 0 | 13 |
+| boss-tell-sweep-2 | 0.64 | -6.2 | -15.0 | -16.5 | 0.1 | 437 | 0.0000 | -130 | 14 / 29 / 51 / 6 / 0 | 14 |
+| boss-tell-leap-1 | 0.64 | -6.0 | -14.6 | -16.4 | 0.2 | 502 | 0.0000 | -118 | 19 / 38 / 40 / 3 / 0 | 14 |
+| boss-tell-leap-2 | 0.66 | -6.2 | -14.6 | -16.3 | 0.2 | 522 | 0.0000 | -122 | 15 / 43 / 37 / 4 / 0 | 14 |
+| boss-tell-cast-1 | 0.78 | -7.5 | -15.0 | -16.2 | 0.2 | 577 | 0.0000 | -137 | 16 / 29 / 47 / 8 / 0 | 16 |
+| boss-tell-cast-2 | 0.84 | -7.8 | -15.1 | -16.3 | 0.2 | 612 | 0.0000 | -124 | 34 / 12 / 48 / 5 / 0 | 18 |

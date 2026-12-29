@@ -7,6 +7,7 @@ import { ahead, aimAt, blow, type Foe, type FoeKind, flatGap, headingTo, hurt, m
 /** The arena's four nightmares on a ground with heights. Their numbers and models are the arena's own. */
 
 export const intruder: FoeKind = {
+  says: "A pale shape slipping through the threshold — strike its face before the blade swings.",
   tune: { ...KINDS.intruder, tall: 2 },
   shapes: SHAPES.intruder,
   think: plainMind,
@@ -18,6 +19,7 @@ export const intruder: FoeKind = {
 };
 
 export const teeth: FoeKind = {
+  says: "Small jaws scuttling in packs — drop them fast before they leap at your ankles.",
   tune: { ...KINDS.teeth, tall: 0.8 },
   shapes: SHAPES.teeth,
   think: plainMind,
@@ -30,6 +32,7 @@ export const teeth: FoeKind = {
 };
 
 export const phone: FoeKind = {
+  says: "It lingers out of reach and hurls rings of sound — answer straight down the receiver.",
   tune: { ...KINDS.phone, tall: 1.9, ranged: true },
   shapes: SHAPES.phone,
   think: (w, foe, dt) => plainMind(w, foe, dt, {
@@ -60,6 +63,7 @@ interface Giant {
 /** Seconds of the kneel after which he only gets up again: that also serves after a slam. */
 const GETS_UP = 1.6;
 export const pursuer: FoeKind = {
+  says: "Iron plating blunts your shots from the front — slip past its charge and strike its back.",
   tune: { ...KINDS.pursuer, tall: 2.6, heavy: true },
   shapes: SHAPES.pursuer,
   starts: (_, foe) => void (foe.own = { slams: false } satisfies Giant),

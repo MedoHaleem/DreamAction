@@ -21,7 +21,7 @@ All numbers below are first guesses to tune by playing.
 
 ## Cards
 
-The hand is fixed: six cards, one button each, always the same place. Nothing is drawn at random. The director of Neon White took random draw out because it was not fun, and kept only the simplest abilities [1].
+The hand is fixed: six cards, one button each, always the same place. In the levels two other cards can take the place of each (29 December 2026, [the first six](reference/new-cards/README.md) and [the second](reference/new-cards/second/README.md)); this page keeps the first six. Nothing is drawn at random. The director of Neon White took random draw out because it was not fun, and kept only the simplest abilities [1].
 
 | Card | Key | Cost | What it does | Its limit |
 | --- | --- | --- | --- | --- |

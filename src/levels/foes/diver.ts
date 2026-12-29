@@ -205,7 +205,7 @@ function comes(w: World, foe: Foe<Diver>, dt: number): void {
 }
 
 export const diver: FoeKind = {
-  says: "They let him down on a rope, and nobody pulled. Keep a post between you, or knock at his window.",
+  says: "Keep a post between you and his hook — when the rope snags, shatter his lit helmet window.",
   tune: {
     ...PLAIN, ranged: true, heavy: true, tall: 2.2, radius: 0.5, weakRadius: 0.17, faces: 1, health: 180, speed: 1.4, rise: 1.5,
     near: 11, ring: 7.5, windup: SWING.lasts, lunge: FIST.lasts, lungeSpeed: 0, reach: FIST.reach, stops: 0, damage: FIST.damage, rest: DIVER.rests, flinch: 0.2, stagger: 1.1, kick: 0.6,

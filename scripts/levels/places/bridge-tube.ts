@@ -49,7 +49,9 @@ export function shaft({ mesh, stuff }: Site, along: "x" | "z", [top, bottom]: re
   const y = (d: number): number => (DEEP * d) / long;
   const at = (d: number, side: number): readonly [number, number] => (along === "z" ? [side, top + way * d] : [top + way * d, side]);
   const middle = (side0 + side1) / 2;
-  const cuts = Array.from({ length: Math.ceil(long / 1.75) + 1 }, (_, i) => Math.min(long, i * 1.75));
+  // Counted from the mouth, so that the parapet ends where the roof begins, and each piece lies under one step of the ceiling.
+  const before = Math.ceil(opens / 1.75);
+  const cuts = Array.from({ length: before + Math.ceil((long - opens) / 1.75) + 1 }, (_, i) => Math.min(long, Math.max(0, opens + (i - before) * 1.75)));
   for (let i = 0; i < cuts.length - 1; i++) {
     const [a, b] = [cuts[i]!, cuts[i + 1]!];
     if (b - a < 0.1) continue;
@@ -58,9 +60,10 @@ export function shaft({ mesh, stuff }: Site, along: "x" | "z", [top, bottom]: re
     const [low, high] = [y(b) - 0.25, isOpen ? 0.98 : roof];
     for (const side of [side0, side1]) tiling(mesh, at(a, side), at(b, side), low, high, at((a + b) / 2, middle), seed + i, (y(a) + y(b)) / 2);
     if (!isOpen) continue;
-    // Pale stone on the parapet, and its rough side to the river.
+    // Pale stone on the parapet, and its rough side to the river. Its last piece reaches a little into the stone of the roof.
+    const end = b > opens - 0.01 ? b + 0.08 : b;
     for (const [side, e] of [[side0, -1], [side1, 1]] as const) {
-      const [p, q] = [at(a, side + e * 0.17), at(b, side + e * 0.17)];
+      const [p, q] = [at(a, side + e * 0.17), at(end, side + e * 0.17)];
       strut(mesh, [p[0], 1.04, p[1]], [q[0], 1.04, q[1]], 0.44, 0.14, stuff.stoneLit(i));
       strut(mesh, [p[0], -1.2, p[1]], [q[0], -1.2, q[1]], 0.26, 4.3, stuff.stoneDark(i));
     }
@@ -79,7 +82,12 @@ export function shaft({ mesh, stuff }: Site, along: "x" | "z", [top, bottom]: re
   // The roof over its mouth, as one sees it from above.
   const [p, q] = [point(opens, 1.1, side0 - 0.35), point(opens + 3.5, 1.1, side1 + 0.35)];
   mesh.box((p[0] + q[0]) / 2, 0.86, (p[2] + q[2]) / 2, Math.abs(p[0] - q[0]), 0.26, Math.abs(p[2] - q[2]), stuff.stoneLit(2), "");
-  mesh.box((p[0] + q[0]) / 2, -3.4, (p[2] + q[2]) / 2, Math.abs(p[0] - q[0]) - 0.05, 4.3, Math.abs(p[2] - q[2]) - 0.05, stuff.stoneDark(2), along === "z" ? (way > 0 ? "sb" : "nb") : way > 0 ? "wb" : "eb");
+  // Its sides go down into the river. Across the stair there is stone only behind, above the ceiling: he walks through below.
+  const [front, behind] = along === "z" ? (way > 0 ? "ns" : "sn") : way > 0 ? "we" : "ew";
+  const over = y(opens + 3.5) + 2.9;
+  const [cx, cz, w, d] = [(p[0] + q[0]) / 2, (p[2] + q[2]) / 2, Math.abs(p[0] - q[0]) - 0.05, Math.abs(p[2] - q[2]) - 0.05];
+  mesh.box(cx, -3.4, cz, w, 4.3, d, stuff.stoneDark(2), `tb${front}${behind}`);
+  mesh.box(cx, over, cz, w, 0.9 - over, d, stuff.stoneDark(2), `tb${front}${along === "z" ? "we" : "ns"}`);
   for (const side of [side0 + 0.1, side1 - 0.1]) mesh.wire([point(0.2, y(0.2) + 0.95, side), point(long - 0.2, y(long - 0.2) + 0.95, side)], 0.035, { color: hex("#a07a3a"), map: FINE_STROKES, id: mesh.freshId() }, 6);
 }
 

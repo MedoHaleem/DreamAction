@@ -412,7 +412,7 @@ export const kite: FoeKind = {
     windup: 0.9, lunge: KITE.swoop, lungeSpeed: 9, reach: KITE.meets, stops: 0, damage: 12, rest: KITE.rests, flinch: 0.26, stagger: 0.8, kick: 1.2,
   },
   shapes,
-  says: "Follow the string down. No child is holding the other end.",
+  says: "No child holds this string — follow it down and shoot the peg, or catch its knot mid-swoop.",
   starts(w, foe: Kite, given) {
     const { peg, string = KITE.string } = given as { peg?: Spot; string?: number };
     foe.own = {

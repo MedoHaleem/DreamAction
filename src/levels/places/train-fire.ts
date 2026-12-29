@@ -1,3 +1,4 @@
+import { HERO } from "../../arena/banisher";
 import { SOOTLING } from "../foes/sootling";
 import { chance, clamp, type Floor, layZone, passes, type Spot, type Wall } from "../world";
 import { across, amber, batterIn, door, DOORWAY, floor, own, roof, running, sideDoor, type Train, wall } from "./train-kit";
@@ -108,9 +109,19 @@ export function rolls(w: Train, dt: number): void {
     const x = X + (HALF - hw - 0.1) * (1 - 2 * k * k);
     Object.assign(w.movers[`cask ${i}`]!.now, { x, y: leanAt(x) - 0.06, z: lanes[i]! });
   };
+  // A cask comes to rest against the sill. Whoever it has swept along there would be shut in between the two for good: he slips out at its nearer end.
+  const frees = (i: number): void => {
+    const { x, y } = w.movers[`cask ${i}`]!.now;
+    const aside = hero.z - lanes[i]!;
+    const wide = hd + HERO.radius;
+    if (hero.y < y + 0.9 && hero.x < x + hw && Math.abs(aside) < wide) hero.z = lanes[i]! + (aside < 0 ? -wide : wide);
+  };
   if (running(w, "leaning") === null) {
     // Whatever was still on its way as the fight ended comes to rest below, and not in the way.
-    if (o.t > warns) for (const i of o.lanes) place(i, 1);
+    if (o.t > warns) for (const i of o.lanes) {
+      place(i, 1);
+      frees(i);
+    }
     o.t = -first;
     return;
   }
@@ -127,6 +138,7 @@ export function rolls(w: Train, dt: number): void {
     place(i, k);
     const { x, y } = w.movers[`cask ${i}`]!.now;
     if (k < 0.97) pushedBy(w, o, { x, z: lanes[i]!, hw, hd, low: y, high: y + 0.9 }, -1, damage, hits);
+    if (k >= 0.97) frees(i);
   }
   if (hero.on && hero.dodging === null && Math.abs(hero.kx) < 0.5) hero.kx = -0.5;
   for (const foe of w.foes) if (foe.who === "trunk" && foe.mood !== "rise" && Math.abs(foe.kx) < 1.4) foe.kx = -1.4;

@@ -91,7 +91,8 @@ it("can be met where it is drawn, and stands on needles that do not slide, in a 
       if (off > far[1]) far = [`${act} ${foe.t.toFixed(2)}`, off];
     }
     const feet = PACKS.slice(0, foe.own.packs).flatMap((pack) => SIDES.map(([side, left]) => inWorld(rig.point(`shin${pack}${side}`, onLeg(pack, left, POINT)))));
-    if (was?.act === act && since > BLEND && was.feet.length === feet.length) feet.forEach((p, i) => {
+    // Both moments lie after the blend: while one act leads over into the next, the legs of neither stand quite where its feet are.
+    if (was?.act === act && since - STEP > BLEND && was.feet.length === feet.length) feet.forEach((p, i) => {
       const old = was!.feet[i]!;
       if (p[1]! < 0.006 && old[1]! < 0.006 && foe.own.feet[i]!.goes === null && was!.stood[i]) {
         const slid = Math.hypot(p[0]! - old[0]!, p[2]! - old[2]!);

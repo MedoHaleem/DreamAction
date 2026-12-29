@@ -36,11 +36,11 @@ const gifts: readonly Gift[] = [{ what: "star", x: 39.4, y: 0, z: 26.6 }, { what
 
 const s = (x: number, z: number): number => metres("lab", x, z);
 const beats: readonly Beat[] = [
-  { id: LAB_BEAT.mortar, part: PART.lab, at: labFrom + 1, idea: "A mortar as tall as he is, among other mortars. It lifts its pestle: rings run through the floor, and where it grinds hangs powder that dulls his hands.", says: "To be taken as a powder.", then: { removes: ["drip door"] }, comes: [comes("pestle", 45.6, 25.6, { heading: 0, own: { first: "stamp", puffs: 2 } })] },
-  { id: LAB_BEAT.drip, part: PART.lab, at: s(39.6, 24), after: LAB_BEAT.mortar, idea: "Bottles hang in five rows over the way and drip in turn, row after row. What they drip on, burns; between two rows there is room to wait.", says: "Three drops, not four.", until: { reach: s(27.6, 23.4) } },
+  { id: LAB_BEAT.mortar, part: PART.lab, at: labFrom + 1, idea: "A mortar as tall as he is, among other mortars. It lifts its pestle: rings run through the floor, and where it grinds hangs powder that dulls his hands.", says: "Jump the shockwaves and stay clear of the numbing powder.", then: { removes: ["drip door"] }, comes: [comes("pestle", 45.6, 25.6, { heading: 0, own: { first: "stamp", puffs: 2 } })] },
+  { id: LAB_BEAT.drip, part: PART.lab, at: s(39.6, 24), after: LAB_BEAT.mortar, idea: "Bottles hang in five rows over the way and drip in turn, row after row. What they drip on, burns; between two rows there is room to wait.", says: "Wait between the rows for each acid drip to clear.", until: { reach: s(27.6, 23.4) } },
   {
     id: LAB_BEAT.jars, part: PART.lab, at: s(26.8, 22.3), after: LAB_BEAT.drip, idea: "Nine glass bells on nine tables, something under each. One lid rattles, and another one lifts: the Silver-Cloche scuttles under the tables and spits over them.",
-    says: "Kindly do not lift the lids.", most: 6, then: { removes: ["jar door"] }, comes: [comes("cloche", 22.9, 26.2, { after: 0.8 }), comes("cloche", 15.3, 26, { after: 2 }), comes("blister", 26.4, 30.4, { after: 3.5 }), comes("cloche", 15.3, 18.2, { after: 6 }), comes("clacker", 26.4, 18.4, { after: 10 })],
+    says: "Listen for the rattling bell jars—something lurks underneath.", most: 6, then: { removes: ["jar door"] }, comes: [comes("cloche", 22.9, 26.2, { after: 0.8 }), comes("cloche", 15.3, 26, { after: 2 }), comes("blister", 26.4, 30.4, { after: 3.5 }), comes("cloche", 15.3, 18.2, { after: 6 }), comes("clacker", 26.4, 18.4, { after: 10 })],
   },
 ];
 

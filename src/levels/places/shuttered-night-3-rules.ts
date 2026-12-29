@@ -289,6 +289,8 @@ export function pilot(w: World, three: NightThree, draft: Orders): Orders | null
   }
   // From the corners of the last bell's hall the nearest metre of the way lies behind the wall: out by the door.
   if (isOn(w, "bars-above") && !w.foes.length && hero.z > 63 && Math.abs(hero.y - BELLS[2]!.y) < 9) return walks(w, draft, Math.abs(hero.x + 4) > 1 ? { x: -4, z: 66 } : { x: -4, z: 61 });
+  // From the bay beside the cold flues the way lies behind a wall as well: back into the hall first.
+  if (isDone(w, "cold-flues") && !w.foes.length && Math.abs(hero.y - Y.foundry) < 1.5 && hero.x > 29 && hero.x < 44 && hero.z > 0 && hero.z < 21) return walks(w, draft, hero.x > 33 && hero.z < 18 ? { x: Math.max(hero.x, 34), z: 20 } : { x: 27, z: 20 });
   if (isOn(w, "forty-sleepers") && !w.foes.length && t > BREATH.inhale - 0.15 && t < BREATH.inhale + BREATH.hold + 0.05) return stands(draft);
   if (isOn(w, "bone-stacks")) {
     const i = STACKS.findIndex((at, k) => three.knots[k]!.bolt !== null && w.foes.some((foe) => !isAloft(foe) && flatGap(foe, at) < FALLS.r) && flatGap(hero, at) > FALLS.r + 1 && sees(at.knot));

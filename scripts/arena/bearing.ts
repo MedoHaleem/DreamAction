@@ -92,7 +92,7 @@ const WEAPONS: Readonly<Record<WeaponName, WeaponSpec>> = {
 const UPPER: readonly Bone[] = ["chest", "head", "armL", "foreL", "handL", "heldL", "armR", "foreR", "handR", "heldR"];
 /** How far his hips may turn away from the aim, in radians; beyond it he walks backwards. */
 const TWIST = 1.05;
-/** Where his left hand goes for a card: skyward, eyes, outstretched, thrusting shockwave, chest anchor, or clawing pull. */
+/** Where his left hand goes for a card: skyward, eyes, outstretched, thrusting shockwave, chest anchor, or clawing pull; then sending off, flung aside, drawing a thread, held up flat, planting, and pointing down the lane; then turning the clock back, sending up, pointing at the sky, holding the string, warming, and winding. */
 const CARD: Readonly<Record<Spell, HandPlace>> = {
   angel: { at: [0.3, 1.86, 0.2], fingers: [0.1, 0.97, 0.2], palm: [-0.15, -0.2, 0.97] },
   sight: { at: [0.16, 1.62, 0.4], fingers: [-0.35, 0.9, 0.25], palm: [-0.1, -0.25, 0.96] },
@@ -100,6 +100,18 @@ const CARD: Readonly<Record<Spell, HandPlace>> = {
   stand: { at: [0.28, 1.56, 0.54], fingers: [0.08, 0.94, 0.33], palm: [-0.12, -0.32, 0.94] },
   blanket: { at: [0.02, 1.44, 0.28], fingers: [-0.87, 0.48, 0.1], palm: [-0.1, 0.02, -0.99] },
   collapse: { at: [0.24, 1.76, 0.42], fingers: [0.08, -0.45, 0.89], palm: [-0.18, -0.88, -0.44] },
+  walker: { at: [0.2, 1.4, 0.55], fingers: [0.05, 0.12, 0.99], palm: [0, -0.99, 0.12] },
+  moon: { at: [0.44, 1.5, 0.36], fingers: [0.55, 0.45, 0.7], palm: [-0.62, -0.1, 0.55] },
+  thread: { at: [0.34, 1.68, 0.36], fingers: [0.2, 0.85, 0.48], palm: [-0.75, 0.1, 0.4] },
+  catcher: { at: [0.2, 1.52, 0.55], fingers: [-0.15, 0.96, 0.22], palm: [-0.08, -0.22, 0.97] },
+  lamp: { at: [0.26, 1.24, 0.5], fingers: [0.05, 0.3, 0.95], palm: [-0.2, 0.93, -0.3] },
+  sheep: { at: [0.3, 1.58, 0.54], fingers: [0.02, 0.06, 0.99], palm: [-0.55, -0.82, 0.05] },
+  minutes: { at: [0.3, 1.66, 0.44], fingers: [-0.6, 0.7, 0.35], palm: [-0.1, -0.35, 0.93] },
+  cranes: { at: [0.34, 1.78, 0.3], fingers: [0.25, 0.9, 0.35], palm: [-0.2, 0.3, 0.9] },
+  wish: { at: [0.26, 1.92, 0.3], fingers: [0.05, 0.86, 0.5], palm: [-0.6, -0.4, 0.68] },
+  kite: { at: [0.22, 1.7, 0.46], fingers: [-0.3, 0.8, 0.5], palm: [-0.75, -0.1, -0.35] },
+  milk: { at: [0.2, 1.14, 0.5], fingers: [0, -0.1, 0.99], palm: [0, -0.99, -0.1] },
+  musicbox: { at: [0.3, 1.4, 0.5], fingers: [0.1, 0.2, 0.97], palm: [-0.4, 0.88, -0.2] },
 };
 const PALM = new THREE.Vector3();
 // Prototype: `?sprint=hy` in the address swaps in the generated sprint, while developing only. Its licence is undecided; see `gait-hy.ts`.

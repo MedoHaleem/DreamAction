@@ -68,7 +68,7 @@ export function breakBar(w: World, foe: Foe): boolean {
   Object.assign(ownOf(foe), { between: true, dazed: null } satisfies Partial<BossOwn>);
   Object.assign(foe, { vx: 0, vz: 0, kx: 0, kz: 0 });
   [w.bolts, w.zones] = [[], []];
-  if (isSpared(w.sight, SPELLS.sight.lasts) || isSpared(w.blanket, w.blanket?.upgraded ? UPGRADED_SPELLS.blanket.lasts : SPELLS.blanket.lasts)) w.hero.lucidity = Math.min(SPELLS.stars, w.hero.lucidity + 1);
+  if (isSpared(w.sight, SPELLS.sight.lasts) || isSpared(w.blanket, w.blanket?.upgraded ? UPGRADED_SPELLS.blanket.lasts : SPELLS.blanket.lasts) || isSpared(w.walker, SPELLS.walker.lasts) || isSpared(w.catcher, SPELLS.catcher.lasts) || isSpared(w.milk, SPELLS.milk.lasts)) w.hero.lucidity = Math.min(SPELLS.stars, w.hero.lucidity + 1);
   w.flags.add(BROKEN);
   w.events.push({ kind: "bar", who: foe.who, id: foe.id, step: "breaks", x: foe.x, y: foe.y, z: foe.z });
   return true;

@@ -86,8 +86,10 @@ export const WALLS: readonly Wall[] = [
   // The stair, the dock, the canal and its island.
   ...curve(PROMPT, 10.3, 92, 342, 14, SHAFT), run(-59.2, 258.3, -59.2, 259.7, SHAFT), ...curve(PROMPT, 10.3, 26, 62, 2, SHAFT), run(-51.5, 257.8, -51.5, 259.7, SHAFT),
   { shape: "post", x: PROMPT.x, z: PROMPT.z, r: 4.2, low: -9, high: 7.6, tag: "canal" },
-  ...runs(CANAL, [-46.9, 253.2], [-14.6, 253.2], [-14.6, 254.8], [-8.8, 254.8], [-8.8, 302.2], [-6.9, 302.2], [-6.9, 319.8], [7.8, 319.8], [7.8, 323.65]),
-  ...runs(CANAL, [12.8, 326.8], [12.8, 312.2], [-1.1, 312.2], [-1.1, 302.2], [0.8, 302.2], [0.8, 254.8], [-1.7, 254.8], [-1.7, 242.2], [-14.6, 242.2], [-14.6, 243.9], [-45.8, 243.9]),
+  ...runs(CANAL, [-46.9, 253.2], [-14.6, 253.2], [-14.6, 254.8], [-8.8, 254.8], [-8.8, 302.2], [-6.9, 302.2], [-6.9, 319.8], [7.8, 319.8]),
+  ...runs(CANAL, [12.8, 320.1], [12.8, 312.2], [-1.1, 312.2], [-1.1, 302.2], [0.8, 302.2], [0.8, 254.8], [-1.7, 254.8], [-1.7, 242.2], [-14.6, 242.2], [-14.6, 243.9], [-45.8, 243.9]),
+  // Under the floor of the pit they end at it, or they would stand up through it and pen in whoever is behind them.
+  run(7.8, 319.8, 7.8, 323.65, { ...CANAL, high: PIT.low }), run(12.8, 326.8, 12.8, 320.1, { ...CANAL, high: PIT.low }),
   run(7.8, 323.65, -8.2, 323.65, { low: -9, high: -3.5, tag: "canal" }), run(12.8, 326.8, -8.2, 326.8, { low: -9, high: -3.5, tag: "canal" }),
   ...PROPS.map(({ x, z, r, high }): Wall => ({ shape: "post", x, z, r, low: -9, high: -9 + high, tag: "thing" })),
   // The pit.

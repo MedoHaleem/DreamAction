@@ -577,7 +577,7 @@ export function createMoving(kit: Kit): ReturnType<NonNullable<Place["create"]>>
     const z = CARS.tender[1];
     if (was > 0.05 && blaze <= 0.05) kit.sound("pursuer-slam", { x: 0, y: 1, z }, 1.4, 0.8);
     if (was <= 0.05 && blaze > 0.05) {
-      kit.sound("boss-roar", { x: 0, y: 2, z }, 1.2, 0.8);
+      kit.sound("pursuer-charge", { x: 0, y: 2, z }, 1.2, 0.8);
       kit.burst([0, 1.4, z - 0.4], 30, hex("#ffb35c"), 7, 0.1);
     }
     const flares = 1 + 0.05 * Math.sin(time * 17) + 0.04 * Math.sin(time * 29);

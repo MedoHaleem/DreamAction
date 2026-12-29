@@ -1,6 +1,6 @@
 import { kindOf } from "../bars";
 import { deal } from "../blows";
-import { clamp, hurt, isClear, layZone, passes, smooth, turnTo } from "../world";
+import { clamp, FETCHES, hurt, isClear, isLeftBy, layZone, passes, smooth, turnTo } from "../world";
 import { BREATH, BRIDGE, CHANGES, CLOTHS, PLANK, PLATE, plankId, RIM, SCALE, stairAt, TOP, TRUMPETS, TURRET } from "./opera-above";
 import { DEG, round } from "./opera-draft";
 import { S } from "./opera-plan";
@@ -156,9 +156,12 @@ function sink(w: Opera, dt: number): void {
     say(w, "plate", { x, y: top, z });
   }
   if (own.sinks >= seconds) return;
-  own.sinks += dt;
+  // Whoever has stepped off again as it set off is fetched.
+  const left = isLeftBy(w, ["plate"], { x, y: top, z }, { x, y: foot, z });
+  own.sinks = left ? Math.max(0, own.sinks - dt * FETCHES) : own.sinks + dt;
   const k = clamp(own.sinks / seconds, 0, 1);
   w.movers.plate!.now.y = top + (foot - top) * (k * 0.6 + smooth(0, 1, k) * 0.4);
+  if (left && k === 0) own.sinks = null;
   if (k < 1) return;
   w.flags.add("counterweight");
   say(w, "lift-stops", { x, y: foot, z });

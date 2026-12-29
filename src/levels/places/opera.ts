@@ -329,7 +329,7 @@ function holdBack(w: Opera): void {
 
 export const opera: Level<House> = {
   name: "opera", title: "The Hushed Opera",
-  about: "Once around a silent stage: up the horseshoe stair, down through the machinery, over a floor that turns and past the breathing organ, to face Silent Scream.",
+  about: "Circle a hushed opera house where the instruments play on their own. Climb the horseshoe stair, survive the stage machinery, and confront Silent Scream.",
   parts: PARTS,
   floors: FLOORS, walls: WALLS, movers: MOVERS, off: OFF, beats, meeting, path: PATH, leaps: LEAPS,
   gifts: GIFTS,

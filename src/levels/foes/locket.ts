@@ -31,7 +31,7 @@ function save(w: World, foe: Foe<Keeper>): void {
 }
 
 export const locket: FoeKind = {
-  says: "A lock of hair to remember her by. Enough to braid a rope.",
+  says: "It shields its left behind brass and drags wounded kin to safety — crack it as it lashes.",
   tune: {
     ...PLAIN, heavy: true, tall: 2.2, radius: 0.65, weakRadius: 0.17, faces: 1, health: 165, speed: 2.3, rise: 1.3,
     near: 4.6, ring: 4.6, windup: 0.85, lunge: 0.5, lungeSpeed: 0, reach: LOCKET.reach, stops: 0, damage: 13, rest: 1.45, flinch: 0.18, stagger: 0.9, kick: 0.4,

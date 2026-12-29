@@ -87,6 +87,7 @@ export function isWatched(w: World, foe: Foe): boolean {
 }
 
 export const queuer: FoeKind = {
+  says: "It freezes under your gaze and stalks the moment you look away — shatter its ticket.",
   tune: {
     ...PLAIN, radius: 0.34, weakRadius: 0.19, faces: 1, health: 60, speed: 5.5, tall: 1.8,
     rise: QUEUER.rise, near: QUEUER.near, ring: QUEUER.halts, windup: GRAB.raise, lunge: GRAB.lasts, lungeSpeed: GRAB.step / 0.17, reach: GRAB.reach, damage: GRAB.damage, rest: QUEUER.rest,

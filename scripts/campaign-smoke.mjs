@@ -5,6 +5,7 @@
  *   node scripts/campaign-smoke.mjs            All of it, in about a minute.
  *   node scripts/campaign-smoke.mjs --levels   Only the level page, as if the town had just sent him there.
  *
+ * In the first dream he comes to the second part, and the page is loaded again there: it must go on with the same cards.
  * In a dream the machine plays the last part and beats the boss by the game's own rules; the parts before are left out.
  * Needs Chrome or Edge.
  */
@@ -74,7 +75,7 @@ try {
   // ---------- Asleep ----------
 
   /** The level page as the town has opened it: who dreams, what he carries, and no way out but back to town. */
-  const dream = async (level, gift) => {
+  const dream = async (level, gift, reloads = false) => {
     await until(`${isAt("levels.html")} && Boolean(window.levels && window.levels.ready)`, `the level ${level}`, 90);
     const { inside, nights } = await journey();
     assert.deepEqual([inside, nights[level].gift], [level, gift], "the save says where he is, and with what");
@@ -83,26 +84,63 @@ try {
       const root = document.querySelector("#level"), part = (name) => root.querySelector('[data-part="' + name + '"]');
       return {
         heading: root.querySelector("h1").textContent, memory: part("memory")?.textContent, parts: seen(part("parts")),
-        buttons: [...part("veil").querySelectorAll("button:not([data-part=sound])")].filter(seen).map((one) => one.textContent), links: [...part("veil").querySelectorAll("a")].filter(seen).map((one) => one.getAttribute("href") + ": " + one.textContent),
+        buttons: [...part("veil").querySelectorAll("button:not([data-part=sound], [data-pick])")].filter(seen).map((one) => one.textContent), links: [...part("veil").querySelectorAll("a")].filter(seen).map((one) => one.getAttribute("href") + ": " + one.textContent),
         upgrades: [...levels.w.upgrades], shown: [...root.querySelectorAll("[data-weapon][data-upgraded], [data-card][data-upgraded]")].map((one) => one.dataset.weapon ?? one.dataset.card),
       };
     })()`);
     const before = await look();
     assert(/dream$/.test(before.heading) && before.memory, `the veil says whose dream it is: ${JSON.stringify(before)}`);
-    assert.deepEqual([before.parts, before.buttons, before.links], [false, ["Begin"], ["campaign.html: Wake up: leave the dream"]]);
+    assert.deepEqual([before.parts, before.buttons, before.links], [false, ["Begin"], ["campaign.html: Wake Up & Leave Dream"]]);
     assert.deepEqual([before.upgrades, before.shown], [[gift], [gift]], "the memory is his from the first picture on");
     say(`${before.heading}. ${before.memory}`);
+    const hand = () => evaluate(`({ held: [...levels.w.hand], shown: [...document.querySelectorAll(".cards [data-card]")].map((one) => one.dataset.card), picks: [...document.querySelectorAll('.deck:not([hidden]) [data-pick][aria-pressed="true"]')].filter((one) => one.getClientRects().length > 0).map((one) => one.dataset.pick) })`);
+    const holds = async (held, what) => assert.deepEqual(await hand(), { held, shown: held, picks: held }, what);
+    await holds(["sight", "embrace", "angel", "stand", "blanket", "collapse"], "a dream begins with the first six cards");
+    if (reloads) await click('[data-part="deck"] [data-pick="moon"]', "Moonstep on the veil");
+    const swapped = ["sight", "embrace", "angel", "moon", "blanket", "collapse"];
+    if (reloads) await holds(swapped, "a card is swapped before the dream begins");
     await click('[data-part="go-on"]');
     await evaluate("void levels.pause()");
-    assert.deepEqual((await look()).links, ["campaign.html: Wake up: leave the dream"]);
+    assert.deepEqual((await look()).links, ["campaign.html: Wake Up & Leave Dream"]);
+
+    if (reloads) {
+      await click('[data-part="go-on"]');
+      // The first part is taken for done, and he for somebody who has walked to the second.
+      await evaluate(`import("/src/levels/world.ts").then(({ pathAt }) => {
+        const { w } = levels, { x, y, z } = pathAt(w.level, w.level.parts[1].at + 0.5);
+        levels.film(320, 180);
+        for (const { part, id } of w.level.beats) if (part === 0) Object.assign(w.beats[id], { begun: 0, done: 0, queue: [] });
+        w.foes.length = 0;
+        Object.assign(w.hero, { x, y, z });
+        Object.assign(w, { s: w.level.parts[1].at + 0.5 });
+        levels.go(0.1);
+      })`);
+      await holds(swapped, "the cards are his to change with every awakening");
+      await click('[data-upgrade="deck"] [data-pick="musicbox"]', "Music Box beside the awakenings");
+      swapped[5] = "musicbox";
+      const { reached } = (await journey()).nights[level];
+      assert.deepEqual(reached?.hand, swapped, "the hand is kept with the part");
+      assert.deepEqual([reached?.part, reached?.upgrades, reached?.choices?.length], [1, [gift], 3], "the second part is kept, with the cards on the table");
+      await evaluate("void (window.levels = null, location.reload())");
+      await until(`${isAt("levels.html")} && Boolean(window.levels && window.levels.ready)`, "the level again", 90);
+      const again = await look();
+      assert.deepEqual([again.buttons, again.upgrades], [["Continue Dream", "Start a New Dream"], [gift]]);
+      await holds(swapped, "and is his again");
+      await click('[data-part="go-on"]');
+      await click(`[data-upgrade-id="${reached.choices[1]}"]`, "the cards that were on the table");
+      await until("levels.w.time > 0", "the dream to go on");
+      const now = (await journey()).nights[level];
+      assert.deepEqual([now.tries, now.reached.part, now.reached.upgrades, now.reached.choices], [1, 1, [gift, reached.choices[1]], undefined], "the card is kept, and going on is no new try");
+      say("Loaded again in part 2, with the same three cards");
+    }
 
     await evaluate(`(() => { levels.film(320, 180); levels.auto("good"); levels.begin(levels.w.level.parts.length - 1); })()`);
     assert.deepEqual((await look()).upgrades, [gift], "a part begins with the memory too");
     // One fall on purpose: the machine may not have one of its own.
     await evaluate(`(() => { levels.grantUpgrade("toy"); levels.w.hero.health = 0; levels.go(0.1); })()`);
     const fallen = await look();
-    assert(fallen.heading.startsWith("You fell"), fallen.heading);
-    assert.deepEqual([fallen.buttons.length, fallen.links], [1, ["campaign.html: Wake up: leave the dream"]], "after a fall he can try again or leave");
+    assert(fallen.heading.startsWith("Fallen in"), fallen.heading);
+    assert.deepEqual([fallen.buttons.length, fallen.links], [1, ["campaign.html: Wake Up & Leave Dream"]], "after a fall he can try again or leave");
     await evaluate("levels.begin()");
     assert.deepEqual((await look()).upgrades.sort(), [gift, "toy"].sort(), "a retry keeps the memory and what else he had");
     let [played, falls] = [0, 0];
@@ -117,13 +155,13 @@ try {
       await evaluate("levels.begin()");
     }
     const after = await journey();
-    assert.deepEqual([after.inside, after.nights[level].status, after.waking], [null, "won", { level, how: "won", news: true }], "the win is kept at once");
+    assert.deepEqual([after.inside, after.nights[level].status, after.nights[level].reached, after.waking], [null, "won", undefined, { level, how: "won", news: true }], "the win is kept at once, and the dream is over");
     const end = await look();
-    assert.deepEqual([end.buttons, end.links], [[], ["campaign.html: Wake up"]]);
+    assert.deepEqual([end.buttons, end.links], [[], ["campaign.html: Wake Up"]]);
     say(`${end.heading}, after ${played + 10} s of play and ${falls} falls of its own`);
   };
   const wakeUp = async () => {
-    await click('[data-part="next"]', "Wake up");
+    await click('[data-part="next"]', "Wake Up");
     await until(`${isAt("campaign.html")} && Boolean(document.querySelector("#town"))`, "the town");
   };
   const isWonInTown = async (count) => assert.match(await evaluate(`document.querySelector(".town__progress").textContent`), new RegExp(`\\b${count}/9\\b`));
@@ -140,7 +178,7 @@ try {
     await evaluate(`import("/src/game/campaign/journey.ts").then((j) => j.saveJourney(localStorage, j.entered(j.restart(), "train", "lamplighter")))`);
     await opened(`${LEVELS}?level=train&campaign=1`);
     await until(`location.search.includes("campaign")`, "the dream");
-    await dream("train", "lamplighter");
+    await dream("train", "lamplighter", true);
     await eightWon(true);
     await opened(`${LEVELS}?level=shuttered&campaign=1`);
     await until(`location.search.includes("shuttered")`, "the last dream");
@@ -151,7 +189,7 @@ try {
     say(`The prologue, ${prologue.length} lines`);
     const talk = await askFor("train", "lamplighter");
     say(`The talk with Sayed, ${talk.length} lines`);
-    await dream("train", "lamplighter");
+    await dream("train", "lamplighter", true);
     await wakeUp();
     const waking = await listen("the waking");
     await isWonInTown(1);

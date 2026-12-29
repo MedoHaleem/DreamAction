@@ -135,7 +135,9 @@ export function midnightMoves(kit: Kit): ReturnType<NonNullable<Place["create"]>
     plan,
     thing: kit.thing(buildPendulumMesh(plan.length, plan.hw * 0.92, plan.hd * 0.72), 1),
   }));
-  const gate = kit.thing(buildGateMesh(), ALL_GATES.length);
+  /** A wide gate has two leaves, or its bars would be drawn out. */
+  const leavesOf = (hw: number): number => (hw > 7 ? 2 : 1);
+  const gate = kit.thing(buildGateMesh(), ALL_GATES.reduce((sum, { hw }) => sum + leavesOf(hw), 0));
   const place = new THREE.Matrix4();
   const lean = new THREE.Matrix4();
   const shift = new THREE.Matrix4();
@@ -290,8 +292,12 @@ export function midnightMoves(kit: Kit): ReturnType<NonNullable<Place["create"]>
           // Under a ceiling it folds up into the lintel.
           const door = LINTELS[spec.id];
           const [high, up] = door ? [(door / 5.5) * drop, door * (1 - drop)] : [1, mix(6.2, 0, drop * drop)];
-          place.makeRotationY(spec.turn).multiply(shift.makeScale(spec.hw / 4.05, high, 1)).setPosition(spec.x, spec.y + up, spec.z);
-          gate.put(place);
+          const leaves = leavesOf(spec.hw);
+          for (let i = 0; i < leaves; i++) {
+            const aside = spec.hw * ((i * 2 + 1) / leaves - 1);
+            place.makeRotationY(spec.turn).multiply(shift.makeScale(spec.hw / leaves / 4.05, high, 1)).setPosition(spec.x + Math.cos(spec.turn) * aside, spec.y + up, spec.z - Math.sin(spec.turn) * aside);
+            gate.put(place);
+          }
         }
       }
       gate.show();

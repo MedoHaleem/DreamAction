@@ -51,6 +51,8 @@ export const LIFT = { ...at(18.75, DOORWAYS.lift.deg, ESCAPEMENT.y), hw: 1.75, h
 
 const { first, broad, last, gap } = OUT;
 const { narrow } = QUICK;
+/** Before the last lift is up nobody stands on the sill it leads to: it lies below the inner corner of the balcony, and would catch whoever falls there. */
+export const TOP_SILL = "top-sill";
 /** Out through a door in the wall, as wide as that. */
 const sill = (deg: number, y: number, near: number, far: number): Floor => {
   const { x, z } = at((near + far) / 2, deg, y);
@@ -73,7 +75,7 @@ export const floors: readonly Floor[] = [
   ring(QUICK.foot, QUICK.landing - 360, ESCAPEMENT.y, ESCAPEMENT.r1, ESCAPEMENT.rim, { tag: "rim" }),
   sill(DOORWAYS.lift.deg, ESCAPEMENT.y, 15.4, 17.05),
   { shape: "box", x: 0, z: 0, hw: LIFT.hw, hd: LIFT.hd, y: 0, mover: "lift", tag: "lift" },
-  sill(DOORWAYS.top.deg, Y.dial, 15, 17.05),
+  { ...sill(DOORWAYS.top.deg, Y.dial, 15, 17.05), id: TOP_SILL },
 ];
 
 /** Rails on the open side of a round way, `see` through. */

@@ -2,7 +2,7 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { UPGRADES } from "../../arena/upgrades";
 import {
-  actSeen, agreed, endingSeen, entered, isOpen, type Journey, JOURNEY_KEY, type JourneyStorage, loadJourney, prologueSeen, restart, saveJourney, told, woke,
+  actSeen, agreed, endingSeen, entered, isOpen, type Journey, JOURNEY_KEY, type JourneyStorage, loadJourney, prologueSeen, reached, restart, saveJourney, told, woke,
 } from "../../game/campaign/journey";
 import { NIGHT_STORIES, SCENES } from "../../game/campaign/night-stories";
 import { type Act, nightAt, NIGHTS } from "../../game/campaign/nights";
@@ -203,7 +203,7 @@ describe("notebook", () => {
     expect(row("pharmacy", "dream").disabled).toBe(true);
     const closed = [...document.querySelectorAll('[data-status="closed"]')];
     expect(closed).toHaveLength(6);
-    expect(new Set(closed.map((one) => one.querySelector("h4")!.textContent))).toEqual(new Set(["Somebody still awake"]));
+    expect(new Set(closed.map((one) => one.querySelector("h4")!.textContent))).toEqual(new Set(["A Sleepless Neighbour"]));
     expect(closed.some((one) => one.querySelector("button, img"))).toBe(false);
     expect(get(".town__acts").textContent).not.toContain(NIGHT_STORIES.opera.name);
     expect(document.activeElement?.tagName).toBe("H2");
@@ -218,9 +218,9 @@ describe("notebook", () => {
 
   it("goes straight back in with the memory carried last, and asks for one where there is none", async () => {
     openScreen({}, told(outOf(met(started, "street"), "pharmacy", "left")));
-    expect(page("pharmacy").textContent).toContain("still open");
+    expect(page("pharmacy").textContent).toContain("remains open");
     expect(page("pharmacy").textContent).toContain(mariam.gifts[0].memory);
-    expect(page("street").textContent).toContain("You carry no memory in yet");
+    expect(page("street").textContent).toContain("No memory chosen yet");
     await click(row("street", "dream"));
     expect(await readOn()).toEqual(texts(kamal.offer));
     await click(choice("later"));
@@ -232,7 +232,7 @@ describe("notebook", () => {
 
   it("calls the last dream his own", () => {
     openScreen({}, told(outOf(pastAct(3), "shuttered", "left")));
-    expect(page("shuttered").textContent).toContain("Your own dream is still open");
+    expect(page("shuttered").textContent).toContain("your own dream remains open");
     expect(row("shuttered", "dream").getAttribute("aria-label")).toBe("Enter your own dream");
     expect(row("opera", "dream").getAttribute("aria-label")).toBe(`Walk ${NIGHT_STORIES.opera.name}'s dream again`);
   });
@@ -242,7 +242,7 @@ describe("notebook", () => {
     expect(get(".town__progress").textContent).toBe("1/9 at peace");
     expect(page("pharmacy").textContent).toContain("At peace");
     expect(page("pharmacy").textContent).not.toContain(mariam.rumour);
-    expect(row("pharmacy", "dream").textContent).toBe("Dream again");
+    expect(row("pharmacy", "dream").textContent).toBe("Dream Again");
     expect(row("pharmacy", "dream").classList).not.toContain("go");
     expect(get(".town__intro").hidden).toBe(false);
   });
@@ -301,7 +301,7 @@ describe("notebook", () => {
   it("says so when the browser keeps nothing", async () => {
     openScreen({ storage: null });
     await skip();
-    expect(get(".town__notice").textContent).toContain("does not let the game keep anything");
+    expect(get(".town__notice").textContent).toContain("Storage is disabled in this browser");
   });
 
   it("sends nobody into a dream that the browser would not remember", async () => {
@@ -321,7 +321,7 @@ describe("notebook", () => {
       expect(town.stage.fallAsleep).not.toHaveBeenCalled();
       // He was in the street; the reason stands in the notebook.
       expect([talk().hidden, get(".town__list").hidden, get("#town").dataset.asleep]).toEqual([true, false, undefined]);
-      expect(get(".town__notice").textContent).toContain("no dream can be entered");
+      expect(get(".town__notice").textContent).toContain("dreams cannot be entered");
       expect(town.stage.focus).toHaveBeenLastCalledWith(null);
       expect(town.stage.suspend).toHaveBeenCalled();
       expect(row("train", "dream").disabled, "Sayed has agreed all the same").toBe(false);
@@ -607,6 +607,60 @@ describe("coming back from a dream", () => {
   });
 });
 
+describe("a dream that is still open", () => {
+  const at = { part: 3, upgrades: [FIRST, "toy" as const], spent: 200, tries: 2 };
+  const asleep = (journey: Journey = started): Journey => reached(entered(journey, "pharmacy", FIRST), "pharmacy", at);
+  const ids = (): (string | undefined)[] => [...document.querySelectorAll<HTMLElement>(".talk [data-option-id]")].map((one) => one.dataset.optionId);
+
+  it("is offered as he wakes from a page that was closed, and goes on as it was", async () => {
+    openScreen({}, asleep());
+    expect(await readOn()).toEqual(texts(mariam.waking.left));
+    expect(ids()).toEqual(["continue", "new", "later"]);
+    expect(choice("continue").textContent).toContain("Resume from Section 4");
+    expect(document.activeElement).toBe(choice("continue"));
+    await click(choice("continue"));
+    expect(onDream).toHaveBeenCalledExactlyOnceWith("pharmacy", FIRST);
+    expect(saved()).toMatchObject({ inside: "pharmacy", waking: null, nights: { pharmacy: { tries: 1, gift: FIRST, reached: at } } });
+  });
+
+  it("is given up only once a memory was chosen for a new one", async () => {
+    openScreen({}, told(woke(asleep(), "pharmacy", "left")));
+    for (const last of ["later", SECOND]) {
+      await click(row("pharmacy", "talk"));
+      expect(await readOn()).toEqual(texts(mariam.again));
+      await click(choice("new"));
+      expect(await readOn()).toEqual(texts(mariam.offer));
+      expect(saved().nights.pharmacy.reached).toEqual(at);
+      await click(choice(last));
+    }
+    expect(onDream).toHaveBeenCalledExactlyOnceWith("pharmacy", SECOND);
+    expect(saved().nights.pharmacy).toEqual({ status: "agreed", tries: 2, gift: SECOND });
+  });
+
+  it("goes on straight from the notebook, which says how far he came", async () => {
+    openScreen({}, told(woke(asleep(), "pharmacy", "left")));
+    expect(page("pharmacy").textContent).toContain("Woke in Section 4 — their dream remains open.");
+    expect(page("pharmacy").textContent).toContain("Talk to start a new dream.");
+    expect(row("pharmacy", "dream").textContent).toBe("Continue Dream");
+    await click(row("pharmacy", "dream"));
+    expect(onDream).toHaveBeenCalledExactlyOnceWith("pharmacy", FIRST);
+    expect(saved().nights.pharmacy).toMatchObject({ tries: 1, reached: at });
+  });
+
+  it("can be a second walk through a night that was won", async () => {
+    openScreen({}, told(woke(asleep(won(started, "pharmacy")), "pharmacy", "left")));
+    expect(page("pharmacy").textContent).toContain("At peace");
+    expect(row("pharmacy", "dream").textContent).toBe("Continue Dream");
+    await click(row("pharmacy", "talk"));
+    await readOn();
+    await click(choice("enter"));
+    expect(ids()).toEqual(["continue", "new", "later"]);
+    await click(choice("later"));
+    expect(onDream).not.toHaveBeenCalled();
+    expect(saved().nights.pharmacy).toMatchObject({ status: "won", reached: at });
+  });
+});
+
 describe("two tabs with the town", () => {
   /** What the level's page, or a town in another tab, does to the save meanwhile. */
   const meanwhile = (change: (journey: Journey) => Journey): void => void saveJourney(storage, change(saved()));
@@ -757,7 +811,7 @@ describe("the ending", () => {
     expect(town.stage.resume.mock.lastCall).toEqual([expect.objectContaining({ dawn: 1, awake: 0, lamp: false }), { beside: null, hold: false }]);
 
     await click(hud("notebook"));
-    expect(get(".town__list h2").textContent).toBe("Everybody sleeps tonight");
+    expect(get(".town__list h2").textContent).toBe("Everyone Sleeps Tonight");
     expect(get(".town__intro").hidden).toBe(true);
     await click(get('.town__list [data-action="ending"]'));
     expect(await readOn()).toEqual(texts(SCENES.ending));
@@ -804,7 +858,7 @@ describe("with a town", () => {
     const town = fakeTown();
     openScreen({ createTown: town.factory }, started);
     expect(get(".town__loading").getAttribute("role")).toBe("status");
-    expect(get(".town__loading").textContent).toContain("Walking into town");
+    expect(get(".town__loading").textContent).toContain("Stepping onto Nile Street");
     expect(get(".town__list").hidden).toBe(true);
     await settle();
     expect(town.options().root.closest("#town")).not.toBeNull();
@@ -931,7 +985,7 @@ describe("with a town", () => {
       const town = await withTown();
       expect(get(".town__list").hidden).toBe(false);
       expect(town.stage.resume).not.toHaveBeenCalled();
-      expect(hud("notebook").textContent).toBe("The street");
+      expect(hud("notebook").textContent).toBe("Return to Street");
       await click(hud("notebook"));
       expect(town.stage.resume).toHaveBeenCalled();
       expect(get(".town__list").hidden).toBe(true);
@@ -1002,7 +1056,7 @@ describe("with a town", () => {
     dream.focus();
     await settle();
     expect(get(".town__loading").textContent).toBe("");
-    expect(hud("notebook").textContent).toBe("The street");
+    expect(hud("notebook").textContent).toBe("Return to Street");
     expect(row("pharmacy", "dream")).toBe(dream);
     expect(document.activeElement).toBe(dream);
   });
@@ -1012,7 +1066,7 @@ describe("with a town", () => {
     await settle();
     expect(get(".town__list").hidden).toBe(false);
     expect(hud("notebook").hidden).toBe(true);
-    expect(get(".town__notice").textContent).toContain("could not draw the town");
+    expect(get(".town__notice").textContent).toContain("cannot render the 3D street");
     expect(get('[data-action="retry"]').hidden).toBe(true);
     screen.close();
 
@@ -1022,7 +1076,7 @@ describe("with a town", () => {
     expect(warn).toHaveBeenCalledTimes(1);
     expect(get(".town__list").hidden).toBe(false);
     // A town that did not arrive is no fault of the device, and may come the next time.
-    expect(get(".town__notice").textContent).toContain("could not be loaded");
+    expect(get(".town__notice").textContent).toContain("failed to load");
     const reload = vi.spyOn(location, "reload").mockImplementation(() => {});
     await click(get('[data-action="retry"]'));
     expect(reload).toHaveBeenCalledTimes(1);
@@ -1034,7 +1088,7 @@ describe("with a town", () => {
     expect(town.stage.dispose).toHaveBeenCalledTimes(1);
     expect(get("#town").dataset.view).toBe("page");
     expect(get(".town__list").hidden).toBe(false);
-    expect(get(".town__notice").textContent).toContain("was lost");
+    expect(get(".town__notice").textContent).toContain("lost its graphics context");
     await click(get('[data-action="retry"]'));
     expect(town.factory).toHaveBeenCalledTimes(2);
     expect(get(".town__notice").textContent).toBe("");

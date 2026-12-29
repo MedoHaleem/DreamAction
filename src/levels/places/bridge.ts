@@ -104,22 +104,22 @@ const SECOND_WAVE: Arrival = { who: "teeth", x: 0, z: 66, after: Infinity };
 export const bridge: Level<BridgeOwn> = {
   name: "bridge",
   title: "The Storm Bridge",
-  about: "An iron bridge in a storm. The river has come for him.",
+  about: "An iron bridge buckling in a gale. Tonight, the river has come to claim the crossing.",
   parts: [
-    { name: "Promenade", at: 0, line: "The lamps are going out." },
-    { name: "Stranded cars", at: at("start", 43), line: "Nobody came back for them." },
-    { name: "Barges", at: at("torn"), line: "The river carries, for now.", plain: true },
-    { name: "Ship graveyard", at: at("strand"), line: "They lie as if they slept." },
-    { name: "Bared river bed", at: at("ladder", -1.6), line: "It holds its breath. Run.", plain: true },
-    { name: "Lighthouse", at: at("rock"), line: "One lamp is still on." },
-    { name: "Gallery", at: at("gallery", -0.6), line: "He came to put it out.", plain: true },
-    { name: "Top of the girders", at: at("wire", 0.5), line: "The same road, from above." },
-    { name: "Broken gap", at: at("edge", -5.6), line: "It was one bridge once.", plain: true },
-    { name: "Swing span", at: at("across", 12), line: "Built to let ships through." },
-    { name: "Tram stop", at: at("yard", -0.5), line: "The last one left years ago.", plain: true },
-    { name: "Three wheels", at: at("door"), line: "Whoever can let the river in can let it go." },
-    { name: "Sunken deck", at: at("out", 5), line: "Here the river won, once.", plain: true },
-    { name: "Far gate", at: at("gate", 18.3), line: "The other bank, and what guards it." },
+    { name: "Promenade", at: 0, line: "One by one, the river snuffs the streetlamps." },
+    { name: "Stranded Cars", at: at("start", 43), line: "Abandoned mid-crossing. Nobody came back for them." },
+    { name: "Barges", at: at("torn"), line: "The river bears your weight—for now.", plain: true },
+    { name: "Ship Graveyard", at: at("strand"), line: "Beached hulls lying in the mud as if asleep." },
+    { name: "Bared Riverbed", at: at("ladder", -1.6), line: "The Nile holds its breath. Run while you can.", plain: true },
+    { name: "Lighthouse", at: at("rock"), line: "A single lantern still burns above the flood." },
+    { name: "Gallery", at: at("gallery", -0.6), line: "A diver climbed up to snuff the beacon.", plain: true },
+    { name: "Top of the Girders", at: at("wire", 0.5), line: "The same drowned road, seen from the iron ribs above." },
+    { name: "Broken Gap", at: at("edge", -5.6), line: "Once, this was a single span.", plain: true },
+    { name: "Swing Span", at: at("across", 12), line: "Built to pivot aside and let the river traffic through." },
+    { name: "Tram Stop", at: at("yard", -0.5), line: "The last tram descended years ago.", plain: true },
+    { name: "Three Wheels", at: at("door"), line: "Whoever lets the river in can also drain it away." },
+    { name: "Sunken Deck", at: at("out", 5), line: "Once, the river won this stretch outright.", plain: true },
+    { name: "Far Gate", at: at("gate", 18.3), line: "The opposite bank—and whatever guards it." },
   ],
   path, floors, walls,
   movers: {
@@ -144,14 +144,14 @@ export const bridge: Level<BridgeOwn> = {
   ],
   meeting,
   beats: [
-    { id: "goes-along", part: PART.promenade, at: 0.5, idea: "Coils rise and sink beside the bridge as he walks; lamps go out one after another as it passes.", says: "Something in the river keeps up with you.", until: { reach: at("start", 28.5) } },
+    { id: "goes-along", part: PART.promenade, at: 0.5, idea: "Coils rise and sink beside the bridge as he walks; lamps go out one after another as it passes.", says: "Something in the river is pacing you along the rail.", until: { reach: at("start", 28.5) } },
     {
-      id: "lamp-too-many", part: PART.promenade, after: "goes-along", at: at("start", 28.5), idea: "One street lamp stands in the middle of the way, and is held by a mouth.", says: "All the lamps are out but one.",
+      id: "lamp-too-many", part: PART.promenade, after: "goes-along", at: at("start", 28.5), idea: "One street lamp stands in the middle of the way, and is held by a mouth.", says: "Every lamp has gone dark—except the one in your path.",
       comes: [eel([[FALSE_LAMP.x, FALSE_LAMP.z], [-2.8, 30.5], [2.9, 28.6], [0.4, 31.6]])], first: { removes: ["false-lamp"] }, then: { removes: ["barrier"] },
     },
-    { id: "one-walks", part: PART.cars, at: at("start", 47.5), idea: "One of these cars walks.", says: "One of these cars is not empty.", comes: [{ who: "crab", ...FALSE_CAR, heading: Math.PI + 0.5 }], first: { removes: ["false-car"] } },
+    { id: "one-walks", part: PART.cars, at: at("start", 47.5), idea: "One of these cars walks.", says: "One of these parked cars is still alive.", comes: [{ who: "crab", ...FALSE_CAR, heading: Math.PI + 0.5 }], first: { removes: ["false-car"] } },
     {
-      id: "waves", part: PART.cars, after: "one-walks", at: at("start", 61.5), idea: "Every 6 s a wave sweeps the deck from the left; behind a car one keeps standing, in the open one is carried to the rail.", says: "When the water draws back, get behind a car.",
+      id: "waves", part: PART.cars, after: "one-walks", at: at("start", 61.5), idea: "Every 6 s a wave sweeps the deck from the left; behind a car one keeps standing, in the open one is carried to the rail.", says: "Waves sweep the deck—duck behind a car to hold your footing.",
       comes: [
         { who: "teeth", x: 0.2, z: 62.5, after: 0.4 }, eel([[-2.7, 67.7], [0, 60.9], [-3.7, 57.6], [-0.3, 70.2]], 0, { after: 1.2 }),
         { who: "teeth", x: 3.7, z: 67.6, after: 2.5 }, { who: "teeth", x: -0.6, z: 67.8, after: 5 }, SECOND_WAVE,
@@ -159,22 +159,22 @@ export const bridge: Level<BridgeOwn> = {
       then: { removes: ["river-rail"] },
     },
     ...bargeBeats, ...shipBeats, ...bedBeats, ...towerBeats, ...girderBeats,
-    { id: "leap", part: PART.gap, after: "rides-down", at: at("tip", -4), idea: "The deck is torn: a hanging girder, a girder that tips, and the head that rises between them.", says: "Run, and you leap. Do not wait on the girder.", until: { reach: at("across", 1) } },
+    { id: "leap", part: PART.gap, after: "rides-down", at: at("tip", -4), idea: "The deck is torn: a hanging girder, a girder that tips, and the head that rises between them.", says: "Sprint and leap—don't linger on the tipping girder.", until: { reach: at("across", 1) } },
     {
-      id: "two-lamps", part: PART.gap, after: "leap", at: at("across", 1.4), idea: "Two Eels light one another: only the dark one can be hurt well. A Telephone rings in the old gantry, and as long as it rings both lamps burn.", says: "Silence the bell. Then shoot the one that is dark.",
+      id: "two-lamps", part: PART.gap, after: "leap", at: at("across", 1.4), idea: "Two Eels light one another: only the dark one can be hurt well. A Telephone rings in the old gantry, and as long as it rings both lamps burn.", says: "Silence the ringing phone first, then shoot the unlit eel.",
       comes: [eel([[3.2, 101.2], [3.6, 98.6], [1.6, 103]]), eel([[-3.2, 102.2], [-3.6, 99.4], [-1.7, 103.2]]), { who: "phone", x: 6.3, y: GIRDER.y, z: 99.6 }, { who: "wellwalker", x: 0, z: 103, after: 7 }, { who: "cloche", x: 2, z: 97, after: 11 }],
       // The arms of the span come down before him, so that he stays between the two, and go up when both are gone.
       first: { adds: ["span-near"] }, then: { removes: ["span-near"] },
     },
     {
-      id: "turns", part: PART.span, at: at("across", 16.5), idea: "The middle span swings round with him on it, and he has to hold out until its far end meets the other bank.", says: "The river turns the bridge. Hold out until it lands.", most: 6,
+      id: "turns", part: PART.span, at: at("across", 16.5), idea: "The middle span swings round with him on it, and he has to hold out until its far end meets the other bank.", says: "The span is swinging wide—hold out until it locks.", most: 6,
       comes: [{ who: "crab", x: 0, z: 121, after: 0.8 }, { who: "wheezer", x: -5, z: 118, after: 4 }, { who: "wheezer", x: 13.2, y: 0, z: Z - 3, after: 11 }, { who: "cloche", x: 4, z: 111, after: 7 }, { who: "crab", x: 0, z: 111, after: 14 }, { who: "cloche", x: 3, z: 117, after: 16 }, { who: "wheezer", x: -4, z: 114, after: 18, left: 4 }, { who: "diver", x: -3, z: 112, after: 9 }, { who: "intruder", x: 5, z: 114, after: Infinity }],
       until: { flag: "span-met" }, first: { adds: ["span-near"] }, then: { removes: ["span-far"] },
     },
-    { id: "quiet", part: PART.span, after: "turns", at: at("hub", 12.5), idea: "The keeper's hut: a dry place, a lantern, rain on tin.", says: "He left the lantern on for somebody.", until: { reach: at("yard", -0.8) } },
+    { id: "quiet", part: PART.span, after: "turns", at: at("hub", 12.5), idea: "The keeper's hut: a dry place, a lantern, rain on tin.", says: "The keeper left a lantern burning for someone.", until: { reach: at("yard", -0.8) } },
     ...tramBeats, ...sluiceBeats,
     {
-      id: "under-water", part: PART.sunken, after: "river-falls", at: at("sunk", -1), most: 6, idea: "The deck lies half a metre deep: he is slower there, the wrecks are dry, and Eels come only out of the water.", says: "The water slows you. The wrecks are dry.",
+      id: "under-water", part: PART.sunken, after: "river-falls", at: at("sunk", -1), most: 6, idea: "The deck lies half a metre deep: he is slower there, the wrecks are dry, and Eels come only out of the water.", says: "Deep water slows your steps—climb onto the dry wrecks.",
       comes: [
         eel([[35.4, Z - 2.8], [35, Z + 3.2], [40.9, Z - 2.6]], SUNK, { after: 0.4 }), { who: "wellwalker", x: 41, z: Z + 1, y: SUNK, after: 2.5 },
         { who: "diver", x: 40.8, y: SUNK, z: Z - 1.2, after: 2.5 }, eel([[42.6, Z + 3], [46.9, Z + 2.2], [40.6, Z - 1.9]], SUNK, { after: 5 }), { who: "earhorn", x: 52.6, y: FAR, z: Z + 2.4, after: 6 }, { who: "wellwalker", x: 44.6, y: SUNK, z: Z + 2.6, after: 9 },
@@ -182,12 +182,12 @@ export const bridge: Level<BridgeOwn> = {
       ],
     },
     {
-      id: "hammer", part: PART.sunken, after: "under-water", at: at("gate", 8.5), idea: "The gate is jammed with wrecks, and only the Crab's charge breaks it.", says: "Let it charge the gate. Then step aside.",
+      id: "hammer", part: PART.sunken, after: "under-water", at: at("gate", 8.5), idea: "The gate is jammed with wrecks, and only the Crab's charge breaks it.", says: "Bait the brute into charging the jammed gate, then dodge.",
       comes: [{ who: "crab", x: 53.2, z: Z + 1.5, after: 0.2 }, { who: "cloche", x: 56.4, y: FAR, z: Z - 4, after: 4 }, { who: "cloche", x: 55, y: FAR, z: Z + 4.4, after: 8 }, { who: "diver", x: 56, y: FAR, z: Z - 3, after: 11 }], until: { flag: "hammered" }, then: { removes: ["jam"] },
     },
-    { id: "beam-goes-out", part: PART.sunken, after: "hammer", at: at("gate", 14.5), idea: "Behind the broken gate it is still. The beam of the lighthouse comes over his shoulder and shows him the landing; then a coil rises between him and the lamp, and for the first time tonight it is dark.", says: "For the first time tonight there is no light behind you.", until: { seconds: 9 } },
+    { id: "beam-goes-out", part: PART.sunken, after: "hammer", at: at("gate", 14.5), idea: "Behind the broken gate it is still. The beam of the lighthouse comes over his shoulder and shows him the landing; then a coil rises between him and the lamp, and for the first time tonight it is dark.", says: "The lighthouse beam goes dark—now nothing lights your back.", until: { seconds: 9 } },
     {
-      id: "leviathan", part: PART.gate, after: "beam-goes-out", at: at("gate", 22.2), idea: "Boss: the Leviathan, on a deck with water on three sides.", says: "This is what followed you.",
+      id: "leviathan", part: PART.gate, after: "beam-goes-out", at: at("gate", 22.2), idea: "Boss: the Leviathan, on a deck with water on three sides.", says: "What stalked you through the storm now rises ahead.",
       // Its places are told by the height of the deck; its body goes on down into the water.
       // The first is beside the gate and not before it, so that its head stands against the sky.
       comes: [{ who: "leviathan", x: 95.2, y: FAR, z: Z - 5.5, own: {
@@ -196,8 +196,8 @@ export const bridge: Level<BridgeOwn> = {
         grips: [{ x: 91.2, y: FAR, z: Z + 7, turn: Math.PI }, { x: 88.4, y: FAR, z: Z - 7, turn: 0 }], basin: BASIN,
       } }], until: { flag: BROKEN }, first: { removes: ["neck"] },
     },
-    { id: "span-collapse", part: PART.gate, after: "leviathan", idea: "The landing tears apart behind him: over a sinking scow he leaps down into a drained dock, and it comes in after him.", says: "The deck is going. Run for the water, and leap.", until: { flag: "lock-shut" } },
-    { id: "leviathan-beached", part: PART.gate, after: "span-collapse", idea: "The Leviathan on dry stone, with all of its length: bait it into a bollard, and stand high when the water comes.", says: "The lock holds. Now neither of you leaves.", turns: BEACHED },
+    { id: "span-collapse", part: PART.gate, after: "leviathan", idea: "The landing tears apart behind him: over a sinking scow he leaps down into a drained dock, and it comes in after him.", says: "The deck is tearing apart—sprint for the scow and leap!", until: { flag: "lock-shut" } },
+    { id: "leviathan-beached", part: PART.gate, after: "span-collapse", idea: "The Leviathan on dry stone, with all of its length: bait it into a bollard, and stand high when the water comes.", says: "The lock holds. Bait it into a bollard—climb high before the flood.", turns: BEACHED },
   ],
   calls: ["crab"],
   abyss: 3.4,

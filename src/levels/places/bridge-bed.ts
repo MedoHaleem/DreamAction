@@ -50,12 +50,12 @@ export const bedWalls: readonly Wall[] = [
 ];
 export const bedGifts: readonly Gift[] = [];
 export const bedBeats: readonly Beat[] = [
-  { id: "ebb", part: PART.bed, at: at("ladder", -1), idea: "The river goes out and bares its bed for five seconds: what made him hide on the bridge now says run.", says: "It draws back. This time, run.", until: { reach: at("hump1", -2.4) } },
+  { id: "ebb", part: PART.bed, at: at("ladder", -1), idea: "The river goes out and bares its bed for five seconds: what made him hide on the bridge now says run.", says: "The river ebbs for five seconds—sprint across the bared mud!", until: { reach: at("hump1", -2.4) } },
   {
-    id: "mussels", part: PART.bed, after: "ebb", at: at("hump1", -2.4), idea: "Between the two humps lie shells as big as tubs, and three of them are Silver-Cloches: they lift their lids only while the river is out.", says: "Some of these shells are hungry.",
+    id: "mussels", part: PART.bed, after: "ebb", at: at("hump1", -2.4), idea: "Between the two humps lie shells as big as tubs, and three of them are Silver-Cloches: they lift their lids only while the river is out.", says: "Wait on the high humps—those giant shells open at low water.",
     comes: BANKS.map(({ x, z }, i) => ({ who: "cloche" as const, x, z, y: BED + 0.5, after: [0.3, 0.9, 6][i]! })),
   },
-  { id: "under-the-arch", part: PART.bed, after: "mussels", at: at("hump2", -2), idea: "The Leviathan itself lies across the way, half asleep, one coil like a gate: when the river goes out its back stands clear of the ground, and he runs under it.", says: "It sleeps. Go under, while it holds its breath.", until: { reach: at("rock", -2.6) } },
+  { id: "under-the-arch", part: PART.bed, after: "mussels", at: at("hump2", -2), idea: "The Leviathan itself lies across the way, half asleep, one coil like a gate: when the river goes out its back stands clear of the ground, and he runs under it.", says: "It arches across the path—slip beneath its coils before the flood!", until: { reach: at("rock", -2.6) } },
 ];
 
 export interface BedOwn {

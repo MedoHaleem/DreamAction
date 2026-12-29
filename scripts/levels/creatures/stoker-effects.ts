@@ -811,7 +811,7 @@ export const effects: Effects = (kit) => {
           break;
         case "meltdownVent":
           kit.sound("phone-blast", event, 2.3, 0.48);
-          kit.sound("boss-roar", event, 1.9, 0.62);
+          kit.sound("pursuer-charge", event, 1.9, 0.62);
           kit.shake(2.0);
           break;
         case "shovel":

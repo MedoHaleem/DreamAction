@@ -736,6 +736,7 @@ function thinks(w: World, foe: Eel, dt: number): void {
 const posOf = ({ x, y, z }: Spot): V3 => [x, y, z];
 
 export const lampeel: FoeKind = {
+  says: "Watch the floorboards glow where it swims — shoot the flame in its jaws when it rises.",
   tune: {
     ...PLAIN, radius: 0.42, weakRadius: 0.13, faces: 0, health: 80, speed: 0, tall: 3, rooted: true, ranged: true, heavy: true,
     near: LAMPEEL.near, reach: LAMPEEL.reach[1], windup: ACTS.windup.seconds, rise: ACTS.rise.seconds, rest: ACTS.rest.seconds, flinch: ACTS.flinch.seconds, stagger: ACTS.stagger.seconds, damage: LAMPEEL.damage,

@@ -12,6 +12,7 @@ import * as bell from "./bell";
 import * as blank from "./blank";
 import * as blister from "./blister";
 import * as chair from "./chair";
+import * as chimekeeper from "./chimekeeper";
 import * as cistern from "./cistern";
 import * as conductor from "./conductor";
 import * as crab from "./crab";
@@ -70,7 +71,7 @@ const MADE: Readonly<Record<NewFoe, { creature: Creature; finish?: Finish; effec
   conductor, trunk, blank, hound, queuer, blister, washing, dish, cuckoo, winder, crab, lampeel, tin_hussar,
   stoker, chair, wrongname, cistern, bell, leviathan,
   metronome, horn, harp, drum, masque, organ, scream,
-  sleeper,
+  sleeper, chimekeeper,
   porter, kite, pestle, weathercock, sandglass, diver, nestdoll, lustre, doorway,
   marionette,
   tucked, warder, tallow, eyewall, latchjaw, rocker, wheezer, stitcher, wellwalker, mourner,
