@@ -1,0 +1,1 @@
+var e=({x:e,y:t,z:n,turn:r},i)=>i.makeRotationY(r).setPosition(e,t,n);export{e as t};

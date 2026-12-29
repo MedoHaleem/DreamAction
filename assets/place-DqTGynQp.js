@@ -1,0 +1,1 @@
+var e=[.5,1.6,2.7,3.6,4.9].map((e,t)=>{let n=t%2?9:6.4;return{x:Math.sin(e*1.2566)*n,z:Math.cos(e*1.2566)*n,r:.55,h:t%2?3.2:1.15}});export{e as t};

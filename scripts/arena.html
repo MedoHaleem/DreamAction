@@ -1,0 +1,91 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Grey Arena</title>
+    <style>html,body{color:#f4ead0;background:#0a1030;height:100%;margin:0;font:600 16px/1.4 system-ui,sans-serif;overflow:hidden}#arena,canvas{width:100%;height:100%;position:fixed;inset:0}#arena>div:not([data-part=veil]){pointer-events:none}[data-part=cross],[data-part=mark]{width:0;height:0;position:fixed;top:50%;left:50%}[data-part=cross] i{width:2px;height:8px;transform:rotate(var(--a)) translateY(-11px);background:#fff6dc;margin:-4px -1px;transition:transform 90ms;position:absolute;box-shadow:0 0 3px #000a}[data-part=cross][data-aim] i{transform:rotate(var(--a)) translateY(-6px)}[data-part=cross]:after{content:"";background:#fff6dc;border-radius:50%;width:3px;height:3px;margin:-1.5px;position:absolute}[data-part=mark]{opacity:0;color:#fff6dc}[data-part=mark][data-kind=weak]{color:#ffb02e}[data-part=mark][data-kind=fall]{color:#ff5a30}[data-part=mark] i{width:3px;height:11px;transform:rotate(var(--a)) translateY(-17px);background:currentColor;margin:-5.5px -1.5px;position:absolute}[data-part=threat]{width:0;height:0;position:fixed;top:50%;left:50%}[data-part=threat]:before{content:"";clip-path:polygon(50% 0,100% 100%,50% 62%,0 100%);background:#ff4a22;width:52px;height:26px;position:absolute;top:-118px;left:-26px}[data-part=threat][hidden]{display:none}[data-part=sting]{opacity:0;background:radial-gradient(closest-corner,#0000 45%,#c3260f);position:fixed;inset:0}[data-part=health]{background:#0a103099;border:2px solid #f4ead0;width:240px;height:12px;position:fixed;bottom:28px;left:28px}[data-part=health]:after{content:"";transform-origin:0;width:100%;height:100%;transform:scaleX(var(--full,1));background:#ffd75e;transition:transform .12s;display:block}[data-part=dive-bar]{gap:3px;width:244px;display:grid;position:fixed;bottom:52px;left:28px}[data-part=dive-bar] .dive-label{letter-spacing:.14em;text-transform:uppercase;color:#cfefff;text-shadow:0 1px 3px #000;font-size:10px;line-height:1;transition:color .14s,opacity .14s}[data-part=dive-bar] .dive-track{background:#0a103099;border:2px solid #f4ead0;width:240px;height:9px;transition:border-color .14s,box-shadow .14s;position:relative}[data-part=dive-bar] .dive-track:after{content:"";pointer-events:none;background:linear-gradient(90deg,#0000 calc(50% - 1px),#f4ead0 0 calc(50% + 1px),#0000 0);position:absolute;inset:0}[data-part=dive-fill]{background:linear-gradient(90deg,#56c8f5,#9ef0ff);width:100%;height:100%;transition:width 60ms linear,background .14s;display:block}[data-part=dive-bar][data-state=ready] .dive-track{box-shadow:0 0 10px #7ce8ff55}[data-part=dive-bar][data-state=active] .dive-label{color:#fff6dc;text-shadow:0 0 10px #7ce8ff,0 1px 3px #000}[data-part=dive-bar][data-state=active] .dive-track{border-color:#fff6dc;animation:.45s ease-in-out infinite alternate divePulse}[data-part=dive-bar][data-state=active] [data-part=dive-fill]{background:linear-gradient(90deg,#7ce8ff,#fff6dc)}[data-part=dive-bar][data-state=charging] .dive-label{color:#9aa4c8;opacity:.78}[data-part=dive-bar][data-state=charging] .dive-track{box-shadow:none;border-color:#8c96b8}[data-part=dive-bar][data-state=charging] [data-part=dive-fill]{background:#5c74a8}@keyframes divePulse{0%{box-shadow:0 0 10px #7ce8ff88}to{box-shadow:0 0 18px #7ce8ffdd,inset 0 0 8px #fff6dc66}}[data-part=shots]{width:250px;height:108px;position:fixed;bottom:24px;right:28px}[data-part=weapons]{text-shadow:0 1px 3px #000;justify-items:end;gap:4px;font-size:14px;display:grid;position:fixed;bottom:148px;right:28px}[data-part=weapons] span{opacity:.55;border-right:3px solid #0000;padding:3px 8px}[data-part=weapons] span[data-held]{opacity:1;background:#0a1030a0;border-color:#ffd75e}[data-part=weapons] span i{font-style:normal;font-weight:400}[data-part=hand]{justify-items:center;gap:8px;display:grid;position:fixed;bottom:18px;left:50%;transform:translate(-50%)}[data-part=candles]{width:190px;height:80px;position:relative}.cards{gap:8px;display:flex}.cards figure{background:#16204a;border:2px solid #59628c;border-radius:6px;width:72px;height:96px;margin:0;transition:transform .12s,border-color .12s;position:relative;overflow:hidden}.cards img{object-fit:cover;opacity:.35;filter:saturate(.4);width:100%;height:100%;transition:opacity .12s}.cards figure[data-ready]{border-color:#ffd75e}.cards figure[data-ready] img{opacity:1;filter:none}.cards figure[data-on]{border-color:#fff6dc;transform:translateY(-14px);box-shadow:0 0 22px #ffd75e}.cards kbd{background:#0a1030d0;border:0;padding:0 6px;position:absolute;top:4px;left:4px}.cards figcaption{text-align:center;background:#0a1030d0;padding:2px;font-size:10px;line-height:1.2;position:absolute;bottom:0;left:0;right:0}@media (max-width:1140px){.cards{gap:6px}.cards figure{width:52px;height:70px}.cards figcaption{display:none}}[data-part=score]{text-align:center;font-variant-numeric:tabular-nums;text-shadow:0 1px 4px #000;font-size:20px;position:fixed;top:20px;left:0;right:0}[data-part=score][hidden],[data-part=boss][hidden]{display:none}[data-part=boss]{text-shadow:0 1px 4px #000;justify-items:center;gap:5px;width:min(620px,70vw);font-size:18px;display:grid;position:fixed;top:18px;left:50%;transform:translate(-50%)}[data-part=boss][data-titled]{color:#0000;text-shadow:none}[data-part=boss] i{background:#0a1030b0;border:2px solid #f4ead0;width:100%;height:12px;display:block;position:relative}[data-part=boss] i:before{content:"";transform-origin:0;transform:scaleX(var(--full,1));background:#ff4a22;transition:transform .14s;position:absolute;inset:0}[data-part=boss] i:after{content:"";background:linear-gradient(90deg,#0000 calc(35% - 1px),#f4ead0 0 calc(35% + 1px),#0000 0 calc(70% - 1px),#f4ead0 0 calc(70% + 1px),#0000 0);position:absolute;inset:0}[data-part=hand][data-bound] .cards figure:not([data-card=blanket]){border-color:#ff4a22}[data-part=hand][data-bound] .cards figure:not([data-card=blanket]) img{opacity:.2;filter:grayscale()}[data-part=banner]{opacity:0;pointer-events:none;text-shadow:0 2px 10px #0a1030,0 1px 3px #000;justify-items:center;gap:6px;display:grid;position:fixed;top:7%;left:0;right:0}[data-part=banner] b{font-size:clamp(28px,3.4vw,46px)}[data-part=banner] span{font-size:20px}[data-part=skip]{opacity:.75;text-shadow:0 1px 4px #000;z-index:3;display:none;position:fixed;bottom:28px;right:28px}#arena[data-scene] [data-part=skip]{display:block}#arena[data-scene] :is([data-part=cross],[data-part=health],[data-part=dive-bar],[data-part=shots],[data-part=weapons],[data-part=score],[data-part=hand],[data-part=boss],[data-part=threat],[data-part=mark],[data-part=banner]){visibility:hidden}[data-part=veil]{text-align:center;background:#0a1030b8;place-content:center;justify-items:center;gap:18px;display:grid;position:fixed;inset:0}[data-part=veil][hidden]{display:none}h1{margin:0;font-size:34px}p{margin:0;font-weight:400}kbd{font:inherit;border:1px solid #f4ead080;border-radius:4px;padding:1px 7px}button{color:#16204a;font:inherit;cursor:pointer;background:#ffd75e;border:0;padding:12px 38px;font-size:18px}.choices{flex-wrap:wrap;justify-content:center;gap:14px;display:flex}button[hidden]{display:none}button[data-part=grey]{background:#aab2cc}a{color:#ffd75e}button:focus-visible,a:focus-visible{outline-offset:3px;outline:3px solid #fff6dc}</style>
+    <script type="module" crossorigin src="../assets/arena-CT1Q7RMh.js"></script>
+    <link rel="modulepreload" crossorigin href="../assets/modulepreload-polyfill-BonPLR5H.js">
+    <link rel="modulepreload" crossorigin href="../assets/townspeople-Czo2blj4.js">
+    <link rel="modulepreload" crossorigin href="../assets/shaders-DpYS_Inp.js">
+    <link rel="modulepreload" crossorigin href="../assets/motion-B0CjFXNA.js">
+    <link rel="modulepreload" crossorigin href="../assets/data-url-DoBgPl06.js">
+    <link rel="modulepreload" crossorigin href="../assets/three.module-C4j44Pp4.js">
+    <link rel="modulepreload" crossorigin href="../assets/signs-CanvEMQq.js">
+    <link rel="modulepreload" crossorigin href="../assets/kit-zm7KLku4.js">
+    <link rel="modulepreload" crossorigin href="../assets/buildings-9XjpahqD.js">
+    <link rel="modulepreload" crossorigin href="../assets/details-OmRuII11.js">
+    <link rel="modulepreload" crossorigin href="../assets/vehicles-D_81V79Y.js">
+    <link rel="modulepreload" crossorigin href="../assets/town-HynYBcTI.js">
+    <link rel="modulepreload" crossorigin href="../assets/view-Boei8Mr-.js">
+    <link rel="modulepreload" crossorigin href="../assets/pose-m652iIN_.js">
+    <link rel="modulepreload" crossorigin href="../assets/people-view-D-4EY2TD.js">
+    <link rel="modulepreload" crossorigin href="../assets/upgrades-Bf3l5A4a.js">
+    <link rel="modulepreload" crossorigin href="../assets/place-DqTGynQp.js">
+    <link rel="modulepreload" crossorigin href="../assets/rig-mI_mOHhO.js">
+    <link rel="modulepreload" crossorigin href="../assets/herd-DHejjB6K.js">
+    <link rel="modulepreload" crossorigin href="../assets/pool-DSTK_MWt.js">
+    <link rel="modulepreload" crossorigin href="../assets/waves-2zb2yuaV.js">
+    <link rel="modulepreload" crossorigin href="../assets/scene-hero-C7IhkDob.js">
+    <link rel="modulepreload" crossorigin href="../assets/teeth-C46FSKFM.js">
+    <link rel="modulepreload" crossorigin href="../assets/marionette-acts-Z5Uyt1HK.js">
+    <link rel="modulepreload" crossorigin href="../assets/marionette-forms-7T335OGv.js">
+    <link rel="modulepreload" crossorigin href="../assets/marionette-BvGeL1RE.js">
+    <link rel="modulepreload" crossorigin href="../assets/creatures-Z8g2fXsV.js">
+    <link rel="modulepreload" crossorigin href="../assets/stand-D3vjXz6G.js">
+    <link rel="modulepreload" crossorigin href="../assets/shapes-BJhg93un.js">
+    <link rel="modulepreload" crossorigin href="../assets/scene-strokes-DbVs_30W.js">
+    <link rel="modulepreload" crossorigin href="../assets/scene-dome-qXiUOVPf.js">
+    <link rel="modulepreload" crossorigin href="../assets/cinzel-latin-700-8RBq3l3d.js">
+    <link rel="modulepreload" crossorigin href="../assets/scene-C_x9Ut4G.js">
+    <link rel="modulepreload" crossorigin href="../assets/floor-DlmTAdKn.js">
+  </head>
+  <body>
+    <!-- Development page: the arena prototype, see docs/arena/PLAN.md. Not part of the build. -->
+    <div id="arena">
+      <div data-part="sting"></div>
+      <div data-part="cross"><i style="--a: 0deg"></i><i style="--a: 90deg"></i><i style="--a: 180deg"></i><i style="--a: 270deg"></i></div>
+      <div data-part="mark"><i style="--a: 45deg"></i><i style="--a: 135deg"></i><i style="--a: 225deg"></i><i style="--a: 315deg"></i></div>
+      <div data-part="threat" hidden></div>
+      <div data-part="threat" hidden></div>
+      <div data-part="threat" hidden></div>
+      <div data-part="dive-bar" data-state="ready"><span class="dive-label">Bullet Time</span><div class="dive-track"><i data-part="dive-fill"></i></div></div>
+      <div data-part="health"></div>
+      <div data-part="shots"></div>
+      <div data-part="weapons">
+        <span data-weapon="lamplighter"><kbd>1</kbd> Lamplighter</span><span data-weapon="crescent"><kbd>2</kbd> Crescent</span><span data-weapon="telescope"><kbd>3</kbd> Telescope</span><span data-weapon="nightlight"><kbd>4</kbd> Nightlight</span><span data-weapon="toy"><kbd>5</kbd> Favorite Toy</span><span data-weapon="mirror"><kbd>6</kbd> Mirror</span>
+      </div>
+      <div data-part="score"></div>
+      <div data-part="banner"></div>
+      <div data-part="skip"><kbd>Space</kbd> Skip</div>
+      <div data-part="boss" hidden><b>The Marionette</b><i></i></div>
+      <div data-part="hand">
+        <div data-part="candles"></div>
+        <div class="cards">
+          <figure data-card="sight"><img src="../assets/ability_challenge_0-D0C31fq_.jpg" alt="" /><kbd>Q</kbd><figcaption>Lucid Sight</figcaption></figure>
+          <figure data-card="embrace"><img src="../assets/ability_embrace_0-Gy6bOnvJ.jpg" alt="" /><kbd>E</kbd><figcaption>Embrace</figcaption></figure>
+          <figure data-card="angel"><img src="../assets/ally_angel_0-C40QWBDY.jpg" alt="" /><kbd>F</kbd><figcaption>Guardian Angel</figcaption></figure>
+          <figure data-card="stand"><img src="../assets/ability_fight_0-D3X5gM75.jpg" alt="" /><kbd>C</kbd><figcaption>Stand Tall</figcaption></figure>
+          <figure data-card="blanket"><img src="../assets/ally_blanket-CfXRWJgm.jpg" alt="" /><kbd>G</kbd><figcaption>Weighted Blanket</figcaption></figure>
+          <figure data-card="collapse"><img src="../assets/ability_collapse_0-D0gP6o5U.jpg" alt="" /><kbd>V</kbd><figcaption>Collapse</figcaption></figure>
+        </div>
+      </div>
+      <div data-part="veil">
+        <h1>Loading…</h1>
+        <p><kbd>W</kbd> <kbd>A</kbd> <kbd>S</kbd> <kbd>D</kbd> move &nbsp;·&nbsp; Mouse looks &nbsp;·&nbsp; Left-click shoots &nbsp;·&nbsp; Right-click aims</p>
+        <p><kbd>Shift</kbd> sprint &nbsp;·&nbsp; <kbd>Space</kbd> dive &nbsp;·&nbsp; <kbd>R</kbd> reload &nbsp;·&nbsp; <kbd>1</kbd>–<kbd>6</kbd> or scroll wheel switch weapons &nbsp;·&nbsp; <kbd>Esc</kbd> pause</p>
+        <p><kbd>Q</kbd> Lucid Sight, <kbd>C</kbd> Stand Tall (1 Candle) &nbsp;·&nbsp; <kbd>E</kbd> Embrace, <kbd>G</kbd> Weighted Blanket (2 Candles) &nbsp;·&nbsp; <kbd>F</kbd> Guardian Angel, <kbd>V</kbd> Collapse (3 Candles)<br />Each Card extinguishes its cost in Candles; land shots on nightmares to relight them.</p>
+        <p>Aim for amber weak spots for double damage and to interrupt most attacks. Red pointers warn of off-screen threats.</p>
+        <p>Four waves arrive—one for each hour from eight o'clock onward. Watch the great clock behind the arena; at midnight, the Marionette descends.</p>
+        <div class="choices">
+          <button data-part="go-on" type="button" hidden>Resume</button>
+          <button data-part="nightmares" type="button" disabled>Nightmares Until Midnight</button>
+          <button data-part="marionette" type="button" disabled>Straight to Midnight</button>
+          <button data-part="grey" type="button" disabled>Grey Blocks</button>
+        </div>
+        <p><a href="arena-workshop.html">Inspect the Nightmares</a></p>
+      </div>
+    </div>
+  </body>
+</html>

@@ -1,0 +1,1 @@
+var e=new URL(`cinzel-latin-700-Dkw14w9r.woff2`,import.meta.url).href;export{e as t};

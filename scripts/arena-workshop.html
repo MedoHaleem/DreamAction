@@ -1,0 +1,42 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Nightmare workshop</title>
+    <style>html,body{color:#f4ead0;background:#0a1030;height:100%;margin:0;font:600 15px/1.4 system-ui,sans-serif;overflow:hidden}canvas{touch-action:none;cursor:grab;width:100%;height:100%;position:fixed;inset:0}#bar{background:#0a1030d0;flex-wrap:wrap;align-items:center;gap:8px 14px;padding:14px 18px;display:flex;position:fixed;bottom:0;left:0;right:0}#acts{flex-wrap:wrap;gap:6px;display:flex}button,select{color:inherit;font:inherit;cursor:pointer;background:#16204a;border:1px solid #f4ead060;padding:7px 13px}button[aria-pressed=true]{color:#16204a;background:#ffd75e}:focus-visible{outline-offset:2px;outline:3px solid #fff6dc}#say{margin-left:auto;font-weight:400}</style>
+    <script type="module" crossorigin src="../assets/arena-workshop-D6UwV9tS.js"></script>
+    <link rel="modulepreload" crossorigin href="../assets/modulepreload-polyfill-BonPLR5H.js">
+    <link rel="modulepreload" crossorigin href="../assets/townspeople-Czo2blj4.js">
+    <link rel="modulepreload" crossorigin href="../assets/shaders-DpYS_Inp.js">
+    <link rel="modulepreload" crossorigin href="../assets/three.module-C4j44Pp4.js">
+    <link rel="modulepreload" crossorigin href="../assets/signs-CanvEMQq.js">
+    <link rel="modulepreload" crossorigin href="../assets/kit-zm7KLku4.js">
+    <link rel="modulepreload" crossorigin href="../assets/buildings-9XjpahqD.js">
+    <link rel="modulepreload" crossorigin href="../assets/details-OmRuII11.js">
+    <link rel="modulepreload" crossorigin href="../assets/vehicles-D_81V79Y.js">
+    <link rel="modulepreload" crossorigin href="../assets/town-HynYBcTI.js">
+    <link rel="modulepreload" crossorigin href="../assets/view-Boei8Mr-.js">
+    <link rel="modulepreload" crossorigin href="../assets/rig-mI_mOHhO.js">
+    <link rel="modulepreload" crossorigin href="../assets/teeth-C46FSKFM.js">
+    <link rel="modulepreload" crossorigin href="../assets/marionette-acts-Z5Uyt1HK.js">
+    <link rel="modulepreload" crossorigin href="../assets/marionette-forms-7T335OGv.js">
+    <link rel="modulepreload" crossorigin href="../assets/marionette-BvGeL1RE.js">
+    <link rel="modulepreload" crossorigin href="../assets/creatures-Z8g2fXsV.js">
+    <link rel="modulepreload" crossorigin href="../assets/herd-DHejjB6K.js">
+    <link rel="modulepreload" crossorigin href="../assets/place-DqTGynQp.js">
+    <link rel="modulepreload" crossorigin href="../assets/floor-DlmTAdKn.js">
+  </head>
+  <body>
+    <!-- Development page: the arena's nightmares and their movements, see docs/arena/PLAN.md. Not part of the build. -->
+    <div id="workshop">
+      <div id="bar">
+        <select id="who" aria-label="Nightmare"></select>
+        <div id="acts"></div>
+        <label><input id="slow" type="checkbox" /> Slow</label>
+        <label><input id="crowd" type="checkbox" /> Twelve</label>
+        <span id="say"></span>
+      </div>
+    </div>
+  </body>
+</html>
