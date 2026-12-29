@@ -10,23 +10,6 @@ import { defineConfig, type Plugin } from "vite";
 const ROOT = fileURLToPath(new URL("../..", import.meta.url));
 const OUT = path.join(ROOT, "dist");
 
-/** What must not reach the public: its licence leaves out some countries, and a site is open to all of them. */
-const PRIVATE = /[\\/]gait-hy\.ts$/;
-function keepsPrivate(): Plugin {
-  return {
-    name: "keeps-private",
-    // Nothing asks for it outside of development, so that it falls away whole.
-    transform: (_code, id) => (PRIVATE.test(id) ? { moduleSideEffects: false } : null),
-    generateBundle(_options, bundle) {
-      for (const chunk of Object.values(bundle)) {
-        if (chunk.type !== "chunk") continue;
-        const found = Object.entries(chunk.modules).find(([id, { renderedLength }]) => PRIVATE.test(id) && renderedLength > 0);
-        if (found) this.error(`${found[0]} got into ${chunk.fileName}. Its licence does not allow it to be published everywhere.`);
-      }
-    },
-  };
-}
-
 const DOOR = `<!doctype html>
 <html lang="en">
   <head>
@@ -57,7 +40,7 @@ export default defineConfig({
   root: ROOT,
   base: "./",
   cacheDir: path.join(ROOT, "node_modules/.vite-site"),
-  plugins: [keepsPrivate(), opensAtMenu()],
+  plugins: [opensAtMenu()],
   build: {
     target: "es2022",
     outDir: OUT,

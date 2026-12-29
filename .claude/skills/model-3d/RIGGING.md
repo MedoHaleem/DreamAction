@@ -30,7 +30,7 @@ The bones come out as `bone_0`, `bone_1` and so on. Read their joints in Blender
 **HY-Motion makes a movement from a sentence.** It can stand in for the video in [ANIMATION.md](ANIMATION.md).
 
 - **Ask the user before each use, and before any of its numbers go into the code.** Its `License.txt` leaves out the EU, the UK and South Korea, for using it as well as for what it makes (section 5c). Whether that rules it out for this game is theirs to settle, with somebody who knows the law; it was open in December 2026. Until then the way to go is by eye or from a video.
-- What came from it stays apart, says so at its top, and is never what the player gets by himself: `gait-hy.ts`, seen only with `?sprint=hy` in the address, is the example.
+- The repository is public, so nothing that came from it may be committed, not even as a prototype: one generated sprint had to be taken out of the whole history in December 2026.
 - From `HY-Motion-1.0/`, one line for each take, `<sentence>#<frames, 30 a second>#<number>`, in a `.txt` in a folder of its own. It needs about 20 GB of graphics memory, 16 with `HY-Motion-1.0-Lite`:
 
 ```
@@ -40,4 +40,4 @@ The bones come out as `bone_0`, `bone_1` and so on. Read their joints in Blender
 ```
 
 - `measure` prints speed, stride, ground contact and lean; make several takes and choose by these. `tables` averages the strides into the shape of `gait.ts`, for running only. Anything else is read as key poses, from the joints `load` in `hy_gait.py` answers with.
-- A take knows no coat and no gun. The sprint's arms and heels had to be held back (`KEEP` in `gait-hy.ts`): a level shin tears the coat, and an elbow came up to the shoulder.
+- A take knows no coat and no gun. The sprint's arms and heels had to be held back by hand: a level shin tears the coat, and an elbow came up to the shoulder.

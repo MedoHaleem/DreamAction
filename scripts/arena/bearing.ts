@@ -15,7 +15,6 @@ import { createDodgeStep, STEPS } from "./dodge-step";
 import { giveWay, HANGS, HOLDS, LOWERED, type Stare, stareAt } from "./midnight/scene-hero";
 import { Spring } from "./spring";
 import { createSprintGait, sprintCarry } from "./sprint";
-import { GENERATED, SPRINT_LEAN } from "../../src/ui/campaign/town/gait-hy";
 import { coatLift, SPRINT, sprintTables } from "../../src/ui/campaign/town/gait-sprint";
 import { createActor, FALL, swung } from "./acting";
 import { carryBody, createFooting, type FootGoal, feetOf, footTurn, setLegs } from "./footing";
@@ -114,8 +113,6 @@ const CARD: Readonly<Record<Spell, HandPlace>> = {
   musicbox: { at: [0.3, 1.4, 0.5], fingers: [0.1, 0.2, 0.97], palm: [-0.4, 0.88, -0.2] },
 };
 const PALM = new THREE.Vector3();
-// Prototype: `?sprint=hy` in the address swaps in the generated sprint, while developing only. Its licence is undecided; see `gait-hy.ts`.
-const HY = import.meta.env.DEV && typeof location !== "undefined" && new URLSearchParams(location.search).get("sprint") === "hy" ? { sprint: GENERATED, lean: SPRINT_LEAN } : null;
 
 const mix = (a: number, b: number, k: number): number => a + (b - a) * k;
 const mixed = (a: V3, b: V3, k: number): V3 => [mix(a[0], b[0], k), mix(a[1], b[1], k), mix(a[2], b[2], k)];
@@ -128,7 +125,7 @@ const between = (a: HandPlace, b: HandPlace, k: number): HandPlace => {
   return { at: mixed(a.at, b.at, k), fingers: mixed(a.fingers, b.fingers, k), palm: mixed(a.palm, b.palm, k), weight: mix(wa, wb, k) };
 };
 
-const blendSprint = sprintTables(HY?.sprint ?? SPRINT);
+const blendSprint = sprintTables(SPRINT);
 
 /** What a level adds to the arena's hero, as far as it can be seen. */
 type Leaper = Hero & { leap?: { t: number; lasts: number } | null; on?: unknown; vy?: number };
@@ -523,10 +520,8 @@ export function createBearing(puppet: Puppet, dive: GunmanOverlay = createDive()
         staring: stare !== null,
         dt,
       });
-      // Prototype: `?sprint=hy` in the address swaps in the generated sprint as he reaches sprinting speed.
       const drives = sprint.blend * smoothstep(HERO.run, HERO.sprint - 0.3, speed);
       blendSprint(drives);
-      const hy = HY ? drives : 0;
 
       const { leap, on: floor, vy = 0 } = hero as Leaper;
       const dead = hero.health <= 0;
@@ -640,9 +635,7 @@ export function createBearing(puppet: Puppet, dive: GunmanOverlay = createDive()
       // During sprint, let the torso turn mostly with the running hips and preserve the campaign run's forward lean.
       const counterTwist = diving ? 0 : -hips * (1 - sprint.blend * 0.7);
       const maxKick = Math.max(kick, kickLeft);
-      const runBow = -maxKick * 0.02 - (back ? 0.12 : 0.04 * (1 - sprint.blend)) + 0.29 * sprint.blend + (stare ? stare.bow : 0)
-        // The running pose already leans 11.5 degrees of its own, and 0.29 rad more in a sprint.
-        + hy * (((HY?.lean ?? 11.5) - 11.5) * (Math.PI / 180) - 0.29);
+      const runBow = -maxKick * 0.02 - (back ? 0.12 : 0.04 * (1 - sprint.blend)) + 0.29 * sprint.blend + (stare ? stare.bow : 0);
       const { body } = acting;
       const slump = gives * (1 - lies);
       const acts: Body = {

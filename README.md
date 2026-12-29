@@ -19,7 +19,7 @@ npm run typecheck
 
 A save does not reload the page, so that work on the code does not end a fight: reload it yourself.
 
-`npm run build` makes a site of plain files (`scripts/site/vite.config.ts`): the menu, the campaign, the nine levels, the arena and both workshops, about 70 MB. Its addresses are relative, so it can lie in any folder, as GitHub Pages wants it. It publishes nothing. The build stops if `gait-hy.ts` gets into it: that sprint was generated with HY-Motion, whose licence excludes the EU, the UK and South Korea.
+`npm run build` makes a site of plain files (`scripts/site/vite.config.ts`): the menu, the campaign, the nine levels, the arena and both workshops, about 70 MB. Its addresses are relative, so it can lie in any folder, as GitHub Pages wants it. It publishes nothing.
 
 ## The campaign
 
