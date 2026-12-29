@@ -3,6 +3,7 @@ import type { NeighbourId } from "../../game/campaign/nights";
 import { AmbienceMixer, LOOP_LEAD_S, type AmbienceMix } from "../ambience";
 import { urlToArrayBuffer } from "../data-url";
 import { FOLEY_KEYS, foleyUrl, type Foley } from "../foley";
+import { recallSettings } from "../settings";
 import { keepMuted, recallMuted } from "./muted";
 import type { SoundOutput } from "./town-sound";
 
@@ -54,7 +55,7 @@ interface Desk {
 }
 
 /** Null where there is no WebAudio, or no sound card to play on. */
-function buildDesk(sunk: boolean): Desk | null {
+function buildDesk(sunk: boolean, own: { music: number; effects: number }): Desk | null {
   let ctx: AudioContext | undefined;
   try {
     ctx = new AudioContext({ latencyHint: "interactive" });
@@ -78,7 +79,7 @@ function buildDesk(sunk: boolean): Desk | null {
     dull.frequency.value = (sunk ? SUNK : AWAKE).hz;
     dull.Q.value = (sunk ? SUNK : AWAKE).q;
     dull.connect(limit);
-    return { ctx, master, dull, music: bus(MUSIC, dull), effects: bus(EFFECTS, dull), close: bus(EFFECTS, limit), voice: bus(VOICE, limit), places: new AmbienceMixer(ctx, bus(AMBIENCE, dull)) };
+    return { ctx, master, dull, music: bus(MUSIC * own.music, dull), effects: bus(EFFECTS * own.effects, dull), close: bus(EFFECTS * own.effects, limit), voice: bus(VOICE, limit), places: new AmbienceMixer(ctx, bus(AMBIENCE * own.effects, dull)) };
   } catch {
     void ctx?.close().catch(() => {});
     return null;
@@ -90,6 +91,8 @@ export function createCampaignAudio(): CampaignAudio {
   let woken = false;
   let disposed = false;
   let muted = recallMuted();
+  /** As he has set it on the pause screen of a dream. */
+  const own = recallSettings();
   /** What should be heard. It is kept while nothing can be, and caught up with later. */
   let wanted: CampaignTrackKey | null = null;
   let around: AmbienceMix = {};
@@ -214,7 +217,7 @@ export function createCampaignAudio(): CampaignAudio {
   };
 
   const duck = (under: boolean): void => {
-    desk?.music.gain.setTargetAtTime(under ? MUSIC * UNDER_VOICE : MUSIC, desk.ctx.currentTime, under ? 0.12 : 0.4);
+    desk?.music.gain.setTargetAtTime(MUSIC * own.music * (under ? UNDER_VOICE : 1), desk.ctx.currentTime, under ? 0.12 : 0.4);
   };
 
   const quiet = (): void => {
@@ -252,7 +255,7 @@ export function createCampaignAudio(): CampaignAudio {
   const start = (): void => {
     if (!woken || muted || disposed) return;
     if (!desk) {
-      desk = buildDesk(sunk);
+      desk = buildDesk(sunk, own);
       // Footsteps come with the picture, so they alone are made ready beforehand.
       for (const key of FOLEY_KEYS) if (key.startsWith("step_")) void load(foleyUrl(key));
     }

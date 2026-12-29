@@ -10,6 +10,10 @@ An action game in nine levels: a banisher goes through a night of his own and fe
 The player's figure, the only one who casts, dives and shoots.
 _Avoid_: Player, gunman (only the module that draws him), character
 
+**Perfect dive**:
+A dive in the last moment before a blow that would have landed. It spends no bullet time and gives a little light.
+_Avoid_: Dodge bonus, parry
+
 **Nightmare**:
 Whoever rises against him. In the code of the levels a `Foe`, in the arena's a `Block`.
 _Avoid_: Enemy, monster, mob

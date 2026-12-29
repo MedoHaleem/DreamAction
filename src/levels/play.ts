@@ -1,4 +1,4 @@
-import { canSprint, DIVE, DIVE_BAR, diveOn, divePaceOf, dives, HERO, loads, runs, STEP, stepDiveBar, takes, trigger } from "../arena/banisher";
+import { addDiveBar, canSprint, DIVE, DIVE_BAR, diveOn, type DiveState, divePaceOf, dives, HERO, loads, runs, STEP, stepDiveBar, takes, trigger } from "../arena/banisher";
 import { type Hand, isHand, paceOf, slowOf, type Spell, SPELL_NAMES, SPELLS, UPGRADED_SPELLS, withCard } from "../arena/cards";
 import { followHand, rollUpgradeChoices, type UpgradeId, UPGRADES } from "../arena/upgrades";
 import { WEAPON_NAMES, type WeaponName, weaponStats } from "../arena/weapons";
@@ -9,6 +9,7 @@ import { cast, moveCards } from "./cards";
 import { fooledBy, meetsDouble, sleepsOn } from "./new-cards";
 import { dancesOn, dragOf, hangs } from "./third-cards";
 import { noNewCards } from "./new-cards-state";
+import { PERFECT, stepBrink, watchBrink } from "./perfect";
 import { isBetween, kindOf, markBetween, takeForm, tuneOf } from "./bars";
 import { FOES } from "./foes";
 import { carry, castRay, footing, isClear, isSteady, pushOut, walk } from "./ground";
@@ -157,6 +158,7 @@ function moveHero(w: World, orders: Orders): void {
   const blanketBoost = w.blanket ? (w.blanket.upgraded ? UPGRADED_SPELLS : SPELLS).blanket.reloadBoost : 1;
   const sightBoost = w.sight?.upgraded ? UPGRADED_SPELLS.sight.reloadBoost : 1;
   if (loads(hero, gun, blanketBoost * sightBoost * hero.lulled)) w.events.push({ kind: "loaded" });
+  if (!hero.leap && hero.on && (orders.dodge || orders.dive) && !hero.diving && hero.dodgeWait === 0) w.brink = watchBrink(w, orders);
   const dive = !hero.leap && hero.on ? dives(hero, orders) : null;
   if (dive) {
     w.events.push({ kind: "dive", step: dive.step, x: hero.x, y: hero.y, z: hero.z, slowMo: Boolean(dive.slowMo) });
@@ -577,6 +579,15 @@ function moveCluster(w: World, cluster: Cluster): boolean {
   return false;
 }
 
+/** The bullet time costs him nothing. Where there was too little of it, he gets what it would have cost. */
+function divedPerfectly(w: World, dive: DiveState): void {
+  const { hero } = w;
+  addDiveBar(hero, dive.slowMo ? (dive.drained ?? 0) : DIVE_BAR.cost);
+  dive.perfect = true;
+  gain(w, PERFECT.stars);
+  w.events.push({ kind: "perfect", x: hero.x, y: hero.y, z: hero.z });
+}
+
 /** One step of the level. */
 export function advance(w: World, orders: Orders): void {
   if (w.over) return;
@@ -595,6 +606,7 @@ export function advance(w: World, orders: Orders): void {
   for (const mover of Object.values(w.movers)) mover.was = { ...mover.now };
   w.level.rules?.step(w, dt);
   moveHero(w, orders);
+  if (w.hero.diving && stepBrink(w, advance)) divedPerfectly(w, w.hero.diving);
   moveCards(w);
   if (w.clusters.length > 0) w.clusters = w.clusters.filter((cluster) => moveCluster(w, cluster));
   stepCoordinator(w, dt);

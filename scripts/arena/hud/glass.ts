@@ -62,7 +62,8 @@ function draw(from: CanvasImageSource, w: number, h: number): HTMLCanvasElement 
 /** A sheet of so many CSS pixels over `host`, which takes no clicks. */
 export function createSheet(host: HTMLElement, w: number, h: number, place: string): { pen: Pen; dense: number; clear(): void } {
   const canvas = document.createElement("canvas");
-  const dense = Math.min(2, Math.max(1, window.devicePixelRatio || 1));
+  // Drawn as fine as it is shown, also where the page shows it larger.
+  const dense = Math.min(3, Math.max(1, window.devicePixelRatio || 1) * Math.max(1, (host as { currentCSSZoom?: number }).currentCSSZoom ?? 1));
   [canvas.width, canvas.height] = [Math.round(w * dense), Math.round(h * dense)];
   // The pages stretch every canvas over the whole window.
   canvas.style.cssText = `position:absolute;inset:auto;width:${w}px;height:${h}px;pointer-events:none;${place}`;

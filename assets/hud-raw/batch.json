@@ -50,6 +50,12 @@
       "name": "Prism mirror shard",
       "aspect_ratio": "4:3",
       "prompt": "Exactly TWO objects side by side, same size, same outline, same upright square-on front view, no perspective: on the LEFT one tall pointed kite-shaped shard of silver mirror held in a hammered-gold claw setting at its bottom, the glass reflecting a violet, cyan and pink starry night sky with one bright glint. On the RIGHT the very same object after it was fired: the glass is broken: only a few dark grey jagged splinters remain in the gold claw setting, no reflection, no light at all. Hand-painted game inventory art: thick impasto oil paint in Van Gogh's Starry Night manner, sculptural directional brush ridges, Prussian blue and ultramarine enamel, hammered antique gold, cadmium yellow and ember-amber light. Bold chunky simplified shapes with a clear dark indigo outline, so that it still reads when shown only 50 pixels tall. Background: one perfectly flat, even, pure chroma-key green (#00FF00) to every edge, no gradient, no brushwork, no floor, no cast shadow, no glow spilling on it. Nothing in the objects is green. Wide empty space around each object, nothing cropped, objects never touch. No text, no letters, no numbers, no logo, no watermark."
+    },
+    {
+      "id": "heart",
+      "name": "Heart lantern, whole and cracked",
+      "aspect_ratio": "4:3",
+      "prompt": "Exactly TWO objects side by side, same size, same outline, same upright square-on front view, no perspective: on the LEFT a plump simple heart shape of glowing amber-red glass held in a thin hammered-gold rim, a warm candle light shining from inside it. On the RIGHT the very same heart about to go out: three wide jagged black cracks run across the glass, only a small ember glows at its bottom tip, the upper glass dark, the gold rim dull. Hand-painted game inventory art: thick impasto oil paint in Van Gogh's Starry Night manner, sculptural directional brush ridges, Prussian blue and ultramarine enamel, hammered antique gold, cadmium yellow and ember-amber light. Bold chunky simplified shapes with a clear dark indigo outline, so that it still reads when shown only 50 pixels tall. Background: one perfectly flat, even, pure chroma-key green (#00FF00) to every edge, no gradient, no brushwork, no floor, no cast shadow, no glow spilling on it. Nothing in the objects is green. Wide empty space around each object, nothing cropped, objects never touch. No text, no letters, no numbers, no logo, no watermark."
     }
   ]
 }

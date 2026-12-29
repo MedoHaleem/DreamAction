@@ -1,11 +1,13 @@
 """Cuts the paintings of assets/hud-raw out of their flat ground and saves them for the glass.
 
     python scripts/cut-hud-art.py            # writes scripts/arena/hud/art/*.webp and art.json
+    python scripts/cut-hud-art.py heart      # only this sheet; the others stay as they are
 
 Every sheet holds its things side by side: three candles, three flames, and each round of ammunition whole on the
 left and fired on the right. Both of a pair keep one scale and one ground line, so that one can take the other's place.
 """
 import json
+import sys
 from pathlib import Path
 
 import numpy as np
@@ -14,7 +16,8 @@ from PIL import Image
 ROOT = Path(__file__).resolve().parent.parent
 RAW, OUT = ROOT / "assets/hud-raw", ROOT / "scripts/arena/hud/art"
 WEAPONS = ["lamplighter", "crescent", "telescope", "nightlight", "toy", "mirror"]
-HIGH = {"telescope": 440, "candles": 220, "flames": 160}
+PAIRS = [*WEAPONS, "heart"]
+HIGH = {"telescope": 440, "candles": 220, "flames": 160, "heart": 130}
 
 
 def clear(name: str) -> np.ndarray:
@@ -72,14 +75,19 @@ def save(name: str, sheet: np.ndarray, box: tuple[int, int, int, int], scale: fl
 
 
 OUT.mkdir(parents=True, exist_ok=True)
-art = {}
+only = sys.argv[1:]
+art = json.loads((OUT / "art.json").read_text(encoding="utf8")) if only else {}
 for group, one in (("candles", "candle"), ("flames", "flame")):
+    if only and group not in only:
+        continue
     sheet = clear(group)
     boxes = split(sheet, 3)
     tallest = max(bottom - top for _, top, _, bottom in boxes)
     for i, box in enumerate(boxes):
         art[f"{one}-{i}"] = save(f"{one}-{i}", sheet, box, HIGH[group] / tallest)
-for weapon in WEAPONS:
+for weapon in PAIRS:
+    if only and weapon not in only:
+        continue
     sheet = clear(weapon)
     live, spent = split(sheet, 2)
     # Same top and foot for both: the fired one is lower when its bullet is gone.

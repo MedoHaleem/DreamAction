@@ -66,7 +66,7 @@ export function createTitle(root: HTMLElement, look: TitleLook, ends: number, { 
   const [top, bottom] = box.querySelectorAll("i") as unknown as [HTMLElement, HTMLElement];
   const [light, dark, name] = [box.querySelector("u")!, box.querySelector("s")!, box.querySelector("b")!];
   // Who has asked for less movement gets a glimmer instead.
-  const gentle = matchMedia("(prefers-reduced-motion: reduce)");
+  const isGentle = (): boolean => root.hasAttribute("data-gentle");
   const letters = [...name.children] as HTMLElement[];
   const { waits = 0.02, order = "middle", takes = 0.24 } = look;
   let last: number | null = null;
@@ -74,10 +74,10 @@ export function createTitle(root: HTMLElement, look: TitleLook, ends: number, { 
   const put = (t: number): void => {
     const bars = soft(0.05, 0.6, t) * (1 - soft(ends - 0.5, ends, t));
     top.style.transform = bottom.style.transform = `scaleY(${(bars * Math.max(0, 1 + squeeze(t))).toFixed(4)})`;
-    light.style.opacity = Math.max(UNSEEN, held(flash(t)) * (gentle.matches ? 0.2 : 1)).toFixed(4);
+    light.style.opacity = Math.max(UNSEEN, held(flash(t)) * (isGentle() ? 0.2 : 1)).toFixed(4);
     dark.style.opacity = held(black(t)).toFixed(4);
     const up = hauledAt(t, ends);
-    name.style.transform = `translateY(calc(${up.toFixed(4)} * (74px - ${look.top ?? 73}vh))) scale(${(1 - 0.52 * up).toFixed(4)})`;
+    name.style.transform = `translateY(calc(${up.toFixed(4)} * (74px * var(--hud, 1) - ${look.top ?? 73}vh))) scale(${(1 - 0.52 * up).toFixed(4)})`;
     // On its way it goes past the face, and is only a breath there.
     name.style.opacity = (1 - 0.88 * Math.sin(Math.PI * held(up)) ** 0.7).toFixed(3);
     letters.forEach((one, i) => {

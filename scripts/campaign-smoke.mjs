@@ -80,7 +80,8 @@ try {
     const { inside, nights } = await journey();
     assert.deepEqual([inside, nights[level].gift], [level, gift], "the save says where he is, and with what");
     const look = () => evaluate(`(() => {
-      const seen = (one) => one.getClientRects().length > 0;
+      // Whatever is folded away in a panel still has a size, but nobody sees it.
+      const seen = (one) => one.checkVisibility();
       const root = document.querySelector("#level"), part = (name) => root.querySelector('[data-part="' + name + '"]');
       return {
         heading: root.querySelector("h1").textContent, memory: part("memory")?.textContent, parts: seen(part("parts")),
@@ -174,7 +175,7 @@ try {
 
   if (levelsOnly) {
     await until(`${isAt("levels.html")} && Boolean(window.levels && window.levels.ready)`, "the level by itself", 90);
-    assert(await evaluate(`document.querySelector('[data-part="parts"]').getClientRects().length > 0 && !document.querySelector('[data-part="memory"]')`), "without the campaign the page is as it was");
+    assert(await evaluate(`!document.querySelector('[data-panel="sections"]').hidden && document.querySelector('[data-part="parts"]').childElementCount > 0 && !document.querySelector('[data-part="memory"]')`), "without the campaign the page is as it was");
     await evaluate(`import("/src/game/campaign/journey.ts").then((j) => j.saveJourney(localStorage, j.entered(j.restart(), "train", "lamplighter")))`);
     await opened(`${LEVELS}?level=train&campaign=1`);
     await until(`location.search.includes("campaign")`, "the dream");

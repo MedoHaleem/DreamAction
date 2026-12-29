@@ -13,6 +13,7 @@ import type { WeaponName } from "../arena/weapons";
 import type { Meeting, MeetState } from "./meet";
 import type { CardHappening } from "./new-cards";
 import type { Double, NewCards } from "./new-cards-state";
+import type { Brink } from "./perfect";
 import { castRay, type Floor, footing, type Ground, isClear, type Pose, type Spot, type Walker, type Wall } from "./ground";
 
 export { addDiveBar, DIVE, DIVE_BAR, diveDirection, diveHeight, divePaceOf, divePhase, divePostureHeight, diveSpeed, STEP, stepDiveBar } from "../arena/banisher";
@@ -503,6 +504,8 @@ export type Happening =
   | { kind: "switch"; weapon: WeaponName }
   | { kind: "empty" | "reload" | "loaded" | "dodge" | "over" | "won" | "freed" | "leap" | "sight-ends" | "blanket-ends" }
   | { kind: "dive"; step: DiveStep; x: number; y: number; z: number; slowMo: boolean }
+  /** The dive he is in was in the last moment: now the blow would have landed. */
+  | { kind: "perfect"; x: number; y: number; z: number }
   | { kind: "diveLand"; x: number; y: number; z: number; slowMo: boolean }
   | { kind: "landed"; hard: boolean }
   /** He fell into the depths, and is back where he last stood. */
@@ -624,6 +627,8 @@ export interface World<Own = any> extends Ground, NewCards {
   /** Optional AI coordinator/observability diagnostics and pacing director state. */
   ai?: AiDiagnostics;
   director?: DirectorState;
+  /** He has just dived, and it is not yet known whether that was in the last moment (`perfect.ts`). */
+  brink?: Brink | null;
   own: Own;
 }
 

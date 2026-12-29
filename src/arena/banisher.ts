@@ -34,6 +34,8 @@ export interface DiveState {
   slowMo?: boolean;
   /** Portion of `DIVE_BAR.cost` drained so far during this slow-mo dive. */
   drained?: number;
+  /** He began it in the last moment before a blow: it drains nothing (levels only, `src/levels/perfect.ts`). */
+  perfect?: boolean;
 }
 
 export interface Orders {
@@ -252,7 +254,7 @@ export function addDiveBar(hero: Pick<Hero, "diveBar">, amount: number): void {
 export function stepDiveBar(hero: Pick<Hero, "diveBar" | "diving" | "dodgeWait">): void {
   const { diving } = hero;
   if (diving) {
-    if (!diving.slowMo) return;
+    if (!diving.slowMo || diving.perfect) return;
     const progress = Math.min(1, diving.t / DIVE.slide);
     const targetDrain = DIVE_BAR.cost * progress;
     const prevDrained = diving.drained ?? 0;

@@ -3,6 +3,7 @@ import { type FirstSpell, isNew, paceOf, type Spell, SPELL_NAMES, SPELLS, UPGRAD
 import { rollUpgradeChoices, type UpgradeId, UPGRADES } from "../../src/arena/upgrades";
 import { WEAPON_NAMES, type WeaponName, weaponStats } from "../../src/arena/weapons";
 import { barOf, isBetween, kindOf, tuneOf } from "../../src/levels/bars";
+import { fallWords, isFurther, type Mark, markOf } from "../../src/levels/fallen";
 import { FOES } from "../../src/levels/foes";
 import { isAloft, isMoving } from "../../src/levels/hits";
 import { LEVELS } from "../../src/levels/index";
@@ -12,6 +13,8 @@ import { doingOf, type Meeting, sceneOf } from "../../src/levels/meet";
 import { advance, chooseUpgrade, createWorld, grantUpgrade, RULES, swapCard } from "../../src/levels/play";
 import { type Trial, trialOf } from "../../src/levels/trial";
 import { type Bolt, chance, type Cluster, dangerOf, DRAPED, floorAt, type Foe, type FoeName, type FoeTune, type Happening, headingTo, type LevelName, STAND, STEP, type World, type Zone } from "../../src/levels/world";
+import { isTooSoon } from "../../src/ui/dom";
+import { keepSettings, recallSettings } from "../../src/ui/settings";
 import { breathe, hex, PaintMesh, type Rgb } from "../../src/ui/campaign/town/mesh";
 import { standIn } from "../../src/ui/campaign/town/people-view";
 import { type CameraShot, ease, turnTo } from "../../src/ui/campaign/town/motion";
@@ -48,6 +51,9 @@ import { bakeField, mixMood, raise, type Raised, readyMood, setField, setMood, s
 import { tunesOf } from "./music";
 import { createNewCards } from "./new-cards";
 import { PLACES } from "./places";
+import { fitGlass } from "./glass-fit";
+import { createFallBar } from "./fall-bar";
+import { createSettingsPanel } from "./settings-panel";
 import { createToast } from "./toasts";
 import { createThing, type Kit, lerpPose, quickOf, type Scene, type Shown, type Stage } from "./things";
 import { createWaypoint } from "./waypoint";
@@ -57,9 +63,12 @@ import { createWaypoint } from "./waypoint";
 const LOOK = 0.0023;
 /** Keys that count for as long as they are down. */
 const WALKS: ReadonlySet<string> = new Set(["KeyW", "KeyA", "KeyS", "KeyD", "ArrowUp", "ArrowDown", "ArrowLeft", "ArrowRight", "ShiftLeft", "ShiftRight"]);
+const SPRINTS: ReadonlySet<string> = new Set(["ShiftLeft", "ShiftRight"]);
 const POINTS: ReadonlySet<string> = new Set(["AltLeft", "AltRight"]);
 /** How fast the camera turns by itself to what he should not miss, and how long after the mouse was moved. */
 const GLANCE = { ease: 0.28, after: 0.6 } as const;
+/** The share of his health from which the glass warns him. */
+const LOW = 0.3;
 const MAX_PIXELS = 2_600_000;
 const LEAST_LINES = 420;
 const [EMBER, AMBER, GOLD, DUST] = [hex("#ff4a22"), hex("#ffb02e"), hex("#ffd75e"), hex("#aab2cc")];
@@ -116,6 +125,17 @@ export async function openLevel(root: HTMLElement, { level: name, part: firstPar
   const find = <T extends HTMLElement>(part: string): T => root.querySelector<T>(`[data-part="${part}"]`)!;
   // Asked first: a night of the campaign that does not open still needs its way back to the town.
   const dream = openDream(root, name);
+  let settings = recallSettings();
+  /** Sizes and places on the glass, for this window and as he has set them. */
+  const fitWords = (): void => {
+    const { hud, menu, side, foot } = fitGlass(window.innerWidth, window.innerHeight, settings);
+    for (const [is, value] of Object.entries({ "--hud": hud.toFixed(3), "--menu": menu.toFixed(3), "--text": String(settings.text), "--side": `${side.toFixed(1)}px`, "--foot": `${foot.toFixed(1)}px` })) root.style.setProperty(is, value);
+    root.toggleAttribute("data-contrast", settings.contrast);
+    root.toggleAttribute("data-gentle", settings.gentle);
+  };
+  window.addEventListener("resize", fitWords);
+  fitWords();
+  root.querySelector<HTMLDetailsElement>('[data-panel="controls"]')!.open = !settings.knows;
   const [made, { place: painted }, scene_] = await Promise.all([createView(), typeof name === "string" ? PLACES[name]() : { place: greybox(level) }, typeof name === "string" && level.meeting ? MEETS[name]?.() : undefined]);
   if (!made) throw new Error("This browser does not support WebGL 2.");
   const view = made;
@@ -176,6 +196,16 @@ export async function openLevel(root: HTMLElement, { level: name, part: firstPar
   }
 
   const sounds = createSounds(typeof name === "string" ? tunesOf(name) : undefined);
+  const LOUD = { effects: 0.9, music: 0.5 } as const;
+  const setLoud = (): void => sounds.setVolumes({ effects: LOUD.effects * settings.effects, music: LOUD.music * settings.music });
+  setLoud();
+  createSettingsPanel(find("settings"), settings, (now) => {
+    // That he knows the keys is no setting of the panel's: it may have changed since the panel was made.
+    settings = { ...now, knows: settings.knows };
+    keepSettings(settings);
+    fitWords();
+    setLoud();
+  });
   dream?.sound((off) => {
     sounds.mute(off);
     sounds.wake();
@@ -251,6 +281,7 @@ export async function openLevel(root: HTMLElement, { level: name, part: firstPar
 
   const [veil, upgradeModal, health, diveBar, diveFill, shots, cross, mark, sting, banner, says, bossBar, trail, black, haze] = ["veil", "upgrade", "health", "dive-bar", "dive-fill", "shots", "cross", "mark", "sting", "banner", "says", "boss", "trail", "black", "haze"].map((one) => find(one)) as
     [HTMLElement, HTMLElement, HTMLElement, HTMLElement, HTMLElement, HTMLElement, HTMLElement, HTMLElement, HTMLElement, HTMLElement, HTMLElement, HTMLElement, HTMLElement, HTMLElement, HTMLElement];
+  const perfect = find("perfect");
   const diveTrack = diveBar.querySelector<HTMLElement>(".dive-track")!;
   const pulseDiveBar = (): void => {
     diveTrack.getAnimations().forEach((a) => a.cancel());
@@ -262,6 +293,9 @@ export async function openLevel(root: HTMLElement, { level: name, part: firstPar
       { duration: 320, easing: "ease-out" },
     );
   };
+  const healthSays = find("health-says");
+  /** When the awakenings were laid out: a shot or a change of weapon that was still under way chooses none. */
+  let laidAt = 0;
   const upgradeKicker = upgradeModal.querySelector<HTMLElement>('[data-upgrade="kicker"]')!;
   const upgradeHeading = upgradeModal.querySelector<HTMLElement>('[data-upgrade="heading"]')!;
   const upgradeSub = upgradeModal.querySelector<HTMLElement>('[data-upgrade="sub"]')!;
@@ -291,6 +325,12 @@ export async function openLevel(root: HTMLElement, { level: name, part: firstPar
   let wish: { spell: Spell; t: number } | null = null;
   /** Seconds of play over all tries, and tries, for the end. */
   let [spent, tries] = [stillOpen?.spent ?? 0, stillOpen?.tries ?? 1];
+  /** The furthest he came in each part before he fell there, for as long as this page is open. */
+  const bests = new Map<number, Mark>();
+  const showFall = createFallBar(find("fell"));
+  const diveLabel = diveBar.querySelector<HTMLElement>(".dive-label")!;
+  const usualLabel = diveLabel.textContent;
+  let calmLabel = 0;
   /** Keeps what the campaign goes on from if this page closes now. */
   const reach = (seconds = spent + w.time, count = tries): void =>
     dream?.reach(w.part > 0 ? { part: w.part, upgrades: [...w.upgrades], ...(w.pendingChoices ? { choices: [...w.pendingChoices] } : {}), ...(w.hand.some(isNew) ? { hand: [...w.hand] } : {}), spent: Math.round(seconds), tries: count } : null);
@@ -375,6 +415,7 @@ export async function openLevel(root: HTMLElement, { level: name, part: firstPar
     upgradeSub.textContent = partInfo?.line ?? "Choose one awakened gift to carry into the night.";
     dealUpgrades(choices);
     upgradeModal.hidden = false;
+    laidAt = performance.now();
     showHand();
     sounds.play("upgrade-open", 1.15);
   };
@@ -397,7 +438,8 @@ export async function openLevel(root: HTMLElement, { level: name, part: firstPar
         `<div class="upgrade-art"><img src="${artUrl(def.art)}" alt="${def.name}" /></div>` +
         `<div class="upgrade-body"><span class="upgrade-base">${def.baseName}</span><h3 class="upgrade-title">${def.name}</h3><p class="upgrade-tagline">${def.tagline}</p><p class="upgrade-detail">${def.detail}</p></div>` +
         `<div class="upgrade-foot"><span><i class="awake"></i>Awaken<i class="awake"></i></span></div>`;
-      card.addEventListener("click", () => {
+      card.addEventListener("click", ({ detail }) => {
+        if (detail > 0 && isTooSoon(laidAt)) return;
         pickUpgradeCard(id);
       });
       return card;
@@ -455,6 +497,11 @@ export async function openLevel(root: HTMLElement, { level: name, part: firstPar
       sounds.score("midnight", null);
     }
     sounds.wake();
+    if (!settings.knows) {
+      keepSettings((settings = { ...settings, knows: true }));
+      root.querySelector<HTMLDetailsElement>('[data-panel="controls"]')!.open = false;
+    }
+    if (veil.contains(document.activeElement)) (document.activeElement as HTMLElement).blur();
     playing = true;
     showVeil();
     showHand();
@@ -463,37 +510,57 @@ export async function openLevel(root: HTMLElement, { level: name, part: firstPar
   const goOn = find<HTMLButtonElement>("go-on");
   const anew = find<HTMLButtonElement>("anew");
   const list = find("parts");
+  /** What gives up a run that still goes on asks once more: the first press only says so. */
+  const surely = (button: HTMLButtonElement, loses: () => boolean, run: () => void): void => {
+    let calm: number | null = null;
+    const usual = button.textContent;
+    const rest = (): void => {
+      if (calm !== null) window.clearTimeout(calm);
+      calm = null;
+      button.textContent = usual;
+      delete button.dataset.sure;
+    };
+    button.addEventListener("click", () => {
+      if (calm === null && loses()) {
+        button.dataset.sure = "";
+        button.textContent = "Lose this run? Press again";
+        calm = window.setTimeout(rest, 4000);
+        return;
+      }
+      rest();
+      run();
+      void grab();
+    });
+  };
+  const underWay = (): boolean => w.time > 0 && w.won === null;
   const bossButton = (scene: true | "second"): HTMLButtonElement => {
     const button = document.createElement("button");
     button.type = "button";
     // What the second form is called the fight itself tells.
     button.textContent = scene === true ? `Face ${[...kinds].map((who) => FOES[who].boss?.title).find(Boolean) ?? "the Boss"}` : "Face the Second Form";
-    button.addEventListener("click", () => {
-      begin(level.parts.length - 1, scene);
-      void grab();
-    });
+    surely(button, underWay, () => begin(level.parts.length - 1, scene));
     return button;
   };
   list.replaceChildren(...level.parts.map(({ name: title }, i) => {
     const button = document.createElement("button");
     button.type = "button";
     button.textContent = `${i + 1}. ${title}`;
-    button.addEventListener("click", () => {
-      begin(i);
-      void grab();
-    });
+    surely(button, underWay, () => begin(i));
     return button;
   }), ...(level.meeting ? [bossButton(true)] : []), ...(level.second ? [bossButton("second")] : []));
+  let veiledAt = -Infinity;
   const showVeil = (): void => {
+    if (!playing && veil.hidden) veiledAt = performance.now();
     veil.hidden = playing;
     if (playing) return;
+    if (!w.over || w.won !== null) showFall(null);
     showHand();
     const { name: title } = level.parts[w.part]!;
     veil.querySelector("h1")!.textContent = w.won !== null ? `${level.title} — Banished` : w.over ? `Fallen in ${title}` : w.time > 0 ? "Paused" : level.title;
     /** A dream that was left open, before he has gone on with it. */
     const waits = stillOpen !== null && w.part > 0 && w.time === 0;
     anew.hidden = !waits;
-    find("about").textContent = waits ? `This dream is still open. You reached Section ${w.part + 1} of ${level.parts.length}: ${title}.` : w.won !== null ? `Cleared in ${clockOf(spent)} (${tries === 1 ? "first attempt" : `${tries} attempts`}).` : w.over ? `Restarting this section with full health and ${w.part === 0 ? "one Candle" : "two Candles"} lit.` : level.about;
+    find("about").textContent = waits ? `This dream is still open. You reached Section ${w.part + 1} of ${level.parts.length}: ${title}.` : w.won !== null ? `Cleared in ${clockOf(spent)} (${tries === 1 ? "first attempt" : `${tries} attempts`}).` : w.over ? `Press Enter to restart this section with full health and ${w.part === 0 ? "one Candle" : "two Candles"} lit.` : level.about;
     goOn.textContent = w.won !== null ? "Replay from Start" : w.over ? `Retry: ${title}` : w.time > 0 ? "Resume" : waits ? "Continue Dream" : "Begin";
     goOn.disabled = false;
     const names = Object.keys(LEVELS) as (keyof typeof LEVELS)[];
@@ -508,6 +575,8 @@ export async function openLevel(root: HTMLElement, { level: name, part: firstPar
     find("goal-does").textContent = objective?.does ?? "";
     find("goal-says").textContent = objective?.says ?? "";
     dream?.veil(w);
+    // Enter goes on, and Tab begins from there.
+    [on, goOn].find((one) => !one.hidden)?.focus({ preventScroll: true });
   };
   const grab = async (): Promise<void> => {
     try {
@@ -522,10 +591,17 @@ export async function openLevel(root: HTMLElement, { level: name, part: firstPar
     // The cards that were still on the table come first, and need the pointer.
     if (!w.pendingChoices) void grab();
   });
-  anew.addEventListener("click", () => {
-    begin(0);
-    void grab();
-  });
+  // It is only offered while a dream is still open.
+  surely(anew, () => true, () => begin(0));
+  // Whoever still shoots, dives or skips as the screen comes up has not chosen anything on it.
+  veil.addEventListener("keydown", (event) => {
+    if (["Space", "Enter", "NumpadEnter"].includes(event.code) && (event.repeat || isTooSoon(veiledAt))) event.preventDefault();
+  }, true);
+  veil.addEventListener("click", (event) => {
+    if (event.detail === 0 || !isTooSoon(veiledAt)) return;
+    event.preventDefault();
+    event.stopPropagation();
+  }, true);
   document.addEventListener("pointerlockchange", () => {
     if (!document.pointerLockElement && playing && !auto && !upgradeOpen) pause();
   });
@@ -536,8 +612,16 @@ export async function openLevel(root: HTMLElement, { level: name, part: firstPar
       return;
     }
     if (upgradeOpen) {
-      if (event.repeat) return;
+      if (event.repeat || isTooSoon(laidAt)) return;
       if (!upgradePicking && w.pendingChoices) {
+        const step = Number(event.code === "ArrowRight") - Number(event.code === "ArrowLeft");
+        if (step) {
+          const all = [...upgradeCards.querySelectorAll<HTMLElement>(".upgrade-card")];
+          const at = all.indexOf(document.activeElement as HTMLElement);
+          all[at < 0 ? 0 : (at + step + all.length) % all.length]?.focus();
+          event.preventDefault();
+          return;
+        }
         const pickIdx = ["Digit1", "Digit2", "Digit3"].indexOf(event.code);
         if (pickIdx >= 0 && pickIdx < w.pendingChoices.length) {
           event.preventDefault();
@@ -555,8 +639,10 @@ export async function openLevel(root: HTMLElement, { level: name, part: firstPar
     // With Alt the browser has uses of its own for the keys he walks and casts with: its menu, its address, the page before.
     if ((event.altKey || POINTS.has(event.code)) && event.code !== "F4") event.preventDefault();
     // Whoever holds a key while play goes on, or through a scene, walks at once.
-    if (WALKS.has(event.code)) held.add(event.code);
+    const latches = settings.sprintToggle && SPRINTS.has(event.code);
+    if (WALKS.has(event.code) && !latches) held.add(event.code);
     if (event.repeat) return;
+    if (latches && !held.delete("ShiftLeft")) held.add("ShiftLeft");
     const stage = stageOf();
     if (stage?.staged !== null && stage?.staged !== undefined) {
       if (["Space", "Enter"].includes(event.code)) stage.skip?.();
@@ -566,7 +652,7 @@ export async function openLevel(root: HTMLElement, { level: name, part: firstPar
     }
     const weapon = WEAPON_NAMES[["Digit1", "Digit2", "Digit3", "Digit4", "Digit5", "Digit6"].indexOf(event.code)];
     if (weapon) takes = weapon;
-    held.add(event.code);
+    if (!latches) held.add(event.code);
     if (POINTS.has(event.code)) waypoint.call();
     if (event.code === "Space") leaps = 0.14;
     if (event.code === "KeyR") loads = true;
@@ -577,11 +663,11 @@ export async function openLevel(root: HTMLElement, { level: name, part: firstPar
   });
   window.addEventListener("keyup", (event) => {
     if (playing && POINTS.has(event.code)) event.preventDefault();
-    held.delete(event.code);
+    if (!(settings.sprintToggle && SPRINTS.has(event.code))) held.delete(event.code);
   });
   canvas.addEventListener("mousedown", (event) => {
     if (!playing || upgradeOpen) return;
-    held.add(`Mouse${event.button}`);
+    if (!(event.button === 2 && settings.aimToggle && held.delete("Mouse2"))) held.add(`Mouse${event.button}`);
     if (event.button === 0) pulled = 0.3;
     if (document.pointerLockElement !== canvas) void grab();
   });
@@ -593,16 +679,18 @@ export async function openLevel(root: HTMLElement, { level: name, part: firstPar
     const at = WEAPON_NAMES.indexOf(takes ?? w.hero.weapon);
     takes = WEAPON_NAMES[(at + (event.deltaY > 0 ? 1 : WEAPON_NAMES.length - 1)) % WEAPON_NAMES.length]!;
   }, { passive: false });
-  window.addEventListener("mouseup", (event) => held.delete(`Mouse${event.button}`));
+  window.addEventListener("mouseup", (event) => {
+    if (!(event.button === 2 && settings.aimToggle)) held.delete(`Mouse${event.button}`);
+  });
   canvas.addEventListener("contextmenu", (event) => event.preventDefault());
   window.addEventListener("mousemove", (event) => {
     if (!playing || auto || upgradeOpen) return;
     const stage = stageOf();
     if (stage?.staged !== null && stage?.staged !== undefined) return;
-    const slow = LOOK * (held.has("Mouse2") ? (w.hero.weapon === "telescope" ? 0.3 : 0.6) : 1) * (w.hero.draped > 0 ? DRAPED : 1);
+    const slow = LOOK * settings.look * (held.has("Mouse2") ? (w.hero.weapon === "telescope" ? 0.3 : 0.6) : 1) * (w.hero.draped > 0 ? DRAPED : 1);
     yaw -= event.movementX * slow;
     turnedAt = clock;
-    pitch = Math.max(CAMERA.least, Math.min(CAMERA.most, pitch + event.movementY * slow));
+    pitch = Math.max(CAMERA.least, Math.min(CAMERA.most, pitch + event.movementY * slow * (settings.invert ? -1 : 1)));
   });
   const key = (...codes: string[]): number => Number(codes.some((code) => held.has(code)));
 
@@ -619,7 +707,7 @@ export async function openLevel(root: HTMLElement, { level: name, part: firstPar
     // Cut off before he can have read it, it comes again afterwards.
     if (reading && !line.isRead()) waiting.unshift(reading);
     reading = next;
-    line.show(html);
+    line.show(`<span>${html}</span>`);
   };
   const tellBeat = (text: string): void => {
     tellNow(text, { who: null, text });
@@ -645,7 +733,7 @@ export async function openLevel(root: HTMLElement, { level: name, part: firstPar
       const next = waiting.shift()!;
       if (next.who === null || w.foes.some(({ who }) => who === next.who)) {
         reading = next;
-        line.show(next.text);
+        line.show(`<span>${next.text}</span>`);
       } else told.delete(next.who);
     }
     line.step(dt);
@@ -898,7 +986,7 @@ export async function openLevel(root: HTMLElement, { level: name, part: firstPar
         shake = Math.max(shake, 1);
         sounds.play("hurt");
         sting.getAnimations().forEach((animation) => animation.cancel());
-        sting.animate([{ opacity: 0.85 }, { opacity: 0 }], 450);
+        sting.animate([{ opacity: settings.gentle ? 0.3 : 0.85 }, { opacity: 0 }], 450);
         return;
       case "fell":
         sounds.play("hurt");
@@ -912,6 +1000,11 @@ export async function openLevel(root: HTMLElement, { level: name, part: firstPar
         sounds.sting("defeat");
         spent += w.time;
         reach(spent, tries + 1);
+        {
+          const [now, before] = [markOf(w), bests.get(w.part) ?? null];
+          if (!before || isFurther(now, before)) bests.set(w.part, now);
+          showFall(fallWords(now, before));
+        }
         pause();
         return;
       case "won":
@@ -1042,6 +1135,22 @@ export async function openLevel(root: HTMLElement, { level: name, part: firstPar
       case "dive":
         loading?.();
         sounds.play("dodge", 1, 0, event.slowMo ? 0.78 : 1);
+        return;
+      case "perfect":
+        sounds.play("weak", 0.9, 0, 1.5);
+        sounds.play("sight-in", 0.7, 0, 1.6);
+        burst([event.x, event.y + 0.9, event.z], 18, GOLD, 4.2, 0.07, 1.5);
+        stop = Math.max(stop, 0.05);
+        perfect.getAnimations().forEach((animation) => animation.cancel());
+        perfect.animate([{ opacity: settings.gentle ? 0.25 : 0.75 }, { opacity: 0 }], { duration: 480, easing: "ease-out" });
+        pulseDiveBar();
+        diveLabel.textContent = "Perfect Dive";
+        diveBar.dataset.perfect = "";
+        window.clearTimeout(calmLabel);
+        calmLabel = window.setTimeout(() => {
+          diveLabel.textContent = usualLabel;
+          delete diveBar.dataset.perfect;
+        }, 1300);
         return;
       case "diveLand":
         sounds.play("step", 1.1, 0, event.slowMo ? 0.65 : 1);
@@ -1196,6 +1305,8 @@ export async function openLevel(root: HTMLElement, { level: name, part: firstPar
     if (now === shown) return;
     shown = now;
     health.style.setProperty("--full", String(hero.health / HERO.health));
+    health.toggleAttribute("data-low", hero.health > 0 && hero.health <= HERO.health * LOW);
+    healthSays.textContent = `${Math.ceil(hero.health)}${hero.health > 0 && hero.health <= HERO.health * LOW ? " Low" : ""}`;
     health.style.setProperty("--shield", String((hero.shield ?? 0) / HERO.health));
     diveBar.dataset.state = diveState;
     diveBar.style.setProperty("--full", String(hero.diveBar));
@@ -1300,6 +1411,8 @@ export async function openLevel(root: HTMLElement, { level: name, part: firstPar
         weapon: takes, cast: hero.dodging === null && !hero.leap && !hero.casting ? (wish?.spell ?? null) : null,
       };
     }
+    // A sprint that was switched on ends where he stops.
+    if (settings.sprintToggle && !auto && orders.ahead === 0 && orders.right === 0) held.delete("ShiftLeft");
     const { fired } = w;
     diveBarBefore = hero.diveBar;
     advance(w, orders);
@@ -1483,7 +1596,7 @@ export async function openLevel(root: HTMLElement, { level: name, part: firstPar
     showNumbers();
     showGlass(dt);
     showThreats(shot.eye, shot.fov, at);
-    const [sx, sy] = [Math.sin(clock * 71) * shake * 0.05, Math.sin(clock * 93) * shake * 0.05];
+    const [sx, sy] = [Math.sin(clock * 71) * shake * settings.shake * 0.05, Math.sin(clock * 93) * shake * settings.shake * 0.05];
     // Between two moons there is only light.
     const between = w.moon !== null && !w.moon.landed && hero.leap !== null;
     him.made.setVisible(!between && Math.hypot(shot.eye[0] - at.x, shot.eye[2] - at.z, shot.eye[1] - at.y - 1.5) > 0.75);

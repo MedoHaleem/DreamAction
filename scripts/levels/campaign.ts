@@ -58,6 +58,7 @@ export function openDream(root: HTMLElement, level: unknown, { search = location
   // The page still fills the list, so it stays; its own style is stronger than `hidden`.
   list.style.display = "none";
   (list.previousElementSibling as HTMLElement).hidden = true;
+  list.closest("details")!.hidden = true;
   const memory = document.createElement("p");
   memory.dataset.part = "memory";
   memory.textContent = carried(inside, gift);
